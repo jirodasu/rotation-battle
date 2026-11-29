@@ -42,7 +42,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
     ok(await p.evaluate(() => document.getElementById('talkView').hidden), '3 開いていない会話は押しても始まらない');
     await p.click('#slList .sl-item[data-k="1"]'); await p.waitForTimeout(500);
     const n1 = await p.textContent('#tkN'); await p.mouse.click(195, 400); await p.mouse.click(195, 400); await p.waitForTimeout(300); const n2 = await p.textContent('#tkN');
-    ok(n1 === '1 / 8' && n2 === '2 / 8', '4 タップで1枚ずつ進み、続けて押しても2枚進まない ' + n1 + ' → ' + n2);
+    ok(/^1 \/ \d+$/.test(n1) && n2 === n1.replace(/^1/, '2'), '4 タップで1枚ずつ進み、続けて押しても2枚進まない ' + n1 + ' → ' + n2);
     const two = await p.evaluate(() => { const t = document.getElementById('tkTxt'); const lh = parseFloat(getComputedStyle(t).lineHeight); return Math.round(t.getBoundingClientRect().height / lh); });
     ok(two <= 2, '4 文は2行まで ' + two);
     await p.click('#tkSkip'); await p.waitForTimeout(300);
@@ -80,7 +80,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
     await p.evaluate(() => { window.__r = null; window.__tg(1).then((r) => { window.__r = r; }); }); await p.waitForTimeout(300);
     const card = await p.evaluate(() => !document.getElementById('talkCard').hidden && document.getElementById('tcTitle').textContent);
     await p.click('#tcGo'); await p.waitForTimeout(300);
-    for (let i = 0; i < 8; i++) { await p.mouse.click(195, 400); await p.waitForTimeout(260); }
+    for (let i = 0; i < 15 && !(await p.evaluate(() => document.getElementById('talkView').hidden)); i++) { await p.mouse.click(195, 400); await p.waitForTimeout(260); }   // v5.10.4：枚数は会話ごとに違う（深さ1は10枚）ので、閉じるまで送る
     const r1 = await p.evaluate(() => ({ r: window.__r, tk: document.getElementById('talkView').hidden }));
     ok(card === '深さ1「灯を継ぐ理由」' && r1.r === 'next' && r1.tk, '5 札「見る」→会話を最後まで→次へ ' + JSON.stringify([card, r1]));
     await p.evaluate(() => { window.__r = null; window.__tg(2).then((r) => { window.__r = r; }); }); await p.waitForTimeout(300);
