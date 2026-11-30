@@ -3314,7 +3314,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.6</p>
+    <p class="c-ver" id="cVer">ver 5.10.7</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3912,7 +3912,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.6';
+  const APP_VERSION = '5.10.7';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -3950,9 +3950,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   //   share：鎮守の像が生きている間、ほかの2体が受けるダメージの倍率（0.5＝半分）
   //   warnAhead：断罪者の大技が、何ターン前から予告に見えるか（祈り手が生きている間／倒れたあと）。周期は3ターンなので最大2
   //   foes の順番が、ターゲットを選ばなかったときの狙う順（上から生きている最初の1体）
+  const EXP_CALM_STEP = 5;   // v5.10.7：亜種を出さない地点（三位一体があった所。深さ2でも亜種にしない）
   const TRI = {
     // v5.6.5：3体とも「毎ターン同じ1つの技」に（三位一体が分かりにくい、の声）。肩代わり（半分）・防御構え・守りの祈り・ため/大技はやめた
-    name: '三位一体', par: 9, allowFallen: 1, steps: [5], share: 1, warnAhead: { withPriest: 1, noPriest: 1 },
+    name: '三位一体', par: 9, allowFallen: 1, steps: [],   // v5.10.7：三位一体は出さない（敵は毎回1体。2026-11-30 承認）。しくみは止めただけで残す
+    share: 1, warnAhead: { withPriest: 1, noPriest: 1 },
     foes: [
       { id: 'statue', name: '鎮守の像', short: '像', art: 'statue', voice: 'club', hp: 30, def: 4, spd: 3, pattern: [
         { name: 'なぎはらい', glyph: '腕', rule: 'all', dmg: 5 }] },
@@ -9638,9 +9640,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 
   /* ===== 遠征の隊・深さ・実績（v5.2.0）=====
      旧モードの実績と解禁の仕組みを、遠征の記録（rb-exp）につないだもの。旧モードの記録（rb-meta）は読まない。
-     ・深さ：1がいつもの環廊。2は戦闘の敵がかならず「亜種」になる（三位一体と最後の戦いは除く）
+     ・深さ：1がいつもの環廊。2は戦闘の敵がかならず「亜種」になる（地点5と最後の戦いは除く）
      ・隊：標準／速攻／堅守／双魔。4人の編成だけが違い、職業の数値には触れない
-     ・実績5つ（1つにつき勲章1枚）。「初めての突破」で深さ2と堅守、「中盤まで」で速攻、「隊の誉れ」か勲章3枚で双魔
+     ・実績（1つにつき勲章1枚。v5.10.7で「三位一体を討つ」を外した。取った人の勲章には数える）。「初めての突破」で深さ2と堅守、「中盤まで」で速攻、「隊の誉れ」か勲章3枚で双魔
      ・これまでの踏破・到達は、実績「初めての突破」「中盤まで」に数える（古い保存でも引き継ぐ） */
   const XSQ = [
     { id: 'std', name: '標準の隊', tag: '標準', desc: '戦士・サムライ・魔女・神官。基本の4人。', party: EXP.party },
@@ -9650,7 +9652,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const XDEPTH = [
     { d: 1, name: '深さ1', desc: 'いつもの環廊。亜種は出ることも、出ないこともある。' },
-    { d: 2, name: '深さ2', desc: '戦闘の敵が、かならず「亜種」になる（三位一体と最後の戦いは除く）。同じ敵でも戦い方を変える必要がある。', hint: '実績「初めての突破」' },
+    { d: 2, name: '深さ2', desc: '戦闘の敵が、かならず「亜種」になる（地点5と最後の戦いは除く）。同じ敵でも戦い方を変える必要がある。', hint: '実績「初めての突破」' },
     { d: 3, name: '深さ3', desc: '戦闘の敵が、ときどき亜種を2つ重ねて出る。重ねたときだけの亜種（灯喰いの・飢えた・重ね鎧の）もいる。', hint: 'どれかの隊で深さ2を踏破すると開く' },
     { d: 4, name: '深さ4', desc: '亜種を2つ重ねた敵が、戦闘の半分に出る。', hint: 'どれかの隊で深さ3を踏破すると開く' },
     { d: 5, name: '深さ5', desc: '環廊のいちばん底。', hint: 'どれかの隊で深さ4を踏破すると開く（いまは準備中）', soon: true },
@@ -9659,13 +9661,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { id: 'mid', t: '中盤まで', d: '地点7に着く（負けてもよい）', un: 'fast', ok: (S) => S.reach >= 7 },
     { id: 'first', t: '初めての突破', d: '環廊を踏破する', un: 'guard', ok: (S) => S.clear },
     { id: 'nofall', t: '誰も欠けず', d: '倒れた仲間0人で踏破する', ok: (S) => S.clear && S.fal === 0 },
-    { id: 'tri', t: '三位一体を討つ', d: '三位一体の戦闘に勝つ（負けてもよい）', ok: (S) => S.tri },
+    // v5.10.7：「三位一体を討つ」は三位一体をなくしたので一覧から外す（取った人の記録 ach.tri は消さない）
     { id: 'honor', t: '隊の誉れ', d: '3つの隊で踏破する', un: 'twin', ok: (S, x) => Object.keys(x.won).filter((k) => x.won[k] > 0).map((k) => k.split(':')[0]).filter((v, i, a) => a.indexOf(v) === i).length >= 3 }
   ];
   const xObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   // 図鑑の記録（v5.10・2026-11-26 承認）：rb-exp に zk＝{ seen:{敵:1}, kill:{敵:倒した数}, talk:{深さ:1開いた/2読んだ} } を足す。前の版の記録には無いので、
   //   どれかの深さを踏破していれば、第1〜3章で必ず会う敵を「会った」にする（倒した数は0から）
-  const ZK_BASE = ['rat', 'binder', 'giant', 'oddnose', 'statue', 'priest', 'judge', 'lizard', 'chorus', 'dragon'];
+  const ZK_BASE = ['rat', 'binder', 'giant', 'oddnose', 'statue', 'priest', 'judge', 'lizard', 'chorus', 'dragon'];   // 前の版で踏破した人は三位一体に必ず会っているので、3体も「会った」にする（v5.10.7 からは会ったことがある人の図鑑にだけ出る）
   function zkGet(mm) {
     const m = mm || expMeta(), z = xObj(m.zk), o = { seen: Object.assign({}, xObj(z.seen)), kill: Object.assign({}, xObj(z.kill)), talk: Object.assign({}, xObj(z.talk)) };
     if (!m.zk && (+m.clears > 0 || Object.keys(xObj(m.won)).length)) ZK_BASE.forEach((k) => { o.seen[k] = 1; });
@@ -9684,7 +9686,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   const xDepthOpen = (d, x) => d === 1 || (d === 2 && !!x.ach.first) || (d >= 3 && XDEPTH.some((dp) => dp.d === d && !dp.soon) && Object.keys(x.won).some((k) => +k.split(':')[1] === d - 1 && x.won[k] > 0));   // 深さ3〜（v5.6.7・v5.8.21）：どれかの隊で1つ浅い深さを踏破。準備中（soon）の深さは開かない
   const xSqOpen = (id, x) => id === 'std' || !!x.bought[id] || XACH.some((a) => a.un === id && x.ach[a.id]);
-  const xMedals = (x) => Math.max(0, XACH.filter((a) => x.ach[a.id]).length - x.spent);
+  const xMedals = (x) => Math.max(0, XACH.filter((a) => x.ach[a.id]).length + (x.ach.tri ? 1 : 0) - x.spent);   // v5.10.7：一覧から外した「三位一体を討つ」も、取った人の勲章には数え続ける
   const xState = (x) => ({ d2: xDepthOpen(2, x), d3: xDepthOpen(3, x), d4: xDepthOpen(4, x), d5: xDepthOpen(5, x), sq: XSQ.filter((q) => xSqOpen(q.id, x)).map((q) => q.id) });
   const xHasChoice = (x) => xDepthOpen(2, x) || XSQ.some((q) => q.id !== 'std' && xSqOpen(q.id, x));
   const xDmax = (m) => { const x = xmeta(m); return Math.max(+m.clears > 0 ? 1 : 0, ...Object.keys(x.won).filter((k) => x.won[k] > 0).map((k) => +k.split(':')[1] || 0)); };
@@ -9736,7 +9738,20 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       on: () => showDepart() });
   }
   function expSaved() {
-    try { const o = JSON.parse(localStorage.getItem(EXP_KEY) || 'null'); return o && o.run && o.run.mode === 'exp' && Array.isArray(o.run.members) && o.run.members.length ? o : null; } catch (e) { return null; }
+    try { const o = JSON.parse(localStorage.getItem(EXP_KEY) || 'null'); return o && o.run && o.run.mode === 'exp' && Array.isArray(o.run.members) && o.run.members.length ? expNoTrinity(o) : null; } catch (e) { return null; }
+  }
+  // v5.10.7（2026-11-30 承認）：前の版の保存の地図に三位一体があれば、第2章のふつうの敵（亜種なし）に替える。
+  //   三位一体と戦っている途中の保存なら、その戦闘の途中保存だけ捨てて、同じ地点の戦闘を最初から（敵は替えたあとの1体）
+  function expNoTrinity(o) {
+    const mp = o.run.map; let hit = false;
+    if (mp && typeof mp === 'object') Object.keys(mp).forEach((id) => {
+      if (!mp[id] || mp[id].foe !== 'trinity') return;
+      const n = ROUTE.nodes[id], P = EXP.foes[expCh(n ? n.step : EXP_CALM_STEP)] || EXP.foes[1];
+      mp[id] = Object.assign({}, mp[id], { foe: P[(n ? n.step : 0) % P.length], variant: null }); hit = true;
+    });
+    if (o.battle && o.battle.edef && o.battle.edef.party) { delete o.battle; hit = true; }
+    if (hit) try { localStorage.setItem(EXP_KEY, JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ }
+    return o;
   }
   // 戦闘の途中保存（v5.1.42〜。保存に battle を足しただけで、無い保存は従来どおり地図から再開）
   //   at: 'start'（戦闘開始を押した）／'choose'（回す・維持を選ぶところ）／'over'（決着）
@@ -9788,7 +9803,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         m[id] = { foe: chief ? 'chief' : pick(expPool(expCh(n.step))), variant: (!chief || (EXP.chiefVariant && !last)) && rnd() < xVariantRate() ? (run && run.depth >= 3 && rnd() < (EXP.pairRate[run.depth] || 0) ? pair() : pick(VK)) : null };   // 深さ3以降：決まった割合で亜種を2つ重ねる（v5.8.21）。深さ1・2は乱数の並びを変えない
         // 初めての遠征（v5.7.4）：地点1は「しのいだ！」を体験する専用の戦闘（提案A）。地点1・2は亜種を出さない（提案D：基本より先に例外を覚えさせない）
         if (n.step <= 2 && firstRun()) { m[id].variant = null; if (n.step === 1) m[id].foe = 'first'; }
-        if (!chief && !last && TRI.steps.includes(n.step)) { m[id].foe = 'trinity'; m[id].variant = null; }   // 三位一体：乱数の並びは変えずに、置き換えるだけ
+        if (!chief && !last && TRI.steps.includes(n.step)) { m[id].foe = 'trinity'; m[id].variant = null; }
+        if (n.step === EXP_CALM_STEP) m[id].variant = null;   // v5.10.7：三位一体だった地点5は、第2章のふつうの敵を亜種なしで（第2章の敵の素の形に慣れる）   // 三位一体：乱数の並びは変えずに、置き換えるだけ
       }
       else if (n.kind === 'camp') m[id] = { camp: 'rest' };
     });
@@ -10344,9 +10360,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・第1章', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
     { sec: '第2章　貝殻の書庫' },
     { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '第2章の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
-    { k: 'statue', art: 'f_statue', tri: 0, where: '第2章の三位一体', gim: () => '生きているあいだ、ほかの2体が受けるダメージを' + (TRI.share === 0.5 ? '半分' : Math.round(TRI.share * 100) + '%') + 'にする。' },
-    { k: 'priest', art: 'f_priest', tri: 1, where: '第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
-    { k: 'judge', art: 'f_judge', tri: 2, where: '第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
+    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '生きているあいだ、ほかの2体が受けるダメージを' + (TRI.share === 0.5 ? '半分' : Math.round(TRI.share * 100) + '%') + 'にする。' },
+    { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
+    { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
     { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うあいだ、回すのに気力' + (EXP.gate.rotCost || 3) + 'が要る。' },
     { sec: '第3章　' + EXP_CH[2] },
     { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: 'いちばん後ろの列（回復列）の全員を払う。' },
@@ -10371,9 +10387,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       g.innerHTML = ZK_PARTY.map((p, i) => { const J = JOBS.find((j) => j.id === p.job), ok = zkSquadOf(p.job).some((x) => x.open);
         return '<button class="zk-card' + (ok ? '' : ' unk') + '" type="button" data-i="' + i + '"><span class="zk-art">' + zkArt(ZK_JOB_ART[p.job]) + '</span><b>' + (ok ? HOUSE[p.job] : '？？？') + '</b><small>' + J.name + '</small></button>'; }).join('');
     } else {
-      const all = ZK_FOES.filter((f) => f.k), n = all.filter((f) => z.seen[f.k]).length;
+      const zkHid = (f) => f.tri != null && !z.seen[f.k];   // v5.10.7：三位一体の3体は、会ったことがある人にだけ出す
+      const all = ZK_FOES.filter((f) => f.k && !zkHid(f)), n = all.filter((f) => z.seen[f.k]).length;
       $('zkCount').innerHTML = '会った敵 <b>' + n + '</b> / ' + all.length;
-      g.innerHTML = ZK_FOES.map((f, i) => { if (f.sec) return '<p class="zk-sec">' + f.sec + '</p>'; const ok = !!z.seen[f.k];
+      g.innerHTML = ZK_FOES.map((f, i) => { if (f.sec) return '<p class="zk-sec">' + f.sec + '</p>'; if (zkHid(f)) return ''; const ok = !!z.seen[f.k];
         return '<button class="zk-card' + (ok ? '' : ' unk') + '" type="button" data-i="' + i + '"><span class="zk-art">' + zkArt(f.art) + '</span><b>' + (ok ? zkFoeDef(f).name : '？？？') + '</b></button>'; }).join('');
     }
     g.scrollTop = keep ? zkScroll : 0;

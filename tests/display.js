@@ -114,7 +114,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
       }
       return { bad: bad.slice(0, 6), nbad: bad.length, seen };
     });
-    ok(res.nbad === 0 && res.seen.n > 100 && res.seen.chief > 10 && res.seen.variant > 10 && res.seen.trio > 0, '地図のカードの敵名・HP・防御・素早さが、戦闘画面と一致 ' + JSON.stringify(res.seen) + (res.nbad ? ' 不一致 ' + res.nbad + ' ' + JSON.stringify(res.bad) : ''));
+    ok(res.nbad === 0 && res.seen.n > 100 && res.seen.chief > 10 && res.seen.variant > 10 && res.seen.trio === 0 /* v5.10.7：三位一体は出ない */, '地図のカードの敵名・HP・防御・素早さが、戦闘画面と一致 ' + JSON.stringify(res.seen) + (res.nbad ? ' 不一致 ' + res.nbad + ' ' + JSON.stringify(res.bad) : ''));
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();
   }

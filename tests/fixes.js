@@ -68,7 +68,7 @@ async function winNow(p) {
       }
       return { bad: bad.slice(0, 6), nbad: bad.length, seen };
     });
-    ok(res.nbad === 0 && res.seen.bind > 0 && res.seen.charge > 0 && res.seen.dmg > 0 && res.seen.trio > 0, '敵詳細に undefined / NaN / null が出ず、無ダメージ技は「—」、ダメージ技は数字 ' + JSON.stringify(res.seen) + (res.nbad ? ' 不具合 ' + JSON.stringify(res.bad) : ''));
+    ok(res.nbad === 0 && res.seen.bind > 0 && res.seen.charge > 0 && res.seen.dmg > 0 && res.seen.trio === 0 /* v5.10.7：三位一体は出ない */, '敵詳細に undefined / NaN / null が出ず、無ダメージ技は「—」、ダメージ技は数字 ' + JSON.stringify(res.seen) + (res.nbad ? ' 不具合 ' + JSON.stringify(res.bad) : ''));
     // 実際に敵詳細を開いて確かめる（しばりネズミ）
     await p.evaluate(() => { const R = window.__rb; R.run.node = 0; R.run.enemy = R.expEnemy(2, null, 'binder'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }).catch(() => {});
     const hasBind = await p.evaluate(() => window.__rb.enemy.pattern.some((a) => a.rule === 'bind'));

@@ -3,11 +3,11 @@
 //  1. 何も開いていない新規のプレイヤーは、今までどおり準備画面なしでそのまま始まる（標準の隊・深さ1）
 //  2. これまでに踏破している記録（clears≥1・best≥6）は、実績「初めての突破」「中盤まで」に数えられ、深さ2と速攻・堅守がはじめから開いている。双魔は未解禁
 //  3. 出発の準備：隊（4枚）→深さ（2枚）の順。未解禁の札は押せない。隊を選び直せる。選んだとおりの隊・深さで始まる（職業の並びが隊と同じ）
-//  4. 深さ2：戦闘の敵（章の主・最後・三位一体を除く）がすべて亜種。深さ1は従来の確率（全部が亜種にはならない）
+//  4. 深さ2：戦闘の敵（章の主・最後・地点5を除く）がすべて亜種。地点5は亜種なし（v5.10.7）。深さ1は従来の確率（全部が亜種にはならない）
 //  5. 遠征の表示に深さ・隊が出る（標準の深さ1は何も足さない）。表紙には「深さNまで」が出る（N≥2のとき）
 //  6. 踏破の結果：新しく満たした実績と、開いた深さ・隊が、結果の画面の先頭に出る。同じ実績は2度出ない。記録は rb-exp に残り、旧モードの rb-meta は触らない
 //  7. 勲章は実績の数−使った数。3枚で双魔を開ける（開けると勲章は減る）。足りなければ押せない
-//  8. 三位一体に勝つと実績「三位一体を討つ」
+//  8. 三位一体（しくみは残っている）に勝っても、実績「三位一体を討つ」は出ない（v5.10.7 で一覧から外した）
 //  9. 古い保存（隊・深さの無い run）でも壊れず、標準・深さ1として扱う
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -47,10 +47,12 @@ const title = (p) => p.evaluate(() => document.getElementById('rvTitle').textCon
     ok(await title(p) === 'どの隊で下る？', '3 「隊を選び直す」で戻れる');
     await p.click('#rvCards .rv-card:nth-child(3)'); await sleep(p, 400); await p.click('#rvCards .rv-card:nth-child(2)'); await sleep(p, 700);
     const s = await p.evaluate(() => { const r = window.__rb.run, ids = Object.keys(r.map).filter((k) => r.map[k].foe !== undefined), last = Math.max(...ids.map((k) => window.__rb.ROUTE.nodes[k].step));
-      const fights = ids.filter((k) => { const n = window.__rb.ROUTE.nodes[k]; return !window.__rb.expIsChief(n.step) && n.step !== last && r.map[k].foe !== 'trinity'; });
-      return { sq: r.sq, d: r.depth, jobs: r.members.map((m) => m.job).join(','), small: document.getElementById('rvSmall').textContent, n: fights.length, nov: fights.filter((k) => !r.map[k].variant).length }; });
+      const fights = ids.filter((k) => { const n = window.__rb.ROUTE.nodes[k]; return !window.__rb.expIsChief(n.step) && n.step !== last && n.step !== 5 && r.map[k].foe !== 'trinity'; });
+      const calm = ids.filter((k) => window.__rb.ROUTE.nodes[k].step === 5);
+      return { sq: r.sq, d: r.depth, jobs: r.members.map((m) => m.job).join(','), small: document.getElementById('rvSmall').textContent, n: fights.length, nov: fights.filter((k) => !r.map[k].variant).length, calm: calm.length, calmVar: calm.filter((k) => r.map[k].variant).length, tri: ids.filter((k) => r.map[k].foe === 'trinity').length }; });
     ok(s.sq === 'guard' && s.d === 2 && s.jobs === 'knight,knight,witch,monk', '3 選んだ隊・深さで始まる（職業が隊と同じ） ' + JSON.stringify([s.sq, s.d, s.jobs]));
-    ok(s.n > 0 && s.nov === 0, '4 深さ2：章の主・最後・三位一体を除く戦闘は全部が亜種 ' + s.n + '戦中、亜種なし' + s.nov);
+    ok(s.n > 0 && s.nov === 0, '4 深さ2：章の主・最後・地点5を除く戦闘は全部が亜種 ' + s.n + '戦中、亜種なし' + s.nov);
+    ok(s.calm > 0 && s.calmVar === 0 && s.tri === 0, '4 地点5は三位一体でなく、亜種なしの1体 ' + JSON.stringify([s.calm, s.calmVar, s.tri]));
     ok(/深さ2・堅守/.test(s.small), '5 遠征の表示に「深さ2・堅守」が出る ' + s.small);
     // 深さ1（別の乱数で複数回）：全部が亜種にはならない
     let anyPlain = false; for (let k = 0; k < 12 && !anyPlain; k++) { anyPlain = await p.evaluate(() => { window.__rb.run.depth = 1; const m = window.__rb.expFill(), r = window.__rb.run; return Object.keys(m).some((id) => m[id].foe !== undefined && m[id].foe !== 'trinity' && m[id].foe !== 'chief' && !m[id].variant); }); }
@@ -92,10 +94,10 @@ const title = (p) => p.evaluate(() => document.getElementById('rvTitle').textCon
   // 8 三位一体を討つ／9 古い保存
   { const { ctx, p } = await open(b, null);
     await p.click('#begin'); await sleep(p, 600);
-    await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(R.TRI.steps[0], null, 'trinity'); R.expAfterBattle(true); });
+    await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(5, null, 'trinity'); R.expAfterBattle(true); });
     ok(await p.evaluate(() => window.__rb.run.triWon === true), '8 三位一体に勝つと記録される');
     await p.evaluate(() => window.__rb.expEnd(false, [])); await sleep(p, 500);
-    ok(/「三位一体を討つ」/.test(await p.evaluate(() => document.getElementById('rvEvents').innerText)), '8 負けた遠征でも、実績「三位一体を討つ」が取れる');
+    ok(!/「三位一体を討つ」/.test(await p.evaluate(() => document.getElementById('rvEvents').innerText)), '8 実績「三位一体を討つ」は出ない（一覧から外した）');
     await p.evaluate(() => { const R = window.__rb; delete R.run.sq; delete R.run.depth; });
     const t = await p.evaluate(() => { try { return window.__rb.expEnemy(1, null, 0).name; } catch (e) { return 'ERR ' + e.message; } });
     ok(!/ERR/.test(t), '9 隊・深さの無い古い run でも敵が作れる ' + t);
