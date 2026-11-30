@@ -65,7 +65,7 @@ async function play(foe, seq, cut, step) {
   b = await launch();
 
   /* ---- 1・2. 選ぶ場面で閉じる ---- */
-  for (const [foe, step] of [[1, 0], ['trinity', 1]]) {
+  for (const [foe, step] of [[1, 0]]) {   // 三位一体は v5.10.7 でなくしたので、5. で「前の版の保存」として確かめる
     const { ctx, p } = await page();
     await enter(p, foe, step);
     await p.click('#btnStart'); await waitStable(p);
@@ -85,12 +85,27 @@ async function play(foe, seq, cut, step) {
   }
 
   /* ---- 3. 選んだ直後に閉じても、選んだ手のまま進む ---- */
-  for (const [foe, seq, step] of [[1, [1, 0, 0, 1, 0, 1, 0, 0], 0], ['trinity', [0, 1, 0, 0, 1, 0], 1]]) {
+  for (const [foe, seq, step] of [[1, [1, 0, 0, 1, 0, 1, 0, 0], 0]]) {
     const A = await play(foe, seq, false, step), B = await play(foe, seq, true, step);
     const same = A.title === B.title && A.turn === B.turn && A.members === B.members && String(A.enemy) === String(B.enemy);
     ok(same, '[' + foe + '] 毎ターン閉じて再開しても、閉じなかった場合と同じ結末（' + A.title + '・' + A.turn + 'ターン・' + A.members + '）' + (same ? '' : ' 閉じた場合 ' + JSON.stringify(B)));
     ok(B.subs.length >= 3 && B.subs.every((x) => /戦闘中/.test(x || '')), '[' + foe + '] 再開は毎回「戦闘中」から（' + B.subs.length + '回）');
     ok(!A.errs.length && !B.errs.length, '[' + foe + '] ページのエラーなし ' + A.errs.concat(B.errs).join(' / '));
+  }
+
+  /* ---- 1b. 前の版の保存：三位一体と戦っている途中で閉じた（v5.10.7）---- */
+  {
+    const { ctx, p } = await page();
+    await enter(p, 'trinity', 1);
+    await p.click('#btnStart'); await waitStable(p);
+    await p.click('#btnStay'); await waitStable(p);
+    const saved = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('rb-exp-save')); return !!(o.battle && o.battle.edef && o.battle.edef.party) && Object.values(o.run.map).some((x) => x && x.foe === 'trinity'); });
+    const sub = await reloadResume(p); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('rb-exp-save')), R = window.__rb; return { battle: !!o.battle, tri: Object.values(o.run.map).filter((x) => x && x.foe === 'trinity').length, party: !!(R.run.enemy && R.run.enemy.party), name: R.run.enemy && R.run.enemy.name }; });
+    ok(saved, '[前の版] 三位一体の戦闘の途中保存を用意できた');
+    ok(!/戦闘中/.test(sub || '') && !r.battle && r.tri === 0 && !r.party, '[前の版] 再開すると三位一体はふつうの敵1体に替わり、その戦闘は最初から（' + sub + '） ' + JSON.stringify(r));
+    ok(!p.__errs.length, '[前の版] ページのエラーなし ' + p.__errs.join(' / '));
+    await ctx.close();
   }
 
   /* ---- 4. 勝った直後に閉じる ---- */
