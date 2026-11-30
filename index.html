@@ -9642,7 +9642,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
      旧モードの実績と解禁の仕組みを、遠征の記録（rb-exp）につないだもの。旧モードの記録（rb-meta）は読まない。
      ・深さ：1がいつもの環廊。2は戦闘の敵がかならず「亜種」になる（地点5と最後の戦いは除く）
      ・隊：標準／速攻／堅守／双魔。4人の編成だけが違い、職業の数値には触れない
-     ・実績5つ（1つにつき勲章1枚）。「初めての突破」で深さ2と堅守、「中盤まで」で速攻、「隊の誉れ」か勲章3枚で双魔
+     ・実績（1つにつき勲章1枚。v5.10.7で「三位一体を討つ」を外した。取った人の勲章には数える）。「初めての突破」で深さ2と堅守、「中盤まで」で速攻、「隊の誉れ」か勲章3枚で双魔
      ・これまでの踏破・到達は、実績「初めての突破」「中盤まで」に数える（古い保存でも引き継ぐ） */
   const XSQ = [
     { id: 'std', name: '標準の隊', tag: '標準', desc: '戦士・サムライ・魔女・神官。基本の4人。', party: EXP.party },
@@ -9686,7 +9686,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   const xDepthOpen = (d, x) => d === 1 || (d === 2 && !!x.ach.first) || (d >= 3 && XDEPTH.some((dp) => dp.d === d && !dp.soon) && Object.keys(x.won).some((k) => +k.split(':')[1] === d - 1 && x.won[k] > 0));   // 深さ3〜（v5.6.7・v5.8.21）：どれかの隊で1つ浅い深さを踏破。準備中（soon）の深さは開かない
   const xSqOpen = (id, x) => id === 'std' || !!x.bought[id] || XACH.some((a) => a.un === id && x.ach[a.id]);
-  const xMedals = (x) => Math.max(0, XACH.filter((a) => x.ach[a.id]).length - x.spent);
+  const xMedals = (x) => Math.max(0, XACH.filter((a) => x.ach[a.id]).length + (x.ach.tri ? 1 : 0) - x.spent);   // v5.10.7：一覧から外した「三位一体を討つ」も、取った人の勲章には数え続ける
   const xState = (x) => ({ d2: xDepthOpen(2, x), d3: xDepthOpen(3, x), d4: xDepthOpen(4, x), d5: xDepthOpen(5, x), sq: XSQ.filter((q) => xSqOpen(q.id, x)).map((q) => q.id) });
   const xHasChoice = (x) => xDepthOpen(2, x) || XSQ.some((q) => q.id !== 'std' && xSqOpen(q.id, x));
   const xDmax = (m) => { const x = xmeta(m); return Math.max(+m.clears > 0 ? 1 : 0, ...Object.keys(x.won).filter((k) => x.won[k] > 0).map((k) => +k.split(':')[1] || 0)); };
