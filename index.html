@@ -3314,7 +3314,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.7</p>
+    <p class="c-ver" id="cVer">ver 5.10.8</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3912,7 +3912,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.7';
+  const APP_VERSION = '5.10.8';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9749,7 +9749,19 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const n = ROUTE.nodes[id], P = EXP.foes[expCh(n ? n.step : EXP_CALM_STEP)] || EXP.foes[1];
       mp[id] = Object.assign({}, mp[id], { foe: P[(n ? n.step : 0) % P.length], variant: null }); hit = true;
     });
-    if (o.battle && o.battle.edef && o.battle.edef.party) { delete o.battle; hit = true; }
+    // 三位一体の戦闘の保存（v5.10.8 で直す。v5.10.7 は決着の有無を見ずに消していた）
+    //  ・決着したあと（at 'over'）：そのまま戻す。止めただけで残してある三位一体のしくみで、全滅・勝利のいつもの流れへ（報酬・地点の進みは1回だけ）
+    //  ・戦闘の途中：入った地点はそのままに、その地点のふつうの敵（亜種なし）の陣立てから。味方のHPは戦闘に入る前へ戻す
+    //    （前の版の保存には戦闘前のHPが無いので、この戦闘で受けたダメージの合計を、減っている人に、減っている分に応じて返す。最大HPまで）
+    const B = o.battle;
+    if (B && B.edef && B.edef.party && B.at !== 'over') {
+      const mem = Array.isArray(o.run.members) ? o.run.members : [];
+      mem.forEach((m) => { const u = B.units && B.units[m.uid]; if (u && u.hp != null) m.hp = u.hp; });
+      const back = Math.max(0, +(B.stats && B.stats.taken) || 0), miss = mem.reduce((a, m) => a + Math.max(0, m.max - m.hp), 0);
+      mem.forEach((m) => { const d = Math.max(0, m.max - m.hp); m.hp = back >= miss ? m.max : Math.min(m.max, m.hp + Math.floor(back * d / (miss || 1))); });
+      o.run.triRedo = B.pend || null;   // 選んでいた地点。陣立てで閉じても、地図に戻らずここから（戦闘を始めると消す）
+      delete o.battle; hit = true;
+    }
     if (hit) try { localStorage.setItem(EXP_KEY, JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ }
     return o;
   }
@@ -9760,6 +9772,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   function expSave() { try { localStorage.setItem(EXP_KEY, JSON.stringify(Object.assign({ v: APP_VERSION, rseed, uidSeq, run: Object.assign({}, run, { enemy: null }) }, bsave ? { battle: bsave } : {}))); } catch (e) { /* 保存できない環境 */ } }
   function battleSave(at, extra) {
     if (!EXPM() || tut) return;
+    if (run.triRedo) delete run.triRedo;   // v5.10.8：移した地点の戦闘が始まった
     const uid = (u) => (u ? u.uid : null), un = {};
     run.members.forEach((m) => { un[m.uid] = { hp: m.hp, atkReady: m.atkReady, defReady: m.defReady, entered: m.entered }; });
     bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo, lamp, stayN, tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
@@ -10226,6 +10239,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     toPrep(false);
     if (!$('cover').hidden) closeCover();
     swappedOnce = true;
+    if (run.triRedo) {   // v5.10.8：三位一体の戦闘の途中だった保存。選んでいた地点の陣立てへ（地図の二択は選び直させない）
+      const c = run.choices.find((x) => routeNodeId(x) === run.triRedo);
+      if (c && expEnter(c) !== false) { toast('三位一体はなくなりました。この地点の敵と、陣立てから戦います'); return; }
+      delete run.triRedo;
+    }
     expShowMap(['遠征を再開した。']);
   }
   function beginTutorial() {
@@ -10360,7 +10378,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・第1章', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
     { sec: '第2章　貝殻の書庫' },
     { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '第2章の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
-    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '生きているあいだ、ほかの2体が受けるダメージを' + (TRI.share === 0.5 ? '半分' : Math.round(TRI.share * 100) + '%') + 'にする。' },
+    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで一番前の列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
     { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
     { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
     { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うあいだ、回すのに気力' + (EXP.gate.rotCost || 3) + 'が要る。' },
