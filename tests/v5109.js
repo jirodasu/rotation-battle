@@ -11,7 +11,9 @@ let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd9 = {
     st(b) { const n = b.length, L = b.getChannelData(0), R = b.getChannelData(Math.min(1, b.numberOfChannels - 1)); let pk = 0, sq = 0; for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > pk) pk = v; sq += (L[i] * L[i] + R[i] * R[i]) / 2; } return { peak: pk, rms: Math.sqrt(sq / n) }; },
     async sfx(name, sec) { const SR = 44100, oc = new OfflineAudioContext(2, Math.ceil(SR * sec), SR); oc.resume = () => Promise.resolve(); const sv = { ac, bus, noiseBuf }; ac = oc; buildBus(); const rates = []; const cbs = oc.createBufferSource.bind(oc); oc.createBufferSource = () => { const x = cbs(); const st = x.start.bind(x); x.start = (...a) => { rates.push(+x.playbackRate.value.toFixed(3)); return st(...a); }; return x; }; let r; try { SFX[name](); } finally { ac = sv.ac; bus = sv.bus; noiseBuf = sv.noiseBuf; } r = this.st(await oc.startRendering()); r.rates = rates; return r; },
-    files: () => Object.keys(sndBuf)
+    files: () => Object.keys(sndBuf),
+    // 回すの音を、highshelf あり／なしで録音し、高い帯域（5kHz より上だけ通す）の大きさを比べる
+    async shelfCheck() { const SR = 44100, hi = async (shelf) => { const oc = new OfflineAudioContext(1, SR, SR), s = oc.createBufferSource(), hp = oc.createBiquadFilter(); s.buffer = sndBuf.rotate; hp.type = 'highpass'; hp.frequency.value = 5000; let n = s; if (shelf) { const h = oc.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 4000; h.gain.value = SND.rotate.shelf; s.connect(h); n = h; } n.connect(hp); hp.connect(oc.destination); s.start(0); const b = await oc.startRendering(), d = b.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; return Math.sqrt(q / d.length); }; return { withShelf: await hi(true), noShelf: await hi(false) }; }
   };
   function beginMain(sqId, legacy) {`);
 const url = testPage({ html: s, name: 't5109.html' });
@@ -29,11 +31,15 @@ const url = testPage({ html: s, name: 't5109.html' });
     const rot = []; for (let i = 0; i < 3; i++) rot.push(await p.evaluate(() => window.__snd9.sfx('rotate', 2.2)));
     const stay = await p.evaluate(() => window.__snd9.sfx('stay', 1.4));
     ok(rot.every((r) => r.rms > 0.004 && r.peak <= 0.95), '2 [' + tag + '] 回すの音：無音でない・音割れしない ' + rot.map((r) => r.rms.toFixed(4) + '/' + r.peak.toFixed(3)).join(' '));
+    if (files) {   // v5.10.10：回すの音は 4kHz より上を約3dB削る（highshelf -3dB）。削らない場合と比べて、高い帯域が小さくなっていること
+      const hs = await p.evaluate(() => window.__snd9.shelfCheck());
+      ok(hs.withShelf < hs.noShelf * 0.85 && hs.withShelf > hs.noShelf * 0.55, '2 [' + tag + '] 回すの高い帯域（6kHz前後）が約3dB小さい ' + hs.withShelf.toFixed(4) + ' / 削らない ' + hs.noShelf.toFixed(4));
+    }
     ok(stay.rms > 0.004 && stay.peak <= 0.95, '2 [' + tag + '] 維持の音：無音でない・音割れしない ' + stay.rms.toFixed(4) + '/' + stay.peak.toFixed(3));
     if (files) {
       const rr = rot.map((r) => r.rates.join('+'));
-      const want = [[1, 1.26, 1.498], [1.26, 1.498, 1], [1.498, 1, 1.26]];
-      ok(want.some((w) => w.join(',') === rot.map((r) => r.rates[0]).join(',')), '2 [' + tag + '] 回すは押すたびに高さが巡る（0→+4→+7半音） ' + rr.join(' / '));
+      const want = [[1, 1.122, 1.26], [1.122, 1.26, 1], [1.26, 1, 1.122]];   // v5.10.10：0→+2→+4半音
+      ok(want.some((w) => w.join(',') === rot.map((r) => r.rates[0]).join(',')), '2 [' + tag + '] 回すは押すたびに高さが巡る（0→+2→+4半音） ' + rr.join(' / '));
       ok(rot.every((r) => r.rates.length === 1) && stay.rates.length === 1, '2 [' + tag + '] 回す・維持は録音した音1つだけ（合成音を重ねない）');
     }
     // 戦闘へ（1・3）
