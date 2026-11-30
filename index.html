@@ -3314,7 +3314,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.8</p>
+    <p class="c-ver" id="cVer">ver 5.10.9</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3912,7 +3912,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.8';
+  const APP_VERSION = '5.10.9';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -3991,6 +3991,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       try { ac = new A({ latencyHint: 'interactive' }); } catch (e) { ac = new A(); }
       buildBus();
       try { const u = ac.createBufferSource(); u.buffer = ac.createBuffer(1, 1, 22050); u.connect(ac.destination); u.start(0); } catch (e) { /* 非対応 */ }
+      try { sndLoad(); } catch (e) { /* 録音した音源が読めなくても、合成音で進む */ }
     }
     if (ac.state === 'suspended' && sndOn) ac.resume();
     return ac;
@@ -4140,6 +4141,46 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const can = () => sndOn && actx() && bus;
   const now = () => ac.currentTime + 0.005;
 
+  /* --- 録音した音源（v5.10.9）：ElevenLabs で作った音を snd/ から読み、合成音と差し替える ---
+     ・最初のタップで音を出せるようになった時点で読み始める。読み終わるまで（読めない環境でも）は、以前の合成音のまま鳴る
+     ・fetch ではなく XMLHttpRequest で読む（file:// で開いたテストでも、起動の設定しだいで読めるように）
+     ・g は鳴らすときの音量。効果音の出口（bus.sfx）・BGMの出口（bus.bgm）の前に掛ける */
+  const SND = {
+    rotate: { url: 'snd/se_rotate.wav', g: 1.6 },
+    stay: { url: 'snd/se_stay.wav', g: 1.1 },
+    bgmBattle: { url: 'snd/bgm_battle.mp3', g: 0.58 }
+  };
+  const sndBuf = {};
+  let sndLoading = false;
+  function sndLoad() {
+    if (sndLoading || !ac || typeof XMLHttpRequest === 'undefined') return;
+    sndLoading = true;
+    const ctx = ac;
+    Object.keys(SND).forEach((k) => {
+      try {
+        const x = new XMLHttpRequest(); x.open('GET', SND[k].url, true); x.responseType = 'arraybuffer';
+        x.onload = () => {
+          if (!x.response || (x.status && x.status !== 200)) return;
+          const ok = (b) => { if (b && b.length) sndBuf[k] = b; }, ng = () => { /* 読めない形式：合成音のまま */ };
+          try { const pr = ctx.decodeAudioData(x.response, ok, ng); if (pr && pr.catch) pr.catch(ng); } catch (e) { ng(); }
+        };
+        x.onerror = () => { /* 読めない（オフラインで未保存・file:// など）：合成音のまま */ };
+        x.send();
+      } catch (e) { /* 読めない環境 */ }
+    });
+  }
+  // 録音した効果音を鳴らす。鳴らせたら true（呼んだ側は合成音を鳴らさない）
+  function playFile(k, rate) {
+    const b = sndBuf[k];
+    if (!b || !ac || !bus) return false;
+    try {
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = b; if (rate && rate !== 1) s.playbackRate.value = rate;
+      g.gain.value = SND[k].g; s.connect(g); g.connect(bus.sfx); s.start(now());
+      return true;
+    } catch (e) { return false; }
+  }
+
   /* --- 効果音：すべて F メジャーの音で --- */
   const MOTIF = [77, 81, 84];          // F5 A5 C6 ＝ 攻撃・補助・回復
   // 大きな効果音の瞬間だけBGMを下げて、音の主役をはっきりさせる
@@ -4151,6 +4192,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   const SFX = {
     tap() { if (!can()) return; INST.wood(now(), 1900, 0.35, bus.sfx); },
+    // 維持（v5.10.9 新設）：盾を据える低い「ドン」＋小さな鐘（snd/se_stay.wav）。読めないときは近い合成音
+    stay() { if (!can()) return; if (playFile('stay', 1)) return; const t = now(); INST.thud(t, 0.5, bus.sfx, 120); INST.bell(t + 0.03, 81, 0.05, bus.sfx, 0.4); },
     // しのいだ！（v5.7.1）：回して仲間を救ったとき。灯の鐘で4度上がる2音（解決の響き）＋ごく小さな高い光。0.5秒で消え、曲を下げない
     save() { if (!can()) return; const t = now(); INST.bell(t, 72, 0.09, bus.sfx, 0.6); INST.bell(t + 0.11, 77, 0.11, bus.sfx, 0.7); INST.bell(t + 0.115, 84, 0.04, bus.sfx, 0.5); },
     // 突入技：前に躍り出る短いファンファーレ（列ごとに主題の音から始まる）
@@ -4211,8 +4254,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       osc('sawtooth', mtof(36), t, t + 1.5, lp, -8); osc('sawtooth', mtof(37), t, t + 1.5, lp, 6);
       INST.swish(t, 1.1, 0.12, bus.sfx, 200, 1800);
     },
+    // v5.10.9：録音した音（snd/se_rotate.wav）を鳴らす。押すたびに高さが巡る（0→+4→+7半音。以前の F→A→C の巡りと同じ）。
+    //   まだ読み込めていない・読めない環境では、以前の合成音のまま
     rotate() {
-      if (!can()) return; const t = now();
+      if (!can()) return;
+      if (playFile('rotate', Math.pow(2, [0, 4, 7][rotIdx % 3] / 12))) { rotIdx = (rotIdx + 1) % 3; return; }
+      const t = now();
       INST.swish(t, 0.55, 0.18, bus.sfx, 300, 2400);
       for (let i = 0; i < 3; i++) INST.marimba(t + 0.05 + i * 0.11, MOTIF[(rotIdx + i) % 3], 0.5, bus.sfx, 0.3);
       INST.bell(t + 0.4, MOTIF[rotIdx % 3] + 12, 0.16, bus.sfx);
@@ -4399,13 +4446,19 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       march: { str: 0.62, drm: 0.42, mel: 0, brs: 0, title: 0 },
       off: { str: 0, drm: 0, mel: 0, brs: 0, title: 0 }
     };
-    let state = 'off', L = null, drone = null, charged = false, only = null, boss = false, era = 1;
+    // v5.10.9：通常戦闘の録音した曲（snd/bgm_battle.mp3）の、段階ごとの音量と「こもり」（低域だけ通す周波数）。
+    //   準備＝少し小さく・こもらせる、選択＝ふつう、自動進行＝全開。敵がためている間はこもらせる（発注表のとおり）
+    const FILE_MIX = { prep: { v: 0.8, lp: 1600 }, choose: { v: 0.92, lp: 20000 }, resolve: { v: 1, lp: 20000 } };
+    let state = 'off', L = null, drone = null, charged = false, only = null, boss = false, era = 1, fileLP = null;
     // 騎士団の歴史を音で：1年目は弦と笛が中心、年を重ねるほど太鼓と金管が加わる（era 0〜1）
     const ERA = { drm: (e) => 0.5 + 0.5 * e, brs: (e) => 0.12 + 0.88 * e };
     function layers() {
       if (L) return L;
       L = {};
       ['str', 'drm', 'mel', 'brs', 'title', 'end'].forEach((k) => { const g = ac.createGain(); g.gain.value = 0; g.connect(bus.bgm); L[k] = g; });
+      // 録音した曲の層（v5.10.9）：音量 → こもり（ローパス）→ BGMの出口
+      const fg = ac.createGain(), lp = ac.createBiquadFilter(); fg.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
+      fg.connect(lp); lp.connect(bus.bgm); L.file = fg; fileLP = lp;
       return L;
     }
     const chordAt = (bars, bar, beat) => { const b = bars[bar]; return CH[b.length > 1 && beat >= 2 ? b[1] : b[0]]; };
@@ -4499,8 +4552,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     }
     /* 演奏は毎フレーム合成せず、各パートを一度だけ録音（オフライン合成）してループ再生する。
        ゲーム中の音声処理がほぼゼロになり、音切れ・プチノイズを防ぐ。 */
-    const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'] };
-    const groupOf = (st) => (st === 'title' ? 'title' : st === 'ending' ? 'ending' : st === 'off' ? null : boss ? 'boss' : 'battle');
+    const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'], fbattle: ['file'] };
+    // fbattle（v5.10.9）：通常戦闘の準備・選択・自動進行で、録音した曲が読めていればそれを流す。報酬・地図など（march）は以前の合成のまま
+    const groupOf = (st) => (st === 'title' ? 'title' : st === 'ending' ? 'ending' : st === 'off' ? null : boss ? 'boss' : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
     const bufs = {}, pend = {};
     let queue = Promise.resolve(), cur = { group: null, srcs: [] }, token = 0;
     // 1小節ずつ小さく録音して重ね合わせる（大きな一括録音より何倍も速い）。余韻はループ頭へ折り返す。
@@ -4604,6 +4658,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       if (!g || !ac) return;
       layers();
       const keys = GROUPS[g], st = g === 'battle' ? 'resolve' : g;   // 'boss' はそのまま録音名に使う
+      if (g === 'fbattle') {   // 録音した曲（v5.10.9）：頭から1本でループ。曲の頭2秒・終わり8秒のフェードはファイルに入っている
+        const b = sndBuf.bgmBattle, x = ac.createBufferSource(), fg = ac.createGain(), t0 = ac.currentTime + 0.06;
+        x.buffer = b; x.loop = true; fg.gain.value = SND.bgmBattle.g; x.connect(fg); fg.connect(L.file); x.start(t0);
+        cur.srcs = [{ x, fg }];
+        return;
+      }
       let done = false;
       // 録音が 0.8 秒で間に合わなければ、まず従来どおりその場で演奏して無音を作らない
       const fb = setTimeout(() => { if (my === token && !done) liveStart(g); }, broken ? 0 : 800);
@@ -4638,8 +4698,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         if (ERA[k] && !boss) v *= ERA[k](era);
         if (charged && k === 'mel') v *= 0.25;
         if (charged && k === 'drm') v *= 0.5;
+        if (k === 'file') v = (FILE_MIX[state] ? FILE_MIX[state].v : 0) * (charged ? 0.8 : 1);
         L[k].gain.cancelScheduledValues(t); L[k].gain.setTargetAtTime(v, t, fade || 0.35);
       });
+      if (fileLP) { const fm = FILE_MIX[state], f = charged ? 800 : fm ? fm.lp : 20000; fileLP.frequency.cancelScheduledValues(t); fileLP.frequency.setTargetAtTime(f, t, fade || 0.35); }
     }
     function setDrone(on) {
       if (!ac || !bus) return;
@@ -4676,7 +4738,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       warm() { if (can()) warm(); },
       get state() { return state; },
       resume() { if (!can()) return; layers(); startGroup(groupOf(state)); applyMix(0.2); if (charged) setDrone(true); },
-      debug() { return { ctx: ac && ac.state, state, era, gains: L ? Object.fromEntries(Object.keys(L).map((k) => [k, +L[k].gain.value.toFixed(2)])) : null, group: cur.group, playing: cur.srcs.length, live: !!live, broken, ready: Object.keys(bufs), bufs }; },
+      debug() { return { ctx: ac && ac.state, state, era, gains: L ? Object.fromEntries(Object.keys(L).map((k) => [k, +L[k].gain.value.toFixed(2)])) : null, group: cur.group, playing: cur.srcs.length, live: !!live, broken, ready: Object.keys(bufs), bufs, files: Object.keys(sndBuf), lp: fileLP ? Math.round(fileLP.frequency.value) : null }; },
       _break() { broken = true; },
       _render(st, layer) { return renderLoop(st, layer); }   // 確認用：1曲ぶんを録音して返す（テスト・音の確認だけで使う）
     };
@@ -7710,7 +7772,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
     enemy.bound = false;
     if (rot) doRotate();
-    else { stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列を維持。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列を維持。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';

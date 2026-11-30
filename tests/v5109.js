@@ -1,0 +1,69 @@
+// v5.10.9 録音した音源（ElevenLabs）への差し替え：回す・維持・通常戦闘のBGM
+//  1 音源が読める環境：snd/ の3つが読み込まれ、通常戦闘では録音した曲（fbattle）が1本鳴る。準備はこもらせ、選択・自動進行は全開
+//  2 回す・維持は録音した音で鳴る（無音でない・音割れしない）。回すは押すたびに高さが巡る（0→+4→+7半音）
+//  3 報酬・地図（march）は以前の合成の曲のまま。戦闘が終わると録音した曲は止まる
+//  4 音源が読めない環境（既定の起動）では、以前どおり合成音で鳴り、エラーにならない
+const fs = require('fs'), path = require('path');
+const { launch, testPage, OUT } = require('./_env');
+let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
+let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// 効果音を1つだけ、オフラインで録音して音量を測る（tests/sound.js と同じ方法）。rate を見るため playbackRate も記録する
+s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd9 = {
+    st(b) { const n = b.length, L = b.getChannelData(0), R = b.getChannelData(Math.min(1, b.numberOfChannels - 1)); let pk = 0, sq = 0; for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > pk) pk = v; sq += (L[i] * L[i] + R[i] * R[i]) / 2; } return { peak: pk, rms: Math.sqrt(sq / n) }; },
+    async sfx(name, sec) { const SR = 44100, oc = new OfflineAudioContext(2, Math.ceil(SR * sec), SR); oc.resume = () => Promise.resolve(); const sv = { ac, bus, noiseBuf }; ac = oc; buildBus(); const rates = []; const cbs = oc.createBufferSource.bind(oc); oc.createBufferSource = () => { const x = cbs(); const st = x.start.bind(x); x.start = (...a) => { rates.push(+x.playbackRate.value.toFixed(3)); return st(...a); }; return x; }; let r; try { SFX[name](); } finally { ac = sv.ac; bus = sv.bus; noiseBuf = sv.noiseBuf; } r = this.st(await oc.startRendering()); r.rates = rates; return r; },
+    files: () => Object.keys(sndBuf)
+  };
+  function beginMain(sqId, legacy) {`);
+const url = testPage({ html: s, name: 't5109.html' });
+(async () => {
+  for (const files of [true, false]) {
+    const tag = files ? '読める' : '読めない';
+    const b = await launch({ files });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('rb-tips', JSON.stringify({})); } catch (e) { /* */ } });
+    await p.goto(url); await p.waitForTimeout(400);
+    await p.click('#cover'); await p.waitForTimeout(files ? 2500 : 600);
+    const fl = await p.evaluate(() => window.__snd9.files().sort().join(','));
+    if (files) ok(fl === 'bgmBattle,rotate,stay', '1 [' + tag + '] 3つの音源が読み込まれる ' + fl); else ok(fl === '', '4 [' + tag + '] 音源は読まれない（合成音のまま） ' + fl);
+    // 効果音の録音（2）
+    const rot = []; for (let i = 0; i < 3; i++) rot.push(await p.evaluate(() => window.__snd9.sfx('rotate', 2.2)));
+    const stay = await p.evaluate(() => window.__snd9.sfx('stay', 1.4));
+    ok(rot.every((r) => r.rms > 0.004 && r.peak <= 0.95), '2 [' + tag + '] 回すの音：無音でない・音割れしない ' + rot.map((r) => r.rms.toFixed(4) + '/' + r.peak.toFixed(3)).join(' '));
+    ok(stay.rms > 0.004 && stay.peak <= 0.95, '2 [' + tag + '] 維持の音：無音でない・音割れしない ' + stay.rms.toFixed(4) + '/' + stay.peak.toFixed(3));
+    if (files) {
+      const rr = rot.map((r) => r.rates.join('+'));
+      const want = [[1, 1.26, 1.498], [1.26, 1.498, 1], [1.498, 1, 1.26]];
+      ok(want.some((w) => w.join(',') === rot.map((r) => r.rates[0]).join(',')), '2 [' + tag + '] 回すは押すたびに高さが巡る（0→+4→+7半音） ' + rr.join(' / '));
+      ok(rot.every((r) => r.rates.length === 1) && stay.rates.length === 1, '2 [' + tag + '] 回す・維持は録音した音1つだけ（合成音を重ねない）');
+    }
+    // 戦闘へ（1・3）
+    await p.click('#begin'); await p.waitForTimeout(900);
+    const march = await p.evaluate(() => window.__M.debug());
+    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1800);
+    const prep = await p.evaluate(() => window.__M.debug());
+    if (files) {
+      ok(march.group === 'battle' || march.group === 'title', '3 [' + tag + '] 戦闘の前（隊選び・地図）は以前の合成の曲 ' + march.state + '/' + march.group);
+      ok(prep.state === 'prep' && prep.group === 'fbattle' && prep.playing === 1, '1 [' + tag + '] 戦闘の準備で録音した曲が1本鳴る ' + prep.state + '/' + prep.group + '/' + prep.playing);
+      ok(prep.lp < 3000 && prep.gains.file > 0.5 && prep.gains.file < 0.9, '1 [' + tag + '] 準備は少し小さく・こもらせる lp=' + prep.lp + ' 音量=' + prep.gains.file);
+    } else ok(prep.group === 'battle', '4 [' + tag + '] 読めないときの戦闘は以前の合成の曲 ' + prep.group);
+    await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden]), #result:not([hidden]), #runv:not([hidden])', { timeout: 60000 });
+    await p.waitForTimeout(800);
+    const cho = await p.evaluate(() => window.__M.debug());
+    if (files) ok(cho.group === 'fbattle' && cho.playing === 1 && cho.lp > 15000, '1 [' + tag + '] 選択の段階も同じ曲のまま（こもりなし） ' + cho.state + '/' + cho.group + ' lp=' + cho.lp + ' 音量=' + (cho.gains && cho.gains.file));
+    // 維持を押して進め、決着まで（同じ曲が途切れずに続くか・終わると止まるか）
+    let restarts = 0, lastSrc = null;
+    for (let k = 0; k < 40; k++) {
+      const st = await p.evaluate(() => ({ ph: window.__rb.phase, d: window.__M.debug() }));
+      if (files && st.d.group === 'fbattle') { if (lastSrc && st.d.playing !== 1) restarts++; lastSrc = 1; }
+      if (st.ph === 'over' || await p.evaluate(() => !document.getElementById('runv').hidden || !document.getElementById('result').hidden)) break;
+      const can = await p.evaluate(() => { const s = document.getElementById('btnStay'); return s && !s.hidden && !s.disabled; });
+      if (can) await p.click('#btnStay'); await p.waitForTimeout(700);
+    }
+    await p.waitForTimeout(1200);
+    const end = await p.evaluate(() => window.__M.debug());
+    ok(end.group !== 'fbattle', '3 [' + tag + '] 戦闘が終わると録音した曲は止まる ' + end.state + '/' + end.group);
+    ok(!errs.length, '[' + tag + '] ページのエラーなし ' + JSON.stringify(errs));
+    await b.close();
+  }
+  console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);
+})();

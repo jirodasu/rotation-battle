@@ -18,7 +18,8 @@ function testPage(opt) {
   const p = path.join(OUT, opt && opt.name ? opt.name : process.env.RB_KEEP_WIN ? 'tk.html' : 't.html'), tmp = p + '.' + process.pid; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p);
   try { const tj = path.join(OUT, 'tune.js'), tt = tj + '.' + process.pid; fs.copyFileSync(path.join(ROOT, 'tune.js'), tt); fs.renameSync(tt, tj); } catch (e) { /* 調整モードの道具（v5.3.4）。無ければ読まない */ }
   // 表紙の絵とボタンの板（v5.8.4）：ページは tests/out/ に書くので、img/ も横に置く（無いと背景が読めない）
-  try { const di = path.join(OUT, 'img'); fs.mkdirSync(di, { recursive: true }); for (const f of fs.readdirSync(path.join(ROOT, 'img'))) { const src = path.join(ROOT, 'img', f), dst = path.join(di, f); if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) { const t = dst + '.' + process.pid; fs.copyFileSync(src, t); fs.renameSync(t, dst); } } } catch (e) { /* 絵が無くても他のテストは動く */ }
+  //   録音した音源（v5.10.9）の snd/ も同じように置く（読めるのは launch({ files: true }) で開いたときだけ。ほかのテストは以前の合成音のまま）
+  for (const dir of ['img', 'snd']) try { const di = path.join(OUT, dir); fs.mkdirSync(di, { recursive: true }); for (const f of fs.readdirSync(path.join(ROOT, dir))) { const src = path.join(ROOT, dir, f), dst = path.join(di, f); if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) { const t = dst + '.' + process.pid; fs.copyFileSync(src, t); fs.renameSync(t, dst); } } } catch (e) { /* 絵・音が無くても他のテストは動く */ }
   return 'file://' + p;
 }
 const indexURL = 'file://' + path.join(ROOT, 'index.html');
@@ -37,8 +38,10 @@ const onceInit = (orig) => async (script, arg) => {
 };
 const guardPage = (p) => { p.addInitScript = onceInit(p.addInitScript.bind(p)); return p; };
 const guardCtx = (c) => { c.addInitScript = onceInit(c.addInitScript.bind(c)); const cnp = c.newPage.bind(c); c.newPage = async () => guardPage(await cnp()); return c; };
-const launch = async () => {
-  const b = await chromium.launch({ executablePath: CHROME });
+// opt.files（v5.10.9）：file:// のページから snd/ の音源を読めるようにする（XMLHttpRequest が file:// を読めるように起動する）。
+//   既定では読めず、ゲームは以前の合成音で鳴る（ほかのテストの音・時間の基準を変えないため）
+const launch = async (opt) => {
+  const b = await chromium.launch({ executablePath: CHROME, args: opt && opt.files ? ['--allow-file-access-from-files'] : [] });
   // 段階的開示（v5.8.17）：結果の画面などはタップで1段ずつ出る。ほかのテストは、すぐ全部見える・押せるように外す（読み込みのたびに入れる）。
   //   RB_PHASE_HOLD=1 のときだけ本来の動き（tests/v5816.js・v5817.js が確かめる）
   const free = async (c) => { if (!process.env.RB_PHASE_HOLD) await c.addInitScript(() => { window.__rbPhaseFree = true; }); return c; };
