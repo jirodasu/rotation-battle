@@ -6,7 +6,7 @@
 //  4 勝利の報酬：上の一文に「報酬を1つ選ぶ」が入らない。「報酬を1つ選ぶ」の見出しは札と一緒に、タップで出る
 //  5 320×568：遠征の終わり・勝利の報酬で、札とボタンが横にはみ出さない。どれもページのエラーなし
 process.env.RB_PHASE_HOLD = '1';   // 段階的開示の本来の動きで確かめる
-const { launch, testPage } = require('./_env');
+const { launch, testPage, closeTip } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const ALL = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 };
 async function open(b, o) {
@@ -45,7 +45,8 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     await p.touchscreen.tap(bx[0], bx[1]); await p.waitForTimeout(500);
     const t1 = await p.evaluate(() => ({ ph: window.__rb.phase, turn: window.__rb.turn }));
     ok(t1.ph === 'choose' && t1.turn === t0.turn, '2 ヒントのあいだは「維持」を押しても進まない：' + JSON.stringify(t1));
-    await p.click('#tipOk'); await p.waitForTimeout(300);
+    // v5.10.13：縦画面では「わかった」が維持の位置にあるので、上のタップで案内が閉じていることもある（ターンは進まない）
+    await closeTip(p); await p.waitForTimeout(300);
     ok(!(await p.evaluate(() => document.body.classList.contains('tip-on'))), '2 「わかった」で判断が戻る');
     await p.click('#btnStay'); await p.waitForTimeout(600);
     ok(await p.evaluate(() => window.__rb.phase !== 'choose' || window.__rb.turn > 1), '2 そのあとは「維持」で進む');

@@ -1,6 +1,7 @@
 // v5.9.14 muse の実プレイの指摘（2026-11-19）から。補助の線（C1）は v5.9.13（別の作業）で入ったので、ここは残りの2つ
 // 合格の基準（測る前に決めたもの）：
-//  3 初めての仕掛けの案内（ヒント札）は、回す・維持の欄（dock）・盤・予告の札に重ならない（390・375・320・852×393・1024×768・1280×720）
+//  3 初めての仕掛けの案内（ヒント札）は、盤・予告の札に重ならない（390・375・320・852×393・1024×768・1280×720）。
+//    横画面では回す・維持の欄（dock）にも重ならない。縦画面は v5.10.13 から欄の上に重ねて「わかった」を親指の位置（画面の下半分）に置く（案内のあいだ欄は押せない）
 //  4 チュートリアル最初の手順の文は「ふだん、戦うのも狙われるのも、いちばん上の攻撃列。」（「だけ」と言い切らない）。あそびかたの補助列の説明から点線と金・青の矢印が消え、「回して入り直すと戻る」がある
 //  5 ページのエラーなし
 const { launch, testPage } = require('./_env');
@@ -30,9 +31,10 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
     const r = await p.evaluate(() => {
       const R = (e) => e.getBoundingClientRect(), t = R(document.getElementById('tip'));
       const hit = (q) => Math.max(0, Math.min(t.right, q.right) - Math.max(t.left, q.left)) * Math.max(0, Math.min(t.bottom, q.bottom) - Math.max(t.top, q.top));
-      return { k: document.getElementById('tip').dataset.k, dock: Math.round(hit(R(document.getElementById('dock')))), board: Math.round(hit(R(document.getElementById('board')))), ticket: Math.round(hit(R(document.getElementById('ticket')))), inView: t.top >= 0 && t.bottom <= innerHeight + 1 && t.left >= 0 && t.right <= innerWidth + 1 };
+      return { k: document.getElementById('tip').dataset.k, dock: Math.round(hit(R(document.getElementById('dock')))), board: Math.round(hit(R(document.getElementById('board')))), ticket: Math.round(hit(R(document.getElementById('ticket')))), inView: t.top >= 0 && t.bottom <= innerHeight + 1 && t.left >= 0 && t.right <= innerWidth + 1, okLow: (() => { const o = R(document.getElementById('tipOk')); return (o.top + o.bottom) / 2 > innerHeight / 2; })() };
     });
-    ok(shown && r.dock === 0 && r.board === 0 && r.ticket === 0 && r.inView, tag + ' 3 ヒント札が回す・維持・盤・予告に重ならない ' + JSON.stringify(r));
+    const portrait = h > w;
+    ok(shown && (portrait ? r.okLow : r.dock === 0) && r.board === 0 && r.ticket === 0 && r.inView, tag + (portrait ? ' 3 ヒント札が盤・予告に重ならず、「わかった」が画面の下半分 ' : ' 3 ヒント札が回す・維持・盤・予告に重ならない ') + JSON.stringify(r));
     ok(!errs.length, tag + ' 5 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }

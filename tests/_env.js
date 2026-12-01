@@ -55,4 +55,9 @@ const launch = async (opt) => {
   b.newPage = async (o) => patch(await np(o));
   return b;
 };
-module.exports = { chromium, devices, launch, testPage, indexURL, OUT, ROOT };
+// v5.10.13：縦画面のヒント札は、回す・維持／戦闘開始の欄の上に出る（「わかった」を親指の位置に）。
+// 案内のあいだは欄を押せないので、欄を押す前に案内を閉じる（プレイヤーと同じ手順）
+async function closeTip(p) { for (let i = 0; i < 6; i++) { const on = await p.evaluate(() => { const t = document.getElementById('tip'); return !!t && !t.hidden; }); if (!on) return; await p.click('#tipOk').catch(() => {}); await p.waitForTimeout(250); } }
+// 欄のボタンを押す。押す直前に次の案内が出てきたら、閉じてから押し直す
+async function clickDock(p, sel) { for (let i = 0; i < 5; i++) { await closeTip(p); try { await p.click(sel, { timeout: 3000 }); return; } catch (e) { if (i === 4) throw e; } } }
+module.exports = { chromium, devices, launch, testPage, indexURL, OUT, ROOT, closeTip, clickDock };

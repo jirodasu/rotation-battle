@@ -6,7 +6,7 @@
 //  2. ランダムの技があるターン：敵のHPが予測とずれたときは、札の敵の行に「?」（運しだい）が出ていた
 //  3. 倒しきるターン：被弾を見込んだ仲間は、実際にそのターン打たれている（v5.6.4・QA指摘2）
 //  4. ページのエラーなし。突き合わせたターンが30以上
-const { launch, testPage } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"trinity":1,"bench":1,"combo":1,"hmIntro":1}';
 let seed = +(process.env.SEED || 7); const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
@@ -37,7 +37,7 @@ const AFTER = ([Tid, logN]) => { const R = window.__rb, foes = R.enemy.party ? R
       if (s.tip) await p.click('#tipOk').catch(() => {}); if (s.end) return 'end'; if (s.ph === 'choose') return 'choose'; await p.waitForTimeout(40); } return 'stuck'; };
     // 陣立て→開始（開始の見込みも測る）
     let pre = await p.evaluate(() => { const R = window.__rb, L = R.outlook(R.grid, true, false); return null; });
-    await p.click('#btnStart');
+    await clickDock(p, '#btnStart');
     for (let t = 0; t < 10; t++) {
       if ((await ch()) !== 'choose') break;
       const canRot = await p.evaluate(() => !document.getElementById('btnRotate').disabled);
