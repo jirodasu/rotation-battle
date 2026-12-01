@@ -2930,6 +2930,7 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 /* v5.8.16 回復を見届けてから報酬を出す：回復の演出のあいだ、下の札は場所だけ取って隠す（出たときに上の行が動かないように）。画面をタップすればすぐ出る */
 /* v5.8.17 段階的開示：結果の画面の行・初めての地図の札も、同じ仕組みで1段ずつ出す（.ph-wait は場所だけ取って隠す） */
 .runv .ph-wait { visibility: hidden; opacity: 0; }
+.runv.cards-later #rvCards.ph-wait { display: none; }   /* v5.10.11 地図以外では、まだ出していない報酬の札は場所も取らない。札を出す段で高さを取る（その上の段の行を枠の外に押し出さない） */
 .runv .ph-show { animation: rvCardsIn .3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .runv .ph-show { animation: none; } }
 .rv-tap { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 6; margin: 0; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--gold); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -3314,7 +3315,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.10</p>
+    <p class="c-ver" id="cVer">ver 5.10.11</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3386,7 +3387,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         <dt>制作協力</dt><dd>Claude（Anthropic）</dd>
         <dt>書体</dt><dd>Shippori Mincho B1／Zen Kaku Gothic New（Google Fonts・SIL Open Font License）</dd>
         <dt class="jw">キャラクターの<wbr>絵</dt><dd>MiMU STUDIO<br><a href="https://assetstore.unity.com/publishers/1600" target="_blank" rel="noopener noreferrer">https://assetstore.unity.com/publishers/1600</a></dd>
-        <dt class="jw">背景・<wbr>画面の<wbr>絵と<wbr>音</dt><dd>このゲームのために、コードで描き、その場で合成しています。</dd>
+        <dt class="jw">背景・<wbr>画面の<wbr>絵</dt><dd>このゲームのために、コードで描いています。</dd>
+        <dt>音</dt><dd>通常戦闘のBGMと「回す」「維持」の効果音には録音音源を使用し、ほかの場面ではゲーム内で合成した音も使っています。</dd>
       </dl>
       <p class="set-note">進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。</p>
       <p class="set-contact"><b>不具合・ご意見</b><a href="https://github.com/jirodasu/rotation-battle/issues" target="_blank" rel="noopener noreferrer">GitHub の Issues へ</a></p>
@@ -3912,7 +3914,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.10';
+  const APP_VERSION = '5.10.11';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -4020,15 +4022,17 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const revIn = a.createGain(), revLP = a.createBiquadFilter(), revOut = a.createGain();
     revLP.type = 'lowpass'; revLP.frequency.value = 2900; revOut.gain.value = 0.38;
     revIn.connect(revLP); revLP.connect(rev); rev.connect(revOut); revOut.connect(master);
+    // v5.10.11：効果音の残響の入口。効果音の音量（設定）をここにも掛ける。以前は残響だけが音量を通らず、効果音0でも鳴っていた
+    const revS = a.createGain(); revS.gain.value = SET.sfx; revS.connect(revIn);
     const n = a.sampleRate, nk = 'nz' + n;
     if (!bufMemo[nk]) { const nb = a.createBuffer(1, n, n), nd = nb.getChannelData(0); for (let i = 0; i < n; i++) nd[i] = Math.random() * 2 - 1; bufMemo[nk] = nb; }
     noiseBuf = bufMemo[nk];
-    bus = { master, music, sfx, rev: revIn, comp, lim, bgm, bgmVol };
+    bus = { master, music, sfx, rev: revIn, revS, comp, lim, bgm, bgmVol };
   }
   /* --- 部品 --- */
   function outNode(dest, wet) {
     const g = ac.createGain(); g.connect(dest);
-    if (wet) { const s = ac.createGain(); s.gain.value = wet; g.connect(s); s.connect(bus.rev); }
+    if (wet) { const s = ac.createGain(); s.gain.value = wet; g.connect(s); s.connect(dest === bus.sfx && bus.revS ? bus.revS : bus.rev); }   // 効果音の残響は効果音の音量を通す（v5.10.11）
     return g;
   }
   function amp(g, t, a, peak, dec) {
@@ -8133,7 +8137,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const swSet = (el, on) => { el.setAttribute('aria-checked', String(on)); el.querySelector('em').textContent = on ? 'オン' : 'オフ'; };
   function applySet() {
     document.documentElement.setAttribute('data-text', SET.text ? 'lg' : 'md');
-    if (bus && ac) { const t = ac.currentTime; bus.sfx.gain.setTargetAtTime(0.72 * SET.sfx, t, 0.03); bus.bgmVol.gain.setTargetAtTime(SET.bgm, t, 0.03); }
+    if (bus && ac) { const t = ac.currentTime; bus.sfx.gain.setTargetAtTime(0.72 * SET.sfx, t, 0.03); if (bus.revS) bus.revS.gain.setTargetAtTime(SET.sfx, t, 0.03); bus.bgmVol.gain.setTargetAtTime(SET.bgm, t, 0.03); }
   }
   function setUi() {
     $('setBgm').value = Math.round(SET.bgm * 100); $('setBgmV').textContent = Math.round(SET.bgm * 100);
@@ -9193,10 +9197,14 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const pfree = !!window.__rbPhaseFree;   // テスト用（段を分けずに全部出す）
       const healOn = !pfree && !RM && !o.map && !!o.heal && !!o.heal.from && Object.keys(o.heal.gain).some((k) => o.heal.gain[k] > 0);
       const goalFirst = !pfree && !!o.map && EXPM() && !!o.goal;
+      // v5.10.11：勝利の画面で倒れた仲間がいたら、最初の段は名簿のすぐ下に「〜は帰らなかった」と最期の言葉だけを出す（報酬の札は次の段）。
+      //   札を待つあいだは、札の場所を取らない（.cards-later）。取ると、その下の行が枠の外に押し出される
+      const deathFirst = !pfree && !o.map && !!o.pick && $('rvEvents').children.length > 0;
+      v.classList.toggle('cards-later', !o.map);
       v.classList.toggle('goal-first', goalFirst);
       const ph = [];
       if (o.stage && !pfree) { const kids = [...$('rvEvents').children]; if (o.stage === 'each') kids.forEach((k) => ph.push([k])); else if (kids.length) ph.push(kids); }
-      if (healOn || goalFirst || ph.length) ph.push([$('rvCards')]);
+      if (healOn || goalFirst || deathFirst || ph.length) ph.push([$('rvCards')]);
       // どの段もタップで進む（自動では進まない）。「タップで次へ」の案内は、いまの段が落ち着いてから出す（回復は棒が伸び終わる 1.25秒後）
       rvPhase(ph, goalFirst ? 0 : healOn ? 1250 : 500, goalFirst ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
     Music.charge(false); Music.era((run ? run.node : 0) / (RUN.nodes - 1)); Music.set(o.calm ? 'title' : 'march');
