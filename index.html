@@ -2930,7 +2930,7 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 /* v5.8.16 回復を見届けてから報酬を出す：回復の演出のあいだ、下の札は場所だけ取って隠す（出たときに上の行が動かないように）。画面をタップすればすぐ出る */
 /* v5.8.17 段階的開示：結果の画面の行・初めての地図の札も、同じ仕組みで1段ずつ出す（.ph-wait は場所だけ取って隠す） */
 .runv .ph-wait { visibility: hidden; opacity: 0; }
-.runv.cards-later #rvCards.ph-wait { display: none; }   /* v5.10.11 地図以外では、まだ出していない報酬の札は場所も取らない。札を出す段で高さを取る（その上の段の行を枠の外に押し出さない） */
+.runv.cards-later #rvCards.ph-wait { display: none; }   /* v5.10.11 勝利の画面で倒れた仲間がいたら、まだ出していない報酬の札は場所も取らない。札を出す段で高さを取る（最期の言葉を枠の外に押し出さない） */
 .runv .ph-show { animation: rvCardsIn .3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .runv .ph-show { animation: none; } }
 .rv-tap { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 6; margin: 0; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--gold); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -9200,7 +9200,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       // v5.10.11：勝利の画面で倒れた仲間がいたら、最初の段は名簿のすぐ下に「〜は帰らなかった」と最期の言葉だけを出す（報酬の札は次の段）。
       //   札を待つあいだは、札の場所を取らない（.cards-later）。取ると、その下の行が枠の外に押し出される
       const deathFirst = !pfree && !o.map && !!o.pick && $('rvEvents').children.length > 0;
-      v.classList.toggle('cards-later', !o.map);
+      v.classList.toggle('cards-later', deathFirst);   // 下に読ませる行が無いとき（回復だけ）は、以前どおり札の場所を取って名簿を動かさない（v5.8.16）
       v.classList.toggle('goal-first', goalFirst);
       const ph = [];
       if (o.stage && !pfree) { const kids = [...$('rvEvents').children]; if (o.stage === 'each') kids.forEach((k) => ph.push([k])); else if (kids.length) ph.push(kids); }

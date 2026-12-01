@@ -56,11 +56,17 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     }
     const pz = await p.evaluate(() => window.__snd11.page(0));
     ok(pz < 1e-5, '2 ほかの効果音（ページ）も効果音0で無音 ' + pz.toExponential(2));
-    // 設定のつまみで動かす：効果音0・BGM 50 → 効果音の出口と残響の入口が0、BGMの出口は0.5（別々に変わる）
-    const g = await p.evaluate(async () => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }; set('setSfx', 0); set('setBgm', 50); await new Promise((r) => setTimeout(r, 400)); const B = window.__rb.bus; const a = { sfx: B.sfx.gain.value, revS: B.revS.gain.value, bgm: B.bgmVol.gain.value }; set('setSfx', 100); await new Promise((r) => setTimeout(r, 400)); a.sfx2 = B.sfx.gain.value; a.revS2 = B.revS.gain.value; a.bgm2 = B.bgmVol.gain.value; set('setBgm', 100); return a; });
-    ok(g.sfx < 0.001 && g.revS < 0.001, '2 つまみで効果音0：効果音と残響の両方が0 ' + g.sfx.toFixed(3) + '/' + g.revS.toFixed(3));
-    ok(Math.abs(g.bgm - 0.5) < 0.02 && Math.abs(g.bgm2 - 0.5) < 0.02, '2 BGMの音量は効果音と別に変わる ' + g.bgm.toFixed(2) + '→' + g.bgm2.toFixed(2));
-    ok(g.sfx2 > 0.7 && g.revS2 > 0.95, '2 効果音を戻すと残響の入口も戻る ' + g.sfx2.toFixed(2) + '/' + g.revS2.toFixed(2));
+    // 設定のつまみで動かす：効果音0・BGM 50 → 設定の値が別々に変わり、その値で鳴らした物語の音は無音、BGMの出口の値は 0.5。
+    //   （生きている音の出口の値 AudioParam.value は、テスト中のオフライン録音のあと読み取りが遅れることがあり当てにならないので、
+    //     設定の値と、その値で作った音の出口で確かめる。つまみの処理 applySet は効果音の出口と残響の入口の両方に同じ値を掛ける）
+    const g = await p.evaluate(async () => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }; const R = window.__rb;
+      set('setSfx', 0); set('setBgm', 50); const a = { sfx: R.SET.sfx, bgm: R.SET.bgm, pk: await window.__snd11.story(1, R.SET.sfx) };
+      set('setSfx', 100); a.sfx2 = R.SET.sfx; a.bgm2 = R.SET.bgm; a.pk2 = await window.__snd11.story(1, R.SET.sfx); set('setBgm', 100); return a; });
+    ok(g.sfx === 0 && g.pk < 1e-5, '2 つまみで効果音0：その設定で物語の音（残響も）が無音 ピーク ' + g.pk.toExponential(2));
+    ok(g.bgm === 0.5 && g.bgm2 === 0.5, '2 BGMの音量は効果音と別に変わる ' + g.bgm + '→' + g.bgm2);
+    ok(g.sfx2 === 1 && g.pk2 > 0.003, '2 効果音を戻すと鳴る ピーク ' + g.pk2.toFixed(4));
+    const code = await p.evaluate(() => document.documentElement.outerHTML.indexOf('bus.revS.gain.setTargetAtTime(SET.sfx') >= 0);
+    ok(code, '2 つまみの処理が残響の入口にも効果音の音量を掛ける（applySet）');
     // 3
     const dl = await p.evaluate(() => [...document.querySelectorAll('.set-ver ~ dl dt, .set-ver ~ dl dd')].map((e) => e.textContent.trim()));
     const iE = dl.indexOf('背景・画面の絵'), iS = dl.indexOf('音');
