@@ -7,7 +7,7 @@
 //  5 取ったとき：研ぎ石は「攻撃列での攻撃」の前と後（＋2）を全員ぶん、灯の石は「最大HP」の前と後（＋6）を出す。先陣の盾は前後の表示なし
 //  6 レリックなしの戦闘では、レリックの札は1枚も出ない
 //  7 320幅でも、レリックの札は画面の中に収まる。どれもページのエラーなし
-const { launch, testPage, closeTip } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const HOOK = () => { window.__rel = []; const go = () => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('pop')) { const r = n.getBoundingClientRect(); window.__rel.push({ rel: n.classList.contains('rel'), sub: n.classList.contains('sub'), t: n.textContent, l: r.left, r: r.right, vw: document.documentElement.clientWidth }); } }).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
 async function open(b, rel, w) {
@@ -19,7 +19,7 @@ async function open(b, rel, w) {
   await p.click('#rvCards .rv-card[data-i="1"]'); await p.waitForTimeout(1200);
   for (let i = 0; i < 4; i++) { if (await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))) break; await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width > 0) g.click(); else { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); if (c) c.click(); } }); await p.waitForTimeout(900); }
   await p.evaluate((rel) => { const R = window.__rb; const ids = Object.keys(R.run.map).filter((id) => R.run.map[id].foe && R.routeChoice(id).type === 'battle'); const c = R.routeChoice(ids[0]); R.run.node = c.step - 1; R.run.relics = rel; R.run.enemy = R.expEnemy(9, null, 1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, rel);
-  await p.waitForTimeout(500); await p.click('#btnStart').catch(() => {});
+  await p.waitForTimeout(500); await clickDock(p, '#btnStart').catch(() => {});
   return { ctx, p, errs };
 }
 const waitChoose = async (p) => { for (let i = 0; i < 700; i++) { const ph = await p.evaluate(() => window.__rb.phase); if (ph === 'choose' || ph === 'over') return ph; await p.waitForTimeout(20); } return ''; };
@@ -36,7 +36,7 @@ const logs = (p) => p.evaluate(() => [...document.querySelectorAll('#log p, #log
     await waitChoose(p); await p.waitForTimeout(400);
     const s1 = await board(p);
     ok(s1.dmRl.length >= 2 && s1.dmRl.every(Boolean), '1 研ぎ石：攻撃列の攻撃の札に印と説明（' + s1.dmRl.join(',') + '）');
-    await p.evaluate(() => { window.__rel = []; }); await closeTip(p); await p.click('#btnStay');
+    await p.evaluate(() => { window.__rel = []; }); await clickDock(p, '#btnStay');
     await p.waitForTimeout(150); await waitChoose(p); await p.waitForTimeout(400);
     const hit = await p.evaluate(() => window.__rel.slice());
     const rp = hit.filter((x) => x.rel), sub = hit.filter((x) => x.sub && !x.rel).map((x) => x.t);
@@ -47,7 +47,7 @@ const logs = (p) => p.evaluate(() => [...document.querySelectorAll('#log p, #log
     ok(tgt.length > 0 && tgt.every((x) => x.rl && /静けさの衣/.test(x.t)) && s2.tk, '2 衣：赤い札に印（' + tgt.map((x) => x.rl + ':' + x.t).join(' / ') + '）・敵の技の札に印 ' + s2.tk);
     const sh = await p.evaluate(() => { const R = window.__rb; const o = R.incoming(R.previewGrid(), true, true); return Object.keys(o).map((k) => (o[k].rel || []).map((x) => x.id).join('+')); });
     ok(sh.length > 0 && sh.every((x) => /shield/.test(x) && !/veil/.test(x)), '2 回したあとの予告：盾が入り、衣は入らない（' + sh.join(' / ') + '）');
-    await p.evaluate(() => { window.__rel = []; }); await p.click('#btnStay');
+    await p.evaluate(() => { window.__rel = []; }); await clickDock(p, '#btnStay');
     await p.waitForTimeout(150); await waitChoose(p); await p.waitForTimeout(300);
     const hit2 = await p.evaluate(() => window.__rel.slice()), lg = await p.evaluate(() => [...document.querySelectorAll('#logBody p, #log p, .lg p, li')].map((x) => x.textContent).join('\n'));
     const all = await p.evaluate(() => document.body.innerText);
@@ -68,7 +68,7 @@ const logs = (p) => p.evaluate(() => [...document.querySelectorAll('#log p, #log
   { const { ctx, p, errs } = await open(b, []);
     await waitChoose(p); await p.waitForTimeout(300);
     const s = await board(p);
-    for (let t = 0; t < 2; t++) { await p.click('#btnStay'); await p.waitForTimeout(150); if ((await waitChoose(p)) !== 'choose') break; }
+    for (let t = 0; t < 2; t++) { await clickDock(p, '#btnStay'); await p.waitForTimeout(150); if ((await waitChoose(p)) !== 'choose') break; }
     const n = await p.evaluate(() => window.__rel.filter((x) => x.rel).length);
     ok(s.anyRl === 0 && n === 0, '1・6 レリックなし：盤の印 ' + s.anyRl + '・札 ' + n + '枚');
     ok(!errs.length, '6 ページのエラーなし ' + errs.join(' / '));

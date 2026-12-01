@@ -14,7 +14,7 @@
 //      新規開始の確認は「記録を消して始める」が金（進む）で、やめるが副次。ただし最初にフォーカスが当たるのは「やめる」のまま。詳細（敵・ログ）は右の側面シート
 //  C10. 地図のノードに分類の文字ラベルがなく、漢字のアイコンだけ。全快のとき休息カードに「いまのHP」のピルがない。遠征の勝利パネルに「戦果★」の文字がない（大きな★だけ）。
 //       突入技の強化カードの本文に仲間の名前が繰り返されない。間接のない味方の詳細に「間接」の行がない。タイトルのチュートリアルに重なるピルがなく、副文に統合
-const { launch, testPage, closeTip } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS_ALL = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"stamina":1,"trinity":1,"bench":1,"combo":1,"hmIntro":1}';
 async function open(b, w, h, kind, node) {
@@ -369,7 +369,7 @@ async function open(b, w, h, kind, node) {
   {
     const { ctx, p } = await open(b, 390, 844, 0, 2);
     await p.evaluate(() => { const R = window.__rb; R.run.members.forEach((m) => { m.max = 999; m.hp = 999; }); R.enemy.pattern[0] = Object.assign({}, R.enemy.pattern[0], { dmg: 5 }); R.enemy.charged = true; });
-    await closeTip(p); await p.click('#btnStart');
+    await clickDock(p, '#btnStart');
     // v5.9.16：「しのいだ」の判は出さない（Jiro さん）。音（SFX.buff）だけ鳴る
     await p.evaluate(() => { window.__buff = 0; const S = window.__rb.SFX, f = S.buff; S.buff = function () { window.__buff += 1; return f && f.apply(this, arguments); }; });
     let seen = false;

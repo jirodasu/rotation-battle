@@ -4,7 +4,7 @@
 //  2 ヒント：「回せば、倒れずにすむ」（B案は v5.8.7 で取り除いた）
 //  3 「回す」の札の対象とHPの変わり方が、実際に押した結果と一致する（ランダムに戦って突き合わせる。運しだいの技のターンは除く）
 //  ページのエラーなし
-const { launch, testPage } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"stamina":1,"trinity":1,"combo":1,"hmIntro":1,"bench":1}';
 (async () => {
@@ -48,7 +48,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     for (let n = 0; n < 8; n++) {
       await p.evaluate((n) => { const R = window.__rb; const ids = Object.keys(R.run.map).filter((id) => R.run.map[id].foe && R.routeChoice(id).type === 'battle'); const id = ids[n % ids.length]; const c = R.routeChoice(id);
         R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, R.run.map[id].foe); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, n);
-      await p.waitForTimeout(250); await p.click('#btnStart');
+      await p.waitForTimeout(250); await clickDock(p, '#btnStart');
       for (let t = 0; t < 40; t++) {
         let ph = ''; for (let i = 0; i < 400; i++) { ph = await p.evaluate(() => window.__rb.phase); if (ph === 'choose' || ph === 'over') break; await p.waitForTimeout(30); }
         if (ph !== 'choose') break;
