@@ -66,7 +66,7 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     const sv = JSON.parse(st); ok(sv.battle && sv.battle.at === 'over' && sv.battle.result === 'win' && sv.run.node === 4, 'B 旧版の保存：at over・win・地点4のまま');
     const store = await dump(o.p); store['rb-exp-save'] = st; await o.ctx.close();
     const { ctx, p } = await open(NEW, store); const has = await resume(p); const s = await settle(p); const a = await p.evaluate(NOW);
-    ok(has && s.rv && !s.prep && !s.choose && !s.cards.some((t) => /戦闘|出来事|休息/.test(t)) && a.party, 'B 続きから → 報酬の画面（再戦・地図ではない） ' + JSON.stringify({ has, rv: s.rv, prep: s.prep, cards: s.cards }));
+    ok(has && s.rv && !s.prep && !s.choose && !s.cards.some((t) => /^(戦闘|章の主|出来事|休息)/.test(t)) && a.party, 'B 続きから → 報酬の画面（再戦・地図ではない） ' + JSON.stringify({ has, rv: s.rv, prep: s.prep, cards: s.cards }));
     await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {});
     for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => window.__rb.phase); if (r === 'map') break;
       if (i % 10 === 9) { const t = await p.evaluate(ST); console.log('    B 待ち', r, JSON.stringify(t.cards)); if (t.rv && !t.cards.some((x) => /章の主|戦闘|出来事|休息/.test(x))) await p.click('#rvGo').catch(() => {}); }
