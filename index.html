@@ -311,7 +311,7 @@ body.fast .ebar i { transition-duration: 0.18s; }
 #ename { white-space: nowrap; }
 #ename.long { font-size: 0.82em; }
 #ename { position: relative; }
-#ename .e-pre { position: absolute; left: 0; bottom: 100%; font-size: 0.48em; letter-spacing: .04em; color: var(--gold, #e9c46a); opacity: .95; line-height: 1.2; white-space: nowrap; }   /* 深さ3：重なった亜種の名前を、敵の名前の上に小さく */
+#ename .e-pre { position: absolute; left: 0; bottom: 100%; font-size: max(11px, 0.48em); letter-spacing: .04em; color: var(--gold, #e9c46a); opacity: .95; line-height: 1.2; white-space: nowrap; }   /* 深さ3：重なった亜種の名前を、敵の名前の上に小さく */
 @media (max-width: 360px) { #ename.long { font-size: 0.74em; } }
 body.boss-stage #ename::after { color: #e4a8ff; box-shadow: inset 0 0 0 1px #e4a8ff; }
 /* 履歴は上の帯のボタンへ（v5.3.6） */
@@ -2943,6 +2943,7 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 .rv-pick small { font-size: 11.5px; font-weight: 400; letter-spacing: normal; }
 /* v5.8.17 ヒントが出ているあいだは、ターンの判断（下のボタン・盤）を止める。「わかった」で戻る */
 body.tip-on #dock button, body.tip-on #board { pointer-events: none; }
+body.tip-after #dock button { pointer-events: none; }   /* v5.10.13：案内を閉じた直後の0.4秒 */
 body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 @keyframes rvCardsIn { from { opacity: 0; transform: translateY(8px); } }
 
@@ -3167,6 +3168,50 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
 .sl-item small em { font-style: normal; color: #f2c46a; }
 .sl-item.lock { cursor: default; border-color: #3a3026; opacity: .75; }
 .sl-item.lock b { color: #8f846d; }
+/* v5.10.13 人間工学の点検（深さ1〜4・3サイズ）の直し ---------------------------------- */
+/* 1 遠征の終わり：記録が長くても、次の行動（もう一度・タイトルへ・隊と深さ）を画面の下に固定する。記録はその上で読む */
+.runv .r-card.memo #rvCards { position: sticky; bottom: -26px; z-index: 3; margin-bottom: -26px; padding: 14px 0 26px; align-self: stretch;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--paper-2) 14px); }
+/* 3 ヒント：縦画面では下の欄（回す・維持）の上に重ねる（placeTip）。詰めた形は、欄の高さに収まるよう上下の余白を減らす */
+@media (max-aspect-ratio: 6/5) { .tip.tight { padding-top: 5px; padding-bottom: 5px; } }
+/* 2 報酬（背の低い縦画面・320×568など）：4枚の札が1画面に収まるよう、上の部分と札を詰める */
+@media (max-height: 600px) and (max-aspect-ratio: 3/4) {
+  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick) { gap: 4px; padding-top: 14px; padding-bottom: 12px; }
+  .runv > .r-card:has(.rv-pick) > #rvSmall { font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .runv > .r-card:has(.rv-pick) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
+  .runv > .r-card:has(.rv-pick) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
+  .runv > .r-card:has(.rv-pick) #rvStars { transform: scale(.75); margin: -4px 0; }
+  .runv > .r-card:has(.rv-pick) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
+  .runv > .r-card:has(.rv-pick) #rvRoster { gap: 0 4px; }
+  .runv > .r-card:has(.rv-pick) #rvRoster .uc-disc { width: 34px !important; height: 34px !important; }
+  .runv > .r-card:has(.rv-pick) #rvRoster .rv-m small { display: none; }
+  .runv > .r-card:has(.rv-pick) .rv-pick { font-size: 12px; margin: 0; }
+  .runv > .r-card:has(.rv-pick) .rv-pick small { display: block; font-size: 11px; line-height: 1.3; }
+  .runv > .r-card:has(.rv-pick) #rvCards { gap: 5px; }
+  .runv > .r-card:has(.rv-pick) #rvCards .rv-card { padding: 5px 9px; gap: 8px; min-height: 0; }
+  .runv > .r-card:has(.rv-pick) #rvCards .rv-ico { width: 36px; height: 36px; }
+  .runv > .r-card:has(.rv-pick) #rvCards .rv-txt b { font-size: 14px; }
+  .runv > .r-card:has(.rv-pick) #rvCards .rv-tags { margin-top: 2px !important; }
+}
+/* ★3で報酬が5枚になったときは、375×667 などでも同じように詰める */
+@media (max-height: 700px) and (max-aspect-ratio: 3/4) {
+  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) { gap: 4px; padding-top: 14px; padding-bottom: 12px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSmall { font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvStars { transform: scale(.75); margin: -4px 0; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster { gap: 0 4px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .uc-disc { width: 34px !important; height: 34px !important; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .rv-m small { display: none; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) .rv-pick { font-size: 12px; margin: 0; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) .rv-pick small { display: block; font-size: 11px; line-height: 1.3; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards { gap: 5px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-card { padding: 5px 9px; gap: 8px; min-height: 0; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-ico { width: 36px; height: 36px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-txt b { font-size: 14px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-tags { margin-top: 2px !important; }
+}
 </style>
 <style id="kusoArt">
 /* KUSO_ART：空想曲線「ゲームUIセット vol.23 Dark」（こ・ぱんだ）の部品。v5.10.6 で本採用（html.kuso）：会話の窓・名前札・次への印、決断の札の枠（角を落とした枠）、敵のHP。
@@ -3315,7 +3360,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.12</p>
+    <p class="c-ver" id="cVer">ver 5.10.13</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3915,7 +3960,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.12';
+  const APP_VERSION = '5.10.13';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -5598,6 +5643,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // v5.10.1：文節で折る（jw）のは、行が増えないときだけ。増えるときは字間を少し詰め、それでも増えればふつうに折る（行が増えると置き場所が変わり、盤や予告に重なることがある）
     { const tb = $('tipB'); tb.classList.remove('jw', 'sq'); const h0 = tb.offsetHeight; tb.classList.add('jw'); if (tb.offsetHeight > h0) { tb.classList.add('sq'); if (tb.offsetHeight > h0) tb.classList.remove('jw', 'sq'); } }
     const bk = $('book').getBoundingClientRect(), r0 = { left: el.offsetLeft }, h = el.offsetHeight, w = el.offsetWidth;   // 出てくる動き（tipin の縮小）の途中でも、本来の大きさで測る（v5.5.4：縮んだ高さで置いて、動きが終わると予告の札に0.3px 重なっていた。v537 の揺れの原因）
+    // v5.10.13（人間工学の点検）：縦画面では、案内を下の欄（回す・維持／戦闘開始）の上に重ねて出す。「わかった」が親指の届く位置に来て、
+    //   敵の名前・HP・予告・盤は隠れない。案内を読むあいだは下の欄を押せない（tip-on）ので、隠しても判断は失われない。閉じた直後の押し間違いは hideTip で防ぐ
+    if (!(innerWidth > innerHeight && innerWidth >= 640)) { const dk = $('dock').getBoundingClientRect();
+      if (dk.height > 0) { if (!tight && h > dk.height) { placeTip(true); return; }
+        el.style.top = Math.round(Math.max(safeTop() + 8, Math.min(innerHeight - h - 4, dk.bottom - h))) + 'px'; return; } }
     // 盤（仲間の列）と予告札は隠さない（v5.2.2）。回す・維持を決めるのに要る情報だから
     // 敵の名前・i・HP も隠さない（v5.3.7：章の行を消して、名前が上の帯のすぐ下に来たため）
     const avoid = [$('ticket'), $('board'), document.querySelector('.plate'), document.querySelector('.ehp')].filter(Boolean).concat(enemy && enemy.party ? [$('party')] : []).map((x) => x.getBoundingClientRect()).filter((x) => x.width > 0).map((r, i) => (i < 2 ? { left: r.left, right: r.right, top: r.top - 3, bottom: r.bottom + 3, width: r.width } : r));   // 予告の札・盤は3px の余白も避ける（v5.4.8：1px 未満の重なりが残っていた）
@@ -5663,7 +5713,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   try { new ResizeObserver(() => coverStage()).observe(document.querySelector('.cover .c-inner')); } catch (e) { /* 古い端末 */ }
   setTimeout(coverStage, 0);
   try { const tro = new ResizeObserver(() => placeTip()); ['ticket', 'board', 'dock'].forEach((id) => { const e = document.getElementById(id); if (e) tro.observe(e); }); } catch (e) { /* 古い端末 */ }
-  function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } $('tip').hidden = true; document.body.classList.remove('tip-on'); if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); } }
+  function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } $('tip').hidden = true; document.body.classList.remove('tip-on');
+    if (!window.__rbPhaseFree) { document.body.classList.add('tip-after'); clearTimeout(hideTip.t); hideTip.t = setTimeout(() => document.body.classList.remove('tip-after'), 400); } if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); } }   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
     if (tut || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
