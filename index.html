@@ -3173,20 +3173,20 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
 .runv .r-card.memo #rvCards { position: sticky; bottom: -26px; z-index: 3; margin-bottom: -26px; padding: 14px 0 26px; align-self: stretch;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--paper-2) 14px); }
 /* 3 ヒント：縦画面では下の欄（回す・維持）の上に重ねる（placeTip）。詰めた形は、欄の高さに収まるよう上下の余白を減らす */
-@media (max-aspect-ratio: 6/5) { .tip.tight { padding-top: 5px; padding-bottom: 5px; } }
+@media (max-aspect-ratio: 6/5) { .tip.tight { padding-top: 5px; padding-bottom: 5px; } .tip.tight b { font-size: 14px; line-height: 1.2; } .tip.tight p { line-height: 1.38; } }
 /* 2 報酬（背の低い縦画面・320×568など）：4枚の札が1画面に収まるよう、上の部分と札を詰める */
 @media (max-height: 600px) and (max-aspect-ratio: 3/4) {
-  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick) { gap: 4px; padding-top: 14px; padding-bottom: 12px; }
-  .runv > .r-card:has(.rv-pick) > #rvSmall { font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick) { gap: 3px; padding-top: 8px; padding-bottom: 10px; }
+  .runv > .r-card:has(.rv-pick) > #rvSmall { font-size: 12px; letter-spacing: 0; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
   .runv > .r-card:has(.rv-pick) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
   .runv > .r-card:has(.rv-pick) #rvStars { transform: scale(.75); margin: -4px 0; }
   .runv > .r-card:has(.rv-pick) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
   .runv > .r-card:has(.rv-pick) #rvRoster { gap: 0 4px; }
-  .runv > .r-card:has(.rv-pick) #rvRoster .uc-disc { width: 34px !important; height: 34px !important; }
+  .runv > .r-card:has(.rv-pick) #rvRoster .uc-disc { width: 30px !important; height: 30px !important; }
   .runv > .r-card:has(.rv-pick) #rvRoster .rv-m small { display: none; }
   .runv > .r-card:has(.rv-pick) .rv-pick { font-size: 12px; margin: 0; }
-  .runv > .r-card:has(.rv-pick) .rv-pick small { display: block; font-size: 11px; line-height: 1.3; }
+  .runv > .r-card:has(.rv-pick) .rv-pick small { display: block; font-size: 12px; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick) #rvCards { gap: 5px; }
   .runv > .r-card:has(.rv-pick) #rvCards .rv-card { padding: 5px 9px; gap: 8px; min-height: 0; }
   .runv > .r-card:has(.rv-pick) #rvCards .rv-ico { width: 36px; height: 36px; }
@@ -3195,17 +3195,17 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
 }
 /* ★3で報酬が5枚になったときは、375×667 などでも同じように詰める */
 @media (max-height: 700px) and (max-aspect-ratio: 3/4) {
-  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) { gap: 4px; padding-top: 14px; padding-bottom: 12px; }
-  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSmall { font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) { gap: 3px; padding-top: 8px; padding-bottom: 10px; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSmall { font-size: 12px; letter-spacing: 0; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvStars { transform: scale(.75); margin: -4px 0; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster { gap: 0 4px; }
-  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .uc-disc { width: 34px !important; height: 34px !important; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .uc-disc { width: 30px !important; height: 30px !important; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .rv-m small { display: none; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) .rv-pick { font-size: 12px; margin: 0; }
-  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) .rv-pick small { display: block; font-size: 11px; line-height: 1.3; }
+  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) .rv-pick small { display: block; font-size: 12px; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards { gap: 5px; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-card { padding: 5px 9px; gap: 8px; min-height: 0; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvCards .rv-ico { width: 36px; height: 36px; }

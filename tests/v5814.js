@@ -7,7 +7,7 @@
 //  5 取ったとき：研ぎ石は「攻撃列での攻撃」の前と後（＋2）を全員ぶん、灯の石は「最大HP」の前と後（＋6）を出す。先陣の盾は前後の表示なし
 //  6 レリックなしの戦闘では、レリックの札は1枚も出ない
 //  7 320幅でも、レリックの札は画面の中に収まる。どれもページのエラーなし
-const { launch, testPage } = require('./_env');
+const { launch, testPage, closeTip } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const HOOK = () => { window.__rel = []; const go = () => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('pop')) { const r = n.getBoundingClientRect(); window.__rel.push({ rel: n.classList.contains('rel'), sub: n.classList.contains('sub'), t: n.textContent, l: r.left, r: r.right, vw: document.documentElement.clientWidth }); } }).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
 async function open(b, rel, w) {
@@ -36,7 +36,7 @@ const logs = (p) => p.evaluate(() => [...document.querySelectorAll('#log p, #log
     await waitChoose(p); await p.waitForTimeout(400);
     const s1 = await board(p);
     ok(s1.dmRl.length >= 2 && s1.dmRl.every(Boolean), '1 研ぎ石：攻撃列の攻撃の札に印と説明（' + s1.dmRl.join(',') + '）');
-    await p.evaluate(() => { window.__rel = []; }); await p.click('#btnStay');
+    await p.evaluate(() => { window.__rel = []; }); await closeTip(p); await p.click('#btnStay');
     await p.waitForTimeout(150); await waitChoose(p); await p.waitForTimeout(400);
     const hit = await p.evaluate(() => window.__rel.slice());
     const rp = hit.filter((x) => x.rel), sub = hit.filter((x) => x.sub && !x.rel).map((x) => x.t);

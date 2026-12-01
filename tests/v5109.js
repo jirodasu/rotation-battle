@@ -4,7 +4,7 @@
 //  3 報酬・地図（march）は以前の合成の曲のまま。戦闘が終わると録音した曲は止まる
 //  4 音源が読めない環境（既定の起動）では、以前どおり合成音で鳴り、エラーにならない
 const fs = require('fs'), path = require('path');
-const { launch, testPage, OUT } = require('./_env');
+const { launch, testPage, OUT, closeTip } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 // 効果音を1つだけ、オフラインで録音して音量を測る（tests/sound.js と同じ方法）。rate を見るため playbackRate も記録する
@@ -63,7 +63,7 @@ const url = testPage({ html: s, name: 't5109.html' });
       if (files && st.d.group === 'fbattle') { if (lastSrc && st.d.playing !== 1) restarts++; lastSrc = 1; }
       if (st.ph === 'over' || await p.evaluate(() => !document.getElementById('runv').hidden || !document.getElementById('result').hidden)) break;
       const can = await p.evaluate(() => { const s = document.getElementById('btnStay'); return s && !s.hidden && !s.disabled; });
-      if (can) await p.click('#btnStay'); await p.waitForTimeout(700);
+      if (can) { await closeTip(p); await p.click('#btnStay'); } await p.waitForTimeout(700);
     }
     await p.waitForTimeout(1200);
     const end = await p.evaluate(() => window.__M.debug());
