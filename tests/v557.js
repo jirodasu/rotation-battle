@@ -62,6 +62,8 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
     const sw = await p.evaluate((i) => ({ sel: (document.querySelector('#rvCards .rv-card.sel') || {}).dataset ? document.querySelector('#rvCards .rv-card.sel').dataset.i : null, type: window.__rb.run.choices[i].type }), other);
     ok(box && sw.sel === String(other), tag + ' 5 地図の地点をタップすると、選んだ札が替わる ' + JSON.stringify(sw));
     await p.click('#rvGo'); await p.waitForTimeout(1000);
+    // v5.10.14：休息は着いたら「全快する／突入技を鍛える」を選ぶ（全快を選ぶ）
+    if (await p.evaluate(() => /灯のそばで休む/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden)) { await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(800); }
     const after = await p.evaluate(() => ({ runv: !document.getElementById('runv').hidden, phase: window.__rb.phase, node: window.__rb.run.node, title: document.getElementById('rvTitle').textContent }));
     ok(sw.type === 'battle' ? (!after.runv && after.phase === 'prep') : after.node === 1, tag + ' 5 「進む」でその地点へ ' + JSON.stringify(after));
     // 次の地図：目標は閉じている（休息を選んだときだけ、すぐ次の地図が出る）
