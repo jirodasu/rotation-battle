@@ -26,7 +26,7 @@ const url = testPage({ html: s, name: 't5109.html' });
     await p.goto(url); await p.waitForTimeout(400);
     await p.click('#cover'); await p.waitForTimeout(files ? 2500 : 600);
     const fl = await p.evaluate(() => window.__snd9.files().sort().join(','));
-    if (files) ok(fl === 'bgmBattle,rotate,stay', '1 [' + tag + '] 3つの音源が読み込まれる ' + fl); else ok(fl === '', '4 [' + tag + '] 音源は読まれない（合成音のまま） ' + fl);
+    if (files) ok(fl === 'bgmBattle,bgmChoice,bgmTitle,rotate,stay', '1 [' + tag + '] 3つの音源が読み込まれる ' + fl); else ok(fl === '', '4 [' + tag + '] 音源は読まれない（合成音のまま） ' + fl);
     // 効果音の録音（2）
     const rot = []; for (let i = 0; i < 3; i++) rot.push(await p.evaluate(() => window.__snd9.sfx('rotate', 2.2)));
     const stay = await p.evaluate(() => window.__snd9.sfx('stay', 1.4));
@@ -48,7 +48,7 @@ const url = testPage({ html: s, name: 't5109.html' });
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1800);
     const prep = await p.evaluate(() => window.__M.debug());
     if (files) {
-      ok(march.group === 'battle' || march.group === 'title', '3 [' + tag + '] 戦闘の前（隊選び・地図）は以前の合成の曲 ' + march.state + '/' + march.group);
+      ok(!files || march.group === 'ftitle' || march.group === 'fchoice', '3 [' + tag + '] 戦闘の前（隊選び）は録音したタイトル・報酬の曲（v5.10.16） ' + march.state + '/' + march.group);
       ok(prep.state === 'prep' && prep.group === 'fbattle' && prep.playing === 1, '1 [' + tag + '] 戦闘の準備で録音した曲が1本鳴る ' + prep.state + '/' + prep.group + '/' + prep.playing);
       ok(prep.lp < 3000 && prep.gains.file > 0.5 && prep.gains.file < 0.9, '1 [' + tag + '] 準備は少し小さく・こもらせる lp=' + prep.lp + ' 音量=' + prep.gains.file);
     } else ok(prep.group === 'battle', '4 [' + tag + '] 読めないときの戦闘は以前の合成の曲 ' + prep.group);
@@ -67,7 +67,7 @@ const url = testPage({ html: s, name: 't5109.html' });
     }
     await p.waitForTimeout(1200);
     const end = await p.evaluate(() => window.__M.debug());
-    ok(end.group !== 'fbattle', '3 [' + tag + '] 戦闘が終わると録音した曲は止まる ' + end.state + '/' + end.group);
+    ok(end.group !== 'fbattle' && (!files || end.state === 'off' || end.group === 'fchoice' || end.group === 'ftitle'), '3 [' + tag + '] 戦闘が終わると戦闘の曲は止まり、報酬・地図は録音した報酬の曲（v5.10.16） ' + end.state + '/' + end.group);
     ok(!errs.length, '[' + tag + '] ページのエラーなし ' + JSON.stringify(errs));
     await b.close();
   }

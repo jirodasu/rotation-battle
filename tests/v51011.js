@@ -71,7 +71,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     const dl = await p.evaluate(() => [...document.querySelectorAll('.set-ver ~ dl dt, .set-ver ~ dl dd')].map((e) => e.textContent.trim()));
     const iE = dl.indexOf('背景・画面の絵'), iS = dl.indexOf('音');
     ok(iE >= 0 && dl[iE + 1] === 'このゲームのために、コードで描いています。', '3 絵の説明が独立している ' + (dl[iE + 1] || ''));
-    ok(iS >= 0 && dl[iS + 1] === '通常戦闘のBGMと「回す」「維持」の効果音には録音音源を使用し、ほかの場面ではゲーム内で合成した音も使っています。', '3 音の説明が現行の仕様 ' + (dl[iS + 1] || ''));
+    ok(iS >= 0 && dl[iS + 1] === 'タイトル・通常戦闘・報酬と地図のBGMと「回す」「維持」の効果音には録音音源を使用し、ほかの場面ではゲーム内で合成した音も使っています。', '3 音の説明が現行の仕様 ' + (dl[iS + 1] || ''));
     ok(!dl.some((t) => /その場で合成しています/.test(t)), '3 古い説明（コードで描き、その場で合成しています）は残っていない');
     ok(!errs.length, '2・3 ページのエラーなし ' + errs.join('/'));
     await ctx.close(); }
