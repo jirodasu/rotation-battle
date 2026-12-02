@@ -185,7 +185,7 @@ async function open(b, w, h, kind, node) {
     ok(rest.every((x) => x[1].every((s) => !/いまの.*HP/.test(s))), 'C10 全快のとき休息カードに「いまのHP」のピルがない（' + JSON.stringify(rest.map((x) => x[1])) + '）');
     // v5.1.57：休息カードは、ピルを出さず、本文の一文にまとめる（傷ついているときも）
     const rc = await p.evaluate(() => { const R = window.__rb; const sv = R.run.choices.slice(); R.run.members.forEach((m) => { m.hp = Math.max(1, Math.floor(m.max * 0.89)); }); R.run.choices = [{ type: 'rest', step: R.run.node + 1 }]; R.expShowMap(); const c = document.querySelector('#rvCards .rv-card'); const o = { tags: c.querySelectorAll('.rv-tags em').length, txt: c.textContent }; R.run.members.forEach((m) => { m.hp = m.max; }); R.expShowMap(); const c2 = document.querySelector('#rvCards .rv-card'); o.full = c2.textContent; R.run.choices = sv; R.expShowMap(); return o; });
-    ok(rc.tags === 0 && /いまの平均HP 8\d%/.test(rc.txt) && /戦闘も報酬もなく/.test(rc.txt) && !/いまの平均HP/.test(rc.full), '休息カード：ピル0個。傷ついているときは本文に「いまの平均HP」、全快のときは出さない（' + rc.txt.replace(/\s+/g, '') + '）');
+    ok(rc.tags === 0 && /いまの平均HP 8\d%/.test(rc.txt) && /戦闘はなく|戦闘も報酬もなく/.test(rc.txt) &&   /* v5.10.14：休息は着いたら全快か鍛えるを選ぶので「戦闘はなく」 */ !/いまの平均HP/.test(rc.full), '休息カード：ピル0個。傷ついているときは本文に「いまの平均HP」、全快のときは出さない（' + rc.txt.replace(/\s+/g, '') + '）');
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
     // 味方の詳細：間接のない味方
     await p.click('#board .slot[data-r="0"][data-c="0"]'); await p.waitForTimeout(250);

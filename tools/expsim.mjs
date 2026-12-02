@@ -39,7 +39,7 @@ export function battle(en, party, policy, o) {
   const e = Object.assign({}, en, { hpNow: en.hp, charged: false, pattern: en.pattern.map((a) => Object.assign({}, a)) });
   let fallen = 0, stay = 0, bound = false;
   // 実験用（ゲームには無い）：o.rot = { start, gain, cost, cap } … 回すには気力が要る。毎ターン gain 回復、回すと cost 消費
-  const RT = o.rot || null; let gauge = RT ? RT.start : 0;
+  const RT = o.rot || null; let gauge = RT ? RT.start : 0, rots = 0;   // rots：この戦闘で回した回数（v5.10.14）
   // 回転コンボ：o.combo = { max, mul }。回すたびに+1、満タンになった回転で入った仲間の突入技を強化して0に戻す。戦闘ごとに0から
   const CB = o.combo || null; let combo = 0; const boosted = new Map(); if (CB) CSTAT.battles++;
   // 灯：o.lamp = { start, gain, max, atk, mul:[段0,段1,…], after, fall }。攻撃列に宿り、維持で育ち（攻撃列の攻撃+atk×段）、回すと入った仲間の突入技を mul[段] 倍にして after 段に戻る
@@ -107,6 +107,7 @@ export function battle(en, party, policy, o) {
         else if (act.rule === 'all') L.map((x) => x.c).forEach(hit);
         else {
           let t = act.rule === 'job' ? L.find((x) => (x.u.jname || x.u.name) === act.job) : null;
+          if (!t && act.rule === 'highhp') t = L.reduce((p, q) => (q.u.hp > p.u.hp ? q : p));   // 深さ4の番兵（ゲームの highhp）
           if (!t) t = L.reduce((p, q) => (q.u.hp < p.u.hp ? q : p));
           for (let i = 0; i < (act.hits || 1); i++) hit(t.c);
         }
@@ -134,12 +135,12 @@ export function battle(en, party, policy, o) {
     unitsOf(grid).forEach(({ u }) => { u.entered = false; });
     boosted.clear();
     if (RT) gauge = Math.min(RT.cap, gauge + RT.gain);
-    const canRot = !bound && (!RT || gauge >= RT.cost); bound = false;
+    const RC = RT ? (e.rotCost && !rots ? e.rotCost : RT.cost) : 0; const canRot = !bound && (!RT || gauge >= RC); bound = false;   // 粘りつく大スライム：最初に回すときだけ気力が増える（v5.10.14）
     if (canRot && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax })) {
       const n = empty();
       for (let c = 0; c < COLS; c++) { n[0][c] = grid[1][c]; n[1][c] = grid[2][c]; n[2][c] = grid[0][c]; }
       if (rel.has('incense')) for (let c = 0; c < COLS; c++) { const u = n[2][c]; if (u) u.hp = Math.min(u.max, u.hp + RD.incense.backHeal); }
-      grid = n; stay = 0; if (RT) gauge -= RT.cost;
+      grid = n; stay = 0; rots++; if (RT) gauge -= RC;
       unitsOf(grid).forEach(({ u, r }) => { u.atkReady = true; u.defReady = true; u.entered = r === 0; });
       // 満タンに「なった」回転で発動して0に戻る（ゲームと同じ。設計書の数値はこの読み方で再現する：発動0.92回／戦）
       if (CB) { combo++; if (combo >= CB.max) { unitsOf(grid).forEach(({ u, r }) => { if (r === 0) boosted.set(u, CB.mul); }); combo = 0; CSTAT.fires++; } }
@@ -247,12 +248,17 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   for (let step = 1; step <= cfg.nodes; step++) {
     const ch = chapterOf(step, cfg), chief = cfg.chiefs.includes(step);
     const type = chief ? 'battle' : (strat.node ? strat.node(['battle', 'rest'], step, R) : pick(['battle', 'rest']));
-    if (type === 'rest') { rests++; members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * (cfg.restHeal == null ? 1 : cfg.restHeal))); }); continue; }
+    if (type === 'rest') { rests++;
+      // v5.10.14：休息で「全快」か「突入技を鍛える」（ゲームと同じく強化の回数がいちばん少ない仲間）。標準の選び方は、HPの平均が cfg.restUp（既定0.7）以上なら鍛える
+      const av = members.reduce((a, m) => a + m.hp / m.max, 0) / members.length, ru = cfg.restUp == null ? 0.7 : cfg.restUp;
+      if (ru && av >= ru) { const m = members.reduce((a, b) => ((b.ups || 0) < (a.ups || 0) ? b : a)); upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }
+      else members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * (cfg.restHeal == null ? 1 : cfg.restHeal))); });
+      continue; }
     battles++;
-    const fk = pick(cfg.foes[ch]), last = step === cfg.nodes;
+    const fk = pick(cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : [])), last = step === cfg.nodes;   // v5.10.14：深さ4の新しい敵も候補に（ゲームは章の最初の列に必ず出す。ここでは候補に混ぜるだけ）
     const dp = cfg.depth || 1, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS);
     const pairV = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !['armor+layer', 'layer+armor', 'swarm+starve', 'starve+swarm'].includes(a + '+' + b)) return a + '+' + b; } };
-    const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 ? pairV() : pick(VK)) : null;   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
+    const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
     const en = enemyAt(step, fk, cfg, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
     const party = () => members.map((m) => Object.assign({}, m, { entry: Object.assign({}, m.entry) }));
     let res;
