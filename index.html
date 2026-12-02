@@ -3360,7 +3360,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.13</p>
+    <p class="c-ver" id="cVer">ver 5.10.14</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3403,7 +3403,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <li><span class="ico rd disp" style="font-size:14px">溜</span><div><b>ちからをためる</b>そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。</div></li>
       <li><span class="ico rd disp" style="font-size:12px">防無</span><div><b>防無効（防御補助を無視）</b>防御補助で軽くできない攻撃。HPの多い仲間で受けよう。</div></li>
       <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 1.8 15 8.4 22.2 9.2 16.8 14 18.3 21.2 12 17.5 5.7 21.2 7.2 14 1.8 9.2 9 8.4Z" fill="currentColor"/></svg></span><div><b>★の条件</b>勝利・倒れた仲間の数・ターン数で最大★3。くわしい条件は敵をタップすると見られる。</div></li>
-      <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は「戦闘」か「休息」。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・手当て・仲間の入れ替えから1つを選べる。休むと全快するが、その章の主が強くなる。倒れた仲間は戻らない。地点3・6の章の主を倒すと次の章へ（全員全快、欠けた仲間の代わりが合流）。地点10の毒翼の魔王を倒せば踏破。</div></li>
+      <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は「戦闘」か「休息」。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・手当て・仲間の入れ替えから1つを選べる。休むと「全快」か「1人の突入技を鍛える」かを選べるが、その章の主が強くなる。倒れた仲間は戻らない。地点3・6の章の主を倒すと次の章へ（全員全快、欠けた仲間の代わりが合流）。地点10の毒翼の魔王を倒せば踏破。</div></li>
     </ul>
     <div class="h-foot"><button class="btn set-open" id="helpSet" type="button">設定</button><button class="btn primary big" id="helpClose" type="button">わかった</button></div>
   </div>
@@ -3960,7 +3960,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.13';
+  const APP_VERSION = '5.10.14';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -4893,7 +4893,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // 先読み（回したら）で使う突入技：この回転でコンボが発動するなら強化後の値
   const entryFor = (u, entering) => (u && u.entry && entering && (lampOn() ? lampMul(lamp) > 1 : comboFull()) ? boostEntry(u.entry, lampOn() ? lampMul(lamp) : 0) : u && u.entry);
   const gaugeOn = () => EXPM() || !!tut;
-  const rotCost = () => (enemy && enemy.rotCost) || EXP.rot.cost;   // 重い扉の番人（v5.9.0）：戦うあいだ、回すのに要る気力が増える
+  // 粘りつく大スライム（v5.9.0）：回すのに要る気力が増える。v5.10.14（Jiro さん承認・案B）：増えるのはその戦闘で最初に回すときだけ（2回目からはふだんどおり）。回した回数は stats.rot（戦闘の保存に入る）
+  const rotCost = () => (enemy && enemy.rotCost && !(stats && stats.rot) ? enemy.rotCost : EXP.rot.cost);
   const gaugeOk = () => !gaugeOn() || gauge >= rotCost();
   const EXPM = () => !!(run && run.mode === 'exp' && !tut);
   const relOn = (id) => EXPM() && (run.relics || []).includes(id);
@@ -5618,7 +5619,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     stayed: () => ['居続けると狙われる', 'この技は、<em>前のターンも攻撃列にいた仲間</em>に<em>2倍</em>で当たる。「維持」すると赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。'],
     einfo: () => ['章の主の技を見よう', '章の主は技が多い。敵の名前の横の<em>i</em>を押すと、技の一覧と<em>その次の行動</em>が見られる。'],
     highhp: () => ['元気な仲間ほど狙う', 'この技は、前列で<em>HPがいちばん多い仲間</em>に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。'],
-    gate: () => ['ねばつく体', 'この戦いのあいだ、<em>回すのに気力3</em>が要る（ふだんは2）。回せる回数が少ないので、大技の前のために気力をためておく。'],
+    gate: () => ['ねばつく体', 'この戦いでは、<em>最初に回すときだけ気力3</em>が要る（2回目からはふだんどおり2）。最初の大技の前に、気力をためておく。'],
     doom: () => ['終の刻が近い', '8ターン目に<em>一番前の列の全員へ防御無効の大技</em>「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。'],
     mid: () => ['補助列を狙う技', '<em>補助列（真ん中）の全員</em>に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を真ん中に置かないように。'],
     pierce: () => ['防無効の攻撃（防御補助を無視）', '防御補助では<em>軽くできない</em>。HPの多い仲間で受けよう。'],
@@ -7728,6 +7729,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     rotateGrid();
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
+    if (stats) stats.rot = (stats.rot || 0) + 1;   // v5.10.14：この戦闘で回した回数（粘りつく大スライムの気力）
     say('隊列を回した。補助が再び使える。');
     // 回転コンボ（v5.4.5）：+1。満タンになったら、この回転で入った仲間の突入技を強化して0に戻す
     if (comboOn()) {
@@ -8655,7 +8657,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     //   灯が働く遠征では回転コンボは働かず、不動の構えは「灯芯」（最大段+1）になる。自動対戦 400回：標準 47.3%・毎ターン回す 3.3%（tools/expsim.mjs の lamp）
     lampCfg: { start: 1, gain: 1, max: 3, atk: 1, mul: [1, 1, 1.5, 2, 2.5], after: 1, fall: 1, hpMul: 1.2, dmgMul: 1.05 },   // from：この章から（0＝第1章）。初めての人が最初の章で覚えることを増やさない（v5.4.7）
     // 休むたびに章の主が強くなる（HP・威力の割合）。休めば安全だが、主が強くなる
-    restPen: { hp: 0.05, dmg: 0.025 },
+    restPen: { hp: 0.1, dmg: 0.05 },   // v5.10.14（Jiro さん承認・休息の案A）：休息で「全快」か「突入技を鍛える」を選べる代わりに、休むたびの主の強化を2倍に（0.05/0.025→0.1/0.05）。tools/expsim.mjs の写しで深さ4：いつも戦闘43%・いつも休息47%・場面で選ぶ53%
     relics: [
       { id: 'shield', name: '先陣の盾', desc: '回すたび、攻撃列に入った仲間はそのターン受けるダメージ-2', guard: 2 },
       { id: 'incense', name: '休息の香', desc: '回すたび、回復列に下がった仲間のHP+6', backHeal: 6 },
@@ -9753,7 +9755,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
 
   /* ============ 遠征（本番。EXP）。年齢・世代なしのローグライク ============
-     4人・3列×2マスで、全3章・10地点の地図を進む。地点 EXP.chiefs が章の主、最後は毒竜。休息は全快だが章の主が強くなる。
+     4人・3列×2マスで、全3章・10地点の地図を進む。地点 EXP.chiefs が章の主、最後は毒竜。休息は全快か突入技の強化を選べるが、章の主が強くなる（v5.10.14）。
      戦闘に勝つと報酬を4つから1つ。章を越えると全員全快し、欠けた仲間の代わりが合流する（4人まで）。
      回転レリック・突入技の強化・「縛る」敵・気力の規則は tools/expsim.mjs と同じ */
   const expCh = (step) => Math.max(0, EXP.chiefs.findIndex((c) => step <= c));
@@ -9778,9 +9780,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const XDEPTH = [
     { d: 1, name: '深さ1', desc: 'いつもの環廊。亜種は出ることも、出ないこともある。' },
-    { d: 2, name: '深さ2', desc: '戦闘の敵が、かならず「亜種」になる（地点5と最後の戦いは除く）。同じ敵でも戦い方を変える必要がある。', hint: '実績「初めての突破」' },
-    { d: 3, name: '深さ3', desc: '戦闘の敵が、ときどき亜種を2つ重ねて出る。重ねたときだけの亜種（灯喰いの・飢えた・重ね鎧の）もいる。', hint: 'どれかの隊で深さ2を踏破すると開く' },
-    { d: 4, name: '深さ4', desc: '亜種を2つ重ねた敵が、戦闘の半分に出る。', hint: 'どれかの隊で深さ3を踏破すると開く' },
+    { d: 2, rules: [{ k: 'v', t: '亜種は必ず' }], name: '深さ2', desc: '戦闘の敵が、かならず「亜種」になる（地点5と最後の戦いは除く）。同じ敵でも戦い方を変える必要がある。', hint: '実績「初めての突破」' },
+    { d: 3, rules: [{ k: 'pair', t: '重ねた亜種 35%' }], name: '深さ3', desc: '戦闘の敵が、ときどき亜種を2つ重ねて出る。重ねたときだけの亜種（灯喰いの・飢えた・重ね鎧の）もいる。', hint: 'どれかの隊で深さ2を踏破すると開く' },
+    { d: 4, rules: [{ k: 'pair', t: '重ねた亜種 50%' }, { k: 'new4', t: '新しい敵3体' }], name: '深さ4', desc: '亜種を2つ重ねた敵が、戦闘の半分に出る。', hint: 'どれかの隊で深さ3を踏破すると開く' },
     { d: 5, name: '深さ5', desc: '環廊のいちばん底。', hint: 'どれかの隊で深さ4を踏破すると開く（いまは準備中）', soon: true },
   ];
   const XACH = [
@@ -9845,12 +9847,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         if (xDepthOpen(2, x1)) showDepth(q.id); else { $('runv').hidden = true; beginExp(q.id, 1); }
       } });
   }
+  // v5.10.14（段階1-3）：その深さで効いている決まり。浅い深さの決まりを積み上げ、同じ種類（k）は深い方で置き換える。この深さで加わったものに「＋」
+  function depthRules(d) {
+    const out = [];
+    XDEPTH.filter((dp) => dp.d <= d).forEach((dp) => (dp.rules || []).forEach((r) => { const i = out.findIndex((o) => o.k === r.k), v = Object.assign({ d: dp.d }, r); if (i >= 0) out[i] = v; else out.push(v); }));
+    return out;
+  }
   function showDepth(sqId) {
     const x = xmeta(), q = XSQ.find((v) => v.id === sqId) || XSQ[0];
     const cards = XDEPTH.map((dp) => {
       const open = xDepthOpen(dp.d, x), won = x.won[sqId + ':' + dp.d] > 0;
       return { ico: '<span class="disp" style="font-size:34px;line-height:1;color:var(--gold,#c9a24a)">' + dp.d + '</span>', t: dp.name, d: open ? dp.desc : '解禁：' + dp.hint + '。',
-        tags: open ? (won ? [{ t: q.tag + 'で踏破済み', k: 'calm' }] : []).concat(x.pick.depth === dp.d ? [{ t: '前回', k: 'calm' }] : []) : [{ t: '未解禁', k: 'foe' }], disabled: !open };
+        tags: open ? depthRules(dp.d).map((r) => ({ t: (r.d === dp.d && dp.d > 1 ? '＋' : '') + r.t, k: 'st' })).concat(won ? [{ t: q.tag + 'で踏破済み', k: 'calm' }] : []).concat(x.pick.depth === dp.d ? [{ t: '前回', k: 'calm' }] : []) : [{ t: '未解禁', k: 'foe' }], disabled: !open };
     });
     rvShow({ small: '出発の準備　·　' + q.name, squad: true, title: 'どの深さへ？', sub: '深いほど、敵が手強くなる。', noRoster: true, calm: true, cards, skip: '隊を選び直す',
       on: (i) => { if (i < 0) { showDepart(); return; } $('runv').hidden = true; beginExp(sqId, XDEPTH[i].d); } });
@@ -9903,7 +9911,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     run.members.forEach((m) => { un[m.uid] = { hp: m.hp, atkReady: m.atkReady, defReady: m.defReady, entered: m.entered }; });
     bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo, lamp, stayN, tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
       grid: grid.map((row) => row.map(uid)), snap: (snapshot || []).map((x) => ({ uid: x.u.uid, r: x.r, c: x.c })),
-      stats: stats ? { dealt: stats.dealt, who: Object.keys(stats.who).reduce((o, k) => { o[k] = uid(stats.who[k]); return o; }, {}), taken: stats.taken, fallen: stats.fallen } : null,
+      stats: stats ? { dealt: stats.dealt, who: Object.keys(stats.who).reduce((o, k) => { o[k] = uid(stats.who[k]); return o; }, {}), taken: stats.taken, fallen: stats.fallen, rot: stats.rot || 0 } : null,
       log: (logLines || []).slice(-30) }, extra || {});
     expSave();
   }
@@ -9919,7 +9927,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     turn = B.turn; gauge = B.gauge; combo = +B.combo || 0; lamp = B.lamp != null ? +B.lamp : lampOn() ? EXP.lampCfg.start : 0; stayN = B.stayN;   /* lamp は灯の試作（段階3）で足した。無い保存は始まりの段 */
     tgtId = B.tgtId; swappedOnce = true;   // combo は v5.4.5 で足した（それより前の保存は0）
     snapshot = B.snap.map((x) => ({ u: U(x.uid), r: x.r, c: x.c })).filter((x) => x.u);
-    stats = B.stats ? { dealt: B.stats.dealt, who: Object.keys(B.stats.who).reduce((o, k) => { const u = U(B.stats.who[k]); if (u) o[k] = u; return o; }, {}), taken: B.stats.taken, fallen: B.stats.fallen } : null;
+    stats = B.stats ? { dealt: B.stats.dealt, who: Object.keys(B.stats.who).reduce((o, k) => { const u = U(B.stats.who[k]); if (u) o[k] = u; return o; }, {}), taken: B.stats.taken, fallen: B.stats.fallen, rot: +B.stats.rot || 0 } : null;   // rot：v5.10.14（古い保存には無い＝0）
     logLines = (B.log || []).concat(['（中断したところから再開した）']);
     bsave = B;
     toast(B.at === 'over' ? '戦闘のあとから再開しました' : '中断したところから再開しました（ターン' + B.turn + '）');
@@ -10068,7 +10076,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     expSave();
     try { actTick(); const mm = expMeta(); mm.last = { node: run.node, at: Date.now() }; localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 記録できなくても進行は止めない */ }
     const step = run.node + 1;
-    const cards = run.choices.map((c) => (c.type === 'battle' ? expCard(c) : c.type === 'event' ? { ico: ICON.rot, t: '出来事', d: '道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。', k: [['中身', '着いてから'], ['章の主', 'そのまま']] } : { ico: ICON.heart, t: '休息', d: '灯のそばで休む。全員のHPが全快する' + (hpAvg() >= 100 ? '' : '（いまの平均HP ' + hpAvg() + '%）') + (relOn('chart') ? '。戦闘も報酬もない（古い地図：章の主は強くならない）。' : '。戦闘も報酬もなく、章の主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['全員', hpAvg() >= 100 ? '全快' : hpAvg() + '%→全快'], ['章の主', relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%']] }));
+    const cards = run.choices.map((c) => (c.type === 'battle' ? expCard(c) : c.type === 'event' ? { ico: ICON.rot, t: '出来事', d: '道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。', k: [['中身', '着いてから'], ['章の主', 'そのまま']] } : { ico: ICON.heart, t: '休息', d: '灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ' + (hpAvg() >= 100 ? '' : '（いまの平均HP ' + hpAvg() + '%）') + (relOn('chart') ? '。戦闘はない（古い地図：章の主は強くならない）。' : '。戦闘はなく、章の主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['選ぶ', '全快／鍛える'], ['章の主', relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%']] }));
     const chN = expCh(Math.min(run.node + 1, EXP.nodes)), goal = run.node === (run.skip0 ? 1 : 0) && !(+expMeta().runs);   // 地点選び A（v5.5.7）：上は「第N章 名前」だけ（地点は目盛りで）。目標は初めての遠征の最初だけ自動で開く
     rvShow({ map: true, goal, small: '第' + (chN + 1) + '章　' + chName(chN) + xTag(), title: run.choices.length > 1 ? 'どちらへ進む？' : step === EXP.nodes ? '最後の戦い' : '第' + (expCh(step) + 1) + '章の主', sub: expIsChief(step) ? '章の主が待つ。　' + growLine() : run.node === 0 && !run.relics.length ? '目標：地点' + EXP.nodes + 'の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は戻らない。' + growLine() : growLine(), events, cards,   // 隊の育ちを毎回見せる（v5.3.1）   // 遠征の目標は最初の地図で伝える（v5.2.2。以前は戦闘中の「★3を目指そう」）
       on: (i) => { if (expEnter(run.choices[i]) === false) expShowMap(['その道へは進めない。']); } });
@@ -10090,11 +10098,26 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       return;
     }
     if (c.type === 'event') { run.hist[run.node] = 'event'; expEvent(c); return; }   // 出来事（v5.8.1）
-    run.hist[run.node] = 'rest';
-    run.rests = (run.rests || 0) + 1; run.chRests = (run.chRests || 0) + 1;
-    run.members.forEach((m) => { m.hp = m.max; });
-    SFX.heal();
-    expAdvance(['灯のそばで休んだ。全員のHPが全快した。' + (relOn('chart') ? '古い地図のおかげで、章の主には気づかれていない。' : '章の主の気配が強まった（HP+' + Math.round(EXP.restPen.hp * run.chRests * 100) + '%）。')]);
+    expRest(c);
+  }
+  // 休息（v5.10.14・休息の案A）：着いたら「全快する」か「1人の突入技を鍛える」を選ぶ。どちらでも章の主は強くなる（restPen）。
+  //   鍛えるのは、強化の回数がいちばん少ない仲間（同じなら隊の前の人）。開き直しても同じ人が出る。選ぶまでは何も変わらない（保存は地図のまま）
+  function expRest(c) {
+    const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), pool = upOk.length ? upOk : run.members;
+    const m = pool.reduce((a, b) => (upsOf(b) < upsOf(a) ? b : a)), chart = relOn('chart'), nr = (run.chRests || 0) + 1;
+    const pen = chart ? '章の主 そのまま' : '章の主 HP+' + Math.round(EXP.restPen.hp * nr * 100) + '%';
+    const after = () => (chart ? '古い地図のおかげで、章の主には気づかれていない。' : '章の主の気配が強まった（HP+' + Math.round(EXP.restPen.hp * run.chRests * 100) + '%）。');
+    const count = () => { run.hist[run.node] = 'rest'; run.rests = (run.rests || 0) + 1; run.chRests = (run.chRests || 0) + 1; };
+    const cards = [
+      { ico: ICON.heart, t: '全快する', d: '全員のHPが全快する' + (hpAvg() >= 100 ? '（いまも全快）' : '（いまの平均HP ' + hpAvg() + '%）') + '。', hideD: true,
+        tags: [{ k: 'st', t: hpAvg() >= 100 ? '全員 全快のまま' : '全員 ' + hpAvg() + '%→全快' }, { k: 'st', t: pen }],
+        act: () => { count(); run.members.forEach((x) => { x.hp = x.max; }); SFX.heal(); return '灯のそばで休んだ。全員のHPが全快した。' + after(); } },
+      { ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技を鍛える　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : '') + 'HPは回復しない。', hideD: true,
+        tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: pen }]),
+        act: () => { count(); const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return '灯のそばで、' + m.name + 'が「' + m.entry.name + '」を鍛えた（' + d + (uh ? '・最大HP+' + uh : '') + '）。' + after(); } }
+    ];
+    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: '全快するか、1人の突入技を鍛えるか。どちらを選んでも、章の主は少し強くなる。', cards,
+      on: (i) => { const msg = cards[Math.max(0, Math.min(1, i))].act(); run.events.push('地点' + c.step + '　' + msg.replace(/。.*$/, '')); expAdvance([msg]); } });
   }
   let lastHeal = null;
   function expAfterBattle(win) {
@@ -10507,7 +10530,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで一番前の列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
     { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
     { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
-    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うあいだ、回すのに気力' + (EXP.gate.rotCost || 3) + 'が要る。' },
+    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うとき、最初に回すときだけ気力' + (EXP.gate.rotCost || 3) + 'が要る（2回目からはふだんどおり' + EXP.rot.cost + '）。' },
     { sec: '第3章　' + EXP_CH[2] },
     { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: 'いちばん後ろの列（回復列）の全員を払う。' },
     { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '第3章の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
