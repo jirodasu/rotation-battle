@@ -3450,7 +3450,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         <dt class="jw">キャラクターの<wbr>絵</dt><dd>MiMU STUDIO<br><a href="https://assetstore.unity.com/publishers/1600" target="_blank" rel="noopener noreferrer">https://assetstore.unity.com/publishers/1600</a></dd>
         <dt class="jw">背景・<wbr>画面の<wbr>絵</dt><dd>このゲームのために、コードで描いています。</dd>
         <dt class="jw">画面の<wbr>部品</dt><dd>決断の札の枠・HPのゲージ・会話の窓は、空想曲線（こ・ぱんだ）さんの素材を使っています。</dd>
-        <dt>音</dt><dd>タイトル・通常戦闘・報酬と地図のBGMと「回す」「維持」の効果音には録音音源を使用し、ほかの場面ではゲーム内で合成した音も使っています。</dd>
+        <dt>音</dt><dd>BGMと「回す」「維持」の効果音には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。</dd>
       </dl>
       <p class="set-note">進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。</p>
       <p class="set-contact"><b>不具合・ご意見</b><a href="https://github.com/jirodasu/rotation-battle/issues" target="_blank" rel="noopener noreferrer">GitHub の Issues へ</a></p>
@@ -4216,7 +4216,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     stay: { url: 'snd/se_stay.wav', g: 1.1 },
     bgmBattle: { url: 'snd/bgm_battle.mp3', g: 0.58 },
     bgmTitle: { url: 'snd/bgm_title.mp3', g: 0.72 },     // v5.10.16 タイトル・隊選び・結果。低音が多くスマホのスピーカーで小さく聞こえるので、戦闘より少し大きく
-    bgmChoice: { url: 'snd/bgm_choice.mp3', g: 0.46 }    // v5.10.16 報酬・地図・入団・出来事（march）。考える画面なので戦闘の約8割
+    bgmChoice: { url: 'snd/bgm_choice.mp3', g: 0.46 },    // v5.10.16 報酬・地図・入団・出来事（march）。考える画面なので戦闘の約8割
+    bgmBoss: { url: 'snd/bgm_boss.mp3', g: 0.73 },       // v5.10.18 最後の戦い。低音が多くスマホで小さく聞こえるので、通常戦闘より約2dB大きく
+    bgmTalk: { url: 'snd/bgm_talk.mp3', g: 0.41 },       // v5.10.18 会話。文字を読む邪魔をしないよう、通常戦闘の約7割
+    bgmEnding: { url: 'snd/bgm_ending.mp3', g: 0.73 }    // v5.10.18 初めて踏破したときの結末。ループしない（終わったら無音）
   };
   const sndBuf = {};
   let sndLoading = false;
@@ -4623,10 +4626,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     }
     /* 演奏は毎フレーム合成せず、各パートを一度だけ録音（オフライン合成）してループ再生する。
        ゲーム中の音声処理がほぼゼロになり、音切れ・プチノイズを防ぐ。 */
-    const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'], fbattle: ['file'], ftitle: ['file'], fchoice: ['file'] };
-    const FILE_OF = { fbattle: 'bgmBattle', ftitle: 'bgmTitle', fchoice: 'bgmChoice' };   // 録音した曲のグループ → 音源（v5.10.16）
+    const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'], fbattle: ['file'], ftitle: ['file'], fchoice: ['file'], fboss: ['file'], ftalk: ['file'], fending: ['file'] };
+    const FILE_OF = { fbattle: 'bgmBattle', ftitle: 'bgmTitle', fchoice: 'bgmChoice', fboss: 'bgmBoss', ftalk: 'bgmTalk', fending: 'bgmEnding' };   // 録音した曲のグループ → 音源（v5.10.16）
     // fbattle（v5.10.9）：通常戦闘の準備・選択・自動進行で、録音した曲が読めていればそれを流す。報酬・地図など（march）は以前の合成のまま
-    const groupOf = (st) => (st === 'title' ? (sndBuf.bgmTitle ? 'ftitle' : 'title') : (st === 'march' && sndBuf.bgmChoice) ? 'fchoice' : st === 'ending' ? 'ending' : st === 'off' ? null : boss ? 'boss' : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
+    const groupOf = (st) => (st === 'title' ? (sndBuf.bgmTitle ? 'ftitle' : 'title') : (st === 'march' && sndBuf.bgmChoice) ? 'fchoice' : st === 'talk' ? (sndBuf.bgmTalk ? 'ftalk' : null) : st === 'ending' ? (sndBuf.bgmEnding ? 'fending' : 'ending') : st === 'off' ? null : boss ? ((FILE_MIX[st] && sndBuf.bgmBoss) ? 'fboss' : 'boss') : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
     const bufs = {}, pend = {};
     let queue = Promise.resolve(), cur = { group: null, srcs: [] }, token = 0;
     // 1小節ずつ小さく録音して重ね合わせる（大きな一括録音より何倍も速い）。余韻はループ頭へ折り返す。
@@ -4732,7 +4735,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const keys = GROUPS[g], st = g === 'battle' ? 'resolve' : g;   // 'boss' はそのまま録音名に使う
       if (FILE_OF[g]) {   // 録音した曲（v5.10.9）：頭から1本でループ。曲の頭2秒・終わり8秒のフェードはファイルに入っている
         const b = sndBuf[FILE_OF[g]], x = ac.createBufferSource(), fg = ac.createGain(), t0 = ac.currentTime + 0.06;
-        x.buffer = b; x.loop = true; fg.gain.value = SND[FILE_OF[g]].g; x.connect(fg); fg.connect(L.file); x.start(t0);
+        x.buffer = b; x.loop = g !== 'fending'; fg.gain.value = SND[FILE_OF[g]].g;   // 結末の曲だけはループしない（v5.10.18）
+        x.connect(fg); fg.connect(L.file); x.start(t0);
         cur.srcs = [{ x, fg }];
         return;
       }
@@ -4770,7 +4774,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         if (ERA[k] && !boss) v *= ERA[k](era);
         if (charged && k === 'mel') v *= 0.25;
         if (charged && k === 'drm') v *= 0.5;
-        if (k === 'file') v = (state === 'title' || state === 'march') ? 1 : (FILE_MIX[state] ? FILE_MIX[state].v : 0) * (charged ? 0.8 : 1);
+        if (k === 'file') v = (state === 'title' || state === 'march' || state === 'talk' || state === 'ending') ? 1 : (FILE_MIX[state] ? FILE_MIX[state].v : 0) * (charged ? 0.8 : 1);
         L[k].gain.cancelScheduledValues(t); L[k].gain.setTargetAtTime(v, t, fade || 0.35);
       });
       if (fileLP) { const fm = FILE_MIX[state], f = charged ? 800 : fm ? fm.lp : 20000; fileLP.frequency.cancelScheduledValues(t); fileLP.frequency.setTargetAtTime(f, t, fade || 0.35); }
@@ -4810,7 +4814,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       warm() { if (can()) warm(); },
       get state() { return state; },
       resume() { if (!can()) return; layers(); startGroup(groupOf(state)); applyMix(0.2); if (charged) setDrone(true); },
-      debug() { return { ctx: ac && ac.state, state, era, gains: L ? Object.fromEntries(Object.keys(L).map((k) => [k, +L[k].gain.value.toFixed(2)])) : null, group: cur.group, playing: cur.srcs.length, live: !!live, broken, ready: Object.keys(bufs), bufs, files: Object.keys(sndBuf), lp: fileLP ? Math.round(fileLP.frequency.value) : null }; },
+      debug() { return { ctx: ac && ac.state, state, era, gains: L ? Object.fromEntries(Object.keys(L).map((k) => [k, +L[k].gain.value.toFixed(2)])) : null, group: cur.group, playing: cur.srcs.length, live: !!live, broken, ready: Object.keys(bufs), bufs, files: Object.keys(sndBuf), loop: cur.srcs[0] && cur.srcs[0].x ? cur.srcs[0].x.loop : null, lp: fileLP ? Math.round(fileLP.frequency.value) : null }; },
       _break() { broken = true; },
       _render(st, layer) { return renderLoop(st, layer); }   // 確認用：1曲ぶんを録音して返す（テスト・音の確認だけで使う）
     };
@@ -10534,7 +10538,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   let stPages = STORY, stEnd = false;
   const stSfx = (i) => { if (stEnd) SFX.ending(i); else SFX.story(i); };
   const endingSeen = () => { try { return !!localStorage.getItem('rb-ending'); } catch (e) { return true; } };
-  function openEnding(fallen, then) { stPages = endingPages(fallen); stEnd = true; $('story').setAttribute('aria-label', '環廊の結末'); openStory(then); }
+  // v5.10.18：結末を開くと結末の曲（1回だけ・ループしない）
+  function openEnding(fallen, then) { try { Music.charge(false); Music.set('ending'); } catch (e) { /* */ } stPages = endingPages(fallen); stEnd = true; $('story').setAttribute('aria-label', '環廊の結末'); openStory(then); }
   let stI = 0, stThen = null;
   const storySeen = () => { try { return !!localStorage.getItem('rb-story'); } catch (e) { return true; } };
   const story2Seen = () => { try { return !!localStorage.getItem('rb-story2'); } catch (e) { return true; } };
@@ -10558,8 +10563,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   function closeStory(go) {
     $('story').hidden = true; try { localStorage.setItem(stEnd ? 'rb-ending' : stCont ? 'rb-story2' : 'rb-story', '1'); } catch (e) { /* 保存できない */ }
     $('storyBtn').hidden = false;
-    const wasEnd = stEnd || stCont; stPages = STORY; stEnd = false; stCont = false; stOff = 0; $('story').setAttribute('aria-label', '環廊の物語');
-    const f = stThen; stThen = null; if (wasEnd) { if (f) f(); return; } if (go && f) f(); else { try { $('storyBtn').focus(); } catch (e) { /* */ } }
+    // v5.10.18：結末（wasEnding）を閉じたらタイトルの曲へ
+    const wasEnd = stEnd || stCont, wasEnding = stEnd; stPages = STORY; stEnd = false; stCont = false; stOff = 0; $('story').setAttribute('aria-label', '環廊の物語');
+    const f = stThen; stThen = null; if (wasEnd) { if (wasEnding) { try { Music.set('title'); } catch (e) { /* */ } } if (f) f(); return; } if (go && f) f(); else { try { $('storyBtn').focus(); } catch (e) { /* */ } }
   }
   $('story').addEventListener('click', (ev) => { if (ev.target.closest('#stSkip, #stGo')) return; if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } });   // ページごとの音（v5.6.0）
   $('stSkip').addEventListener('click', () => { SFX.tap(); closeStory(true); });
@@ -10705,7 +10711,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const art = (j) => (MIMU && MIMU.chars[j] ? mimuSVG(j, 230, 300, 115, 292, 270, 230, 'mimuOL', '') : '');
     $('tkL').innerHTML = art(t.who[0]); $('tkR').innerHTML = art(t.who[1]);
     $('tkSmall').textContent = '深さ' + t.d + 'の会話'; $('tkTitle').textContent = t.title;
-    tkCur = { t, i: 0, then }; v.hidden = false; talkStep();
+    let mPrev = null; try { const d = Music.debug(); if (d.files.indexOf('bgmTalk') >= 0) { mPrev = d.state; Music.set('talk'); } } catch (e) { /* 音が無くても会話は進む */ }   // v5.10.18 会話の曲
+    tkCur = { t, i: 0, then, mPrev }; v.hidden = false; talkStep();
     try { v.focus(); } catch (e) { /* */ }
   }
   function talkFace(side, face) {
@@ -10727,7 +10734,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function talkEnd() {
     if (!tkCur) return;
-    const { t, then } = tkCur; tkCur = null;
+    const { t, then, mPrev } = tkCur; tkCur = null;
+    if (mPrev) { try { Music.set(mPrev); } catch (e) { /* */ } }   // 会話の前の曲に戻す（v5.10.18）
     zkSet((z) => { z.talk[t.d] = 2; });
     $('talkView').hidden = true; $('tkL').innerHTML = ''; $('tkR').innerHTML = '';
     if (then) then();
