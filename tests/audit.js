@@ -284,7 +284,8 @@ async function open(b, w, h, kind, node) {
     for (let t = 0; t < 5; t++) {
       for (let k = 0; k < 300; k++) { if (await p.evaluate(() => !document.getElementById('result').hidden || (!document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden'))) break; await p.waitForTimeout(50); }
       if (await p.evaluate(() => !document.getElementById('result').hidden)) break;
-      await p.waitForTimeout(250);
+      // v5.10.19：吹き出しは攻撃の数字（ダメージの表示）が消えてから出すので、最大3.5秒待つ
+      for (let k = 0; k < 35; k++) { if (await p.evaluate(() => !!document.querySelector('#incTip.on'))) break; await p.waitForTimeout(100); }
       seen.push(await p.evaluate(() => ({ tip: !!document.querySelector('#incTip.on'), teach: document.querySelectorAll('#board .inc.teach').length, inc: document.querySelectorAll('#board .inc').length })));
       await p.evaluate(() => document.getElementById('btnStay').click()); await p.waitForTimeout(300);
     }

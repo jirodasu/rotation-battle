@@ -198,6 +198,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
   }
 
   /* ---- 7・8 空列の注意と札の数字 ---- */
+  // v5.10.19：吹き出しは攻撃の数字（ダメージの表示）が消えてから出るので、見る前にそれを待つ
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
     const { ctx, p } = await open(b, { w, h, seed: { 'rb-exp': '{"runs":2}', 'rb-teach-num': null, 'rb-teach-empty': null } });
     await p.click('#begin'); await p.waitForTimeout(700);
@@ -208,7 +209,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     const seen = [];
     for (let t = 0; t < 4; t++) {
       if (await phaseIs(p, ['choose', 'over']) !== 'choose') break;
-      await p.waitForTimeout(700);
+      await p.waitForTimeout(700); await p.evaluate(() => new Promise((ok) => { let k = 0; const f = () => { if (k++ > 35 || (!document.querySelector('#fx .pop') && document.getElementById('tip').hidden)) setTimeout(ok, 300); else setTimeout(f, 100); }; f(); }));
       const s = await p.evaluate(() => { const on = [...document.querySelectorAll('.rb-bubble.on')].map((x) => x.id); const e = document.querySelector('#emptyTip.on'), n = document.querySelector('#numTip.on'); return { on, empty: e && e.textContent, num: n && n.textContent, aria: document.getElementById('btnRotate').getAttribute('aria-label'), emptyRow: !window.__rb.previewGrid()[0].some(Boolean) }; });
       seen.push(s);
       if (t === 0) await p.screenshot({ path: path.join(DIR, 'empty_' + w + 'x' + h + '.png') });
@@ -228,7 +229,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     let got = null, turns = 0;
     for (let t = 0; t < 6 && !got; t++) {
       if (await phaseIs(p, ['choose', 'over']) !== 'choose') break;
-      await p.waitForTimeout(700); turns++;
+      await p.waitForTimeout(700); await p.evaluate(() => new Promise((ok) => { let k = 0; const f = () => { if (k++ > 35 || (!document.querySelector('#fx .pop') && document.getElementById('tip').hidden)) setTimeout(ok, 300); else setTimeout(f, 100); }; f(); })); turns++;
       got = await p.evaluate(() => { const n = document.querySelector('#numTip.on'); return n ? n.textContent : null; });
       if (got) await p.screenshot({ path: path.join(DIR, 'num2_390x844.png') });
       await p.click('#btnStay');

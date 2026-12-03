@@ -4,6 +4,8 @@
 //  2 「タップで道を選ぶ」は、札の下の出来事の行と重ならない（390×844・375×667・320×568）
 //  3 小さい画面（375×667・320×568）でも「タップで道を選ぶ」が見える（以前は消えていた）
 //  4 ページのエラーなし
+// v5.10.19：出来事を先に一人で見せる段に変えたので、2・3は「案内と出来事の行が重ならない（上でも下でも）」「案内が見える」に読み替え、
+//  最後の段（道の札）で「タップで道を選ぶ」が見えることを確かめる
 process.env.RB_PHASE_HOLD = '1';
 const { launch, testPage } = require('./_env');
 const path = require('path');
@@ -23,8 +25,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     });
     const tag = w + '×' + h;
     if (w === 390) ok(r.heart > 0 && r.oldFlame === 0, tag + ' 1 休息はハート（ハート ' + r.heart + '・古い炎 ' + r.oldFlame + '）');
-    ok(r.goalFirst && r.tap && r.ev && r.tap.b <= r.ev.t, tag + ' 2 案内と出来事の行が重ならない（案内 ' + (r.tap && Math.round(r.tap.b)) + ' ≦ 行 ' + (r.ev && Math.round(r.ev.t)) + '）');
-    ok(r.tap && r.tap.h > 0 && r.tap.op > 0.3 && /タップで道を選ぶ/.test(r.tap.txt), tag + ' 3 「タップで道を選ぶ」が見える（高さ ' + (r.tap && r.tap.h) + '）');
+    ok(r.goalFirst && r.tap && r.ev && (r.tap.b <= r.ev.t || r.tap.t >= r.ev.b), tag + ' 2 案内と出来事の行が重ならない（案内 ' + (r.tap && Math.round(r.tap.t)) + '-' + (r.tap && Math.round(r.tap.b)) + '・行 ' + (r.ev && Math.round(r.ev.t)) + '-' + (r.ev && Math.round(r.ev.b)) + '）');
+    let last = null;
+    for (let i = 0; i < 4; i++) { const t = await p.evaluate(() => { const e = document.getElementById('rvTap'); const x = e.getBoundingClientRect(); return { h: x.height, op: +getComputedStyle(e).opacity, txt: e.textContent, cards: getComputedStyle(document.getElementById('rvCards')).display !== 'none' && !document.getElementById('rvCards').classList.contains('ph-wait') }; }); last = t; if (/タップで道を選ぶ/.test(t.txt)) break; await p.mouse.click(w / 2, 60); await p.waitForTimeout(700); }
+    ok(last && last.h > 0 && last.op > 0.3 && /タップで道を選ぶ/.test(last.txt), tag + ' 3 道の段で「タップで道を選ぶ」が見える（高さ ' + (last && last.h) + '・' + (last && last.txt) + '）');
     ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
     await p.screenshot({ path: path.join(__dirname, 'out', 'v593_' + w + 'x' + h + '.png') });
     await ctx.close();
