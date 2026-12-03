@@ -2960,6 +2960,7 @@ body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 .runv.ev-first #rvTitle, .runv.ev-first .rv-help, .runv.ev-first #rvTrack, .runv.ev-first #rvNext, .runv.ev-first #rvRoster, .runv.ev-first #rvCards, .runv.ev-first #rvSub { display: none !important; }
 .runv.ev-first .rv-log summary { white-space: normal; overflow: visible; text-overflow: clip; }
 .runv.ev-first .rv-events p, .runv.ev-first .rv-log summary { font-size: 14px; line-height: 1.6; }
+.runv.ev-first .r-card, .runv.goal-first .r-card { padding-bottom: 46px !important; }   /* 「タップで次へ」を枠の下に、文に重ねずに置く */
 .runv.goal-first #rvTrack, .runv.goal-first #rvNext, .runv.goal-first #rvRoster { display: none !important; }
 .runv.goal-first.map-a.show-goal #rvSub { position: static; margin: 12px 0; }
 #rvEvents.ph-gone { display: none; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
@@ -9307,14 +9308,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       v.classList.toggle('ev-first', evFirst);
       if (evFirst) $('rvEvents').querySelectorAll('details').forEach((d) => { d.open = true; });
       const ph = [];
-      if (evFirst) ph.push([$('rvEvents')]);
-      if (goalFirst) ph.push([$('rvSub')]);
+      if (evFirst && goalFirst) ph.push([$('rvSub')]);   // 出来事は最初から見せ、目標・札はタップで1段ずつ
       if (o.stage && !pfree) { const kids = [...$('rvEvents').children]; if (o.stage === 'each') kids.forEach((k) => ph.push([k])); else if (kids.length) ph.push(kids); }
-      if (healOn || deathFirst || ph.length) ph.push([$('rvCards')]);
+      if (healOn || goalFirst || deathFirst || evFirst || ph.length) ph.push([$('rvCards')]);
       // v5.10.17：回復の説明は、報酬の札より前の段で読ませる。札と同じ段で出る（動きを減らす設定・段を分けない場合）ときは、札を画面に収めるため出さない（+N の札とHPの棒で分かる）
       if (!ph.some((g) => g.indexOf($('rvCards')) >= 0) && !$('rvStars').hidden && !o.map && (o.cards || []).length) $('rvHealNote').classList.add('ph-gone');
       // どの段もタップで進む（自動では進まない）。「タップで次へ」の案内は、いまの段が落ち着いてから出す（回復は棒が伸び終わる 1.25秒後）
-      rvPhase(ph, goalFirst && !evFirst ? 0 : healOn ? 1250 : 500, ph.length === 2 && o.map ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
+      rvPhase(ph, goalFirst && !evFirst ? 0 : evFirst ? 300 : healOn ? 1250 : 500, ph.length === 1 && o.map ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
     Music.charge(false); Music.era((run ? run.node : 0) / (RUN.nodes - 1)); Music.set(o.calm ? 'title' : 'march');
   }
   // 段階的開示の順番待ち（v5.8.16 → v5.8.17 で一般化）：ph は「一緒に出す要素の組」の並び。first ミリ秒後に1段目、そのあと gap ごとに次。
@@ -9342,7 +9342,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const v = $('runv');
     if (v.classList.contains('goal-first') && g.indexOf($('rvCards')) >= 0) { v.classList.remove('goal-first', 'show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }
     if (g.indexOf($('rvSub')) >= 0 || g.indexOf($('rvCards')) >= 0) v.classList.remove('ev-first');   // v5.10.18：出来事の段が終わった
-    if (g.indexOf($('rvCards')) >= 0 && v.classList.contains('is-map') && $('rvEvents').classList.contains('ph-show')) $('rvEvents').classList.add('ph-gone');
+    if ((g.indexOf($('rvCards')) >= 0 || g.indexOf($('rvSub')) >= 0) && v.classList.contains('is-map')) $('rvEvents').classList.add('ph-gone');
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
     if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add($('runv').classList.contains('cards-later') ? 'ph-gone' : 'ph-hide'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
     rvTapHint(false); rvQText = rvQ.length === 1 && rvQ[0].indexOf($('rvCards')) >= 0 && v.classList.contains('is-map') ? 'タップで道を選ぶ' : 'タップで次へ';
