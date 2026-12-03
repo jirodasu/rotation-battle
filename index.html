@@ -4991,9 +4991,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const segs = String(html).split(/(<[^>]*>)/); let plain = ''; const at = [];
     segs.forEach((seg, k) => { if (!seg) return; if (seg[0] === '<') { if (/^<br/i.test(seg)) plain += '\n'; return; } at[k] = plain.length; plain += seg; });
     const bd = jwBounds(plain);
-    // 閉じ括弧と次の助詞のあいだは、keep-all でもブラウザが折るので、見えない「つなぎ」（U+2060）を入れる（「全快する」／か」を防ぐ）
+    // 閉じ括弧と次の助詞のあいだは、keep-all でもブラウザが折るので、2字を折らない span（.nw）で包む（文字は足さない）（「全快する」／か」を防ぐ）
     const st = [];   // <span class="nw">（折らない所）の中には <wbr> を入れない
-    return segs.map((seg, k) => { if (!seg) return seg; if (seg[0] === '<') { if (/^<span\b/i.test(seg)) st.push(/\bnw\b/.test(seg)); else if (/^<\/span/i.test(seg)) st.pop(); return seg; } const nw = st.some(Boolean); let out = '', i = at[k]; for (const ch of seg) { if (!nw && i > 0 && bd.has(i)) out += '<wbr>'; out += ch; i += ch.length; } return out.replace(/([）」』】〉)\]])(?=[\u3041-\u309f])/g, '$1\u2060'); }).join('');
+    return segs.map((seg, k) => { if (!seg) return seg; if (seg[0] === '<') { if (/^<span\b/i.test(seg)) st.push(/\bnw\b/.test(seg)); else if (/^<\/span/i.test(seg)) st.pop(); return seg; } const nw = st.some(Boolean); let out = '', i = at[k]; for (const ch of seg) { if (!nw && i > 0 && bd.has(i)) out += '<wbr>'; out += ch; i += ch.length; } return out.replace(/([）」』】〉)\]])([\u3041-\u309f])/g, '<span class="nw">$1$2</span>'); }).join('');
   }
   // あそびかた（HTMLに書いてある文）も、最初に1回だけ文節の切れ目を入れる
   window.__rbJw = jwBounds;   // テスト用（語の途中で折れていないかを確かめる）
@@ -9250,7 +9250,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     sceneCh();
     $('rvTitle').textContent = o.title;
     { const sx = $('rvStars'); sx.hidden = o.stars == null; sx.innerHTML = o.stars == null ? '' : [0, 1, 2].map((i) => '<i class="' + (i < o.stars ? 'on' : '') + '" style="animation-delay:' + (0.2 + i * 0.15) + 's">' + STAR + '</i>').join(''); if (o.stars != null) sx.setAttribute('aria-label', '★' + o.stars + ' / 3'); }
-    $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone');   // v5.10.17：文節で折る $('rvHealNote').classList.remove('ph-gone');
+    $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone'); $('rvHealNote').classList.remove('ph-gone');   // v5.10.17：文節で折る
     $('rvRoster').innerHTML = o.noRoster ? '' : (o.roster || (run ? run.members : [])).map((m) => portrait(m, m.fate ? ' gone f-' + m.fate : '', o.heal && o.heal.gain[m.uid] > 0 ? '<i class="rv-heal" aria-label="HP+' + o.heal.gain[m.uid] + '回復">+' + o.heal.gain[m.uid] + '</i>' : '')).join('');
     // B（v5.1.60）：回復は文章ではなく、HP棒が伸びて「+N」が浮かぶ反応で返す（棒の伸びは、増えた仲間だけ）
     if (o.heal && o.heal.from) { const ms = (o.roster || (run ? run.members : [])); [...$('rvRoster').querySelectorAll('.rv-m')].forEach((el, i) => { const m = ms[i], bar = el.querySelector('.hpb i'); if (!m || !bar || !(o.heal.gain[m.uid] > 0)) return; el.classList.add('healed'); bar.style.setProperty('--from', Math.max(0, Math.round(o.heal.from[m.uid] / m.max * 100)) + '%'); countHeal(el.querySelector('.rv-heal'), o.heal.gain[m.uid]); }); }
@@ -9319,7 +9319,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const v = $('runv');
     if (v.classList.contains('goal-first') && g.indexOf($('rvCards')) >= 0) { v.classList.remove('goal-first', 'show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
-    if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add('ph-gone'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
+    if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); if ($('runv').classList.contains('cards-later')) $('rvHealNote').classList.add('ph-gone'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
     rvTapHint(false); rvQText = 'タップで次へ';
     if (rvQ.length) rvQT = setTimeout(() => rvTapHint(true), 450);
   }
