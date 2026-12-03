@@ -2955,6 +2955,7 @@ body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 /* ===== C 報酬カード：効き目は金の数字の札。説明は札で足りないもの（レリックの条件）だけ残す（v5.1.60） ===== */
 .rv-card.hd .rv-d { display: none; }
 #rvSub.ph-gone { visibility: hidden; }
+#rvHealNote.ph-hide { visibility: hidden; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
 #rvHealNote.ph-gone { display: none; }   /* v5.10.17：回復の説明は見える行にしたので、報酬を選ぶ段では場所ごと消す（下にあるのは今出てくる札だけなので、見えている行は動かない） */   /* v5.9.8 報酬を選ぶ段では勝利のまとめを消す（場所は残す。名簿の位置を動かさない v5.8.16） */
 .rv-card.hd { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 長押しで説明（v5.9.8）。文字選びのメニューを出さない */
 .rv-tags .tg-st { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 3px 8px 4px; }
@@ -9250,7 +9251,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     sceneCh();
     $('rvTitle').textContent = o.title;
     { const sx = $('rvStars'); sx.hidden = o.stars == null; sx.innerHTML = o.stars == null ? '' : [0, 1, 2].map((i) => '<i class="' + (i < o.stars ? 'on' : '') + '" style="animation-delay:' + (0.2 + i * 0.15) + 's">' + STAR + '</i>').join(''); if (o.stars != null) sx.setAttribute('aria-label', '★' + o.stars + ' / 3'); }
-    $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone'); $('rvHealNote').classList.remove('ph-gone');   // v5.10.17：文節で折る
+    $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone'); $('rvHealNote').classList.remove('ph-gone', 'ph-hide');   // v5.10.17：文節で折る
     $('rvRoster').innerHTML = o.noRoster ? '' : (o.roster || (run ? run.members : [])).map((m) => portrait(m, m.fate ? ' gone f-' + m.fate : '', o.heal && o.heal.gain[m.uid] > 0 ? '<i class="rv-heal" aria-label="HP+' + o.heal.gain[m.uid] + '回復">+' + o.heal.gain[m.uid] + '</i>' : '')).join('');
     // B（v5.1.60）：回復は文章ではなく、HP棒が伸びて「+N」が浮かぶ反応で返す（棒の伸びは、増えた仲間だけ）
     if (o.heal && o.heal.from) { const ms = (o.roster || (run ? run.members : [])); [...$('rvRoster').querySelectorAll('.rv-m')].forEach((el, i) => { const m = ms[i], bar = el.querySelector('.hpb i'); if (!m || !bar || !(o.heal.gain[m.uid] > 0)) return; el.classList.add('healed'); bar.style.setProperty('--from', Math.max(0, Math.round(o.heal.from[m.uid] / m.max * 100)) + '%'); countHeal(el.querySelector('.rv-heal'), o.heal.gain[m.uid]); }); }
@@ -9319,7 +9320,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const v = $('runv');
     if (v.classList.contains('goal-first') && g.indexOf($('rvCards')) >= 0) { v.classList.remove('goal-first', 'show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
-    if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); if ($('runv').classList.contains('cards-later')) $('rvHealNote').classList.add('ph-gone'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
+    if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add($('runv').classList.contains('cards-later') ? 'ph-gone' : 'ph-hide'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
     rvTapHint(false); rvQText = 'タップで次へ';
     if (rvQ.length) rvQT = setTimeout(() => rvTapHint(true), 450);
   }
