@@ -2955,7 +2955,14 @@ body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 /* ===== C 報酬カード：効き目は金の数字の札。説明は札で足りないもの（レリックの条件）だけ残す（v5.1.60） ===== */
 .rv-card.hd .rv-d { display: none; }
 #rvSub.ph-gone { visibility: hidden; }
-#rvHealNote.ph-hide { visibility: hidden; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
+#rvHealNote.ph-hide { visibility: hidden; }
+/* v5.10.18 地図の段階的開示：出来事の段は出来事だけ。目標の段は目標だけ（地図に重ねない）。道を選ぶ段では出来事の行を消す */
+.runv.ev-first #rvTitle, .runv.ev-first .rv-help, .runv.ev-first #rvTrack, .runv.ev-first #rvNext, .runv.ev-first #rvRoster, .runv.ev-first #rvCards, .runv.ev-first #rvSub { display: none !important; }
+.runv.ev-first .rv-log summary { white-space: normal; overflow: visible; text-overflow: clip; }
+.runv.ev-first .rv-events p, .runv.ev-first .rv-log summary { font-size: 14px; line-height: 1.6; }
+.runv.goal-first #rvTrack, .runv.goal-first #rvNext, .runv.goal-first #rvRoster { display: none !important; }
+.runv.goal-first.map-a.show-goal #rvSub { position: static; margin: 12px 0; }
+#rvEvents.ph-gone { display: none; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
 #rvHealNote.ph-gone { display: none; }   /* v5.10.17：回復の説明は見える行にしたので、報酬を選ぶ段では場所ごと消す（下にあるのは今出てくる札だけなので、見えている行は動かない） */   /* v5.9.8 報酬を選ぶ段では勝利のまとめを消す（場所は残す。名簿の位置を動かさない v5.8.16） */
 .rv-card.hd { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 長押しで説明（v5.9.8）。文字選びのメニューを出さない */
 .rv-tags .tg-st { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 3px 8px 4px; }
@@ -6192,7 +6199,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       } else hideBubble('pvTip');
       if (phase !== 'choose') { hideBubble('incTip'); hideBubble('rotWhy'); hideBubble('foeTip'); hideBubble('tkTip'); hideBubble('holdTip'); hideBubble('numTip'); hideBubble('emptyTip'); }   // 決めたら（解決に入ったら）吹き出しは片付ける
       lockBook();
-      teachInc(); teachNums(); teachHold();
+      teachLater();
       return;
     }
     if (phase === 'prep') hint = '仲間→入れ替え先の順にタップ' + (grid[0].some(Boolean) ? '' : '（攻撃列が空だと被害2倍）');
@@ -6558,6 +6565,14 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (ms) bubbleT[id] = setTimeout(() => hideBubble(id), ms);
   }
   function hideBubble(id) { if (id in COACH) setTimeout(coachNext, 260); const d = document.getElementById(id); if (!d) return; clearTimeout(bubbleT[id]); d.classList.remove('on'); bubbleT[id] = setTimeout(() => { d.hidden = true; }, 220); }
+  /* v5.10.18 段階的開示：説明の吹き出しは、攻撃の数字（-10 など）が画面に残っているあいだやヒントの札が開いているあいだは出さず、片付いてから出す（最大3秒待つ） */
+  let teachLT = 0;
+  function teachLater(k) {
+    clearTimeout(teachLT); k = k || 0;
+    const busy = !!document.querySelector('#fx .pop') || !$('tip').hidden;
+    if (busy && k < 30) { teachLT = setTimeout(() => teachLater(k + 1), 100); return; }
+    teachInc(); teachNums(); teachHold();
+  }
   /* 赤い数字の説明（v5.1.58）：常に案内文を出さず、最初の3ターンだけ、盤の赤い数字を点滅させて一言を添える。覚えたら出さない */
   let teachKey = '';
   function teachInc() {
@@ -9262,7 +9277,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     routeSel = o.map && o.cards.length === 1 ? 0 : null;
     $('rvTrack').hidden = !o.map; $('rvTrack').innerHTML = o.map ? trackHTML() : '';
     const nx = o.map ? nextHTML() : ''; $('rvNext').hidden = !nx; $('rvNext').innerHTML = nx;
-    $('rvEvents').innerHTML = o.body || eventsHTML(o.events || [], o.openLog);
+    $('rvEvents').innerHTML = o.body || eventsHTML(o.events || [], o.openLog); $('rvEvents').classList.remove('ph-gone');
     // v5.10.17：地図の札の説明は文節で折る（休息の札の「全快する」／か」のように助詞が行頭に来ていた）。報酬の札は高さが変わると1画面に収まらなくなるので、今はそのまま
     $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick">報酬を1つ選ぶ<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => c.hideD && c.d) ? '・長押しで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button" class="rv-card' + (c.hideD ? ' hd' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '><span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') + '</span></button>').join('') +
       (o.aux ? '<div class="rv-btnrow">' : '') + (o.skip ? '<button type="button" class="btn rv-skip" data-i="-1">' + o.skip + '</button>' : '') + (o.aux ? '<button type="button" class="btn rv-skip rv-aux" data-i="-2">' + o.aux + '</button></div>' : '') +
@@ -9286,13 +9301,20 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const deathFirst = !pfree && !o.map && !!o.pick && $('rvEvents').children.length > 0;
       v.classList.toggle('cards-later', deathFirst);   // 下に読ませる行が無いとき（回復だけ）は、以前どおり札の場所を取って名簿を動かさない（v5.8.16）
       v.classList.toggle('goal-first', goalFirst);
+      // v5.10.18：地図の画面は「前の出来事（〜を手に入れた・章を突破した）」→「遠征の目標（初めての地図だけ）」→「地図と道の札」の順に1つずつ出す。
+      //   出来事の段は出来事だけ（地図・名簿・札は出さない）。道を選ぶ段では出来事の行は消す（もう読んだので、札の下で切れた行を残さない）
+      const evFirst = !pfree && !!o.map && $('rvEvents').children.length > 0;
+      v.classList.toggle('ev-first', evFirst);
+      if (evFirst) $('rvEvents').querySelectorAll('details').forEach((d) => { d.open = true; });
       const ph = [];
+      if (evFirst) ph.push([$('rvEvents')]);
+      if (goalFirst) ph.push([$('rvSub')]);
       if (o.stage && !pfree) { const kids = [...$('rvEvents').children]; if (o.stage === 'each') kids.forEach((k) => ph.push([k])); else if (kids.length) ph.push(kids); }
-      if (healOn || goalFirst || deathFirst || ph.length) ph.push([$('rvCards')]);
+      if (healOn || deathFirst || ph.length) ph.push([$('rvCards')]);
       // v5.10.17：回復の説明は、報酬の札より前の段で読ませる。札と同じ段で出る（動きを減らす設定・段を分けない場合）ときは、札を画面に収めるため出さない（+N の札とHPの棒で分かる）
       if (!ph.some((g) => g.indexOf($('rvCards')) >= 0) && !$('rvStars').hidden && !o.map && (o.cards || []).length) $('rvHealNote').classList.add('ph-gone');
       // どの段もタップで進む（自動では進まない）。「タップで次へ」の案内は、いまの段が落ち着いてから出す（回復は棒が伸び終わる 1.25秒後）
-      rvPhase(ph, goalFirst ? 0 : healOn ? 1250 : 500, goalFirst ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
+      rvPhase(ph, goalFirst && !evFirst ? 0 : healOn ? 1250 : 500, ph.length === 2 && o.map ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
     Music.charge(false); Music.era((run ? run.node : 0) / (RUN.nodes - 1)); Music.set(o.calm ? 'title' : 'march');
   }
   // 段階的開示の順番待ち（v5.8.16 → v5.8.17 で一般化）：ph は「一緒に出す要素の組」の並び。first ミリ秒後に1段目、そのあと gap ごとに次。
@@ -9319,9 +9341,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     clearTimeout(rvQT); const g = rvQ.shift(); if (!g) return;
     const v = $('runv');
     if (v.classList.contains('goal-first') && g.indexOf($('rvCards')) >= 0) { v.classList.remove('goal-first', 'show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }
+    if (g.indexOf($('rvSub')) >= 0 || g.indexOf($('rvCards')) >= 0) v.classList.remove('ev-first');   // v5.10.18：出来事の段が終わった
+    if (g.indexOf($('rvCards')) >= 0 && v.classList.contains('is-map') && $('rvEvents').classList.contains('ph-show')) $('rvEvents').classList.add('ph-gone');
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
     if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add($('runv').classList.contains('cards-later') ? 'ph-gone' : 'ph-hide'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
-    rvTapHint(false); rvQText = 'タップで次へ';
+    rvTapHint(false); rvQText = rvQ.length === 1 && rvQ[0].indexOf($('rvCards')) >= 0 && v.classList.contains('is-map') ? 'タップで道を選ぶ' : 'タップで次へ';
     if (rvQ.length) rvQT = setTimeout(() => rvTapHint(true), 450);
   }
   // タップで次の段を出したときは、そのタップのクリックを札・地点・「?」に届けない（指を離した位置に出てきた札が押されてしまうため）。次に押したときは普通に届く
