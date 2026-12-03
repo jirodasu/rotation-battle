@@ -198,7 +198,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
   }
 
   /* ---- 7・8 空列の注意と札の数字 ---- */
-  // v5.10.18：吹き出しは攻撃の数字（ダメージの表示）が消えてから出るので、見る前にそれを待つ
+  // v5.10.19：吹き出しは攻撃の数字（ダメージの表示）が消えてから出るので、見る前にそれを待つ
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
     const { ctx, p } = await open(b, { w, h, seed: { 'rb-exp': '{"runs":2}', 'rb-teach-num': null, 'rb-teach-empty': null } });
     await p.click('#begin'); await p.waitForTimeout(700);

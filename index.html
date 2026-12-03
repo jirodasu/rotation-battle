@@ -2956,7 +2956,7 @@ body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 .rv-card.hd .rv-d { display: none; }
 #rvSub.ph-gone { visibility: hidden; }
 #rvHealNote.ph-hide { visibility: hidden; }
-/* v5.10.18 地図の段階的開示：出来事の段は出来事だけ。目標の段は目標だけ（地図に重ねない）。道を選ぶ段では出来事の行を消す */
+/* v5.10.19 地図の段階的開示：出来事の段は出来事だけ。目標の段は目標だけ（地図に重ねない）。道を選ぶ段では出来事の行を消す */
 .runv.ev-first #rvTitle, .runv.ev-first .rv-help, .runv.ev-first #rvTrack, .runv.ev-first #rvNext, .runv.ev-first #rvRoster, .runv.ev-first #rvCards, .runv.ev-first #rvSub { display: none !important; }
 .runv.ev-first .rv-log summary { white-space: normal; overflow: visible; text-overflow: clip; }
 .runv.ev-first .rv-events p, .runv.ev-first .rv-log summary { font-size: 14px; line-height: 1.6; }
@@ -3376,7 +3376,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.18</p>
+    <p class="c-ver" id="cVer">ver 5.10.19</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3976,7 +3976,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.18';
+  const APP_VERSION = '5.10.19';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -5751,7 +5751,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   try { const tro = new ResizeObserver(() => placeTip()); ['ticket', 'board', 'dock'].forEach((id) => { const e = document.getElementById(id); if (e) tro.observe(e); }); } catch (e) { /* 古い端末 */ }
   function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } $('tip').hidden = true; document.body.classList.remove('tip-on');
     if (!window.__rbPhaseFree) { document.body.classList.add('tip-after'); clearTimeout(hideTip.t); hideTip.t = setTimeout(() => document.body.classList.remove('tip-after'), 400); } if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
-    if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.18：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
+    if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
     if (tut || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
@@ -5785,7 +5785,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 置き場所：ヒントが指す予告札（三位一体は3体のパネルも）を隠さない所。v5.1.43
     //   ①下の行動順カードの上に重ねる（縦画面はほぼここ）②敵の絵の上 ③横画面は右の盤の上。重なりがいちばん少ない所を選ぶ
     const el = $('tip');
-    document.querySelectorAll('.rb-bubble.on').forEach((d) => { const a = bubArgs[d.id]; if (a && !bubWait.some((x) => x[3] === d.id)) bubWait.push(a); clearTimeout(bubbleT[d.id]); d.classList.remove('on'); d.hidden = true; });   // v5.10.18
+    document.querySelectorAll('.rb-bubble.on').forEach((d) => { const a = bubArgs[d.id]; if (a && !bubWait.some((x) => x[3] === d.id)) bubWait.push(a); clearTimeout(bubbleT[d.id]); d.classList.remove('on'); d.hidden = true; });   // v5.10.19
     el.dataset.k = k; el.hidden = false; if (!window.__rbPhaseFree) document.body.classList.add('tip-on');   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める
     placeTip();
     $('ticket').classList.remove('tip-ping'); void $('ticket').offsetWidth; $('ticket').classList.add('tip-ping');
@@ -6539,7 +6539,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     }
     return best;
   }
-  // v5.10.18 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
+  // v5.10.19 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
   const bubWait = [], bubArgs = {};
   function bubble(text, el, ms, id) {
     if (!el || !text) return;
@@ -6573,7 +6573,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (ms) bubbleT[id] = setTimeout(() => hideBubble(id), ms);
   }
   function hideBubble(id) { if (id in COACH) setTimeout(coachNext, 260); const d = document.getElementById(id); if (!d) return; clearTimeout(bubbleT[id]); d.classList.remove('on'); bubbleT[id] = setTimeout(() => { d.hidden = true; }, 220); }
-  /* v5.10.18 段階的開示：説明の吹き出しは、攻撃の数字（-10 など）が画面に残っているあいだやヒントの札が開いているあいだは出さず、片付いてから出す（最大3秒待つ） */
+  /* v5.10.19 段階的開示：説明の吹き出しは、攻撃の数字（-10 など）が画面に残っているあいだやヒントの札が開いているあいだは出さず、片付いてから出す（最大3秒待つ） */
   let teachLT = 0;
   function teachLater(k) {
     clearTimeout(teachLT); k = k || 0;
@@ -9309,7 +9309,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const deathFirst = !pfree && !o.map && !!o.pick && $('rvEvents').children.length > 0;
       v.classList.toggle('cards-later', deathFirst);   // 下に読ませる行が無いとき（回復だけ）は、以前どおり札の場所を取って名簿を動かさない（v5.8.16）
       v.classList.toggle('goal-first', goalFirst);
-      // v5.10.18：地図の画面は「前の出来事（〜を手に入れた・章を突破した）」→「遠征の目標（初めての地図だけ）」→「地図と道の札」の順に1つずつ出す。
+      // v5.10.19：地図の画面は「前の出来事（〜を手に入れた・章を突破した）」→「遠征の目標（初めての地図だけ）」→「地図と道の札」の順に1つずつ出す。
       //   出来事の段は出来事だけ（地図・名簿・札は出さない）。道を選ぶ段では出来事の行は消す（もう読んだので、札の下で切れた行を残さない）
       const evFirst = !pfree && !!o.map && $('rvEvents').children.length > 0;
       v.classList.toggle('ev-first', evFirst);
@@ -9348,7 +9348,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     clearTimeout(rvQT); const g = rvQ.shift(); if (!g) return;
     const v = $('runv');
     if (v.classList.contains('goal-first') && g.indexOf($('rvCards')) >= 0) { v.classList.remove('goal-first', 'show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }
-    if (g.indexOf($('rvSub')) >= 0 || g.indexOf($('rvCards')) >= 0) v.classList.remove('ev-first');   // v5.10.18：出来事の段が終わった
+    if (g.indexOf($('rvSub')) >= 0 || g.indexOf($('rvCards')) >= 0) v.classList.remove('ev-first');   // v5.10.19：出来事の段が終わった
     if ((g.indexOf($('rvCards')) >= 0 || g.indexOf($('rvSub')) >= 0) && v.classList.contains('is-map')) $('rvEvents').classList.add('ph-gone');
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
     if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add($('runv').classList.contains('cards-later') ? 'ph-gone' : 'ph-hide'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので

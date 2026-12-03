@@ -1,4 +1,4 @@
-// v5.10.18 段階的開示（リセット後の深さ1を遊んで見つけた所）。
+// v5.10.19 段階的開示（リセット後の深さ1を遊んで見つけた所）。
 // 合格の基準（作る前に決めたもの）：
 //  1 戦闘の最初のターンの説明の吹き出し（「赤い数字は…」「押したままで、回したあとが見える」など）は、攻撃の数字（#fx .pop）が画面にあるあいだは出ない。
 //    数字が消えたあとに出る（3.5秒以内）
@@ -16,7 +16,7 @@ async function open(b, w, h, meta) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', (e) => p.__errs.push(e.message));
   await p.addInitScript(([t, m]) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); if (m) localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [TIPS, meta || '']);
-  await p.goto(testPage({ name: 'v51018.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
+  await p.goto(testPage({ name: 'v51019.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
   return { ctx, p };
 }
 const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } });
@@ -36,7 +36,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', (e) => p.__errs.push(e.message));
     await p.addInitScript(([m]) => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1,"combo":1,"hmIntro":1,"bench":1,"einfo":1,"bind":1,"charge":1,"pierce":1,"stamina":1,"gate":1}'); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [META]);
-    await p.goto(testPage({ name: 'v51018b.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
+    await p.goto(testPage({ name: 'v51019b.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
     await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 400);
     await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
     await clickDock(p, '#btnStart');
@@ -68,7 +68,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
       await p.touchscreen.tap(w / 2, 30); await sleep(p, 700);
       const c = await p.evaluate((sh) => { const S = new Function('return ' + sh)(); return { ev: S('#rvEvents'), track: S('#rvTrack'), cards: S('#rvCards') }; }, shown.toString());
       ok(!c.ev && c.track && c.cards, `2 ${w}px タップで地図と札が出て、出来事の行は消える`);
-      await p.screenshot({ path: require('path').join(__dirname, 'out', `v51018-map-${w}.png`) });
+      await p.screenshot({ path: require('path').join(__dirname, 'out', `v51019-map-${w}.png`) });
       ok(!p.__errs.length, `2 ${w}px エラーなし ` + p.__errs.join('/')); await ctx.close(); }
     // 3 初めての地図（目標）
     { const { ctx, p } = await open(b, w, h, '');
