@@ -1,9 +1,10 @@
 // v5.10.18 段階的開示（リセット後の深さ1を遊んで見つけた所）。
 // 合格の基準（作る前に決めたもの）：
-//  1 戦闘の最初のターンの説明の吹き出し（「赤い数字は、このターンに受けるダメージ」）は、攻撃の数字（#fx .pop）が画面にあるあいだは出ない。
+//  1 戦闘の最初のターンの説明の吹き出し（「赤い数字は…」「押したままで、回したあとが見える」など）は、攻撃の数字（#fx .pop）が画面にあるあいだは出ない。
 //    数字が消えたあとに出る（3.5秒以内）
 //  2 勝ったあとの地図：最初の段は前の出来事（〜を手に入れた）だけが見え、地図・名簿・道の札は出ていない。タップすると地図と札が出て、
 //    出来事の行は消える。最初の段の「タップで…」の案内は「タップで道を選ぶ」で、出来事の文に重ならない（320・375・390px幅）
+//  4 ヒントの札（わかった）が開いているあいだは、吹き出しが1つも見えない。札を閉じたあとに吹き出しが出る
 //  3 初めての地図（目標あり・出来事なし）：最初の段は目標だけで、地図に重ならない（地図は出ていない）。タップすると地図と札が出て、目標は消える
 process.env.RB_PHASE_HOLD = '1';
 const { launch, testPage, clickDock } = require('./_env');
@@ -27,10 +28,27 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
     await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
     await clickDock(p, '#btnStart');
     let both = 0, seen = false, popSeen = false;
-    for (let i = 0; i < 160; i++) { const s = await p.evaluate(() => { const pop = document.querySelectorAll('#fx .pop').length, t = document.getElementById('incTip'); return { pop, tip: !!t && !t.hidden && t.classList.contains('on') }; });
+    for (let i = 0; i < 160; i++) { const s = await p.evaluate(() => { const pop = document.querySelectorAll('#fx .pop').length; return { pop, tip: [...document.querySelectorAll('.rb-bubble')].some((t) => !t.hidden && t.classList.contains('on')) }; });
       if (s.pop) popSeen = true; if (s.tip) seen = true; if (s.pop && s.tip) both++; if (seen && !s.pop && i > 40) break; await sleep(p, 50); }
     ok(seen && both === 0, '1 説明の吹き出しは攻撃の数字が消えてから出る（数字あり ' + popSeen + '・同時に見えた回数 ' + both + '・出た ' + seen + '）');
     ok(!p.__errs.length, '1 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
+  // 4 ヒントの札と吹き出し
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', (e) => p.__errs.push(e.message));
+    await p.addInitScript(([m]) => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1,"combo":1,"hmIntro":1,"bench":1,"einfo":1,"bind":1,"charge":1,"pierce":1,"stamina":1,"gate":1}'); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [META]);
+    await p.goto(testPage({ name: 'v51018b.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
+    await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 400);
+    await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
+    await clickDock(p, '#btnStart');
+    let tipSeen = false, both = 0, after = false, closed = false;
+    for (let i = 0; i < 160; i++) {
+      const s = await p.evaluate(() => ({ tip: !document.getElementById('tip').hidden, bub: [...document.querySelectorAll('.rb-bubble')].some((t) => !t.hidden && t.classList.contains('on')) }));
+      if (s.tip) tipSeen = true; if (s.tip && s.bub) both++; if (closed && s.bub) after = true;
+      if (s.tip && i > 30 && !closed) { await p.click('#tipOk'); closed = true; }
+      if (after) break; await sleep(p, 50);
+    }
+    ok(tipSeen && both === 0 && after, '4 ヒントの札が開いているあいだは吹き出しが見えず（同時 ' + both + ' 回）、閉じたあとに出る（札 ' + tipSeen + '・閉じたあと ' + after + '）');
+    ok(!p.__errs.length, '4 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
     // 2 勝ったあとの地図
     { const { ctx, p } = await open(b, w, h, META);
@@ -41,7 +59,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
       for (let i = 0; i < 40; i++) { await sleep(p, 300); if (await p.evaluate(() => /勝利/.test(document.getElementById('rvTitle').textContent))) break; }
       await sleep(p, 1500);
       for (let i = 0; i < 4 && !(await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].some((c) => getComputedStyle(c).visibility !== 'hidden' && c.offsetParent))); i++) { await p.touchscreen.tap(w / 2, 30); await sleep(p, 500); }
-      await p.evaluate(() => { const c = [...document.querySelectorAll('#rvCards .rv-card')].find((x) => /レリック|強化/.test(x.textContent)) || document.querySelector('#rvCards .rv-card'); c.click(); });
+      await p.click('#rvCards .rv-card >> nth=0');
       await sleep(p, 1500);
       const a = await p.evaluate((sh) => { const S = new Function('return ' + sh)(); return { title: document.getElementById('rvTitle').textContent, ev: S('#rvEvents'), evTxt: document.getElementById('rvEvents').textContent.slice(0, 30), track: S('#rvTrack'), roster: S('#rvRoster'), cards: S('#rvCards'), tap: S('#rvTap.on'), tapTxt: (document.getElementById('rvTap') || {}).textContent }; }, shown.toString());
       const hit = (x, y) => x && y && Math.min(x[2], y[2]) - Math.max(x[0], y[0]) > 1 && Math.min(x[3], y[3]) - Math.max(x[1], y[1]) > 1;
