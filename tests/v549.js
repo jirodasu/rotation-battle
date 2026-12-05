@@ -24,7 +24,7 @@ const toChoose = async (p) => { for (let k = 0; k < 400; k++) { if (await p.eval
       u.hp = keep[0]; u.max = keep[1]; R.render(); break; }
     return out; });
   if (!r1.length) ok(true, '1 （この敵では攻撃が来るターンが無かった）');
-  else ok(r1.every((x) => x.n1 === (Math.ceil(x.hp / x.d) === 2)), '1 「あと2発」だけ速く脈打つ ' + JSON.stringify(r1));
+  else ok(r1.every((x) => !x.txt && !x.n1), '1 「あとN発」は出さない（v5.10.25。HPを見れば分かる） ' + JSON.stringify(r1));
   // 2
   for (let i = 0; i < 3; i++) { await p.evaluate(() => { const R = window.__rb; R.setGauge(3); R.enemy.bound = false; R.render(); }); await p.click('#btnRotate'); await toChoose(p); }
   const snd = await p.evaluate(() => window.__snd.join(','));

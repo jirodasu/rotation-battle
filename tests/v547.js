@@ -33,12 +33,13 @@ const ov = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b
           out.push({ hp: u.hp, d, ko: !!(el && el.classList.contains('ko')), n: n ? n.textContent : '' }); }
         u.hp = keep; R.render(); break; }
       return out; });
-    const want = (x) => (x.ko || Math.ceil(x.hp / x.d) > 3 ? '' : 'あと' + Math.ceil(x.hp / x.d) + '発');
-    if (!r3.length) ok(true, tag + ' 3 （この敵では、攻撃が来るターンが無かった）'); else ok(r3.every((x) => x.n === want(x)), tag + ' 3 「あとN発」は3発以内だけ、倒れるときは出さない ' + JSON.stringify(r3));
+    const want = () => '';   // v5.10.25：「あとN発」は出さない（HPを見れば分かる）
+    if (!r3.length) ok(true, tag + ' 3 （この敵では、攻撃が来るターンが無かった）'); else ok(r3.every((x) => x.n === want(x)), tag + ' 3 「あとN発」は出さない（v5.10.25） ' + JSON.stringify(r3));
     // 4 はみ出し
     const r4 = await p.evaluate(() => { const R = window.__rb, g = R.grid; for (let t = 1; t <= 14; t++) { R.setTurn(t); const ks = Object.keys(R.incoming(g, false, false)); if (ks.length) { const [r, c] = ks[0].split(',').map(Number); g[r][c].hp = Math.max(2, R.incoming(g, false, false)[ks[0]].d * 2); R.render(); return true; } } return false; });
     if (r4) { await p.waitForTimeout(200);
-      const g4 = await p.evaluate(() => { const n = document.querySelector('.inc-n'); if (!n) return null; const a = n.getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect(); return { a: { left: a.left, right: a.right, top: a.top, bottom: a.bottom }, inBoard: a.left >= bd.left - 1 && a.right <= bd.right + 1, nms: [...document.querySelectorAll('#board .nm')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }) }; });
+      const g4x = await p.evaluate(() => document.querySelectorAll('.inc-n').length); ok(g4x === 0, tag + ' 4 「あとN発」の札は盤に無い（v5.10.25） ' + g4x); }
+      if (false) { const g4 = await p.evaluate(() => { const n = document.querySelector('.inc-n'); if (!n) return null; const a = n.getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect(); return { a: { left: a.left, right: a.right, top: a.top, bottom: a.bottom }, inBoard: a.left >= bd.left - 1 && a.right <= bd.right + 1, nms: [...document.querySelectorAll('#board .nm')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }) }; });
       ok(!!g4 && g4.inBoard && g4.nms.every((m) => ov(g4.a, m) < 2), tag + ' 4 「あとN発」が盤からはみ出さず、名前の札と重ならない'); }
     // 2 第2章
     await p.evaluate(() => { const R = window.__rb; R.run.node = 3; localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1 })); R.setGauge(3); R.enemy.bound = false; R.render(); });

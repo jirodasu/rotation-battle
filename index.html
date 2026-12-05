@@ -2336,7 +2336,6 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .tok.cb .disc svg { transform-origin: 50% 96%; }
 .tok.cb .disc svg [data-p] { transform-box: view-box; }   /* 戦士トワの骨組み（v5.8.3）：回す中心は絵の座標で決める */
 .cb-slash { fill: none; stroke: #fff; stroke-linecap: round; opacity: 0; }
-.tok.cb .inc-n { bottom: auto; top: 50%; left: calc(100% + 3px); transform: translateY(-50%); }   /* ちびキャラ：「あとN発」は札の右（上だと帽子・頭、下だと名札に重なる。v5.7.1） */
 .tok.cb .disc, .tok.cb.ph-young .disc, .tok.cb.ph-prime .disc, .tok.cb.ph-vet .disc, .tok.cb.ph-old .disc, .slot.ghost .tok.cb .disc { outline: none; }
 .slot.hover .tok.cb .disc { outline: none; filter: drop-shadow(0 0 6px var(--accent)); }
 @media (prefers-reduced-motion: no-preference) {
@@ -2479,10 +2478,6 @@ html[data-text="lg"] .dm, html[data-text="lg"] .inc { font-size: 16px; height: 2
 .ls-list { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .ls-list p { margin: 0; padding: 5px 0; font-size: 14px; line-height: 1.5; border-top: 1px solid var(--paper-line); color: var(--ink); }
 .ls-list p:first-child { border-top: 0; }
-.inc-n { position: absolute; left: 4px; bottom: calc(100% + 2px); padding: 1px 5px 2px; border-radius: 6px; background: rgba(20, 12, 10, 0.86); color: #ffd2c6; font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; pointer-events: none; }   /* あと何発で倒れるか（3発以内だけ。赤い数字の上に出す：下だと狭い画面で名前の札に重なる。v5.4.7） */
-.inc-n.n1 { background: #7a2016; color: #fff; animation: n1pulse 1.4s ease-in-out infinite; }   /* v5.5.7：「倒」より一段弱く（暗い赤・ゆっくり）。危なさの順に強さをそろえる */   /* あと2発＝このターンを受けると、次の1発で倒れる：速い脈打ちで知らせる（v5.4.9。「あと1発」は「倒」として出る） */
-@keyframes n1pulse { 50% { box-shadow: 0 0 0 2px rgba(229, 96, 77, 0.35); } }
-@media (prefers-reduced-motion: reduce) { .inc-n.n1 { animation: none; } }
 .inc-bd { font-size: 10px; font-weight: 700; opacity: 0.92; margin-left: 2px; letter-spacing: -0.02em; }
 .inc-w { font-style: normal; font-size: 11px; font-weight: 800; padding: 0 3px; border-radius: 4px; background: rgba(255, 255, 255, 0.24); margin-left: 1px; }
 .nwr { white-space: nowrap; }   /* 名前の途中で折り返さない（v5.8.15） */
@@ -2845,6 +2840,9 @@ body:has(#help:not([hidden])) .rb-bubble, body:has(#settings:not([hidden])) .rb-
 .t-dmg small:empty { display: none; }
 .t-main b .pierce { vertical-align: 2px; }
 #espd span { margin-right: 10px; } #espd small { font-size: 10px; opacity: .8; margin-right: 2px; }
+/* v5.10.25 敵の素早さ・防御は字（速・防）ではなく絵（矢印＝速さ、盾＝防御）。数字の左に、字の高さでそろえる */
+.sic { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 2px; vertical-align: -0.16em; opacity: .85; }
+.sic svg { display: block; width: 100%; height: 100%; }
 .fc-act.slim { gap: 5px; } .fc-act.slim .fc-g { font-size: 12px; } .fc-act.slim b { font-size: 14px; } .fc-act.slim b.nil { opacity: .5; }
 #dangerEdge { position: fixed; inset: 0; z-index: 35; pointer-events: none; opacity: 0; transition: opacity .45s;
   box-shadow: inset 0 0 0 2px rgba(214, 72, 46, .75), inset 0 0 42px 8px rgba(176, 34, 20, .5); }
@@ -3397,7 +3395,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.24</p>
+    <p class="c-ver" id="cVer">ver 5.10.25</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3982,6 +3980,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z" fill="currentColor"/></svg>',
     bow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c9 3.5 9 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12h14M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6Z" fill="currentColor"/></svg>',
+    spd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h6M1.5 12h5M2.5 16.5h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 4 21.5 12 10 20l2.4-8Z" fill="currentColor"/></svg>',   // 速さ（v5.10.25：敵の「速」の字の代わり）
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
     rot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -3999,7 +3998,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.24';
+  const APP_VERSION = '5.10.25';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -5226,7 +5225,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const up = lampOn() ? lampMul(lamp) > 1 : comboFull(), ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp' + (up ? ' up' : '') + '" title="突入技 ' + u.entry.name + (up ? (lampOn() ? '（灯で×' + lampMul(lamp) + '）' : '（一巡りの灯で強化）') : '') + '">突' + (up ? '<b>+</b>' : '') + '</i>' : '';
     return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent + torch +
       '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="val' + (p <= 35 ? ' low' : '') + '" cx="50" cy="50" r="47" stroke-dasharray="' + (p / 100 * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1) + '"/></svg>' + '<i class="hpb' + (p <= 35 ? ' low' : '') + '"><b style="width:' + p + '%"></b></i>' +
-      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (!inc.ko && inc.d > 0 && Math.ceil(Math.min(u.max, u.hp + (inc.heal || 0)) / inc.d) <= 3 ? '<small class="inc-n' + (Math.ceil(Math.min(u.max, u.hp + (inc.heal || 0)) / inc.d) === 2 ? ' n1' : '') + '">あと' + Math.ceil(Math.min(u.max, u.hp + (inc.heal || 0)) / inc.d) + '発</small>' : '') + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
+      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
   }
   const ROWLBL = ['攻撃列', '補助列', '回復列'];
 
@@ -5604,7 +5603,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const pre = vkeys(enemy.variant).map((k) => VARIANTS[k].pre).join('');
       $('ename').innerHTML = '<span class="e-pre">' + pre + '</span>' + enemy.name.slice(pre.length); $('ename').classList.remove('long');
     } else $('ename').textContent = enemy.name;
-    $('espd').innerHTML = tut ? '素早さ ' + enemy.spd + '　防御 ' + enemy.def : '<span title="素早さ"><small>速</small>' + enemy.spd + '</span><span title="防御"><small>防</small>' + enemy.def + '</span>';
+    $('espd').innerHTML = tut ? '素早さ ' + enemy.spd + '　防御 ' + enemy.def : '<span title="素早さ" aria-label="素早さ' + enemy.spd + '"><i class="sic">' + ICON.spd + '</i>' + enemy.spd + '</span><span title="防御" aria-label="防御' + enemy.def + '"><i class="sic">' + ICON.shield + '</i>' + enemy.def + '</span>';
     $('espd').setAttribute('aria-label', '素早さ ' + enemy.spd + '　防御 ' + enemy.def);
     const pctNow = Math.round(enemy.hp / enemy.max * 100) + '%';
     if (enter) {
@@ -5892,7 +5891,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         '<span class="fc-hp' + (F.hp / F.max <= 0.35 ? ' low' : '') + '"><i style="width:' + p + '%"></i>' + (dl > 0 ? '<s class="fc-loss" style="left:' + Math.max(0, Math.round((F.hp - Math.min(dl, F.hp)) / F.max * 100)) + '%;width:' + Math.round(Math.min(dl, F.hp) / F.max * 100) + '%"></s>' : '') + '<u>' + F.hp + '<small>/' + F.max + '</small></u></span>' +
         '<span class="fc-act' + (a.big || F.charged ? ' big' : '') + (tut ? '' : ' slim') + '"' + ' data-n="' + brief + '"' + (tgt2 ? ' title="' + tgt2 + '"' : '') + '><i class="fc-g disp">' + actIcon(a) + '</i>' + (tut ? '<span>' + brief + '</span>' + dmgTxt : foeTxt) + '</span>' +
         (live ? '<span class="fc-dmg' + (kill ? ' kill' : '') + '"><span>' + (tut ? '与' : '与える') + '</span><b>' + (dl ? '−' + dl : '—') + '</b>' + (half && sel ? '<small>半減後</small>' : '') + (kill ? '<em>倒せる</em>' : '') + '</span>' : '') +
-        '<span class="fc-sub"><span class="fc-def fc-spd" title="素早さ（これより速い仲間が先に動く）"><small>速</small>' + F.spd + '</span><span class="fc-def" title="防御（与えるダメージ-' + foeDef(F) + '）"><small>防</small>' + foeDef(F) + '</span><span class="fc-st">' + FOE_ST(F) + '</span></span>' +
+        '<span class="fc-sub"><span class="fc-def fc-spd" title="素早さ（これより速い仲間が先に動く）" aria-label="素早さ' + F.spd + '"><i class="sic">' + ICON.spd + '</i>' + F.spd + '</span><span class="fc-def" title="防御（与えるダメージ-' + foeDef(F) + '）" aria-label="防御' + foeDef(F) + '"><i class="sic">' + ICON.shield + '</i>' + foeDef(F) + '</span><span class="fc-st">' + FOE_ST(F) + '</span></span>' +
         '</button>';
     }).join('');
   }
@@ -6637,7 +6636,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     });
   }
   /* 札の数字の説明（v5.8.22・初学者向けの穴）：赤い数字の説明（最初の3ターン）を覚えたあと、
-     「剣の数字」と「あと○発」を、初めて見えたターンに1つずつ、1回だけ吹き出しで言う。1ターンに出す吹き出しは1つだけ（段階的開示） */
+     「剣の数字」を、初めて見えたターンに1回だけ吹き出しで言う（v5.10.25 で「あと○発」はやめた）。1ターンに出す吹き出しは1つだけ（段階的開示） */
   let numKey = '', teachTurn = '';
   const teachSeen = () => { try { return JSON.parse(localStorage.getItem('rb-teach-num') || '{}') || {}; } catch (e) { return { dm: 1, n: 1 }; } };
   function teachNums() {
@@ -6646,13 +6645,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (n < 3) return;   // 赤い数字の説明が先
     const key = (run ? run.node : battleIdx) + ':' + turn;
     if (key === teachKey || key === numKey || key === teachTurn) return;   // このターンはもう別の吹き出しを出した
-    const f = teachSeen(); if (f.dm && f.n) return;
+    const f = teachSeen(); if (f.dm) return;   // v5.10.25：「あと○発」は出さなくなったので、説明は剣の数字だけ
     requestAnimationFrame(() => {
       if (phase !== 'choose' || numKey === key || teachTurn === key) return;
-      const dm = document.querySelector('#board .tok .dm'), nn = document.querySelector('#board .tok .inc-n');
+      const dm = document.querySelector('#board .tok .dm');
       let txt = '', el = null;
       if (!f.dm && dm) { f.dm = 1; el = dm; txt = '剣の数字は、このターンに与えるダメージ'; }
-      else if (!f.n && nn) { f.n = 1; el = nn; const k = (nn.textContent.match(/\d+/) || ['2'])[0]; txt = 'あと' + k + '発：この強さの攻撃を、あと' + k + '回受けると倒れる'; }
       if (!el) return;
       numKey = key; teachTurn = key;
       try { localStorage.setItem('rb-teach-num', JSON.stringify(f)); } catch (e) { /* 保存できない */ }
