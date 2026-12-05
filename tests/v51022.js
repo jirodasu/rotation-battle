@@ -35,12 +35,12 @@ const WANT = 'towa-entry:0.8/0.65 kasugai-guard:0.7/0.3571 ori-bless:0.9/0.4444 
     const mp = log.map((x) => x.mp).flat(), fx = log.map((x) => x.fx).flat();
     if (rm === 'no-preference') {
       ok(mp.includes('samurai:samurai-iai') && fx.includes('entry-slash iai'), '3 サムライが前に出たターン：居合の動きと横一文字の演出 ' + mp.filter((x) => /samurai/.test(x)).join(','));
-      ok(mp.includes('witch:witch-thunder') && fx.includes('entry-bolt'), '3 魔女が前に出たターン：雷撃の動きと落雷の演出 ' + mp.filter((x) => /witch/.test(x)).join(','));
+      ok(mp.includes('witch:witch-thunder') && fx.includes('thunder-bolt'), '3 魔女が前に出たターン：雷撃の動きと落雷の演出 ' + mp.filter((x) => /witch/.test(x)).join(','));
       const d = await p.evaluate(() => { const box = document.createElement('div'); box.innerHTML = window.__mm.mimuSVG('archer', 100, 124, 50, 106.6, 106.6, 78, 'mimuOL', '') + window.__mm.mimuSVG('monk', 100, 124, 50, 106.6, 106.6, 78, 'mimuOL', ''); document.body.appendChild(box); const [a, m] = box.querySelectorAll('svg'); a.setAttribute('data-run', '1'); m.setAttribute('data-run', '1');
         window.__fx = []; const ea = window.__mm.entryAnim('archer'), em = window.__mm.entryAnim('monk'); const ra = window.__mm.mimuPlay(a, 'archer-rapid', 720), rm2 = window.__mm.mimuPlay(m, 'monk-shout', 900); window.__mm.poseFx('shout', box); window.__mm.slash(box, 'archer');
         return { a: ea && ea.kind, ad: ea && ea.dist, m: em && em.kind + '/' + em.fx, ra, rm2, fx: window.__fx.join(',') }; });
       ok(d.a === 'atk' && d.ad === 4 && d.m === 'pose/shout' && d.ra === 720 && d.rm2 === 900 && /shout-ring/.test(d.fx) && /entry-slash shot/.test(d.fx), '4 弓（攻撃・その場で撃つ）とモンク（守り・気の輪）の動きと演出 ' + JSON.stringify(d));
-    } else ok(!mp.some((x) => /entry|guard|bless|iai|thunder|rapid|shout/.test(x)) && !fx.some((x) => /entry-|shout|bolt/.test(x)), '5 動きを減らす設定：突入技の動きも演出も出さない ' + mp.join(',') + ' / ' + fx.join(','));
+    } else ok(!mp.some((x) => /entry|guard|bless|iai|thunder|rapid|shout/.test(x)) && !fx.some((x) => /entry-|shout|bolt|thunder/.test(x)), '5 動きを減らす設定：突入技の動きも演出も出さない ' + mp.join(',') + ' / ' + fx.join(','));
     ok(log.length === 4 || log.some((x) => x.ph === 'over'), '[' + rm + '] 4ターン進められた ' + log.map((x) => x.ph).join(','));
     ok(!errs.length, '[' + rm + '] ページのエラーなし ' + errs.join('/'));
     await ctx.close();
