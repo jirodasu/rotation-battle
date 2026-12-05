@@ -313,8 +313,8 @@ async function open(b, w, h, kind, node) {
     await p.evaluate(() => { const R = window.__rb; R.setPhase('resolve'); R.render(); }); await p.waitForTimeout(100);
     ok(await p.evaluate(() => !document.getElementById('dangerEdge').classList.contains('on')), '解決に入ったら赤い縁は消える');
     await p.evaluate(() => { const R = window.__rb; R.setPhase('prep'); R.enemy.charged = false; R.setTurn(1); }); await p.waitForTimeout(100);
-    const c3 = await p.evaluate(() => { const t = document.getElementById('ticket'); return { sub: !!t.querySelector('.t-main span'), lbl: (t.querySelector('.t-dmg small') || {}).textContent || '', spd: document.getElementById('espd').textContent, aria: document.getElementById('espd').getAttribute('aria-label') }; });
-    ok(!c3.sub && !/ダメージ/.test(c3.lbl) && !/素早さ/.test(c3.spd) && /速/.test(c3.spd) && /素早さ \d+/.test(c3.aria), 'ふだんの札は「印・技の名前・数字」だけ。敵の素早さ・防御は「速・防」の短い印と数字 ' + JSON.stringify(c3));
+    const c3 = await p.evaluate(() => { const t = document.getElementById('ticket'); return { sub: !!t.querySelector('.t-main span'), lbl: (t.querySelector('.t-dmg small') || {}).textContent || '', spd: document.getElementById('espd').textContent, aria: document.getElementById('espd').getAttribute('aria-label'), ico: document.querySelectorAll('#espd .sic svg').length }; });
+    ok(!c3.sub && !/ダメージ/.test(c3.lbl) && !/素早さ/.test(c3.spd) && /^\d+$/.test(c3.spd) && c3.ico === 2 && /素早さ \d+/.test(c3.aria), 'ふだんの札は「印・技の名前・数字」だけ。敵の素早さ・防御は絵（v5.10.25）と数字 ' + JSON.stringify(c3));
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   {
