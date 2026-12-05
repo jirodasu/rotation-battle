@@ -17,7 +17,8 @@ def interp(keys, t):
     for a, b in zip(keys, keys[1:]):
         if a[0] <= t <= b[0]:
             u = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 0
-            u = u * u * (3 - 2 * u)   # なめらかに（ease in-out）
+            ez = b[4] if len(b) > 4 else 'smooth'   # 次のキーへのつなぎ方（v5.10.22）：in＝加速（振り下ろし）、out＝減速（ためて止まる）、lin＝一定、smooth＝ゆっくり動き出してゆっくり止まる
+            u = u * u if ez == 'in' else 1 - (1 - u) ** 2 if ez == 'out' else u if ez == 'lin' else u * u * (3 - 2 * u)
             return [a[k] + (b[k] - a[k]) * u for k in (1, 2, 3)]
     return keys[-1][1:]
 def bake(J, char):
@@ -40,7 +41,19 @@ for f, char in [('towa-entry', 'warrior'), ('kasugai-guard', 'knight'), ('ori-bl
 ins = ''.join('"%s":%s,' % (k, json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in out.items())
 anchor = '{"rigs":{"human":{'
 assert s.count(anchor) == 1
-for k in out: assert ('"%s":{"dur"' % k) not in s, k
+def drop(s, k):   # すでに焼いてある同じ名前の動きは取り除いてから入れ直す（v5.10.22）
+    key = '"%s":{"dur"' % k; i0 = s.find(key)
+    if i0 < 0: return s
+    d = 0; i = i0 + len(key) - len('{"dur"')
+    while True:
+        ch = s[i]
+        if ch == '{': d += 1
+        elif ch == '}':
+            d -= 1
+            if d == 0: break
+        i += 1
+    return s[:i0] + s[i + 2:]   # 後ろの , も取る
+for k in out: s = drop(s, k)
 open(idx, 'w', encoding='utf8').write(s.replace(anchor, anchor + ins, 1))
 # 確認：rest（t=0）が idle と一致するか
 print({k: max(abs(a - b) for a, b in zip(v['m']['Body/Front hand/Front item'][:6], idle['Body/Front hand/Front item'][:6])) for k, v in out.items()})
