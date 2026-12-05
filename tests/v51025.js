@@ -5,6 +5,7 @@
 //  4 「あと○発」の説明の吹き出しも出ない。エラーなし。390px で撮る
 //  5 仲間の行動順の番号は、敵の「行動順」の番号と同じ色（いま動く人の金色は別）
 //  6 敵の行動の札に内側の白い枠線（::after の枠）が無い
+//  7 背景：光輪・星・漂う粒・遠くのアーチ・章の模様は出さない。章の色（.chl の背景）と地平の飾り（.chl::after）、手前の柱（.sky::after）は残る
 const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -36,6 +37,8 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
   ok(col.ally.length > 0 && col.ally.every((c) => c === 'rgb(126, 29, 20)'), '5 仲間の行動順の番号は敵と同じ赤 ' + JSON.stringify(col));
   const tk = await p.evaluate(() => { const t = document.querySelector('.ticket'); const a = t && getComputedStyle(t, '::after'); return a ? { content: a.content, bw: a.borderTopWidth, bs: a.borderTopStyle } : null; });
   ok(!!tk && (tk.content === 'none' || tk.bs === 'none' || tk.bw === '0px'), '6 敵の行動の札に内側の白い枠線が無い ' + JSON.stringify(tk));
+  const bgs = await p.evaluate(() => { const d = (sel, pe) => { const e = document.querySelector(sel); return e ? getComputedStyle(e, pe || null).display : 'なし'; }; const ch = document.body.dataset.ch || '0'; return { sun: d('.scene .sun'), stars: d('.scene .stars'), mist: d('.scene .miasma'), far: d('.scene .sky', '::before'), pat: d('.scene .chl.c' + ch, '::before'), near: d('.scene .sky', '::after'), deco: d('.scene .chl.c' + ch, '::after'), tint: getComputedStyle(document.querySelector('.scene .chl.c' + ch)).backgroundImage.slice(0, 15) }; });
+  ok(['sun', 'stars', 'mist', 'far', 'pat'].every((k) => bgs[k] === 'none') && bgs.near !== 'none' && bgs.deco !== 'none' && /gradient/.test(bgs.tint), '7 背景：光輪・星・粒・遠くのアーチ・模様は出さず、章の色・地平の飾り・手前の柱は残る ' + JSON.stringify(bgs));
   ok(!errs.length, '4 ページのエラーなし ' + errs.join('/'));
   await b.close();
   console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);

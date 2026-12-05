@@ -2689,6 +2689,9 @@ body.boss-stage[data-ch] .chl.chl { opacity: 0; }
 /* 漂う粒：章ごとに、金の埃・水の泡・燃えさし */
 body:not(.boss-stage)[data-ch] .miasma { opacity: 0.85; }
 body:not(.boss-stage) .miasma b { display: none; }
+/* v5.10.25 背景の簡略化（B）：光輪（車輪・渦・赤い輪）・章の模様（光の筋・本棚・うろこ）・遠くのアーチ・漂う粒と星を出さない。
+   章の色・手前の柱と蔓・地平の飾り（ろうそく・波・炎の照り返し）は残す。敵のまわりの情報を読みやすくするため（絵の部品は残し、表示だけ止める） */
+.scene .sun, .scene .stars, .scene .miasma, .scene .sky::before, .scene .chl::before { display: none !important; }
 body[data-ch="0"]:not(.boss-stage) .miasma i { background: radial-gradient(circle at 35% 35%, rgba(255, 236, 190, .85), rgba(255, 180, 90, .45) 45%, rgba(255, 150, 60, 0) 72%); }
 body[data-ch="1"]:not(.boss-stage) .miasma i { background: radial-gradient(circle at 35% 35%, rgba(220, 255, 252, .85), rgba(110, 224, 222, .42) 45%, rgba(60, 170, 180, 0) 72%); }
 body[data-ch="2"]:not(.boss-stage) .miasma i { background: radial-gradient(circle at 35% 35%, rgba(255, 226, 170, .95), rgba(255, 100, 50, .6) 45%, rgba(150, 30, 30, 0) 72%); }
