@@ -8,7 +8,7 @@
 //  5 タイトルの導線（項目7・8）：保存なしは「環廊へ」が金（主）、保存ありは「続きから」が金・「環廊へ」は暗い板。設定・物語を開いて閉じるとタイトルに戻り、ボタンが押せる
 //  6 戦闘前の「並びを回す」（項目10）：ボタンに「気力いらず」。回しても戦闘開始の気力は同じ
 //  7 空列の注意（項目13）：回すと攻撃列が空になる場面で、押す前に「受けるダメージは2倍」の吹き出し（最初の2回）と、読み上げのラベル
-//  8 札の数字（項目11）：赤い数字の説明のあと、剣の数字・「あと○発」の説明が1回ずつ、1ターンに1つだけ出る
+//  8 札の数字（項目11）：赤い数字の説明のあと、剣の数字の説明が1回、1ターンに1つだけ（v5.10.25：「あと○発」の札と説明はやめた）出る
 //  9 どれもページのエラーなし。変えた画面を 320・375・390px で撮る（tests/out/v5822/）
 const { launch, testPage, OUT } = require('./_env');
 const fs = require('fs'), path = require('path');
@@ -221,7 +221,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     ok(nm.length >= 1 && /剣の数字/.test(nm[0].num) && seen.every((s) => s.on.length <= 1), '8 ' + w + '×' + h + ' 剣の数字の説明が出る・1ターンに吹き出しは1つ ' + JSON.stringify(nm.map((s) => s.num)));
     ok(!p.__errs.length, '7 ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
-  { // 8 「あと○発」：剣の数字を覚えたあと、「あと○発」が盤に出たターンに1回だけ
+  { // 8 「あと○発」：v5.10.25 で札をやめたので、剣の数字を覚えたあとも説明は出ない
     const { ctx, p } = await open(b, { seed: { 'rb-exp': '{"runs":2}', 'rb-teach-num': '{"dm":1}' } });
     await p.click('#begin'); await p.waitForTimeout(700);
     await p.evaluate(() => { const R = window.__rb; const c = R.run.choices.find((x) => x.type === 'battle'); R.run.enemy = R.expEnemy(c.step, null, 1); R.run.members.forEach((m) => { m.max = 300; m.hp = 40; }); document.getElementById('runv').hidden = true; R.toPrepForTest(); });
@@ -235,7 +235,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
       await p.click('#btnStay');
     }
     const flag = await p.evaluate(() => localStorage.getItem('rb-teach-num'));
-    ok(got && /^あと\d+発：この強さの攻撃を、あと\d+回受けると倒れる$/.test(got) && /"n":1/.test(flag), '8 「あと○発」の説明（' + got + '・' + turns + 'ターン目）');
+    ok(!got && !/"n"/.test(flag || '') && turns > 0, '8 「あと○発」の説明は出さない（v5.10.25。札をやめた） ' + got + '・' + turns + 'ターン・' + flag);
     ok(!p.__errs.length, '8 ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
 

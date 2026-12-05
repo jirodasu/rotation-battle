@@ -28,7 +28,7 @@ const ok = (c, msg, extra) => { if (!c) ng++; console.log((c ? '  OK  ' : '  NG 
     });
     ok(prep.how === null || prep.how >= 12, name + ' 準備：「タップ→タップで入れ替え」が12px以上', prep.how);
     ok(prep.free !== null && prep.free >= 12, name + ' 準備：「気力いらず」が12px以上', prep.free);
-    ok(prep.incN.every((x) => x >= 12), name + ' 準備：「あとN発」が12px以上', prep.incN);
+    ok(prep.incN.every((x) => x >= 12), name + ' 準備：「あとN発」が12px以上（v5.10.25 から札は出ないので、あれば）', prep.incN);
     await p.screenshot({ path: path.join(OUT, 'v5919-' + name + '-prep.png') });
     // ---- 戦闘（大技までの丸が出るまで進める） ----
     await p.click('#btnStart'); await p.waitForTimeout(400);

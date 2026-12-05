@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const nn = await p.evaluate(() => [...document.querySelectorAll('#board .inc-n')].filter((n) => n.getBoundingClientRect().width > 0).map((n) => { const a = n.getBoundingClientRect(), t = n.closest('.tok'), nm = t.querySelector('.nm').getBoundingClientRect(), sv = t.querySelector('.disc svg').getBoundingClientRect(), u = sv.height / 124;
       const fy = sv.top + 40 * u, fx = sv.left + sv.width / 2, rad = 12 * u, nx = Math.max(a.left, Math.min(fx, a.right)), ny = Math.max(a.top, Math.min(fy, a.bottom));
       return { t: n.textContent, face: Math.hypot(nx - fx, ny - fy) < rad, plate: !(a.right <= nm.left || a.left >= nm.right || a.bottom <= nm.top || a.top >= nm.bottom), view: a.left >= 0 && a.right <= innerWidth }; }));
-    ok(nn.length > 0 && nn.every((x) => !x.face && !x.plate && x.view), tag + ' 4 「あとN発」が顔・名札に重ならず画面の中 ' + JSON.stringify(nn));
+    ok(nn.length === 0, tag + ' 4 「あとN発」の札は出さない（v5.10.25。前は顔・名札との重なりを見ていた） ' + JSON.stringify(nn));
     ok(r && r.length > 0, tag + ' 1 札が出ている（' + (r ? r.length : 0) + '枚）');
     ok(r && r.every((x) => x.face), tag + ' 2 札が顔に重ならない ' + JSON.stringify(r));
     ok(r && r.every((x) => x.inView) && !errs.length, tag + ' 3 画面の中・エラーなし ' + errs.join(' / '));

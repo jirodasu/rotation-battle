@@ -224,7 +224,7 @@ async function toChoose(p) {
       f.querySelectorAll('.fc-nm, .fc-act, .fc-dmg, .fc-sub, .fc-hp u').forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) wide++; });
       const fs = (sel) => { const e = f.querySelector(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; };
       const art = f.querySelector('.fc-art').getBoundingClientRect().height;
-      return { h: r.height, clip: last - (r.bottom - 2), fill: (last - r.top) / r.height, wide, hp: fs('.fc-hp u'), act: fs('.fc-act'), dmg: fs('.fc-dmg b'), sub: fs('.fc-sub .fc-def'), art, txt: f.textContent };
+      return { h: r.height, clip: last - (r.bottom - 2), fill: (last - r.top) / r.height, wide, hp: fs('.fc-hp u'), act: fs('.fc-act'), dmg: fs('.fc-dmg b'), sub: fs('.fc-sub .fc-def'), art, txt: f.textContent, ico: [...f.querySelectorAll('.fc-sub .fc-def')].map((d) => !!d.querySelector('.sic svg') && /^\d+$/.test(d.textContent.trim())) };
     }));
     ok(m.length === 3 && m.every((x) => x.clip <= 1), name + '：3枚とも中身が切れない（はみ出し ' + m.map((x) => Math.round(x.clip)).join('/') + 'px）');
     ok(m.every((x) => x.wide === 0), name + '：技名・HP・状態札が横にはみ出さない');
@@ -232,7 +232,7 @@ async function toChoose(p) {
     ok(m.every((x) => x.hp > x.sub && x.dmg > x.sub && x.act >= x.sub), name + '：主な情報（HP ' + m[0].hp + '・行動 ' + m[0].act + '・与ダメ ' + m[0].dmg + '）は副次（速・防 ' + m[0].sub + '）より大きい');
     if (w === 1024) ok(m.every((x) => x.art >= 60), name + '：敵の絵が60px以上（' + m.map((x) => Math.round(x.art)).join('/') + '）');
     if (w === 390 && !lg) ok(m.some((x) => x.art >= 18), name + '：敵の絵が見える（' + m.map((x) => Math.round(x.art)).join('/') + '）');
-    ok(m.every((x) => /\d+\/\d+/.test(x.txt) && /速\d/.test(x.txt) && /防\d/.test(x.txt) && /与/.test(x.txt)), name + '：HP・速・防・与ダメが表示される');
+    ok(m.every((x) => /\d+\/\d+/.test(x.txt) && x.ico.length === 2 && x.ico.every(Boolean) && /与/.test(x.txt)), name + '：HP・速・防（v5.10.25 から絵＋数字）・与ダメが表示される');
     if (w === 390 && !lg) {
       const st = await p.evaluate(() => { const R = window.__rb; const j = R.foeById('judge'); j.charged = true; R.render(); const sel = document.querySelectorAll('.fc.sel'); const chg = document.querySelectorAll('.fc.charged').length;
         const aim = [...document.querySelectorAll('.fc')].map((f) => !!f.querySelector('.fc-aim')); const ch = getComputedStyle(document.querySelector('.fc.charged')).borderColor;

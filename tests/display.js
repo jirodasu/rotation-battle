@@ -102,7 +102,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
               seen.trio++;
               R.enemy.party.forEach((f) => { const el = document.querySelector('.fc[data-f="' + f.id + '"]'), t = el.innerText.replace(/\s+/g, '');
                 if (!txt.includes(f.name + ' HP' + f.max + '・防御' + f.def + '・素早さ' + f.spd)) bad.push(['card', f.name, txt]);
-                if (!t.includes(f.name) || !t.includes(f.hp + '/' + f.max) || !t.includes('速' + f.spd) || !t.includes('防' + f.def)) bad.push(['panel', f.name, t]); });
+                if (!t.includes(f.name) || !t.includes(f.hp + '/' + f.max) || !el.querySelector('[aria-label="素早さ' + f.spd + '"] .sic') || !el.querySelector('[aria-label="防御' + f.def + '"] .sic')) bad.push(['panel', f.name, t]); });
               continue;
             }
             const st = { name: document.getElementById('ename').textContent, hp: +document.getElementById('ehpn').textContent, spd: num(document.getElementById('espd').getAttribute('aria-label'), /素早さ (\d+)/), def: num(document.getElementById('espd').getAttribute('aria-label'), /防御 (\d+)/) };
@@ -125,7 +125,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
     await p.click('#begin'); await p.waitForTimeout(500);
     await p.evaluate(() => { const R = window.__rb; R.run.node = 4; R.run.enemy = R.expEnemy(5, null, 'trinity'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const R = window.__rb, out = []; for (let t = 1; t <= 3; t++) { R.setTurn(t);
-      R.enemy.party.forEach((f) => { const a = f.pattern[(t - 1) % f.pattern.length], el = document.querySelector('.fc[data-f="' + f.id + '"]'), shown = el.querySelector('.fc-act').dataset.n, spd = el.querySelector('.fc-spd').textContent; out.push({ t, f: f.id, shown, want: a.name, spd, wantSpd: '速' + f.spd }); }); }
+      R.enemy.party.forEach((f) => { const a = f.pattern[(t - 1) % f.pattern.length], el = document.querySelector('.fc[data-f="' + f.id + '"]'), shown = el.querySelector('.fc-act').dataset.n, sp = el.querySelector('.fc-spd'), spd = (sp.querySelector('.sic svg') ? '絵' : '') + sp.textContent; out.push({ t, f: f.id, shown, want: a.name, spd, wantSpd: '絵' + f.spd }); /* v5.10.25：速さは矢印の絵＋数字 */ }); }
       R.setTurn(1); return out; });
     ok(r.every((x) => x.shown === x.want), 'パネルの技名（v5.1.59〜 押したときの吹き出し用）が行動パターンの名前と同じ（' + [...new Set(r.map((x) => x.shown))].join('・') + '）');
     ok(r.every((x) => x.spd === x.wantSpd), 'パネルに素早さ（' + r.slice(0, 3).map((x) => x.spd).join('・') + '）');

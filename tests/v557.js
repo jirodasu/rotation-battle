@@ -83,8 +83,8 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
     const k = await p.evaluate(() => { const t = document.querySelector('#board .tok') || document.getElementById('board'); const a = document.createElement('i'); a.className = 'inc ko'; a.textContent = '倒-9'; const n = document.createElement('small'); n.className = 'inc-n n1'; n.textContent = 'あと2発'; t.appendChild(a); t.appendChild(n);
       const ca = getComputedStyle(a), cn = getComputedStyle(n), lum = (c) => { const m = c.match(/\d+/g).map(Number); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
       return { koDur: parseFloat(ca.animationDuration), n1Dur: parseFloat(cn.animationDuration), koLum: lum(ca.backgroundColor), n1Lum: lum(cn.backgroundColor), fs: parseFloat(cn.fontSize) }; });
-    ok(k.koDur < k.n1Dur && k.koLum > k.n1Lum, '7 「倒」は「あと2発」より強い（脈打ち ' + k.koDur + 's ＜ ' + k.n1Dur + 's、明るさ ' + Math.round(k.koLum) + ' ＞ ' + Math.round(k.n1Lum) + '）');
-    ok(k.fs >= 11, '7 「あとN発」の字は11px以上（' + k.fs + 'px）');
+    ok(k.koDur > 0 && k.koLum > 60, '7 「倒」は脈打ち、明るい（' + k.koDur + 's・明るさ ' + Math.round(k.koLum) + '）');
+    ok(!(k.n1Dur > 0), '7 「あとN発」の札の飾りは無い（v5.10.25 でやめた）');
     await ctx.close(); }
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
