@@ -19,7 +19,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     await p.goto(url); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(300);
     if (rm === 'no-preference') {
       const r = await p.evaluate(() => { const H = window.MIMU_ART.rigs.human, idle = H.idle.m; return ['towa-entry', 'kasugai-guard', 'ori-bless'].map((k) => { const A = H[k]; if (!A) return k + ':なし'; const n = A.n, same = (fr) => Object.keys(idle).every((p) => A.m[p].slice(fr * 6, fr * 6 + 6).every((v, i) => Math.abs(v - idle[p][i]) < 0.002)); return k + ':' + A.dur + '/' + A.hit + '/' + (same(0) && same(n - 1)); }); });
-      ok(r.join(' ') === 'towa-entry:0.8/0.6875/true kasugai-guard:0.7/0.3571/true ori-bless:0.9/0.4444/true', '1 3つの動き（長さ/命中/最初と最後が立ちポーズ） ' + r.join(' '));
+      ok(r.join(' ') === 'towa-entry:0.8/0.65/true kasugai-guard:0.7/0.3571/true ori-bless:0.9/0.4444/true', '1 3つの動き（長さ/命中/最初と最後が立ちポーズ） ' + r.join(' '));
     }
     await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"]', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 });

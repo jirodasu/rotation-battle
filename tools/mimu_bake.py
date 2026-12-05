@@ -36,7 +36,7 @@ def bake(J, char):
     lab = {p: [[round(t / dur, 4), l] for t, l in v] for p, v in J['lab'].items()}
     return {'dur': dur, 'n': n, 'm': {p: m[p] for p in idle.keys()}, 'lab': lab, 'act': {}, 'hit': round(J['hit'] / dur, 4)}
 out = {}
-for f, char in [('towa-entry', 'warrior'), ('kasugai-guard', 'knight'), ('ori-bless', 'cleric')]:
+for f, char in [('towa-entry', 'warrior'), ('kasugai-guard', 'knight'), ('ori-bless', 'cleric'), ('samurai-iai', 'samurai'), ('witch-thunder', 'witch'), ('archer-rapid', 'archer'), ('monk-shout', 'monk')]:
     J = json.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'motions', '%s.json' % f), encoding='utf8')); out[J['name']] = bake(J, char)
 ins = ''.join('"%s":%s,' % (k, json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in out.items())
 anchor = '{"rigs":{"human":{'
