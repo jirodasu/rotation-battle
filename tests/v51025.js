@@ -3,6 +3,7 @@
 //  2 敵が複数の札（fc-sub）も同じ絵を使う（字の「速」「防」が無い）
 //  3 盤：HPが少なくて攻撃を受ける仲間がいても「あと○発」の札は出ない。赤い数字（-9 など）は今まで通り
 //  4 「あと○発」の説明の吹き出しも出ない。エラーなし。390px で撮る
+//  5 仲間の行動順の番号は、敵の「行動順」の番号と同じ色（いま動く人の金色は別）
 const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -30,6 +31,8 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
   }
   ok(seen.length > 0 && seen.some((x) => x.inc.length) && seen.every((x) => x.n === 0 && !x.ah), '3 HPが少なくても「あと○発」は出ず、赤い数字は出る ' + JSON.stringify(seen));
   ok(tips.every((x) => !/発/.test(x)), '4 「あと○発」の説明は出ない ' + JSON.stringify(tips));
+  const col = await p.evaluate(() => { const bg = (e) => e && getComputedStyle(e).backgroundColor; const a = [...document.querySelectorAll('#board .tok .nm .odn:not([hidden]):not(.now)')].map(bg); return { foe: bg(document.querySelector('.e-ord .odn:not(.now)')) || bg(document.querySelector('.e-ord .odn')), ally: a }; });
+  ok(col.ally.length > 0 && col.ally.every((c) => c === 'rgb(126, 29, 20)'), '5 仲間の行動順の番号は敵と同じ赤 ' + JSON.stringify(col));
   ok(!errs.length, '4 ページのエラーなし ' + errs.join('/'));
   await b.close();
   console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);
