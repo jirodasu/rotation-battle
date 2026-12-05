@@ -26,7 +26,7 @@ const url = testPage({ html: s, name: 't5109.html' });
     await p.goto(url); await p.waitForTimeout(400);
     await p.click('#cover'); await p.waitForTimeout(files ? 2500 : 600);
     const fl = await p.evaluate(() => window.__snd9.files().sort().join(','));
-    if (files) ok(fl === 'bgmBattle,bgmBoss,bgmChoice,bgmEnding,bgmTalk,bgmTitle,rotate,stay', '1 [' + tag + '] 3つの音源が読み込まれる ' + fl); else ok(fl === '', '4 [' + tag + '] 音源は読まれない（合成音のまま） ' + fl);
+    if (files) ok(fl === 'atk_archer,atk_cleric,atk_knight,atk_monk,atk_samurai,atk_warrior,atk_witch,bgmBattle,bgmBoss,bgmChoice,bgmEnding,bgmTalk,bgmTitle,rotate,stay'   /* v5.10.21：攻撃音7つを追加 */, '1 [' + tag + '] 3つの音源が読み込まれる ' + fl); else ok(fl === '', '4 [' + tag + '] 音源は読まれない（合成音のまま） ' + fl);
     // 効果音の録音（2）
     const rot = []; for (let i = 0; i < 3; i++) rot.push(await p.evaluate(() => window.__snd9.sfx('rotate', 2.2)));
     const stay = await p.evaluate(() => window.__snd9.sfx('stay', 1.4));
