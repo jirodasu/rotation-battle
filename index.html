@@ -3376,7 +3376,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.19</p>
+    <p class="c-ver" id="cVer">ver 5.10.20</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3741,6 +3741,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     });
     return h + '</g></g></svg>';
   }
+  const mimuStill = (m, n) => { for (let i = 1; i < n; i++) for (let j = 0; j < 6; j++) if (m[i * 6 + j] !== m[j]) return false; return true; };   // v5.10.20：全こまで同じ行列か
   function mimuPlay(svg, name, ms) {
     if (!svg || !MIMU || RM || !svg.animate) return 0;
     const C = MIMU.chars[svg.dataset.mimu]; if (!C) return 0;
@@ -3754,7 +3755,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const steps = (seq, val) => { const kf = seq.map((x) => ({ offset: Math.min(1, Math.max(0, x[0])), opacity: val(x[1]), easing: 'steps(1, end)' })); if (kf[0].offset > 0) kf.unshift(Object.assign({}, kf[0], { offset: 0 })); if (kf[kf.length - 1].offset < 1) kf.push(Object.assign({}, kf[kf.length - 1], { offset: 1 })); return kf; };
     svg.querySelectorAll('g[data-m]').forEach((g) => {
       const k = g.dataset.m, m = A.m[k];
-      if (m) { const kf = []; for (let i = 0; i < A.n; i++) kf.push(loop ? { transform: mx6(m, i), easing: 'steps(1, end)' } : { transform: mx6(m, i) }); list.push(g.animate(kf, opt)); }   // 待機は焼いたこま（24こま/秒）ごとに切り替え、毎こまの補間をしない（重さの対策）
+      // v5.10.20：待機もこまの間を補間する（以前は steps で24こま/秒の切り替え＝カクついて遅く見えた）。全こまで同じ行列の部品は、動かないのでアニメを作らない
+      if (m && !(loop && mimuStill(m, A.n))) { const kf = []; for (let i = 0; i < A.n; i++) kf.push({ transform: mx6(m, i) }); list.push(g.animate(kf, opt)); }
       const lab = A.lab && A.lab[k], ims = g.querySelectorAll('image[data-l]');
       if (lab && ims.length > 1) {
         const have = new Set([...ims].map((x) => x.dataset.l)), part = C.parts.find((p) => p.k === k), d = part ? part.d : ims[0].dataset.l;
@@ -3976,7 +3978,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.19';
+  const APP_VERSION = '5.10.20';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
