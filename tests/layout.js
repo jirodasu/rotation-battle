@@ -4,10 +4,8 @@
 process.env.RB_KEEP_WIN = '1';   // 戦闘そのものを測る。勝敗は以前の勝利パネルで待つ（v5.3.3）
 const { launch, testPage, OUT } = require('./_env');
 const fs = require('fs'), path = require('path');
-const SIZES = [
-  ['phone-landscape', 844, 390, true], ['small-landscape', 667, 375, true], ['phone-portrait', 390, 844, true],
-  ['se-portrait', 375, 667, true], ['pc-16x9', 1280, 720, false], ['pc-16x10', 1280, 800, false], ['window-800x600', 800, 600, false], ['pc-1920', 1920, 1080, false]
-];
+// 2026-12-06：遊ぶのはスマホの縦持ちだけ。横持ち・PCのサイズは外し、縦持ちの3サイズにした（全体のテストを2時間に収めるため）
+const SIZES = [['phone-portrait', 390, 844, true], ['se-portrait', 375, 667, true], ['small-portrait', 320, 568, true]];
 const dir = path.join(OUT, 'layout'); fs.mkdirSync(dir, { recursive: true });
 
 async function measure(p, need) {
