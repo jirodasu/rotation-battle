@@ -29,7 +29,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
         prog: document.querySelectorAll('.rt-prog i').length, now: document.querySelectorAll('.rt-prog i.now').length, chief: document.querySelectorAll('.rt-prog i.chief').length,
         goal: getComputedStyle(sub).display !== 'none' && /目標/.test(sub.textContent), over: document.documentElement.scrollWidth - innerWidth, goIn: go.bottom <= innerHeight + 1 && go.top >= 0,
         names: [...document.querySelectorAll('#rvRoster .rv-m > b')].map((e) => e.textContent), namesShown: [...document.querySelectorAll('#rvRoster .rv-m > b')].some((e) => getComputedStyle(e).clipPath === 'none') }; });
-    ok(s.a && s.small === '第1章　祈りの間' && !s.titleShown && s.title === 'どちらへ進む？', tag + ' 2 見出しは章だけ、「どちらへ進む？」は出さない ' + JSON.stringify({ small: s.small, title: s.titleShown }));
+    ok(s.a && s.small === '' && !s.titleShown && s.title === 'どちらへ進む？', tag + ' 2 見出し（章）も「どちらへ進む？」も出さない（v5.10.27） ' + JSON.stringify({ small: s.small, title: s.titleShown }));
     ok(s.prog === 10 && s.now === 1 && s.chief === 3, tag + ' 2 全10地点の目盛り（いま1・章の主3） ' + [s.prog, s.now, s.chief].join('/'));
     ok(s.goal, tag + ' 3 初めての遠征の最初の地図は、目標が開いている');
     ok(s.over <= 0 && s.goIn, tag + ' 1 横にはみ出さず、「進む」が画面の中 ' + JSON.stringify({ over: s.over, goIn: s.goIn }));
