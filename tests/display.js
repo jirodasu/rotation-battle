@@ -108,13 +108,13 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
             const st = { name: document.getElementById('ename').textContent, hp: +document.getElementById('ehpn').textContent, spd: num(document.getElementById('espd').getAttribute('aria-label'), /素早さ (\d+)/), def: num(document.getElementById('espd').getAttribute('aria-label'), /防御 (\d+)/) };
             const K = Object.fromEntries((card.k || []).map((x) => [x[0], +x[1]]));   // v5.5.7：HP・防・速は数字の札（k）にだけ書く（本文には書かない）
             const cd = { name: card.t.replace(/^(章の主|戦闘)\s+/, ''), hp: K.HP, def: K['防'], spd: K['速'], tag: (card.tags || []).map((x) => x.t).find((t) => /^HP\d+ 防\d+$/.test(t)) };
-            if (cd.name !== st.name || cd.hp !== st.hp || cd.def !== st.def || cd.spd !== st.spd) bad.push([id, rests, JSON.stringify(cd), JSON.stringify(st)]);
+            if (cd.name !== st.name || cd.hp !== st.hp || cd.def !== undefined || cd.spd !== undefined) bad.push([id, rests, JSON.stringify(cd), JSON.stringify(st)]);
           }
         }
       }
       return { bad: bad.slice(0, 6), nbad: bad.length, seen };
     });
-    ok(res.nbad === 0 && res.seen.n > 100 && res.seen.chief > 10 && res.seen.variant > 10 && res.seen.trio === 0 /* v5.10.7：三位一体は出ない */, '地図のカードの敵名・HP・防御・素早さが、戦闘画面と一致 ' + JSON.stringify(res.seen) + (res.nbad ? ' 不一致 ' + res.nbad + ' ' + JSON.stringify(res.bad) : ''));
+    ok(res.nbad === 0 && res.seen.n > 100 && res.seen.chief > 10 && res.seen.variant > 10 && res.seen.trio === 0 /* v5.10.7：三位一体は出ない */, '地図のカードの敵名・HPが戦闘画面と一致し、防御・素早さは出さない（v5.10.26） ' + JSON.stringify(res.seen) + (res.nbad ? ' 不一致 ' + res.nbad + ' ' + JSON.stringify(res.bad) : ''));
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();
   }
