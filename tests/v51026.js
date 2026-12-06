@@ -2,7 +2,7 @@
 //  1 地図：上のアーチ・薔薇窓、下の地下水路・崩れた石・ろうそくを描かない（地の色と両側の柱・メダル・道は残る）
 //  2 地図の戦闘の札：「防」「速」を出さない（HP・報酬はそのまま）
 //  3 勝利の画面：上の小さな行（環廊・深さ・章・地点）を出さない。回復の一文は「最大HPの30%回復」だけ
-//  4 前の出来事だけの段（ev-first）：章と深さの行を出さない。タップで地図の段に進むと出る
+//  4 前の出来事だけの段（ev-first）：章と深さの行を出さない。v5.10.27 から地図の段でも出さない
 //  5 戦闘の敵の札の素早さの絵は、敵の詳細の「素早さ」と同じ稲妻
 //  どれもページのエラーなし
 const { launch, testPage, clickDock } = require('./_env');
@@ -50,7 +50,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
     const ev = await q.evaluate(() => ({ ev: document.getElementById('runv').classList.contains('ev-first'), small: getComputedStyle(document.getElementById('rvSmall')).display, txt: document.getElementById('rvSmall').textContent }));
     await q.touchscreen.tap(195, 420); await q.waitForTimeout(800);
     const mp = await q.evaluate(() => ({ ev: document.getElementById('runv').classList.contains('ev-first'), small: getComputedStyle(document.getElementById('rvSmall')).display, txt: document.getElementById('rvSmall').textContent }));
-    ok(ev.ev && ev.small === 'none' && !mp.ev && mp.small !== 'none' && /第\d章/.test(mp.txt), '4 前の出来事の段は章と深さの行なし、地図の段では出る ' + JSON.stringify({ ev, mp }));
+    ok(ev.ev && ev.small === 'none' && !mp.ev && mp.small === 'none', '4 前の出来事の段も地図の段も章と深さの行なし（地図の段は v5.10.27 から） ' + JSON.stringify({ ev, mp }));
     await c2.close(); }
   ok(!errs.length, 'ページのエラーなし ' + errs.join(' / '));
   await b.close();
