@@ -1,6 +1,6 @@
 // でたらめな操作で本番（遠征）を何度も通しで遊び、ページエラー・止まり・状態の矛盾を探す。
 //   node tests/fuzz.js [ラン数=6] [seed=1]
-// 演出は「動きを減らす」設定で短縮して速く回す。画面サイズは横・縦・PCを順に使う。
+// 演出は「動きを減らす」設定で短縮して速く回す。画面サイズは縦持ちの2つを順に使う。
 process.env.RB_KEEP_WIN = '1';   // 戦闘そのものを測る。勝敗は以前の勝利パネルで待つ（v5.3.3）
 const { launch, testPage, OUT } = require('./_env');
 // 表紙：保存があるときは最初の「タップ」画面が省かれる（v5.1.48）。そのときに表紙の真ん中を押すと「環廊へ」に当たるので、待ち画面のときだけ押す（2026-11-03）
@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const RUNS = +(process.argv[2] || 6);
 let seed = +(process.argv[3] || 1);
 const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
-const SIZES = [[844, 390, true], [390, 844, true], [1280, 720, false], [667, 375, true], [800, 600, false]];
+const SIZES = [[390, 844, true], [375, 667, true]];   // 2026-12-06：縦持ちだけ（横持ち・PCは外した）
 
 // ゲームの状態の矛盾を調べる（ページの中で実行）
 const INVARIANTS = () => {

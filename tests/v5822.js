@@ -3,8 +3,8 @@
 //  1 予告と実際（項目2・9）：深さ3・深さ4・?deep4・?lamp で、決断パネルの予告（受ける・倒れる・敵の残りHP）と、選んだあとの実際が全ターン一致（運しだいの技・三位一体のターンは除く）。比べたターンは各70以上
 //  1b 灯喰いの亜種：仲間が倒れる見込みのターンも、予告の敵の残りHPが実際と一致する（倒れた仲間の灯を喰らう回復を含む）
 //  2 地図の札と戦闘（項目12）：深さ1〜4・?lamp・?deep4、休んだ回数0/2、祝福（ward）あり/なしで、地図の札のHPと戦闘のHPが全て一致。画面の札の文字と、入った戦闘の敵パネルの数字も一致
-//  3 タイトル横持ち（項目4・6）：844×390・854×384・667×375 で、題字・「-LAST ROTATION-」・キャッチコピーの3つが表示され、互いにも紋とも重ならない。320×568 でチュートリアルの説明が「…」で切れない
-//  4 地図の横持ち（項目4）：目標の吹き出しが右の札（道の選択）に重ならない。「？」は札より手前で押せる
+//  3 タイトル（狭い縦持ち 320・375・390）：チュートリアルの説明が切れない（2026-12-06：横持ちの確認は外した）
+//  4 地図（390×844）：目標の吹き出しが札に重ならない。「？」は札より手前で押せる（2026-12-06：横持ちは外した）
 //  5 タイトルの導線（項目7・8）：保存なしは「環廊へ」が金（主）、保存ありは「続きから」が金・「環廊へ」は暗い板。設定・物語を開いて閉じるとタイトルに戻り、ボタンが押せる
 //  6 戦闘前の「並びを回す」（項目10）：ボタンに「気力いらず」。回しても戦闘開始の気力は同じ
 //  7 空列の注意（項目13）：回すと攻撃列が空になる場面で、押す前に「受けるダメージは2倍」の吹き出し（最初の2回）と、読み上げのラベル
@@ -128,16 +128,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     ok(!p.__errs.length, '2 ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
 
-  /* ---- 3 タイトル（横持ち・狭い画面） ---- */
-  for (const [w, h] of [[844, 390], [854, 384], [667, 375]]) {
-    const { ctx, p } = await open(b, { w, h });
-    const r = await p.evaluate(() => { const g = (s) => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
-      return { title: g('.c-title'), kicker: g('.c-kicker'), tag: g('.c-tag'), o1: g('.o-1 .o-art'), btns: g('.c-btns'), vh: innerHeight }; });
-    const sep = (a, c) => a && c && a.b <= c.t + 1;
-    ok(r.title && r.kicker && r.tag && sep(r.title, r.kicker) && sep(r.kicker, r.tag) && sep(r.tag, r.o1) && r.tag.r <= r.btns.l, '3 ' + w + '×' + h + ' 題字・副題・キャッチコピーが出て、重ならない ' + JSON.stringify({ k: r.kicker && Math.round(r.kicker.b), tag: r.tag && [Math.round(r.tag.t), Math.round(r.tag.b)], o1: r.o1 && Math.round(r.o1.t) }));
-    await p.screenshot({ path: path.join(DIR, 'title_' + w + 'x' + h + '.png') });
-    await ctx.close();
-  }
+  /* ---- 3 タイトル（狭い画面）。2026-12-06：横持ちの確認は外した（遊ぶのは縦持ちだけ） ---- */
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
     const { ctx, p } = await open(b, { w, h, seed: { 'rb-tut': null } });
     const r = await p.evaluate(() => { const s = document.getElementById('tutSub'); return { cut: s.scrollWidth > s.clientWidth + 1, txt: s.textContent }; });
@@ -146,8 +137,8 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     await ctx.close();
   }
 
-  /* ---- 4 地図の横持ち：目標の吹き出し ---- */
-  for (const [w, h] of [[844, 390], [854, 384], [390, 844]]) {
+  /* ---- 4 地図：目標の吹き出し（2026-12-06：縦持ちだけ） ---- */
+  for (const [w, h] of [[390, 844]]) {
     const { ctx, p } = await open(b, { w, h });
     await p.click('#begin'); await p.waitForTimeout(800);
     const r = await p.evaluate(() => { const v = document.getElementById('runv'); const s = document.getElementById('rvSub').getBoundingClientRect(), c = document.querySelector('#rvCards .rv-card').getBoundingClientRect(), hb = document.getElementById('rvHelp').getBoundingClientRect();
