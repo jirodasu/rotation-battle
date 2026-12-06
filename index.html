@@ -2984,6 +2984,7 @@ body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
 .runv.ev-first .rv-events p, .runv.ev-first .rv-log summary { font-size: 14px; line-height: 1.6; }
 .runv.ev-first .r-card, .runv.goal-first .r-card { padding-bottom: 46px !important; }   /* 「タップで次へ」を枠の下に、文に重ねずに置く */
 .runv.goal-first #rvTrack, .runv.goal-first #rvNext, .runv.goal-first #rvRoster { display: none !important; }
+.runv.ev-first #rvSmall { display: none !important; }   /* v5.10.26：前の出来事だけの段では、章と深さの行を出さない（地図の段では出す） */
 .runv.goal-first.map-a.show-goal #rvSub { position: static; margin: 12px 0; font-size: 14px; line-height: 1.6; }
 .runv.ev-first .r-card, .runv.goal-first .r-card { height: auto !important; min-height: 0 !important; }
 #rvEvents.ph-gone { display: none; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
@@ -3399,7 +3400,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.25</p>
+    <p class="c-ver" id="cVer">ver 5.10.26</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3984,7 +3985,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z" fill="currentColor"/></svg>',
     bow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c9 3.5 9 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12h14M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6Z" fill="currentColor"/></svg>',
-    spd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h6M1.5 12h5M2.5 16.5h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 4 21.5 12 10 20l2.4-8Z" fill="currentColor"/></svg>',   // 速さ（v5.10.25：敵の「速」の字の代わり）
+    spd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z" fill="currentColor"/></svg>',   // 速さ。v5.10.26：敵の詳細の「素早さ」と同じ稲妻にそろえる（前は矢印）
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
     rot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -4002,7 +4003,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.25';
+  const APP_VERSION = '5.10.26';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9275,21 +9276,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       '<radialGradient id="rtaGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="rtaWater" x1="0" x2="1"><stop offset="0" stop-color="#3f6fa8" stop-opacity=".15"/><stop offset=".5" stop-color="#6fa0d8" stop-opacity=".5"/><stop offset="1" stop-color="#3f6fa8" stop-opacity=".15"/></linearGradient></defs>';
     a += '<rect class="rta-bg" x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="12" fill="url(#rtaBg)"/>';
-    // 上のアーチの列と、まんなかの薔薇窓
-    a += '<g class="rta-arch" fill="rgba(10,12,32,.55)" stroke="' + T[2] + '" stroke-width="1.1">';
-    [[8, 52, 92], [66, 50, 80], [244, 50, 80], [300, 52, 92]].forEach(([x, w, h]) => { a += '<path d="M' + x + ' ' + h + 'V' + (h * 0.4).toFixed(0) + 'q0-' + (w * 0.5).toFixed(0) + ' ' + (w / 2) + '-' + (w * 0.7).toFixed(0) + 'q' + (w / 2) + ' ' + (w * 0.2).toFixed(0) + ' ' + (w / 2) + ' ' + (w * 0.7).toFixed(0) + 'V' + h + 'z"/>'; });
-    a += '</g><circle cx="180" cy="40" r="38" fill="url(#rtaGlow)" opacity=".55"/><g fill="none" stroke="' + T[2] + '" stroke-width="1" opacity=".8"><circle cx="180" cy="40" r="28"/><circle cx="180" cy="40" r="17"/><path d="M180 12v56M152 40h56M160 20l40 40M200 20l-40 40"/></g>';
-    // 両側の柱と、下の地下水路
+    // v5.10.26：上のアーチの列・薔薇窓、下の地下水路・崩れた石・ろうそくは描かない（背景を簡略化。Jiro さんの指示）
+    // 両側の柱
     a += '<g fill="rgba(10,12,32,.45)" stroke="' + T[2] + '" stroke-width="1" opacity=".9"><rect x="2" y="100" width="14" height="' + (H - 102) + '"/><rect x="' + (W - 16) + '" y="100" width="14" height="' + (H - 102) + '"/></g>';
-    const wy = H - 50;
-    a += '<path d="M16 ' + wy + ' C80 ' + (wy - 26) + ' 120 ' + (wy + 24) + ' 180 ' + (wy - 4) + ' S300 ' + (wy - 30) + ' 344 ' + (wy + 6) + '" fill="none" stroke="url(#rtaWater)" stroke-width="14" stroke-linecap="round"/>';
-    a += '<path d="M16 ' + wy + ' C80 ' + (wy - 26) + ' 120 ' + (wy + 24) + ' 180 ' + (wy - 4) + ' S300 ' + (wy - 30) + ' 344 ' + (wy + 6) + '" fill="none" stroke="#9cc4ef" stroke-width="1" stroke-dasharray="4 10" opacity=".55"/>';
-    // 崩れた石とろうそく（章ごとに少し場所を変える）
-    a += '<g fill="rgba(255,255,255,.06)" stroke="' + T[2] + '" stroke-width="1">';
-    [[40, H - 18], [292, H - 22], [150, H - 10], [62, 150]].forEach(([x, y], i) => { const o = (ch * 17 + i * 23) % 30 - 15; a += '<path d="M' + (x + o) + ' ' + y + 'l12-9 16 3 5 8-10 6H' + (x + o + 3) + 'z"/>'; });
-    a += '</g><g>';
-    [[74, H - 24], [304, H - 30], [228, H - 12]].forEach(([x, y], i) => { const o = (ch * 29 + i * 41) % 40 - 20; a += '<rect x="' + (x + o) + '" y="' + y + '" width="4" height="12" rx="1" fill="#f6efc8"/><ellipse cx="' + (x + o + 2) + '" cy="' + (y - 4) + '" rx="2.4" ry="4" fill="#ffcf73"/>'; });
-    return a + '</g>';
+    return a;
   }
   function rtaIcon(k, x, y, sz) { return '<g class="ic" transform="translate(' + (x - sz / 2).toFixed(1) + ' ' + (y - sz / 2).toFixed(1) + ') scale(' + (sz / 24).toFixed(3) + ')">' + RTA_IC[k] + '</g>'; }
   function trackA(G, ch, here, done, avail, sel, seq) {
@@ -9383,7 +9373,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 戦闘の数字・吹き出し（「-11」「とどめ！」「サギリ 12 − 防御1」）が報酬の画面に残って文字に重ならないよう、さっと消す（v5.7.0）
     $('fx').querySelectorAll('.pop').forEach((e) => { e.style.transition = 'opacity .15s'; e.style.opacity = '0'; setTimeout(() => e.remove(), 160); });
     // 区切り（·）ごとに折り返さないまとまりにする（「地点 10 /」で割れないように）
-    $('rvSmall').innerHTML = (o.small || ('騎士団 ' + run.year + '年目　·　' + placeLabel(Math.min(run.node + 1, RUN.nodes)))).split('　·　').map((x) => '<span class="nw">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('　·　');
+    const smT = o.small === '' ? '' : (o.small || ('騎士団 ' + run.year + '年目　·　' + placeLabel(Math.min(run.node + 1, RUN.nodes)))); $('rvSmall').style.display = smT ? '' : 'none';   // v5.10.26：small: '' で上の小さな行を出さない（勝利の画面）
+    $('rvSmall').innerHTML = smT.split('　·　').map((x) => '<span class="nw">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('　·　');
     sceneCh();
     $('rvTitle').textContent = o.title;
     { const sx = $('rvStars'); sx.hidden = o.stars == null; sx.innerHTML = o.stars == null ? '' : [0, 1, 2].map((i) => '<i class="' + (i < o.stars ? 'on' : '') + '" style="animation-delay:' + (0.2 + i * 0.15) + 's">' + STAR + '</i>').join(''); if (o.stars != null) sx.setAttribute('aria-label', '★' + o.stars + ' / 3'); }
@@ -9394,7 +9385,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 戦闘のあとの回復の説明（v5.1.49）。満タンで増えなかった仲間には札を付けない
     { const hn = $('rvHealNote'), h = o.heal; hn.hidden = !h;
       if (h) { const any = Object.keys(h.gain).some((k) => h.gain[k] > 0);
-        hn.innerHTML = jwEsc(any ? '戦闘のあと、生き残った仲間は最大HPの' + h.pct + '％（切り上げ）ぶん回復した（最大HPまで）。' : '戦闘のあと、仲間はみなHPが満タンだったので、回復はなかった。'); hn.classList.add('jw'); } }
+        hn.innerHTML = jwEsc('最大HPの' + h.pct + '%回復');   /* v5.10.26：短い一言だけ（Jiro さんの指示）。満タンで増えなかった仲間には札が付かない */ hn.classList.add('jw'); } }
     routeSel = o.map && o.cards.length === 1 ? 0 : null;
     $('rvTrack').hidden = !o.map; $('rvTrack').innerHTML = o.map ? trackHTML() : '';
     const nx = o.map ? nextHTML() : ''; $('rvNext').hidden = !nx; $('rvNext').innerHTML = nx;
@@ -10228,7 +10219,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       k: [['敵', '3体'], ['HP', e.party.reduce((a, f) => a + f.hp, 0)], ['報酬', '4択']] };   // 本文と同じ数字のピルは付けない（v5.1.57）。いつも見せるのは数字の1行だけ（v5.1.60）
     return { ico: '<span class="ev-var" style="--vf:' + (e.vf || 'none') + '">' + EART[e.art] + '</span>', t: (chief ? '章の主　' : '戦闘　') + e.name,
       d: vkeys(e.variant).map((k) => { const V = VARIANTS[k]; return (V.def && !V.layer ? '防御は亜種で+' + V.def + '。' : '') + '亜種「' + V.pre.replace(/の$/, '') + '」：' + V.desc.replace(/^防御\+\d+。/, '') + (V.layer ? '（防御+' + V.def + '）' : ''); }).join('') + (binds ? '「縛る」と、次のターンは隊列を回せない。' : '') + (chief ? (e.restUp ? '休んだぶん強くなっている（HP+' + Math.round(EXP.restPen.hp * e.restUp * 100) + '%）。' : '') + (last ? '最後の戦い。勝てば遠征を踏破。' : '勝てば報酬のあと第' + (e.ch + 2) + '章「' + chName(e.ch + 1) + '」へ（全員全快・欠けた仲間の代わりが合流）。') : '勝てば報酬を4つから1つ。'),
-      k: [['HP', e.hp], ['防', e.def], ['速', e.spd]].concat(chief ? [['', '章の主']] : last ? [] : [['報酬', '4択']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ（v5.1.60）
+      k: [['HP', e.hp]].concat(chief ? [['', '章の主']] : last ? [] : [['報酬', '4択']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ。v5.10.26：防・速は地図の札に出さない（戦闘の札と詳細で見る）（v5.1.60）
   }
   // 第2章の扉（v5.5.2）：一巡りの灯が始まる章に初めて着いたとき、一度だけ物語として知らせる
   function hmIntro() {
@@ -10349,7 +10340,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   let expWin = null;   // 勝利の★と一言（v5.3.3）。報酬の画面の上に出す。地図へ進むと消す
   function expRewardShow(pre, cards) {
-    rvShow({ small: expSmall(), title: expWin ? '勝利' : '報酬を1つ選ぶ', stars: expWin ? expWin.stars : null, pick: !!expWin, sub: expWin ? expWin.sub : enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
+    rvShow({ small: expWin ? '' : expSmall(), title: expWin ? '勝利' : '報酬を1つ選ぶ', stars: expWin ? expWin.stars : null, pick: !!expWin, sub: expWin ? expWin.sub : enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
   }
   // 誰と入れ替えるか。「やめる」で報酬の選び直し
   function expSwapPick(pre, cards, nm) {
