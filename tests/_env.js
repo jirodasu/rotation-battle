@@ -14,6 +14,8 @@ function testPage(opt) {
   // RB_KEEP_WIN=1：遠征の途中の勝利でも、以前の勝利パネルを出す（v5.3.3）。戦闘そのものを測るテストが、勝敗をパネルで待てるように。
   //   勝利→報酬の新しい流れは tests/v533.js・expedition.js・battlesave.js などが本来の動きで確かめる
   if (process.env.RB_KEEP_WIN) s = s.replace('<head>', '<head><script>window.__rbKeepWinPanel = true;</script>');
+  // 言語（v5.10.30）：テストは日本語で開く（端末の言語・保存に関係なく）。RB_LANG=en で英語
+  s = s.replace('<head>', '<head><script>window.__rbLang = ' + JSON.stringify(process.env.RB_LANG || 'ja') + ';</script>');
   // 並べて流す（run-all の1段目）ときに、ほかのテストが書きかけのページを読まないよう、別名に書いてから置き換える（v5.5.6）。中身はどのテストでも同じ
   const p = path.join(OUT, opt && opt.name ? opt.name : process.env.RB_KEEP_WIN ? 'tk.html' : 't.html'), tmp = p + '.' + process.pid; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p);
   try { const tj = path.join(OUT, 'tune.js'), tt = tj + '.' + process.pid; fs.copyFileSync(path.join(ROOT, 'tune.js'), tt); fs.renameSync(tt, tj); } catch (e) { /* 調整モードの道具（v5.3.4）。無ければ読まない */ }
