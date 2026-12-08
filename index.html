@@ -3408,7 +3408,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.30</p>
+    <p class="c-ver" id="cVer">ver 5.10.31</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3617,12 +3617,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 (() => {
   'use strict';
   /* 英語対応（v5.10.30）。画面に出た日本語の文字を、表示の直前に辞書で英語に置き換える（ゲームの処理・保存には触れない）。
-     ・言語は設定の保存 rb-set の lang（'ja'／'en'）。版1では、英語は設定で選んだときだけ（訳がそろったら端末の言語で決める）
+     ・言語は設定の保存 rb-set の lang（'ja'／'en'）。選んでいなければ端末の言語（ja で始まれば日本語、ほかは英語）
      ・辞書 I18N_D：文の型。数字は #、名前（I18N_N にある語）は @ に置き換えた形で引く。訳の側の # と @ は、順に元の数字・名前の訳に戻す（#2・@2 のように番号で順番を変えられる）
      ・切り替えたら読み込み直す（日本語の元の文に戻すため） */
   const LANG = (() => {
     try { if (window.__rbLang === 'en' || window.__rbLang === 'ja') return window.__rbLang; const o = JSON.parse(localStorage.getItem('rb-set') || '{}'); if (o.lang === 'en' || o.lang === 'ja') return o.lang; } catch (e) { /* 保存を読めない環境 */ }
-    return 'ja';
+    try { const n = (navigator.languages && navigator.languages[0]) || navigator.language || 'ja'; return /^ja\b/i.test(n) ? 'ja' : 'en'; } catch (e) { return 'ja'; }   // 選んでいなければ端末の言語（日本語以外は英語）
   })();
   const EN = LANG === 'en';
   document.documentElement.lang = LANG;
@@ -3834,16 +3834,50 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "灯喰いの": "Flame-Eating ",
 "飢えた": "Starving ",
 "重ね鎧の": "Double-Armored ",
-"環廊": "Ring Cloister"
+"環廊": "Ring Cloister",
+"アルト": "Alto",
+"ベル": "Bell",
+"カイ": "Kai",
+"ドナ": "Dona",
+"エマ": "Emma",
+"フィン": "Finn",
+"ギル": "Gil",
+"ハナ": "Hana",
+"イオ": "Io",
+"ジン": "Jin",
+"ケイ": "Kei",
+"リオ": "Rio",
+"ミナ": "Mina",
+"ノア": "Noah",
+"オト": "Oto",
+"ルカ": "Luka",
+"サラ": "Sara",
+"トマ": "Toma",
+"ユナ": "Yuna",
+"ロイ": "Roy",
+"ゼン": "Zen",
+"ニコ": "Nico",
+"マオ": "Mao",
+"レナ": "Rena",
+"ソラ": "Sora",
+"ヒロ": "Hiro",
+"アン": "Ann",
+"テオ": "Teo",
+"ナギ": "Nagi",
+"ルル": "Lulu",
+"標準": "Standard",
+"速攻": "Swift",
+"堅守": "Bulwark",
+"双魔": "Twin Magic"
 });
   i18nAdd({
 "あと1回": "1 more",
-"防御補助で軽くなる": "Reduced by DEF Support",
+"防御補助で軽くなる": "reduced by DEF Support",
 "盾": "Shield",
 "攻": "ATK",
 "防": "DEF",
 "素早さ": "Speed",
-"防御": "Defense",
+"防御": "DEF",
 "素早さ#": "Speed #",
 "防御#": "DEF #",
 "素早さ #　防御 #": "Speed # · DEF #",
@@ -3884,24 +3918,24 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "攻撃列の全員をHP+6（最大HPまで）": "Attack row heals +6 HP (up to max)",
 "このターン攻撃列の被ダメージ-2": "Attack row takes -2 damage this turn",
 "このターン攻撃回数+1": "+1 attack this turn",
-"攻撃列での攻撃": "Attack in Attack row",
-"突入したときの攻撃": "Vanguard attack",
+"攻撃列での攻撃": "Attack-row ATK",
+"突入したときの攻撃": "Vanguard ATK",
 "最大HP": "Max HP",
 "構え": "Stance",
 "攻撃補助": "ATK Support",
 "防御補助": "DEF Support",
-"攻撃": "Attack",
-"回復": "Recover",
+"攻撃": "ATK",
+"回復": "Heal",
 "空き": "Empty",
 "使い切り": "single use",
 "回したら": "If you rotate",
 "このまま": "If you hold",
-"一番前の列の全員": "Everyone in the front row",
+"一番前の列の全員": "Entire front row",
 "一番前の列からランダム": "Random target in the front row",
-"HPがいちばん低い仲間": "The ally with the lowest HP",
+"HPがいちばん低い仲間": "Lowest-HP ally",
 "HPがいちばん多い仲間（同じなら左）": "The ally with the most HP (left if tied)",
-"回復列の全員": "Everyone in the Recovery row",
-"補助列の全員": "Everyone in the Support row",
+"回復列の全員": "Entire Recovery row",
+"補助列の全員": "Entire Support row",
 "縛られると、次のターンは隊列を回せない": "When bound, you can't rotate next turn",
 "狙い　回復列の全員": "Target: everyone in the Recovery row",
 "狙い　回復列（だれもいない）": "Target: Recovery row (empty)",
@@ -3910,7 +3944,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "狙い　補助列の全員": "Target: everyone in the Support row",
 "狙い　一番前の列の全員": "Target: everyone in the front row",
 "★3を目指そう": "Aim for ★3",
-"倒れた仲間は戻らない。": "Fallen allies do not return.",
+"倒れた仲間は戻らない。": "Fallen allies don't return.",
 "★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "灯": "Flame",
 "縛り": "Bind",
@@ -3957,7 +3991,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "ため": "Charge",
 "攻撃なし": "No attack",
 "ターン": "turns",
-"前衛タンク": "Front tank",
+"前衛タンク": "Front-line tank",
 "アタッカー": "Attacker",
 "サポート": "Support",
 "ヒーラー": "Healer",
@@ -3971,8 +4005,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "像か断罪者に防御を付ける（次のターンに働く）": "Gives DEF to the Statue or Executioner (takes effect next turn)",
 "仲間の誰よりも先に動く": "Acts before all allies",
 "最大ダメージ": "Max damage",
-"行動パターン": "Attack pattern",
-"この順にくり返す": "repeats in this order",
+"行動パターン": "Move pattern",
+"この順にくり返す": "Repeats in this order",
 "回して攻撃列に入ったターンだけ出る": "Only on the turn they rotate into the Attack row",
 "留守番へ": "To reserve",
 "なし（戦闘のあと全快する控え）": "None (reserves fully heal after battle)",
@@ -3995,7 +4029,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "縛られている。このターンは維持だけ": "Bound. Only Hold this turn",
 "次のターンに回せる": "Can rotate next turn",
 "回せない：縛られている。このターンは維持のみ": "Can't rotate: bound. Hold only this turn",
-"無傷": "Unhurt",
+"無傷": "unhurt",
 "ダメージなし": "No damage",
 "運しだい。": "Up to luck.",
 "受けるダメージ": "Damage taken",
@@ -4100,7 +4134,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "維持で 被ダメ-2": "Hold: dmg taken -2",
 "敵の防御-2（0より下にはならない）": "Enemy DEF -2 (not below 0)",
 "敵の防御-2": "Enemy DEF -2",
-"休んでも、章の主が強くならない": "Resting won't strengthen the Chapter Boss",
+"休んでも、章の主が強くならない": "Resting doesn't strengthen the Chapter Boss",
 "休んでも 主はそのまま": "Rest: Boss unchanged",
 "手に入れたとき、全員の最大HP+6（HPも増える）": "On pickup, everyone's Max HP +6 (HP rises too)",
 "全員 最大HP+6": "All Max HP +6",
@@ -4186,7 +4220,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "まだ踏破していない": "Not cleared yet",
 "（中断したところから再開した）": "(resumed from where you left off)",
 "戦闘のあとから再開しました": "Resumed after the battle",
-"倒れた者の灯": "Flame of the Fallen",
+"倒れた者の灯": "The Fallen One's Flame",
 "道端の祠": "Wayside Shrine",
 "灯油の樽": "Lamp Oil Barrel",
 "先を急ぐ": "Hurry on",
@@ -4197,14 +4231,14 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "全員 最大HP+5": "All Max HP +5",
 "全員の最大HPが5増えた。": "Everyone's Max HP increased by 5.",
 "祠に祈った。": "You prayed at the shrine.",
-"章の主の気配が強まった。": "The Chapter Boss's presence grew stronger.",
+"章の主の気配が強まった。": "The Chapter Boss grew stronger.",
 "道の脇に、倒れた者の灯がまだ燃えている。": "By the path, the flame of a fallen adventurer still burns.",
 "苔むした祠がある。祈れば、何かが応えそうだ。": "A mossy shrine stands here. Pray, and something may answer.",
 "打ち捨てられた樽から、灯油の匂いがする。": "An abandoned barrel smells of lamp oil.",
 "回転レリック：": "Relics: ",
 "回転レリックはまだない": "No Relics yet",
 "隊の育ち：": "Squad growth: ",
-"勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・手当て・仲間）。": "Each win, choose a reward to grow your squad (Relic, skill boost, treatment, ally).",
+"勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・手当て・仲間）。": "After each win, choose a reward to grow your squad (relics, skill boosts, healing, allies).",
 "地点7まで行くと新しい隊": "Reach Stop 7 for a new squad",
 "地点7まで進むと「速攻の隊」が開く": "Reach Stop 7 to unlock the Swift Squad",
 "踏破すると新しい隊と深さ2": "Clear to unlock a new squad and Depth 2",
@@ -4215,7 +4249,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "3体": "3",
 "報酬": "Reward",
 "4択": "4 choices",
-"「縛る」と、次のターンは隊列を回せない。": "After a Bind, you can't rotate next turn.",
+"「縛る」と、次のターンは隊列を回せない。": "Bind: you can't rotate the formation next turn.",
 "最後の戦い。勝てば遠征を踏破。": "The final battle. Win to clear the expedition.",
 "勝てば報酬を4つから1つ。": "Win to choose 1 of 4 rewards.",
 "道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。": "Something awaits on the road: a choice of gains and costs (a safe option exists). The Chapter Boss doesn't grow stronger.",
@@ -4289,7 +4323,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "HPがいちばん多い仲間": "The ally with the most HP",
 "ランダム": "Random",
 "次の大技のためにためる": "Charges for the next Heavy Attack",
-"縛る（次のターン回せない）": "Bind (can't rotate next turn)",
+"縛る（次のターン回せない）": "Binds (can't rotate next turn)",
 "ほかの敵を回復": "Heals other enemies",
 "‹ 一覧へ": "‹ Back to list",
 "絵を押すと攻撃": "Tap the art to attack",
@@ -4390,7 +4424,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "会話": "Talk",
 "突入！@": "Vanguard! @",
 "突入！@（強化）": "Vanguard! @ (boosted)",
-"受ける なし": "Taken: none",
+"受ける なし": "no damage taken",
 "一巡りの灯を掲げる": "Carries the Circuit Flame",
 "地点#　ターン#　気力#／#（回せる）": "Stop # · Turn # · Spirit #/# (can rotate)",
 "地点#　ターン#　気力#／#": "Stop # · Turn # · Spirit #/#",
@@ -4409,15 +4443,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "@は、回したおかげで倒れずにすんだ。": "Rotating saved @ from falling.",
 "撃破": "Defeated",
 "倒": "KO",
-"倒れる": "Falls",
+"倒れる": "falls",
 "最大HP+#": "Max HP +#",
 "ほか#人": "+# more",
-"ほか#人も受ける": "+# more hit",
+"ほか#人も受ける": "# other(s) also hit",
 "無傷。一巡りの灯で突入技強化": "Unhurt. Circuit of Flame boosts Vanguard",
 "。一巡りの灯で突入技強化": ". Circuit of Flame boosts Vanguard",
 "受けるダメージ#倍": "×# damage taken",
 "攻撃列が空で#倍": "×#, Attack row empty",
-"。回すと攻撃列が空になり、受けるダメージ#倍": ". Rotating empties the Attack row: ×# damage taken",
+"。回すと攻撃列が空になり、受けるダメージ#倍": ". Rotating empties the Attack row: damage taken ×#",
 "#ターンで@を撃破": "Defeated @ in # turns",
 "#ターンで@@を撃破": "Defeated @@ in # turns",
 "#ターンで@@@を撃破": "Defeated @@@ in # turns",
@@ -4444,11 +4478,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "@の「@」が強くなった（攻撃+#・最大HP+#）。": "@'s \"@\" grew stronger (ATK +# · Max HP +#).",
 "@の「@」が強くなった（1本目の攻撃+#・最大HP+#）。": "@'s \"@\" grew stronger (first arrow ATK +# · Max HP +#).",
 "攻撃+#": "ATK +#",
-"1本目の攻撃+#": "First arrow ATK +#",
-"同じ側の被ダメージ-#": "Same side dmg taken -#",
+"1本目の攻撃+#": "first arrow ATK +#",
+"同じ側の被ダメージ-#": "same side dmg taken -#",
 "攻撃列の被ダメージ-#": "Attack row dmg taken -#",
 "攻撃列の全員をHP+#": "Attack row heal +#",
-"先に動き、攻撃+#": "Acts first, ATK +#",
+"先に動き、攻撃+#": "acts first, ATK +#",
 "突入技 @": "Vanguard: @",
 "仲間の入れ替え　@（@）": "Swap in: @ (@)",
 "仲間の補充　@（@）": "Reinforcement: @ (@)",
@@ -4475,9 +4509,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "ターン #（★は#ターン以内）": "Turn # (★ within # turns)",
 "防御（与ダメ-#）": "DEF (dmg dealt -#)",
 "@を狙う（前列にいなければHP最低）": "Targets the @ (lowest HP if not in front)",
-"その次": "After",
+"その次": "After that",
 "力をためる（次は大技）": "Charge Up (Heavy Attack next)",
-"#手先": "# ahead",
+"#手先": "# moves ahead",
 "戦闘　@": "Battle: @",
 "戦闘　@@": "Battle: @@",
 "戦闘　@@@": "Battle: @@@",
@@ -4529,7 +4563,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "技#": "Skill #",
 "地点#": "Stop #",
 "「#」へ": "\"#\"",
-"前列でHPが最も低い仲間": "The front ally with the lowest HP",
+"前列でHPが最も低い仲間": "Lowest-HP ally in front",
 "前列でHPが最も多い仲間（同じなら左）": "The front ally with the most HP (left if tied)",
 "#ターンで": "in # turns",
 "受けるダメージ2倍": "×2 damage taken",
@@ -4641,18 +4675,219 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "倒した数 #": "Defeated #",
 "勲章": "Medals",
 "踏破": "Cleared",
+"速さ": "Speed",
+"前衛": "Front line",
+"@・@": "@, @",
+"@・@・@": "@, @, @",
+"@・@・@・@": "@, @, @, @",
+"突入技「@」": "Vanguard \"@\"",
+"@を狙う": "Targets @",
+"深さ#から・第#章で会える": "Appears from Depth # · Chapter #",
+"第#章で会える": "Appears in Chapter #",
+"次": "Next",
+"牙": "B",
+"爪": "C",
+"圧": "S",
+"縛": "T",
+"薙": "M",
+"撃": "R",
+"槌": "H",
+"打": "T",
+"咆": "R",
+"猛": "R",
+"腕": "A",
+"癒": "H",
+"断": "J",
+"身": "S",
+"炎": "F",
+"声": "V",
+"呼": "S",
+"嘆": "L",
+"毒": "P",
+"翼": "W",
+"尾": "T",
+"像": "S",
+"祈": "P",
+"罪": "J",
+"溜": "C",
+"影": "S",
+"踏": "S",
+"闇": "D",
+"粉": "D",
+"当": "T",
+"羽": "F",
+"消": "S",
+"潰": "C",
+"体": "T",
+"粘": "S",
+"嘴": "P",
+"終": "F",
+"研ぎ石": "Whetstone",
+"鐘": "Bell",
+"眼鏡": "Spectacles",
+"衣": "Robe",
+"外套": "Cloak",
+"杯": "Chalice",
+"香": "Incense",
+"実績と記録": "Achievements & Records",
+"実績": "Achievements",
+"実績 # / #": "Achievements # / #",
+"勲章 #枚": "Medals ×#",
+"誰も欠けず": "No One Lost",
+"隊ごとの踏破": "Clears by Squad",
+"深さ# ×#": "Depth # ×#",
+"もどる": "Back",
+"戻る": "Back",
+"出発の準備": "Getting Ready",
+"#人で下る": "Go down with #",
+"突破 #回・深さ#まで": "Cleared # times · reached Depth #",
+"＋亜種は必ず": "+ Variants guaranteed",
+"＋重ねた亜種 #%": "+ Stacked variants #%",
+"＋新しい敵#体": "+ # new enemies",
+"解禁：どれかの隊で深さ#を踏破すると開く（いまは準備中）。": "Unlock: clear Depth # with any squad (in preparation).",
+"解禁：どれかの隊で深さ#を踏破すると開く。": "Unlock: clear Depth # with any squad.",
+"未解禁": "Locked",
+"つぎの記録が": "The following records",
+"消えて、元に戻せません": "will be erased and can't be restored",
+"これまでの遠征 #回・踏破 #回の記録": "Records of # expeditions · # clears",
+"物語と操作の説明の既読": "Story and tutorial progress",
+"（もう一度はじめから出ます）": "(they'll play again from the start)",
+"レリック：@ -#": "Relic: @ -#",
+"キャラクターの絵": "Character art",
+"背景・画面の絵": "Background & screen art",
+"画面の部品": "UI parts",
+"@で踏破済み": "Cleared with @",
+"回せない： 縛られている。このターンは維持だけ": "Can't rotate: bound. Hold only this turn",
+"環廊（深さ#）": "Ring Cloister (Depth #)",
+"地点#（深さ#）": "Stop # (Depth #)",
+"目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は戻らない。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・手当て・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies don't return. After each win, choose a reward to grow your squad (relics, skill boosts, healing, allies).",
+"@@@@": "@@@@",
+"@は力をためている。": "@ is charging power.",
+"@@は力をためている。": "@@ is charging power.",
+"@@@は力をためている。": "@@@ is charging power.",
+"@@@@は力をためている。": "@@@@ is charging power.",
+"次のターンに大技が来る。": "A Heavy Attack is coming next turn.",
+"@ 防-#": "@ DEF -#",
+"@ -#": "@ -#",
+"レリック：@ 防-#": "Relic: @ DEF -#",
+"（@-#）": "(@ -#)",
+"（@の防御補助-#・@-#）": "(@'s DEF Support -# · @ -#)",
+"回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#": "Each rotation: allies entering the Attack row take -# damage that turn",
+"回すたび、回復列に下がった仲間のHP+#": "Each rotation: allies moving to the Recovery row heal +# HP",
+"突入技の攻撃+#（速射は1本目だけ）": "Vanguard ATK +# (Rapid Shot: first arrow only)",
+"維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）": "Each Hold: Attack row ATK +# (max +#; resets when you rotate)",
+"攻撃列の攻撃+#": "Attack row ATK +#",
+"回復列で休むとき、回復+#": "When resting in the Recovery row, Heal +#",
+"防御補助が、さらに#減らす": "DEF Support reduces # more",
+"維持したターン、攻撃列が受けるダメージ-#": "On turns you Hold, the Attack row takes -# damage",
+"敵の防御-#（0より下にはならない）": "Enemy DEF -# (not below 0)",
+"手に入れたとき、全員の最大HP+#（HPも増える）": "On pickup, everyone's Max HP +# (HP rises too)",
+"亜種の敵への攻撃+#（1回ごと）": "ATK +# against variant enemies (per hit)",
+"@を手に入れた。": "Got @.",
+"回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#。": "Each rotation: allies entering the Attack row take -# damage that turn.",
+"回すたび、回復列に下がった仲間のHP+#。": "Each rotation: allies moving to the Recovery row heal +# HP.",
+"突入技の攻撃+#（速射は1本目だけ）。": "Vanguard ATK +# (Rapid Shot: first arrow only).",
+"維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
+"攻撃列の攻撃+#。": "Attack row ATK +#.",
+"回復列で休むとき、回復+#。": "When resting in the Recovery row, Heal +#.",
+"防御補助が、さらに#減らす。": "DEF Support reduces # more.",
+"維持したターン、攻撃列が受けるダメージ-#。": "On turns you Hold, the Attack row takes -# damage.",
+"敵の防御-#（0より下にはならない）。": "Enemy DEF -# (not below 0).",
+"休んでも、章の主が強くならない。": "Resting doesn't strengthen the Chapter Boss.",
+"手に入れたとき、全員の最大HP+#（HPも増える）。": "On pickup, everyone's Max HP +# (HP rises too).",
+"亜種の敵への攻撃+#（1回ごと）。": "ATK +# against variant enemies (per hit).",
+"@ #→": "@ #→",
+"。一巡りの灯で突入技強化。回すと攻撃列が空になり、受けるダメージ#倍": ". Circuit of Flame boosts Vanguard. Rotating empties the Attack row: damage taken ×#",
+"回す：敵": "Rotate: Foe",
+"一番前の列の全員。": "Entire front row.",
+"終の刻まであと#ターン": "Final Hour in # turn(s)",
+"終の刻まで あと#ターン": "Final Hour in # turn(s)",
+"前列からランダムに#回": "Random front-row targets ×#",
+"同じ側の被ダメ-#": "Same side dmg -#",
+"攻撃列の被ダメ-#": "Attack row dmg -#",
+"@の攻撃（@ +#）": "@'s attack (@ +#)",
+"@の攻撃（@ 防-#）": "@'s attack (@ DEF -#)",
+"@の攻撃（攻撃補助+#）（@ 防-#）": "@'s attack (ATK Support +#) (@ DEF -#)",
+"@の攻撃（攻撃補助+#）（@ +#）": "@'s attack (ATK Support +#) (@ +#)",
+"@の攻撃": "@'s attack",
+"@の間接攻撃": "@'s ranged attack",
+"#ダメージ": "# damage",
+"@の列回復": "@'s row heal",
+"@+#": "@ +#",
+"@ 突入技↑": "@ Vanguard ↑",
+"@ ほか": "@ and others",
+"勲章+#": "Medals +#",
+"最大HP+#。": "Max HP +#.",
+"最大HP+#。HPは回復しない。": "Max HP +#. HP doesn't recover.",
+"地点#（@）": "Stop # (@)",
+"@を抜けた": "Passed through @",
+"@を抜けた（第#章を突破）。": "Passed through @ (Chapter # cleared).",
+"全員のHPが全快した。": "Everyone's HP is fully restored.",
+"@（@）が合流した。": "@ (@) joined.",
+"@（@）が合流": "@ (@) joined",
+"@（@）が隊を離れ、@（@）が加わった": "@ (@) left the squad; @ (@) joined",
+"@（@・HP#）が、選んだ仲間のマスに入る。": "@ (@ · HP #) takes the chosen ally's place.",
+"目標：地点#の主を倒し、底に眠る「最初の灯」へ。": "Goal: defeat the boss at Stop # and reach the First Flame at the bottom.",
+"新しい#人で下る。": "A new party of # descends.",
+"（遠征 #回目・踏破 #回）": "(Expedition # · # clears)",
+"@・深さ#": "@ · Depth #",
+"出発": "Departure",
+"灯のそばで休む。": "Rest by the flame.",
+"着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ（いまの平均HP #%）。": "On arrival, fully heal everyone or train one ally's Vanguard Skill (average HP now #%).",
+"戦闘はなく、章の主が少し強くなる（HP+#%）。": "No battle, but the Chapter Boss grows a little stronger (HP +#%).",
+"戦闘はない（古い地図：章の主は強くならない）。": "No battle (Old Map: the Chapter Boss doesn't grow stronger).",
+"全員 #%→全快": "All #%→Full",
+"最後の戦い。": "The final battle.",
+"勝てば遠征を踏破。": "Win to clear the expedition.",
+"灯のそばで休んだ": "Rested by the flame",
+"（防御+#）": "(DEF +#)",
+"勝てば報酬を#つから1つ。": "Win to choose 1 of # rewards.",
+"倒れた者の灯：息を整えて進んだ（全員HP+#%）。": "The Fallen One's Flame: you caught your breath (all HP +#%).",
+"#人で下る　突破 #回・深さ#まで": "Go down with # · Cleared #× · Depth #",
+"新しく下る　突破 #回・深さ#まで": "New descent · Cleared #× · Depth #",
+"@ -#・@ -#": "@ -# · @ -#",
+"レリック：@ -#・@ -#": "Relic: @ -# · @ -#",
+"回復列（だれもいない）": "Recovery row (empty)",
+"補助列（だれもいない）": "Support row (empty)",
+"このターン攻撃回数+#、1本目の攻撃+#": "+# attacks this turn, first arrow ATK +#",
+"入ったばかりなら×#": "×# if just rotated in",
+"居続けると×#": "×# if it stays",
+"最大HP+#）。章の主の気配が強まった（HP+#%": "Max HP +#). The Chapter Boss grew stronger (HP +#%",
+"@の@。": "@'s @.",
+"@@の@。": "@@'s @.",
+"@@@の@。": "@@@'s @.",
+"@@@@の@。": "@@@@'s @.",
+"次のターンは隊列を回せない。": "You can't rotate the formation next turn.",
+"灯油で灯が太くなった（全員の最大HP+#）。": "The lamp oil fed the flame (everyone's Max HP +#).",
+"回復列（いちばん後ろ）の全員に当たる": "Hits everyone in the Recovery row (back)",
+"倒れた者の灯：@": "The Fallen One's Flame: @",
+"@を手に入れた。維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Got @. Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
+"前列でHPが最も低い仲間（回して入ったばかりなら×#）": "Lowest-HP ally in front (×# if just rotated in)",
 "@ #／#": "Circuit of Flame #1/#2",
 "@に#ダメージ（攻撃列が空で#倍）": "@1 takes #1 damage (×2, Attack row empty)",
 "@の「@」が強くなる（#本目の攻撃+#）。最大HP+#。": "@1's \"@2\" grows stronger (first arrow ATK +#2). Max HP +#3.",
 "@の「@」が強くなる（#本目の攻撃+#）。最大HP+#。HPは回復しない。": "@1's \"@2\" grows stronger (first arrow ATK +#2). Max HP +#3. HP doesn't recover.",
 "@の「@」が強くなった（#本目の攻撃+#・最大HP+#）。": "@1's \"@2\" grew stronger (first arrow ATK +#2 · Max HP +#3).",
-"#本目の攻撃+#": "First arrow ATK +#2",
+"#本目の攻撃+#": "first arrow ATK +#2",
 "HP#・突入技「@」（強化済み）。いまの仲間#人と入れ替える。": "HP #1 · Vanguard \"@1\" (boosted). Replaces one current ally.",
 "HP#・突入技「@」。いまの仲間#人と入れ替える。": "HP #1 · Vanguard \"@1\". Replaces one current ally.",
 "新しい#人で下る。（遠征 #回目・踏破 #回）　次に開く：地点#まで行くと新しい隊。": "A new four descends. (Expedition #2 · Clears #3) Next unlock: reach Stop #4 for a new squad.",
 "灯のそばで休む。着いたら「全員のHPを全快する」か「#人の突入技を鍛える」かを選ぶ。戦闘はなく、章の主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the Chapter Boss grows a little stronger (HP +#2%).",
 "灯のそばで、@が「@」を鍛えた（#本目の攻撃+#・最大HP+#）。": "By the flame, @1 trained \"@2\" (first arrow ATK +#2 · Max HP +#3).",
-"。@#／#": ". Circuit of Flame #1/#2"
+"。@#／#": ". Circuit of Flame #1/#2",
+"@（深さ#）": "Ring Cloister (Depth #1)",
+"突入技の攻撃+#（@は#本目だけ）": "Vanguard ATK +#1 (Rapid Shot: first arrow only)",
+"敵の防御-#（#より下にはならない）": "Enemy DEF -#1 (not below 0)",
+"亜種の敵への攻撃+#（#回ごと）": "ATK +#1 against variant enemies (per hit)",
+"突入技の攻撃+#（@は#本目だけ）。": "Vanguard ATK +#1 (Rapid Shot: first arrow only).",
+"敵の防御-#（#より下にはならない）。": "Enemy DEF -#1 (not below 0).",
+"亜種の敵への攻撃+#（#回ごと）。": "ATK +#1 against variant enemies (per hit).",
+"。@で突入技強化。回すと攻撃列が空になり、受けるダメージ#倍": ". Circuit of Flame boosts Vanguard. Rotating empties the Attack row: damage taken ×#1",
+"@まであと#ターン": "Final Hour in #1 turn(s)",
+"@まで あと#ターン": "Final Hour in #1 turn(s)",
+"着いたら「全員のHPを全快する」か「#人の突入技を鍛える」かを選ぶ（いまの平均HP #%）。": "On arrival, fully heal everyone or train one ally's Vanguard Skill (average HP now #2%).",
+"勝てば報酬を#つから#つ。": "Win to choose 1 of #1 rewards.",
+"このターン攻撃回数+#、#本目の攻撃+#": "+#1 attacks this turn, first arrow ATK +#3"
 });
   i18nHtml({
 "地の底に、輪のかたちをした大きな聖堂がある。その名は「環廊」。": "Deep beneath the earth<br>stands a great cathedral<br>shaped like a ring.<br>Its name is <em>the Ring Cloister</em>.",
@@ -4694,7 +4929,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^([^：]+)：(.+ HP \d+から\d+.*)$/, (m) => tr(m[1]) + ': ' + hpList(m[2]));
     // 狙い：「戦士（一）」「HP最低のサギリ（右）」「前列に騎士がいないため、HPが最も少ないツムギ」「一番前の列からランダム（3回）」
     const tgt = (x) => {
-      let q = /^(.+?)（(.)）$/.exec(x); if (q && SIDE[q[2]]) return tgt(q[1]) + ' (' + SIDE[q[2]] + ')';
+      let q = /^(.+?)。((?:終の刻まで|入ったばかりなら|居続けると).+)$/.exec(x); if (q) return tgt(q[1]) + '. ' + tr(q[2]);
+      q = /^(.+?)（(.)）$/.exec(x); if (q && SIDE[q[2]]) return tgt(q[1]) + ' (' + SIDE[q[2]] + ')';
       q = /^HP最低の(.+)$/.exec(x); if (q) return 'lowest-HP ' + tr(q[1]);
       q = /^HP最多の(.+)$/.exec(x); if (q) return 'highest-HP ' + tr(q[1]);
       q = /^前列に(.+?)がいないため、HPが最も少ない(.+)$/.exec(x); if (q) return 'no ' + tr(q[1]) + ' in front, so lowest-HP ' + tr(q[2]);
@@ -4708,9 +4944,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^(狙い|維持だと)[ 　](.+)$/, (m) => aim(m[1], m[2]));
     i18nRule(/^(.+ HP \d+から\d+.*)$/, (m) => hpList(m[1]));
     // ダメージの計算：「トワ　11 ＋研ぎ石2 ＋補助7 － 防御3」「ツムギ　（9 ＋補助1 － 防御3）＋（9 － 防御3） ＝ 13」
-    i18nRule(/^([^　]+)　([（\d].*[＋－＝].*)$/, (m) => tr(m[1]) + '  ' + m[2].replace(/＋補助/g, '+ Sup ').replace(/－ 防御/g, '− DEF ').replace(/＋([^\d\s＋－＝（）]+?)(\d+)/g, (x, a, n) => '+ ' + tr(a) + ' ' + n).replace(/＋/g, ' + ').replace(/＝/g, '= ').replace(/（/g, '(').replace(/）/g, ')').replace(/×/g, '×').replace(/ +/g, ' '));
+    const RS = { '研ぎ石': 'Whetstone', '構え': 'Stance', '鐘': 'Bell', '眼鏡': 'Spectacles', '牙': 'Fang', '盾': 'Shield', '衣': 'Robe', '外套': 'Cloak', '杯': 'Chalice', '香': 'Incense' };
+    const rs = (a) => RS[a] || tr(a);
+    i18nRule(/^([^　]+)　([（\d].*[＋－＝].*)$/, (m) => tr(m[1]) + '  ' + m[2].replace(/（([^（）\d\s＋－＝]+?)([-+]\d+)）/g, (x, a, n) => ' [' + rs(a) + ' ' + n + ']').replace(/＋補助/g, '+ Sup ').replace(/－ 防御/g, '− DEF ').replace(/＋([^\d\s＋－＝（）]+?)(\d+)/g, (x, a, n) => '+ ' + rs(a) + ' ' + n).replace(/＋/g, ' + ').replace(/＝/g, '= ').replace(/（/g, '(').replace(/）/g, ')').replace(/\[/g, '(').replace(/\]/g, ')').replace(/ +/g, ' '));
     // 回復列で休む　トワ+1　サギリ+8
-    i18nRule(/^回復列で休む((?:　.+?\+\d+)+)$/, (m) => 'Resting in the Recovery row: ' + m[1].trim().split('　').map((x) => { const q = /^(.+?)\+(\d+)$/.exec(x); return q ? tr(q[1]) + ' +' + q[2] : tr(x); }).join(', '));
+    i18nRule(/^回復列で休む((?:　.+?\+\d+(?:（[^（）]+?）)?)+)$/, (m) => 'Resting in the Recovery row: ' + m[1].trim().split('　').map((x) => { const q = /^(.+?)\+(\d+)(?:（(.+?)([+-]\d+)）)?$/.exec(x); return q ? tr(q[1]) + ' +' + q[2] + (q[3] ? ' (' + tr(q[3]) + ' ' + q[4] + ')' : '') : tr(x); }).join(', '));
     // ネムリの突入技「雷撃」このターン攻撃+5
     i18nRule(/^(.+?)の突入技「(.+?)」(.+)$/, (m) => tr(m[1]) + '\'s Vanguard "' + tr(m[2]) + '": ' + tr(m[3]));
     // トワに21ダメージ（防御補助が効かない）（突入技-2）
@@ -4720,7 +4958,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^隊の育ち：(.+)$/, (m) => 'Squad growth: ' + grow(m[1]));
     i18nRule(/^育ち：(.+)$/, (m) => 'Growth: ' + grow(m[1]));
     // 亜種「鎧」：そのぶんHPは少なめ。
-    const VAR = { '群れ': 'Swarming', '毒': 'Poisonous', '鎧': 'Armored', '灯喰い': 'Flame-Eating', '飢え': 'Starving', '重ね鎧': 'Double-Armored' };
+    const VAR = { '群れ': 'Swarming', '毒': 'Poisonous', '鎧': 'Armored', '灯喰い': 'Flame-Eating', '飢え': 'Starving', '重ね鎧': 'Double-Armored', '飢えた': 'Starving' };
     i18nRule(/^亜種「(.+?)」：(.+)$/, (m) => 'Variant "' + (VAR[m[1]] || tr(m[1])) + '": ' + tr(m[2]));
     i18nRule(/^「(.+?)」：(.+)$/, (m) => VAR[m[1]] ? '"' + VAR[m[1]] + '": ' + tr(m[2]) : null);
     // 回すボタンの読み上げの後ろ：「。一巡りの灯1／3」「。灯2段：回すと突入技が1.5倍」
@@ -4739,6 +4977,29 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^(.+?)（(.+?)）は帰らなかった。「(.+)」$/, (m) => tr(m[1]) + ' (' + tr(m[2]) + ') did not return. "' + tr(m[3]) + '"');
     // 戦果：「撃破・しのいだ2回・いちばん活躍 サギリ。」
     i18nRule(/^(?:(\d+)ターンで)?(撃破|全滅)?・?(?:しのいだ(\d+)回)?・?いちばん活躍 (.+?)。$/, (m) => [m[2] ? (m[1] ? 'Defeated in ' + m[1] + ' turns' : tr(m[2])) : '', m[3] ? 'Saved ×' + m[3] : '', 'MVP: ' + tr(m[4])].filter(Boolean).join(' · ') + '.');
+      // v5.10.31：図鑑・遠征の選択
+    const SQ = { '標準': 'Standard', '速攻': 'Swift', '堅守': 'Bulwark', '双魔': 'Twin Magic' };
+    i18nRule(/^「(.+)」$/, (m) => { const t = tr(m[1]); return t === m[1] ? null : '"' + t + '"'; });
+    i18nRule(/^(.+)（防御無効）$/, (m) => tr(m[1]) + ' (Pierce)');
+    i18nRule(/^環廊（深さ(\d+)・(.+?)）$/, (m) => 'Ring Cloister (Depth ' + m[1] + ' · ' + (SQ[m[2]] || tr(m[2])) + ')');
+    i18nRule(/^地点(\d+)（深さ(\d+)・(.+?)）$/, (m) => 'Stop ' + m[1] + ' (Depth ' + m[2] + ' · ' + (SQ[m[3]] || tr(m[3])) + ')');
+      i18nRule(/^(.+?)。((?:終の刻まで|入ったばかりなら|居続けると).+)$/, (m) => tgt(m[1]) + '. ' + tr(m[2]));
+    i18nRule(/^(.+)・防無効$/, (m) => tr(m[1]) + ' · Pierce');
+    i18nRule(/^レリック((?:「.+?」)+)$/, (m) => 'Relics ' + m[1].match(/「(.+?)」/g).map((x) => '"' + tr(x.slice(1, -1)) + '"').join(' '));
+    i18nRule(/^(.+?)の「(.+?)」が強くなる（(.+?)）。(.*)$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grows stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').' + (m[4] ? ' ' + tr(m[4]) : ''));
+    i18nRule(/^(.+)が([^が]+?)の灯を喰らった。HP\+(\d+)・技のダメージ\+(\d+)$/, (m) => tr(m[1]) + ' devoured ' + tr(m[2]) + '\'s flame. HP +' + m[3] + ' · move damage +' + m[4]);
+    i18nRule(/^「(戦闘|休息|出来事|章の主) (.+)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + ' · ' + tr(m[2]) + '"');
+    i18nRule(/^「(戦闘|休息|出来事|章の主)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + '"');
+    i18nRule(/^(.+?)（(.+?)）が倒れた「(.+)」$/, (m) => tr(m[1]) + ' (' + tr(m[2]) + ') fell. "' + tr(m[3]) + '"');
+    i18nRule(/^灯のそばで、(.+?)が「(.+?)」を鍛えた（(.+?)）(。?)$/, (m) => 'By the flame, ' + tr(m[1]) + ' trained "' + tr(m[2]) + '" (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ')' + (m[4] ? '.' : ''));
+    // 亜種の説明が続けて並ぶ文：「…（防御+4）亜種「灯喰い」：…」
+    i18nRule(/^(.+?)(亜種「.+)$/, (m) => tr(m[1]) + ' ' + tr(m[2]));
+    i18nRule(/^（防御\+(\d+)）(.+)$/, (m) => '(DEF +' + m[1] + ') ' + tr(m[2]));
+    // 祠の札（括弧が部品に分かれたもの）：「敵の防御-2（0より下にはならない））。ただし祈りの声で、章の主の気配が強まる（休息2回ぶん」
+    i18nRule(/^(.+?)）。ただし祈りの声で、章の主の気配が強まる（休息(\d+)回ぶん$/, (m) => tr(m[1] + '。').replace(/\.$/, '') + '). But the sound of prayer makes the Chapter Boss stronger (like ' + m[2] + ' Rests');
+      i18nRule(/^(.+?)の「(.+?)」が強くなった（(.+?)）。$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grew stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').');
+    i18nRule(/^((?:[^・（）]+?（[^（）]+?）・)+[^・（）]+?（[^（）]+?）)が合流(した。)?$/, (m) => m[1].match(/[^・（）]+?（[^（）]+?）/g).map((x) => { const q = /^(.+?)（(.+?)）$/.exec(x); return tr(q[1]) + ' (' + tr(q[2]) + ')'; }).join(', ') + ' joined' + (m[2] ? '.' : ''));
+    i18nRule(/^(倒れた者の灯|道端の祠|灯油の樽)：(.+)$/, (m) => tr(m[1]) + ': ' + tr(m[2]));
   }
   /*I18N_END*/
   i18nStart();
@@ -5138,7 +5399,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.30';
+  const APP_VERSION = '5.10.31';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -12216,10 +12477,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 (() => {
   'use strict';
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // itch.io（枠の中で動く）：オフライン用の仕組みとホーム画面への追加の案内は使わない
+  const itch = /(^|\.)itch\.(zone|io)$/.test(location.hostname) || /(^|\.)hwcdn\.net$/.test(location.hostname);
+  if (itch) document.documentElement.classList.add('on-itch');
+  if (!itch && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
-  if (standalone) return;
+  if (standalone || itch) return;
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) document.getElementById('installIos').classList.add('show');
   let deferred = null;

@@ -1,5 +1,5 @@
 // v5.10.30 英語対応（版1：仕組み・タイトル・設定・戦闘の画面）
-//  1 何も選んでいなければ日本語のまま（版1では、英語は設定で選んだときだけ。端末の言語が英語でも日本語で始まる）
+//  1 何も選んでいなければ日本語のまま（端末の言語が日本語のとき。v5.10.31 から、日本語以外の端末は英語で始まる：v51031）
 //  2 設定に「言語」の行。English を押すと保存（rb-set.lang）して読み込み直し、英語になる。ほかの設定は消えない
 //  3 英語のとき：タイトル・設定・戦闘の画面（欄のボタン・盤・上の帯・敵の予告）に日本語が残らない。ページのエラーなし
 //  4 訳の型：数字・名前の入る文、正規表現の文、文をつないだものが訳せる
@@ -14,7 +14,7 @@ const raw = fs.readFileSync(path.join(OUT, 't.html'), 'utf8').replace(/<script>w
 const url = 'file://' + path.join(OUT, 't51030.html'); fs.writeFileSync(path.join(OUT, 't51030.html'), raw);
 (async () => {
   const b = await launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', reducedMotion: 'reduce' });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP', reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript(() => { try { localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 })); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-set', JSON.stringify({ bgm: 0.5, sfx: 1, vib: true, text: 1, bg: true })); } catch (e) { /* */ } });
   await p.goto(url); await p.waitForTimeout(600);
