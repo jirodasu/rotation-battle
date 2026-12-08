@@ -10,7 +10,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 (async () => {
   const b = await chromium.launch();
   const page = async (meta, w = 390, h = 844) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'ja-JP', isMobile: true, hasTouch: true });
     await ctx.addInitScript((m) => { try { localStorage.setItem('rb-story', '1'); localStorage.setItem('rb-exp', JSON.stringify(m)); } catch (e) { /* */ } }, meta);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(URL); await p.waitForTimeout(400); await p.click('#press').catch(() => {}); await p.waitForTimeout(1200);
@@ -70,7 +70,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
     }
   }
   { // 5
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP', isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     const fs = require('fs'); let s = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
     s = s.replace('  function beginMain(sqId, legacy) {', "  window.__tg = (d) => new Promise((res) => { run = run || { mode: 'exp' }; run.talkNew = TALKS.find((t) => t.d === d); talkGate(() => res('next')); });\n  function beginMain(sqId, legacy) {");

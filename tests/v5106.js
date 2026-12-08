@@ -11,7 +11,7 @@ const META = { runs: 3, clears: 1, ach: { first: 1 }, won: { 'std:1': 1 }, zk: {
 (async () => {
   const b = await chromium.launch();
   const open = async (file, q, w = 390, h = 844) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'ja-JP', isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await ctx.addInitScript((m) => { try { localStorage.setItem('rb-story', '1'); localStorage.setItem('rb-exp', JSON.stringify(m)); } catch (e) { /* */ } }, META);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto('file://' + file + q); await p.waitForTimeout(400); await p.click('#press').catch(() => {}); await p.waitForTimeout(1200);
