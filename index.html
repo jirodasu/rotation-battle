@@ -3279,6 +3279,8 @@ html[lang="en"] body :not(.c-kicker):not(.c-title) { letter-spacing: 0.01em !imp
 html[lang="en"] #setLangNote { display: none; }
 html[lang="en"] .rail em { text-orientation: mixed; transform: rotate(180deg); letter-spacing: 0.06em; font-size: 10.5px; }
 html[lang="en"] .tip b::before { content: 'New mechanic'; }
+html[lang="en"] .st small, html[lang="en"] .peek .st small { font-size: 9.5px; }   /* v5.10.34：英語の項目名が札からはみ出さないように */
+html[lang="en"] .st-ic .seal { font-size: 7.5px; letter-spacing: 0 !important; }   /* v5.10.34：英語の ATK・DEF は丸に収まる大きさに */
 html[lang="en"] .tip[data-k="stars"] b::before { content: 'Your goal'; }
 </style>
 <style id="kusoArt">
@@ -5026,6 +5028,22 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       i18nRule(/^(.+?)の「(.+?)」が強くなった（(.+?)）。$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grew stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').');
     i18nRule(/^((?:[^・（）]+?（[^（）]+?）・)+[^・（）]+?（[^（）]+?）)が合流(した。)?$/, (m) => m[1].match(/[^・（）]+?（[^（）]+?）/g).map((x) => { const q = /^(.+?)（(.+?)）$/.exec(x); return tr(q[1]) + ' (' + tr(q[2]) + ')'; }).join(', ') + ' joined' + (m[2] ? '.' : ''));
     i18nRule(/^(倒れた者の灯|道端の祠|灯油の樽)：(.+)$/, (m) => tr(m[1]) + ': ' + tr(m[2]));
+    // v5.10.34：結果の画面の勲章と解禁の行・隊の解禁の条件・結末の名前の行
+    i18nRule(/^勲章\+(\d+)$/, (m) => 'Medals +' + m[1]);
+    i18nRule(/^いま(\d+)枚([・。]?)$/, (m) => '· You have ' + m[1] + (m[2] === '・' ? ' ·' : '.'));
+    i18nRule(/^あと(\d+)枚で「(.+)」$/, (m) => m[1] + ' more for "' + tr(m[2]) + '"');
+    i18nRule(/^「(.+)」を開ける$/, (m) => 'You can unlock "' + tr(m[1]) + '"');
+    i18nRule(/^開いた：$/, () => 'Unlocked:');
+    i18nRule(/^回復列の仲間 \+(\d+)$/, (m) => 'Heal-row allies +' + m[1]);
+    i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
+    i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
+    i18nRule(/^道の途中で渡された灯も、$/, () => 'The flames handed over along the way');
+    i18nRule(/^その輪の中にあった。$/, () => 'were part of that ring too.');
+    i18nRule(/^回転レリック(\d+)つ$/, (m) => m[1] + ' rotation relic' + (m[1] === '1' ? '' : 's'));
+    i18nRule(/^[^・。、]+(?:・[^・。、]+)+$/, (m) => m[0].split('・').map((y) => tr(y)).join(' · '));   // 「深さ2・速攻の隊・堅守の隊」：全部訳せたときだけ（訳し残しがあれば使わない）
+    i18nRule(/^実績「(.+)」$/, (m) => 'Achievement "' + tr(m[1]) + '"');
+    i18nRule(/^解禁：(.+?)(?:、または勲章(\d+)枚)?。$/, (m) => 'Unlock: ' + tr(m[1]) + (m[2] ? ', or ' + m[2] + ' Medals' : '') + '.');
+    i18nRule(/^((?:「[^」]+」)+)(?:ほか(\d+)人)?――$/, (m) => m[1].match(/「([^」]+)」/g).map((x) => tr(x.slice(1, -1))).join(', ') + (m[2] ? ' and ' + m[2] + ' more' : '') + ' —');
   }
   /*I18N_END*/
   i18nStart();
@@ -7505,6 +7523,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return a;
   }
   function roleText(u, r) {
+    if (EN) {   // v5.10.34：英語は文の組み立てごと英語で（数字が文の途中に入るので辞書で引けない）
+      if (r === 0) return 'Attack row: attacks the enemy with ATK ' + u.atk + ', in Speed order (' + u.spd + ')';
+      if (r === 1) { const parts = []; if (u.atkSup) parts.push('ATK +' + u.atkSup); if (u.defSup) parts.push('damage -' + u.defSup); if (u.ranged) parts.push('Ranged ' + u.ranged);
+        return 'Support row: for the Attack row on the same side, ' + (parts.length ? parts.join(' / ') : 'no support'); }
+      if (r === 2) return 'Heal row: rests and recovers ' + u.rest + ' each turn' + (u.heal ? ', and heals other Heal-row allies by ' + u.heal : '');
+      return '';
+    }
     if (r === 0) return '攻撃列：素早さ' + u.spd + 'の順に、攻撃' + u.atk + 'で敵を攻撃';
     if (r === 1) {
       const parts = [];
@@ -7517,6 +7542,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return '';
   }
   function statTile(key, label, u, icon, color, act) {
+    if (EN) label = { '攻撃補助': 'ATK Sup', '防御補助': 'DEF Sup', '休んで回復': 'Rest' }[label] || label;   // v5.10.34：英語の項目名は札の幅に収まる短い言い方に
     const v = u[key];
     const state = v > 0 ? (act[key] ? 'on' : 'idle') : 'zero';
     const w = v > 0 ? Math.max(10, Math.round(v / STAT_MAX[key] * 100)) : 0;

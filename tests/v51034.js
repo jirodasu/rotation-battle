@@ -2,7 +2,9 @@
 //  1 ヒントの全種類（★3・一巡りの灯・灯・気力・縛り・留守番 ほか）を、遠征と遠征でない場合・倒れてよい人数0／1で表示し、題と本文に日本語が無い
 //  2 数字が訳に入る（気力2・毎ターン1・最大3、出撃4人、ターン数）
 //  3 ページのエラーなし
-process.env.RB_LANG = 'en';
+//  4 仲間をタップした詳細（列の説明・入れ替えの案内・回復列の札）に日本語が残らない（320×640・390×844）
+//  5 結末の3枚目（倒れた仲間の名前の行）・結果の画面（勲章・開いたもの）・隊選び（解禁の条件）に日本語が残らない
+process.env.RB_LANG = 'en'; process.env.RB_STORY = '1';
 const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -26,5 +28,34 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
   ok(list.length >= 30 && !left.length, '1 ヒント ' + list.length + ' 件に日本語が残らない ' + JSON.stringify(left));
   ok(/costs 2 Spirit/.test(got.gauge) && /gain 1 Spirit/.test(got.gauge) && /max 3/.test(got.gauge) && /Up to 4 allies/.test(got.bench) && /within 6 turns/.test(got.stars), '2 数字が訳に入る ' + JSON.stringify([got.gauge, got.bench, got.stars]));
   ok(!errs.length, '3 ページのエラーなし ' + errs.join(' / '));
+  const JPL = (t) => t.split('\n').filter((l) => jp.test(l));
+  const SEEN = () => { try { if (sessionStorage.getItem('s')) return; localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1, combo: 1, hmIntro: 1 })); localStorage.setItem('rb-order-n', '3'); localStorage.setItem('rb-story', '1'); localStorage.setItem('rb-story2', '1'); localStorage.setItem('rb-swapdemo', '1'); sessionStorage.setItem('s', '1'); } catch (e) { /* */ } };
+  for (const [w, h] of [[320, 640], [390, 844]]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const q = await c2.newPage(); q.on('pageerror', (e) => errs.push(e.message));
+    await q.addInitScript(SEEN); await q.goto(testPage()); await q.waitForTimeout(300); await q.click('#cover'); await q.waitForTimeout(400); await q.click('#begin'); await q.waitForTimeout(1800);
+    const slots = await q.evaluate(() => [...document.querySelectorAll('.slot')].filter((x) => x.querySelector('.tok')).map((x) => [x.dataset.r, x.dataset.c]));
+    const left4 = [];
+    for (const [r, c] of slots) {
+      await q.click('.slot[data-r="' + r + '"][data-c="' + c + '"]'); await q.waitForTimeout(350);
+      const t = await q.evaluate(() => { const e = document.getElementById('peek'); return e && !e.hidden ? e.innerText : ''; }); left4.push(...JPL(t));
+      const pt = await q.evaluate(([r, c]) => { const e = document.querySelector('.slot[data-r="' + r + '"][data-c="' + c + '"]').getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.bottom - 8 }; }, [r, c]); await q.mouse.click(pt.x, pt.y); await q.waitForTimeout(300);
+    }
+    ok(slots.length >= 4 && !left4.length, w + '×' + h + ' 4 仲間 ' + slots.length + ' 人の詳細に日本語が残らない ' + JSON.stringify(left4));
+    await c2.close();
+  }
+  { const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const q = await c3.newPage(); q.on('pageerror', (e) => errs.push(e.message));
+    await q.addInitScript(SEEN); await q.goto(testPage()); await q.waitForTimeout(500); await q.click('#cover').catch(() => {}); await q.waitForTimeout(300);
+    await q.evaluate(() => { const R = window.__rb; R.beginExp('std', 1); const r = R.run; r.node = 9; for (let k = 0; k < 3; k++) { const m = r.members.pop(); m.fate = 'fallen'; r.gone.push(m); } R.expEnd(true, []); }); await q.waitForTimeout(500);
+    for (let k = 0; k < 2; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
+    const st = await q.evaluate(() => document.getElementById('stTxt').innerText);
+    for (let k = 0; k < 1; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
+    await q.click('#stGo'); await q.waitForTimeout(600);
+    const res = await q.evaluate(() => document.getElementById('runv').innerText);
+    await q.evaluate(() => { const e = [...document.querySelectorAll('#runv button')].find((x) => /Choose squad/.test(x.textContent)); if (e) e.click(); }); await q.waitForTimeout(700);
+    const sqs = await q.evaluate(() => document.getElementById('runv').innerText);
+    ok(/handed over along the way/.test(st) && !jp.test(st) && !JPL(res).length && /Medals \+\d/.test(res) && /Unlocked:/.test(res) && !JPL(sqs).length && /Unlock: Achievement/.test(sqs),
+      '5 結末の名前の行・結果・隊選びに日本語が残らない ' + JSON.stringify({ st: st.replace(/\n/g, ' / '), res: JPL(res), sqs: JPL(sqs) }));
+    await c3.close(); }
+  ok(!errs.length, '6 ページのエラーなし（4・5） ' + errs.join(' / '));
   await b.close(); console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();
