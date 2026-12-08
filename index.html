@@ -3279,6 +3279,8 @@ html[lang="en"] body :not(.c-kicker):not(.c-title) { letter-spacing: 0.01em !imp
 html[lang="en"] #setLangNote { display: none; }
 html[lang="en"] .rail em { text-orientation: mixed; transform: rotate(180deg); letter-spacing: 0.06em; font-size: 10.5px; }
 html[lang="en"] .tip b::before { content: 'New mechanic'; }
+html[lang="en"] .st small, html[lang="en"] .peek .st small { font-size: 9.5px; }   /* v5.10.34：英語の項目名が札からはみ出さないように */
+html[lang="en"] .st-ic .seal { font-size: 7.5px; letter-spacing: 0 !important; }   /* v5.10.34：英語の ATK・DEF は丸に収まる大きさに */
 html[lang="en"] .tip[data-k="stars"] b::before { content: 'Your goal'; }
 </style>
 <style id="kusoArt">
@@ -3428,7 +3430,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.33</p>
+    <p class="c-ver" id="cVer">ver 5.10.34</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4933,6 +4935,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "8ターン目に一番前の列の全員へ防御無効の大技「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。": "On turn 8, <em>a Pierce Heavy Attack hits everyone in the front row</em>: Final Hour. The forecast shows how many turns are left, so defeat it first or get your HP ready.",
 "補助列（真ん中）の全員に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を真ん中に置かないように。": "Hits <em>everyone in the Support row (middle)</em>. It reaches them even with the Attack row filled, and DEF Support doesn't apply. Don't leave low-HP allies in the middle.",
 "防御補助では軽くできない。HPの多い仲間で受けよう。": "DEF Support <em>can't reduce it</em>. Take it with a high-HP ally.",
+"勝つ・誰も倒れない・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. Fallen allies don't return.",
+"勝つ・誰も倒れない・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
+"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. Fallen allies don't return.",
+"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
+"回すには気力#が要る。気力は毎ターン#たまる（最大#）。「回す」ボタンの●が気力。いつ回すかを考えよう。": "Rotating costs <em>#1 Spirit</em>. You gain #2 Spirit each turn (max #3). The ● dots on the Rotate button show your Spirit. Think about <em>when to rotate</em>.",
+"出撃は#人まで。下に並んだ顔は留守番で、戦闘のあと全快する。顔をタップ→盤面の仲間をタップで入れ替え。": "Up to <em>#1 allies</em> can fight. The faces below are in reserve and fully heal after each battle. Tap a face, then an ally on the board, to swap them.",
 "回して攻撃列に入った仲間は、そのターンだけ職業の技を出す。「回す」を長押しした先読みで「突」が付く。": "An ally who rotates into the Attack row uses their <em>class skill</em> that turn only. Long-press Rotate to preview; they get a \"V\" mark.",
 "敵のパネルをタップして、攻撃する敵を選ぶ。どれから倒すかで戦いが変わる。": "<em>Tap</em> an enemy panel to choose your target. Which one you defeat first changes the fight."
 });
@@ -5020,6 +5028,31 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       i18nRule(/^(.+?)の「(.+?)」が強くなった（(.+?)）。$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grew stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').');
     i18nRule(/^((?:[^・（）]+?（[^（）]+?）・)+[^・（）]+?（[^（）]+?）)が合流(した。)?$/, (m) => m[1].match(/[^・（）]+?（[^（）]+?）/g).map((x) => { const q = /^(.+?)（(.+?)）$/.exec(x); return tr(q[1]) + ' (' + tr(q[2]) + ')'; }).join(', ') + ' joined' + (m[2] ? '.' : ''));
     i18nRule(/^(倒れた者の灯|道端の祠|灯油の樽)：(.+)$/, (m) => tr(m[1]) + ': ' + tr(m[2]));
+    // v5.10.34：結果の画面の勲章と解禁の行・隊の解禁の条件・結末の名前の行
+    i18nRule(/^勲章\+(\d+)$/, (m) => 'Medals +' + m[1]);
+    i18nRule(/^いま(\d+)枚([・。]?)$/, (m) => '· You have ' + m[1] + (m[2] === '・' ? ' ·' : '.'));
+    i18nRule(/^あと(\d+)枚で「(.+)」$/, (m) => m[1] + ' more for "' + tr(m[2]) + '"');
+    i18nRule(/^「(.+)」を開ける$/, (m) => 'You can unlock "' + tr(m[1]) + '"');
+    i18nRule(/^開いた：$/, () => 'Unlocked:');
+    i18nRule(/^(4人で下る|新しく下る)　突破 (\d+)回(?:・深さ(\d+)まで)?$/, (m) => (m[1] === '新しく下る' ? 'New descent' : 'Descend with 4') + ' · Cleared ' + m[2] + '×' + (m[3] ? ' · Depth ' + m[3] : ''));
+    i18nRule(/^会話：(.+)$/, (m) => 'Talk: ' + tr(m[1]));
+    i18nRule(/^(.+?の隊)で、(.+?)を(\d+)ターン以内に倒す$/, (m) => 'With the ' + tr(m[1]) + ', defeat ' + tr(m[2]) + ' within ' + m[3] + ' turns');
+    i18nRule(/^(.+?の隊)で、(.+?)を誰も倒れずに倒す$/, (m) => 'With the ' + tr(m[1]) + ', defeat ' + tr(m[2]) + ' with no one falling');
+    i18nRule(/^深さ(\d+)で開く$/, (m) => 'Opens at Depth ' + m[1]);
+    i18nRule(/^深さ(\d+)の会話$/, (m) => 'Depth ' + m[1] + ' Talk');
+    i18nRule(/^「(攻|防)」でダメージ([+-]\d+)。1回で使い切り$/, (m) => '"' + (m[1] === '攻' ? 'ATK' : 'DEF') + '" ' + (m[1] === '攻' ? 'adds ' + m[2].slice(1) + ' damage' : 'cuts damage by ' + m[2].slice(1)) + '. Used up after one hit');
+    i18nRule(/^ターン (\d+)$/, (m) => 'Turn ' + m[1]);
+    i18nRule(/^チュートリアル　完$/, () => 'Tutorial · Complete');
+    i18nRule(/^回復列の仲間 \+(\d+)$/, (m) => 'Heal-row allies +' + m[1]);
+    i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
+    i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
+    i18nRule(/^道の途中で渡された灯も、$/, () => 'The flames handed over along the way');
+    i18nRule(/^その輪の中にあった。$/, () => 'were part of that ring too.');
+    i18nRule(/^回転レリック(\d+)つ$/, (m) => m[1] + ' rotation relic' + (m[1] === '1' ? '' : 's'));
+    i18nRule(/^[^・。、]+(?:・[^・。、]+)+$/, (m) => m[0].split('・').map((y) => tr(y)).join(' · '));   // 「深さ2・速攻の隊・堅守の隊」：全部訳せたときだけ（訳し残しがあれば使わない）
+    i18nRule(/^実績「(.+)」$/, (m) => 'Achievement "' + tr(m[1]) + '"');
+    i18nRule(/^解禁：(.+?)(?:、または勲章(\d+)枚)?。$/, (m) => 'Unlock: ' + tr(m[1]) + (m[2] ? ', or ' + m[2] + ' Medals' : '') + '.');
+    i18nRule(/^((?:「[^」]+」)+)(?:ほか(\d+)人)?――$/, (m) => m[1].match(/「([^」]+)」/g).map((x) => tr(x.slice(1, -1))).join(', ') + (m[2] ? ' and ' + m[2] + ' more' : '') + ' —');
   }
   /*I18N_END*/
   i18nStart();
@@ -5419,7 +5452,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.33';
+  const APP_VERSION = '5.10.34';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7499,6 +7532,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return a;
   }
   function roleText(u, r) {
+    if (EN) {   // v5.10.34：英語は文の組み立てごと英語で（数字が文の途中に入るので辞書で引けない）
+      if (r === 0) return 'Attack row: attacks the enemy with ATK ' + u.atk + ', in Speed order (' + u.spd + ')';
+      if (r === 1) { const parts = []; if (u.atkSup) parts.push('ATK +' + u.atkSup); if (u.defSup) parts.push('damage -' + u.defSup); if (u.ranged) parts.push('Ranged ' + u.ranged);
+        return 'Support row: for the Attack row on the same side, ' + (parts.length ? parts.join(' / ') : 'no support'); }
+      if (r === 2) return 'Heal row: rests and recovers ' + u.rest + ' each turn' + (u.heal ? ', and heals other Heal-row allies by ' + u.heal : '');
+      return '';
+    }
     if (r === 0) return '攻撃列：素早さ' + u.spd + 'の順に、攻撃' + u.atk + 'で敵を攻撃';
     if (r === 1) {
       const parts = [];
@@ -7511,6 +7551,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return '';
   }
   function statTile(key, label, u, icon, color, act) {
+    if (EN) label = { '攻撃補助': 'ATK Sup', '防御補助': 'DEF Sup', '休んで回復': 'Rest' }[label] || label;   // v5.10.34：英語の項目名は札の幅に収まる短い言い方に
     const v = u[key];
     const state = v > 0 ? (act[key] ? 'on' : 'idle') : 'zero';
     const w = v > 0 ? Math.max(10, Math.round(v / STAT_MAX[key] * 100)) : 0;
@@ -12388,6 +12429,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (!sv) { if (!storySeen()) { openStory(startExpFlow); return; } startExpFlow(); return; }   // 初めての遠征の前に、冒頭の物語（v5.5.8）
     SFX.tap();
     ncFrom = document.activeElement;
+    if (EN) $('ncBody').innerHTML = 'Your current expedition (Stop ' + Math.min(sv.run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + (sv.battle && sv.battle.at !== 'over' ? ', in battle, turn ' + sv.battle.turn : '') + ') <b>will be erased and can\'t be restored</b>.'; else   // v5.10.34：英語は文ごと
     $('ncBody').innerHTML = jaWrap('いまの遠征（地点 ' + Math.min(sv.run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + (sv.battle && sv.battle.at !== 'over' ? '　戦闘中（ターン' + sv.battle.turn + '）' : '') + '）の記録は<b>消えて、元に戻せません</b>。'); $('ncBody').classList.add('jw');   // v5.10.17：「元に戻せ／ません」を防ぐ（指示書B1）
     $('ncGo').disabled = true; clearTimeout(ncTimer); ncTimer = setTimeout(() => { $('ncGo').disabled = false; }, 450);
     $('newConf').hidden = false; $('ncNo').focus();
