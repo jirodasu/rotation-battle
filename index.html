@@ -5034,6 +5034,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^あと(\d+)枚で「(.+)」$/, (m) => m[1] + ' more for "' + tr(m[2]) + '"');
     i18nRule(/^「(.+)」を開ける$/, (m) => 'You can unlock "' + tr(m[1]) + '"');
     i18nRule(/^開いた：$/, () => 'Unlocked:');
+    i18nRule(/^(4人で下る|新しく下る)　突破 (\d+)回(?:・深さ(\d+)まで)?$/, (m) => (m[1] === '新しく下る' ? 'New descent' : 'Descend with 4') + ' · Cleared ' + m[2] + '×' + (m[3] ? ' · Depth ' + m[3] : ''));
+    i18nRule(/^会話：(.+)$/, (m) => 'Talk: ' + tr(m[1]));
+    i18nRule(/^(.+?の隊)で、(.+?)を(\d+)ターン以内に倒す$/, (m) => 'With the ' + tr(m[1]) + ', defeat ' + tr(m[2]) + ' within ' + m[3] + ' turns');
+    i18nRule(/^(.+?の隊)で、(.+?)を誰も倒れずに倒す$/, (m) => 'With the ' + tr(m[1]) + ', defeat ' + tr(m[2]) + ' with no one falling');
+    i18nRule(/^深さ(\d+)で開く$/, (m) => 'Opens at Depth ' + m[1]);
+    i18nRule(/^深さ(\d+)の会話$/, (m) => 'Depth ' + m[1] + ' Talk');
+    i18nRule(/^「(攻|防)」でダメージ([+-]\d+)。1回で使い切り$/, (m) => '"' + (m[1] === '攻' ? 'ATK' : 'DEF') + '" ' + (m[1] === '攻' ? 'adds ' + m[2].slice(1) + ' damage' : 'cuts damage by ' + m[2].slice(1)) + '. Used up after one hit');
+    i18nRule(/^ターン (\d+)$/, (m) => 'Turn ' + m[1]);
+    i18nRule(/^チュートリアル　完$/, () => 'Tutorial · Complete');
     i18nRule(/^回復列の仲間 \+(\d+)$/, (m) => 'Heal-row allies +' + m[1]);
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
     i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
@@ -12420,6 +12429,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (!sv) { if (!storySeen()) { openStory(startExpFlow); return; } startExpFlow(); return; }   // 初めての遠征の前に、冒頭の物語（v5.5.8）
     SFX.tap();
     ncFrom = document.activeElement;
+    if (EN) $('ncBody').innerHTML = 'Your current expedition (Stop ' + Math.min(sv.run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + (sv.battle && sv.battle.at !== 'over' ? ', in battle, turn ' + sv.battle.turn : '') + ') <b>will be erased and can\'t be restored</b>.'; else   // v5.10.34：英語は文ごと
     $('ncBody').innerHTML = jaWrap('いまの遠征（地点 ' + Math.min(sv.run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + (sv.battle && sv.battle.at !== 'over' ? '　戦闘中（ターン' + sv.battle.turn + '）' : '') + '）の記録は<b>消えて、元に戻せません</b>。'); $('ncBody').classList.add('jw');   // v5.10.17：「元に戻せ／ません」を防ぐ（指示書B1）
     $('ncGo').disabled = true; clearTimeout(ncTimer); ncTimer = setTimeout(() => { $('ncGo').disabled = false; }, 450);
     $('newConf').hidden = false; $('ncNo').focus();

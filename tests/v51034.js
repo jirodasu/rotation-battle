@@ -3,6 +3,7 @@
 //  2 数字が訳に入る（気力2・毎ターン1・最大3、出撃4人、ターン数）
 //  3 ページのエラーなし
 //  4 仲間をタップした詳細（列の説明・入れ替えの案内・回復列の札）に日本語が残らない（320×640・390×844）
+//  7 タイトルの副題・物語の一覧（会話の条件・開く深さ）・会話の見出し・チュートリアルの帯と完・地点の札が英語になる
 //  5 結末の3枚目（倒れた仲間の名前の行）・結果の画面（勲章・開いたもの）・隊選び（解禁の条件）に日本語が残らない
 process.env.RB_LANG = 'en'; process.env.RB_STORY = '1';
 const fs = require('fs'), path = require('path');
@@ -57,5 +58,8 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
       '5 結末の名前の行・結果・隊選びに日本語が残らない ' + JSON.stringify({ st: st.replace(/\n/g, ' / '), res: JPL(res), sqs: JPL(sqs) }));
     await c3.close(); }
   ok(!errs.length, '6 ページのエラーなし（4・5） ' + errs.join(' / '));
+  { const ss = ['4人で下る　突破 2回', '新しく下る　突破 3回・深さ2まで', '会話：速攻の隊で、一つ目の巨人を8ターン以内に倒す', '会話：堅守の隊で、鼻曲がりの書守を誰も倒れずに倒す', '深さ3で開く', '深さ1の会話', '「防」でダメージ-7。1回で使い切り', '「攻」でダメージ+7。1回で使い切り', 'ターン 1', 'チュートリアル　完'];
+    const out = await p.evaluate((ss) => ss.map((x) => window.__rbI18n.tr(x)), ss);
+    ok(out.every((x) => !jp.test(x)), '7 タイトル・物語の一覧・会話・チュートリアルの文が英語になる ' + JSON.stringify(out.filter((x) => jp.test(x)))); }
   await b.close(); console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();
