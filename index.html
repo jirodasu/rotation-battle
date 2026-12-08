@@ -2381,6 +2381,10 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .set-seg { display: inline-flex; border-radius: 22px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule-a); padding: 3px; }
 .set-seg button { min-width: 56px; height: 38px; border: 0; border-radius: 19px; background: transparent; color: var(--ink-soft); font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; }
 .set-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.set-seg button, .bn-out { position: relative; }   /* v5.10.35：押せる広さを44pxに（見た目はそのまま） */
+.set-seg button::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+.r-card .set-row small { letter-spacing: 0; padding-left: 0; }   /* v5.10.35：設定の説明の小さい文に、結果の札の見出し用の字間（0.3em）が効いて「右上の　♪　ボタンと」とばらけていた */
+.bn-out::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .set-about { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-a); display: grid; gap: 6px; }
 .set-about h3 { margin: 0; font-size: 16px; color: var(--ink); }
 .set-about p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
@@ -3279,7 +3283,10 @@ html[lang="en"] body :not(.c-kicker):not(.c-title) { letter-spacing: 0.01em !imp
 html[lang="en"] #setLangNote { display: none; }
 html[lang="en"] .rail em { text-orientation: mixed; transform: rotate(180deg); letter-spacing: 0.06em; font-size: 10.5px; }
 html[lang="en"] .tip b::before { content: 'New mechanic'; }
-html[lang="en"] .st small, html[lang="en"] .peek .st small { font-size: 9.5px; }   /* v5.10.34：英語の項目名が札からはみ出さないように */
+html[lang="en"] .st small, html[lang="en"] .peek .st small { font-size: 9.5px; }
+html[lang="en"] .oc-r.oc-l i { max-width: 6.2em; }
+html[lang="en"] .ep-n span { white-space: normal; }   /* v5.10.35：英語の技の説明（Targets the Warrior (lowest HP…）を切らずに折り返す */
+html[lang="en"] #book.locked .logbox p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v5.10.35：英語のログは長く2行に折れ、枠には後ろ半分（「Support -5)」など）だけが見えていた。頭から1行で見せ、全文は履歴で読む */   /* v5.10.35：英語の名前（Sagiri など）が「Sam…」と切れないように */   /* v5.10.34：英語の項目名が札からはみ出さないように */
 html[lang="en"] .st-ic .seal { font-size: 7.5px; letter-spacing: 0 !important; }   /* v5.10.34：英語の ATK・DEF は丸に収まる大きさに */
 html[lang="en"] .tip[data-k="stars"] b::before { content: 'Your goal'; }
 </style>
@@ -3430,7 +3437,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.34</p>
+    <p class="c-ver" id="cVer">ver 5.10.35</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3745,10 +3752,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     '敵をタップ': 'Tap the enemy', '敵の能力と、この先の行動パターンが見られる。': 'See its stats and upcoming attack pattern.', '慣れたら「しくみ」へ →': 'Ready for more? Mechanics →',
     '攻撃列': 'Attack row', '敵を攻撃する。素早い順に動く。剣マークの数字は次に与えるダメージの見込み（金色は攻撃補助込み）。': 'Attacks the enemy. Faster allies act first. The number by the sword is expected damage (gold includes ATK Support).',
     '補助列': 'Support row', 'すぐ上の、同じ側（左・右）の攻撃列の仲間を支える（右の補助は、左には届かない）。「攻」の札が攻撃補助、「防」の札が防御補助。線と札が出ているときだけ、このターンに効く。1回で使い切ると消え、回して入り直すと戻る。': 'Supports the ally directly above on the same side (left or right) in the Attack row. An "ATK" tag is ATK Support, a "DEF" tag is DEF Support. It only works this turn while the line and tag are shown. It is used up after one use and returns when the ally rotates back in.',
-    '回復列': 'Recovery row', '休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。': 'Rests to recover HP. A Cleric or Monk also heals the other allies in the Recovery row (not themselves). When someone gets hurt in the Attack row, rotate them here to rest.',
-    '回す（ローテーション）': 'Rotate', 'ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。': 'Chosen at the end of a turn. Attack moves to Recovery, Support to Attack, Recovery to Support. Support becomes usable again.',
+    '回復列': 'Heal row', '休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。': 'Rests to recover HP. A Cleric or Monk also heals the other allies in the Heal row (not themselves). When someone gets hurt in the Attack row, rotate them here to rest.',
+    '回す（ローテーション）': 'Rotate', 'ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。': 'Chosen at the end of a turn. Attack moves to Heal, Support to Attack, Heal to Support. Support becomes usable again.',
     '気': 'SP', '気力': 'Spirit', '回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。': 'Rotating costs 2 Spirit. You gain 1 Spirit each turn (max 3). Think about when to rotate.',
-    '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（維持では消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Recovery and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
+    '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（維持では消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Heal and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
     '赤く光る仲間': 'Allies glowing red', '敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。': 'The enemy\'s next target. Enemies only target the frontmost row. If the Attack row is empty, the next row is targeted and takes double damage.',
     'もっと「くわしく」 →': 'More details →', '突': 'V', '回して攻撃列に入った仲間は、そのターンだけ職業ごとの技を出す。「回す」を長押しした先読みで「突」が付いた仲間が対象。': 'An ally who rotates into the Attack row uses their class skill that turn. Long-press Rotate to preview; allies marked "V" will use it.',
     '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap the enemy to see the move after that too. Look two moves ahead to decide whether to rotate.',
@@ -3770,7 +3777,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 会話・物語・図鑑
     '会話が開いた': 'New talk unlocked', 'あとで': 'Later', '見る': 'Watch', 'とばす ›': 'Skip ›', 'タップで次へ': 'Tap to continue', '仲間': 'Allies', '敵': 'Foe', '遠征へ': 'Set out', '会話': 'Talk', '環廊の物語': 'Story of the Ring Cloister', 'エンディング': 'Ending',
     '第#章　@': 'Chapter # · @', '書庫の古い記録に、灯の受け渡しの型が残っていた。': 'Old records in the archive described a way to pass the flame.', '灯を掲げた二人が列を一巡りして戻るとき、灯は燃え上がる。': 'When the two flame-bearers circle the rows and return, the flame blazes up.',
-    '灯を掲げるのは、戦闘開始のとき': 'The flame is carried by the ', '攻撃列にいた#人': '# allies in the Attack row', '（炎の印）。': ' when battle starts (flame mark).', '回すたびに灯は回復列・補助列と巡り、': 'Each rotation moves the flame through the Recovery and Support rows and ',
+    '灯を掲げるのは、戦闘開始のとき': 'The flame is carried by the ', '攻撃列にいた#人': '# allies in the Attack row', '（炎の印）。': ' when battle starts (flame mark).', '回すたびに灯は回復列・補助列と巡り、': 'Each rotation moves the flame through the Heal and Support rows and ',
     '列のランタンが#つ灯る': 'lights one lantern', '。維持では消えない。': '. Hold does not put it out.', '#つ目が灯る回転': 'On the rotation that lights the third lantern', 'で#人が攻撃列に戻り、': ', the two return to the Attack row and ', '突入技が#倍': 'Vanguard Skills are doubled', 'になる。': '.',
     '灯を受け継ぐ': 'Take up the flame', 'ひとめぐりの戦術': 'Tactics of the Full Circle', 'おしまい': 'The End', 'もう一度、★を集めに': 'Go again for more ★', 'タイトルへ': 'To title', 'タップで早送り': 'Tap to fast-forward',
     '第一章　完': 'Chapter I · Complete', '勝利': 'Victory', '次の戦闘へ': 'Next battle', 'もう一度練習する': 'Practice again', '目標と隊の育ちを見る': 'View goals and squad growth'
@@ -3930,7 +3937,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "灯を継ぐ隊列 -LAST ROTATION-": "LAST ROTATION: Carry the Flame",
 "はじめての方はこちら": "New here? Start here",
 "操作しながら覚える": "Learn as you play",
-"4人で下る　地点7まで行くと新しい隊": "Go down with four · Reach Stop 7 to unlock a new squad",
+"4人で下る　地点7まで行くと新しい隊": "Party of 4 · Stop 7: new squad",
 "会える仲間": "Allies met",
 "会った敵": "Enemies met",
 "このターン攻撃+4": "ATK +4 this turn",
@@ -3956,11 +3963,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "一番前の列からランダム": "Random target in the front row",
 "HPがいちばん低い仲間": "Lowest-HP ally",
 "HPがいちばん多い仲間（同じなら左）": "The ally with the most HP (left if tied)",
-"回復列の全員": "Entire Recovery row",
+"回復列の全員": "Entire Heal row",
 "補助列の全員": "Entire Support row",
 "縛られると、次のターンは隊列を回せない": "When bound, you can't rotate next turn",
-"狙い　回復列の全員": "Target: everyone in the Recovery row",
-"狙い　回復列（だれもいない）": "Target: Recovery row (empty)",
+"狙い　回復列の全員": "Target: everyone in the Heal row",
+"狙い　回復列（だれもいない）": "Target: Heal row (empty)",
 "狙い　補助列の全員（攻撃列が空なので2倍）": "Target: everyone in the Support row (Attack row empty, so ×2)",
 "狙い　補助列（だれもいない）": "Target: Support row (empty)",
 "狙い　補助列の全員": "Target: everyone in the Support row",
@@ -4075,7 +4082,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "シュッ": "Whoosh!",
 "（もう一度で詳細）": "(tap again for details)",
 "戦闘開始。": "Battle start.",
-"回復列の仲間は、HPが回復する": "Allies in the Recovery row recover HP",
+"回復列の仲間は、HPが回復する": "Allies in the Heal row recover HP",
 "使い切った「攻」は乗らない": "Used-up \"ATK\" support doesn't apply",
 "（像が肩代わりして半減）": "(halved by the Statue's cover)",
 "肩代わりが消えた。": "The cover is gone.",
@@ -4143,12 +4150,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "変異種は「毒」。攻撃がすべて防無効になる。": "Variants are \"Poisonous\": all attacks Pierce.",
 "変異種は「鎧」。防御が高いが、HPは少なめ。": "Variants are \"Armored\": high DEF but lower HP.",
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-2": "Each rotation, allies entering the Attack row take -2 damage that turn",
-"回すたび、回復列に下がった仲間のHP+6": "Each rotation, allies moving to the Recovery row gain +6 HP",
+"回すたび、回復列に下がった仲間のHP+6": "Each rotation, allies moving to the Heal row gain +6 HP",
 "突入技の攻撃+4（速射は1本目だけ）": "Vanguard Skill ATK +4 (Rapid Shot: first arrow only)",
 "維持するたび、攻撃列の攻撃+2（最大+6。回すと消える）": "Each Hold, Attack row ATK +2 (max +6, lost when you rotate)",
 "攻撃列の攻撃+2": "Attack row ATK +2",
 "攻撃列 攻+2": "Attack row ATK+2",
-"回復列で休むとき、回復+3": "Resting in the Recovery row heals +3 more",
+"回復列で休むとき、回復+3": "Resting in the Heal row heals +3 more",
 "休む 回復+3": "Rest heal +3",
 "防御補助が、さらに2減らす": "DEF Support reduces 2 more",
 "防御補助+2": "DEF Support +2",
@@ -4336,7 +4343,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "いちばん弱った仲間を狙う。": "Targets the weakest ally.",
 "深さ4から・第2章": "Depth 4+ · Chapter 2",
 "第3章の戦闘": "Chapter 3 battle",
-"いちばん後ろの列（回復列）の全員を払う。": "Sweeps everyone in the back row (Recovery row).",
+"いちばん後ろの列（回復列）の全員を払う。": "Sweeps everyone in the back row (Heal row).",
 "回して入ったばかりの仲間を狙う。": "Targets allies who just rotated in.",
 "深さ4から・第3章": "Depth 4+ · Chapter 3",
 "8ターン目に、一番前の列の全員へ防御を無視する大技「終の刻」。": "On turn 8, Final Hour: a Heavy Attack ignoring DEF on everyone in the front row.",
@@ -4563,7 +4570,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "灯のそばで休んだ。全員のHPが全快した。章の主の気配が強まった（HP+#%）。": "Rested by the flame. Everyone fully healed. The Chapter Boss grew stronger (HP +#%).",
 "HP # / #　攻撃列にいる。突入技「@」": "HP # / # · In the Attack row. Vanguard \"@\"",
 "HP # / #　補助列にいる。突入技「@」": "HP # / # · In the Support row. Vanguard \"@\"",
-"HP # / #　回復列にいる。突入技「@」": "HP # / # · In the Recovery row. Vanguard \"@\"",
+"HP # / #　回復列にいる。突入技「@」": "HP # / # · In the Heal row. Vanguard \"@\"",
 "第#章": "Chapter #",
 "@に敗れた。遠征はここまで": "Defeated by @. The expedition ends here",
 "@@に敗れた。遠征はここまで": "Defeated by @@. The expedition ends here",
@@ -4795,11 +4802,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "（@-#）": "(@ -#)",
 "（@の防御補助-#・@-#）": "(@'s DEF Support -# · @ -#)",
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#": "Each rotation: allies entering the Attack row take -# damage that turn",
-"回すたび、回復列に下がった仲間のHP+#": "Each rotation: allies moving to the Recovery row heal +# HP",
+"回すたび、回復列に下がった仲間のHP+#": "Each rotation: allies moving to the Heal row heal +# HP",
 "突入技の攻撃+#（速射は1本目だけ）": "Vanguard ATK +# (Rapid Shot: first arrow only)",
 "維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）": "Each Hold: Attack row ATK +# (max +#; resets when you rotate)",
 "攻撃列の攻撃+#": "Attack row ATK +#",
-"回復列で休むとき、回復+#": "When resting in the Recovery row, Heal +#",
+"回復列で休むとき、回復+#": "When resting in the Heal row, Heal +#",
 "防御補助が、さらに#減らす": "DEF Support reduces # more",
 "維持したターン、攻撃列が受けるダメージ-#": "On turns you Hold, the Attack row takes -# damage",
 "敵の防御-#（0より下にはならない）": "Enemy DEF -# (not below 0)",
@@ -4807,11 +4814,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "亜種の敵への攻撃+#（1回ごと）": "ATK +# against variant enemies (per hit)",
 "@を手に入れた。": "Got @.",
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#。": "Each rotation: allies entering the Attack row take -# damage that turn.",
-"回すたび、回復列に下がった仲間のHP+#。": "Each rotation: allies moving to the Recovery row heal +# HP.",
+"回すたび、回復列に下がった仲間のHP+#。": "Each rotation: allies moving to the Heal row heal +# HP.",
 "突入技の攻撃+#（速射は1本目だけ）。": "Vanguard ATK +# (Rapid Shot: first arrow only).",
 "維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
 "攻撃列の攻撃+#。": "Attack row ATK +#.",
-"回復列で休むとき、回復+#。": "When resting in the Recovery row, Heal +#.",
+"回復列で休むとき、回復+#。": "When resting in the Heal row, Heal +#.",
 "防御補助が、さらに#減らす。": "DEF Support reduces # more.",
 "維持したターン、攻撃列が受けるダメージ-#。": "On turns you Hold, the Attack row takes -# damage.",
 "敵の防御-#（0より下にはならない）。": "Enemy DEF -# (not below 0).",
@@ -4869,7 +4876,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "新しく下る　突破 #回・深さ#まで": "New descent · Cleared #× · Depth #",
 "@ -#・@ -#": "@ -# · @ -#",
 "レリック：@ -#・@ -#": "Relic: @ -# · @ -#",
-"回復列（だれもいない）": "Recovery row (empty)",
+"回復列（だれもいない）": "Heal row (empty)",
 "補助列（だれもいない）": "Support row (empty)",
 "このターン攻撃回数+#、1本目の攻撃+#": "+# attacks this turn, first arrow ATK +#",
 "入ったばかりなら×#": "×# if just rotated in",
@@ -4881,7 +4888,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "@@@@の@。": "@@@@'s @.",
 "次のターンは隊列を回せない。": "You can't rotate the formation next turn.",
 "灯油で灯が太くなった（全員の最大HP+#）。": "The lamp oil fed the flame (everyone's Max HP +#).",
-"回復列（いちばん後ろ）の全員に当たる": "Hits everyone in the Recovery row (back)",
+"回復列（いちばん後ろ）の全員に当たる": "Hits everyone in the Heal row (back)",
 "倒れた者の灯：@": "The Fallen One's Flame: @",
 "@を手に入れた。維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Got @. Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
 "前列でHPが最も低い仲間（回して入ったばかりなら×#）": "Lowest-HP ally in front (×# if just rotated in)",
@@ -4946,7 +4953,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 });
   // 型で受ける文（v5.10.30）
   {
-    const ROW = { '攻撃列': 'Attack row', '補助列': 'Support row', '回復列': 'Recovery row' }, SIDE = { '左': 'L', '右': 'R', '一': '1', '二': '2', '三': '3', '四': '4' };
+    const ROW = { '攻撃列': 'Attack row', '補助列': 'Support row', '回復列': 'Heal row' }, SIDE = { '左': 'L', '右': 'R', '一': '1', '二': '2', '三': '3', '四': '4' };
     const nm = (x) => (x === '空き' ? 'empty' : tr(x));
     const names = (x) => x.split('・').map((y) => tr(y)).join(', ');
     // 盤のマスの読み上げ：「攻撃列 左側 トワ HP48 攻撃補助+7 防御補助-7」
@@ -4976,7 +4983,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const rs = (a) => RS[a] || tr(a);
     i18nRule(/^([^　]+)　([（\d].*[＋－＝].*)$/, (m) => tr(m[1]) + '  ' + m[2].replace(/（([^（）\d\s＋－＝]+?)([-+]\d+)）/g, (x, a, n) => ' [' + rs(a) + ' ' + n + ']').replace(/＋補助/g, '+ Sup ').replace(/－ 防御/g, '− DEF ').replace(/＋([^\d\s＋－＝（）]+?)(\d+)/g, (x, a, n) => '+ ' + rs(a) + ' ' + n).replace(/＋/g, ' + ').replace(/＝/g, '= ').replace(/（/g, '(').replace(/）/g, ')').replace(/\[/g, '(').replace(/\]/g, ')').replace(/ +/g, ' '));
     // 回復列で休む　トワ+1　サギリ+8
-    i18nRule(/^回復列で休む((?:　.+?\+\d+(?:（[^（）]+?）)?)+)$/, (m) => 'Resting in the Recovery row: ' + m[1].trim().split('　').map((x) => { const q = /^(.+?)\+(\d+)(?:（(.+?)([+-]\d+)）)?$/.exec(x); return q ? tr(q[1]) + ' +' + q[2] + (q[3] ? ' (' + tr(q[3]) + ' ' + q[4] + ')' : '') : tr(x); }).join(', '));
+    i18nRule(/^回復列で休む((?:　.+?\+\d+(?:（[^（）]+?）)?)+)$/, (m) => 'Resting in the Heal row: ' + m[1].trim().split('　').map((x) => { const q = /^(.+?)\+(\d+)(?:（(.+?)([+-]\d+)）)?$/.exec(x); return q ? tr(q[1]) + ' +' + q[2] + (q[3] ? ' (' + tr(q[3]) + ' ' + q[4] + ')' : '') : tr(x); }).join(', '));
     // ネムリの突入技「雷撃」このターン攻撃+5
     i18nRule(/^(.+?)の突入技「(.+?)」(.+)$/, (m) => tr(m[1]) + '\'s Vanguard "' + tr(m[2]) + '": ' + tr(m[3]));
     // トワに21ダメージ（防御補助が効かない）（突入技-2）
@@ -5030,10 +5037,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^(倒れた者の灯|道端の祠|灯油の樽)：(.+)$/, (m) => tr(m[1]) + ': ' + tr(m[2]));
     // v5.10.34：結果の画面の勲章と解禁の行・隊の解禁の条件・結末の名前の行
     i18nRule(/^勲章\+(\d+)$/, (m) => 'Medals +' + m[1]);
-    i18nRule(/^いま(\d+)枚([・。]?)$/, (m) => '· You have ' + m[1] + (m[2] === '・' ? ' ·' : '.'));
+    i18nRule(/^いま(\d+)枚([・。]?)$/, (m) => '· You have ' + m[1] + (m[2] === '・' ? ' · ' : '.'));
     i18nRule(/^あと(\d+)枚で「(.+)」$/, (m) => m[1] + ' more for "' + tr(m[2]) + '"');
     i18nRule(/^「(.+)」を開ける$/, (m) => 'You can unlock "' + tr(m[1]) + '"');
-    i18nRule(/^開いた：$/, () => 'Unlocked:');
+    i18nRule(/^開いた：$/, () => 'Unlocked: ');
     i18nRule(/^(4人で下る|新しく下る)　突破 (\d+)回(?:・深さ(\d+)まで)?$/, (m) => (m[1] === '新しく下る' ? 'New descent' : 'Descend with 4') + ' · Cleared ' + m[2] + '×' + (m[3] ? ' · Depth ' + m[3] : ''));
     i18nRule(/^会話：(.+)$/, (m) => 'Talk: ' + tr(m[1]));
     i18nRule(/^(.+?の隊)で、(.+?)を(\d+)ターン以内に倒す$/, (m) => 'With the ' + tr(m[1]) + ', defeat ' + tr(m[2]) + ' within ' + m[3] + ' turns');
@@ -5043,6 +5050,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     i18nRule(/^「(攻|防)」でダメージ([+-]\d+)。1回で使い切り$/, (m) => '"' + (m[1] === '攻' ? 'ATK' : 'DEF') + '" ' + (m[1] === '攻' ? 'adds ' + m[2].slice(1) + ' damage' : 'cuts damage by ' + m[2].slice(1)) + '. Used up after one hit');
     i18nRule(/^ターン (\d+)$/, (m) => 'Turn ' + m[1]);
     i18nRule(/^チュートリアル　完$/, () => 'Tutorial · Complete');
+    i18nRule(/^出撃 (\d+)\/(\d+)$/, (m) => 'Fighting ' + m[1] + '/' + m[2]);
     i18nRule(/^回復列の仲間 \+(\d+)$/, (m) => 'Heal-row allies +' + m[1]);
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
     i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
@@ -5452,7 +5460,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.34';
+  const APP_VERSION = '5.10.35';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6936,7 +6944,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function fxPop(y) {
     const p = y.x.to, el = p && tokEl(p.r, p.c); if (!el) return;
-    const lbl = y.t === 'used' ? y.x.name + ' 使い切り' : y.t === 'stack' ? y.x.name + ' ' + y.x.amt : y.x.name.replace(/（.*/, '') + ' ' + y.x.amt.replace(/（.*/, '');
+    const lbl = y.t === 'used' ? (EN ? tr(y.x.name) + ' · used' : y.x.name + ' 使い切り') : y.t === 'stack' ? y.x.name + ' ' + y.x.amt : y.x.name.replace(/（.*/, '') + ' ' + y.x.amt.replace(/（.*/, '');
     const at = y.t === 'used' && y.x.from ? tokEl(y.x.from.r, y.x.from.c) : el;
     popAt(at || el, lbl, 'sub fxp' + (y.t === 'used' ? ' used' : ''), -40);
     const sl = slotEl(p.r, p.c); if (sl && y.t !== 'used') { sl.classList.remove('fx-ping'); void sl.offsetWidth; sl.classList.add('fx-ping'); setTimeout(() => sl.classList.remove('fx-ping'), 600); }
@@ -7104,11 +7112,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     };
     requestAnimationFrame(f);
   }
+  function enameFit() {   // v5.10.35：英語の長い敵の名前が切れないように、収まるまで小さくする。それでも入らなければ2行に折る
+    const en = $('ename'); en.style.fontSize = ''; en.style.whiteSpace = ''; en.style.lineHeight = ''; if (!en.clientWidth) return;
+    let k = en.classList.contains('long') ? 0.82 : 1; while (k > 0.62 && en.scrollWidth > en.clientWidth + 1) { k -= 0.04; en.style.fontSize = k.toFixed(2) + 'em'; }
+    if (en.scrollWidth > en.clientWidth + 1) { en.style.whiteSpace = 'normal'; en.style.lineHeight = '1.1'; en.style.fontSize = '0.74em'; }
+  }
+  if (window.__rbLang) window.__rbEnameFit = enameFit;   // テスト用
   function renderEnemy(enter) {
     renderParty();
     // 章の名前と「章の主」は、それぞれ途中で折り返さない（狭い画面で「最後の／主」と割れないように）
     $('chap').innerHTML = chapLabel().split('　').map((x) => '<span class="nw">' + x + '</span>').join('　');
-    $('ename').classList.toggle('long', enemy.name.length >= 8);   // 長い名前は少し小さく、i と1行に収める（v5.3.6）
+    $('ename').classList.toggle('long', enemy.name.length >= 8);
+    if (EN) requestAnimationFrame(enameFit);   // v5.10.35：英語の長い敵の名前（Swarming Thread-Binding Spider など）が切れないように、収まるまで小さくする   // 長い名前は少し小さく、i と1行に収める（v5.3.6）
     $('ehpm').textContent = enemy.party ? '' : '/ ' + enemy.max;   // v5.9.19：最大HPを添える（群れは仲間ごとに出すので添えない）
     if (enemy.party) { $('ename').textContent = enemy.name; return; }
     if (vkeys(enemy.variant).length > 1) {   // 深さ3（v5.6.7）：亜種が2つ重なると名前が長いので、前に付く亜種は小さく添える
@@ -8249,7 +8264,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const p = document.createElement('span');
     p.className = 'pop ' + (cls || '');
     if (/\brel\b/.test(cls || '')) p.innerHTML = text;   // レリックの名前（印の絵つき。v5.8.14）
-    else if (/sub/.test(cls || '')) p.textContent = text;
+    else if (/sub/.test(cls || '')) p.textContent = EN ? tr(text) : text;   // v5.10.35：英語は先に訳してから幅を測る（訳すと長くなり、画面の端からはみ出していた）
     else p.innerHTML = '<svg aria-hidden="true"><text x="0" y="0" text-anchor="middle" dominant-baseline="central">' + text + '</text></svg>';
     // ダメージ・回復の数字は顔に重ねない（v5.6.4）：位置の指定が無いときは、肖像（敵は絵）の上の縁から出して上へ昇らせる
     let y = c.y + (dy || 0);
@@ -10883,6 +10898,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   function nextHTML() {
     const cur = run.node + 1, fz = Object.keys(RUN.forced).map(Number).concat(RUN.nodes).filter((k) => k >= cur).sort((a, b) => a - b)[0];
     if (!fz || fz === cur) return '';
+    if (EXPM() && EN) return '<b>' + (fz === RUN.nodes ? 'Final Boss' : 'Chapter Boss') + '</b> in ' + (fz - cur) + ' stop(s)';   // v5.10.35：英語は語の間を空ける
     if (EXPM()) return (fz === RUN.nodes ? '<b>最後の主</b>' : '<b>章の主</b>') + 'まで あと' + (fz - cur) + '地点';   // 地点選び A（v5.5.7）：短く
     return 'どの道も地点' + fz + 'の' + (fz === RUN.nodes ? '<b>決戦</b>' : '<b>避けられない戦い</b>') + 'で合流（あと' + (fz - cur) + '地点）';
   }
@@ -11918,7 +11934,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const after = xState(x), un = [];
     // 勲章の使い道（v5.8.15）：もらった枚数だけでなく、いまの枚数と、あと何枚で何が開くかを添える（使い道は双魔の隊だけ。開いたあとは添えない）
     const tw = XSQ.find((q) => q.price), have = xMedals(x), use = tw && !xSqOpen(tw.id, x) ? (have >= tw.price ? '　いま' + have + '枚。<b class="nwr">「' + tw.name + '」を開ける</b>' : '　いま' + have + '枚・<span class="nwr">あと' + (tw.price - have) + '枚で「' + tw.name + '」</span>') : '';   // 隊の名前の途中で折り返さない
-    if (got.length) un.push('実績 ' + got.map((a) => '<b>「' + a.t + '」</b>').join('') + '　勲章+' + got.length + use);   // 1行にまとめる（結果の画面が長くならないように）
+    if (got.length) un.push('実績 ' + got.map((a) => '<b>「' + a.t + '」</b>').join(EN ? '<span> · </span>' : '') + '　勲章+' + got.length + use);   // 1行にまとめる（結果の画面が長くならないように）
     const opened = (!before.d2 && after.d2 ? ['深さ2'] : []).concat(!before.d3 && after.d3 ? ['深さ3'] : [], !before.d4 && after.d4 ? ['深さ4'] : [], !before.d5 && after.d5 ? ['深さ5'] : []).concat(after.sq.filter((id) => before.sq.indexOf(id) < 0).map((id) => XSQ.find((q) => q.id === id).name));
     if (opened.length) un.push('開いた：<b>' + opened.join('・') + '</b>');
     const relNew = EXP.relics.filter((r) => rel0.indexOf(r.id) < 0 && relOpen(r, mm));
