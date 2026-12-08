@@ -3428,7 +3428,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.33</p>
+    <p class="c-ver" id="cVer">ver 5.10.34</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4933,6 +4933,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "8ターン目に一番前の列の全員へ防御無効の大技「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。": "On turn 8, <em>a Pierce Heavy Attack hits everyone in the front row</em>: Final Hour. The forecast shows how many turns are left, so defeat it first or get your HP ready.",
 "補助列（真ん中）の全員に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を真ん中に置かないように。": "Hits <em>everyone in the Support row (middle)</em>. It reaches them even with the Attack row filled, and DEF Support doesn't apply. Don't leave low-HP allies in the middle.",
 "防御補助では軽くできない。HPの多い仲間で受けよう。": "DEF Support <em>can't reduce it</em>. Take it with a high-HP ally.",
+"勝つ・誰も倒れない・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. Fallen allies don't return.",
+"勝つ・誰も倒れない・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
+"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. Fallen allies don't return.",
+"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
+"回すには気力#が要る。気力は毎ターン#たまる（最大#）。「回す」ボタンの●が気力。いつ回すかを考えよう。": "Rotating costs <em>#1 Spirit</em>. You gain #2 Spirit each turn (max #3). The ● dots on the Rotate button show your Spirit. Think about <em>when to rotate</em>.",
+"出撃は#人まで。下に並んだ顔は留守番で、戦闘のあと全快する。顔をタップ→盤面の仲間をタップで入れ替え。": "Up to <em>#1 allies</em> can fight. The faces below are in reserve and fully heal after each battle. Tap a face, then an ally on the board, to swap them.",
 "回して攻撃列に入った仲間は、そのターンだけ職業の技を出す。「回す」を長押しした先読みで「突」が付く。": "An ally who rotates into the Attack row uses their <em>class skill</em> that turn only. Long-press Rotate to preview; they get a \"V\" mark.",
 "敵のパネルをタップして、攻撃する敵を選ぶ。どれから倒すかで戦いが変わる。": "<em>Tap</em> an enemy panel to choose your target. Which one you defeat first changes the fight."
 });
@@ -5419,7 +5425,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.33';
+  const APP_VERSION = '5.10.34';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
