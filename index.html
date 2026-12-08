@@ -3408,7 +3408,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.31</p>
+    <p class="c-ver" id="cVer">ver 5.10.32</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5399,7 +5399,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.31';
+  const APP_VERSION = '5.10.32';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9390,15 +9390,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       if (!o || RM) return;
       const n = t.getBoundingClientRect(), dx = o.x - n.left, dy = o.y - n.top;
       const slot = t.parentElement, down = dy < 0;
-      const side = down ? 30 : -22;
-      slot.style.zIndex = 9;
+      // v5.10.32：戦闘中の回転は、その場で少しかがんで跳び、弧を描いて次の列に着地する（戦闘準備の回転は前のまま）。かかる時間は前と同じ420ms
+      const side = down ? 18 : -14, lift = Math.min(34, 18 + Math.abs(dy) * 0.08), mx = dx * 0.5 + side, my = dy * 0.5 - lift, tilt = down ? 7 : -6;
+      slot.style.zIndex = 9; t.style.transformOrigin = '50% 90%';
       const an = t.animate([
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg) scale(1)' },
-        { transform: 'translate(' + (dx * 0.5 + side) + 'px,' + (dy * 0.5) + 'px) rotate(' + (down ? 10 : -9) + 'deg) scale(1.12)', offset: 0.5 },
-        { transform: 'translate(0,0) rotate(0deg) scale(1)' }
-      ], { duration: 420, easing: 'cubic-bezier(.55,0,.2,1)', delay: down ? 0 : 30, fill: 'backwards' });   // v5.9.11：待ちの30msのあいだ行き先に一瞬出ていた（上がる仲間がちらつく）。待ちのあいだは元の場所に置く
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg) scale(1,1)', easing: 'ease-out' },
+        { transform: 'translate(' + dx + 'px,' + (dy + 2) + 'px) rotate(0deg) scale(1.1,.86)', offset: 0.14, easing: 'cubic-bezier(.3,.6,.5,1)' },
+        { transform: 'translate(' + mx + 'px,' + my + 'px) rotate(' + tilt + 'deg) scale(.96,1.08)', offset: 0.5, easing: 'cubic-bezier(.5,0,.75,.4)' },
+        { transform: 'translate(0,2px) rotate(0deg) scale(1.12,.85)', offset: 0.84, easing: 'ease-out' },
+        { transform: 'translate(0,0) rotate(0deg) scale(1,1)' }
+      ], { duration: 420, easing: 'linear', delay: down ? 0 : 30, fill: 'backwards' });   // v5.9.11：待ちの30msのあいだ行き先に一瞬出ていた（上がる仲間がちらつく）。待ちのあいだは元の場所に置く
       anims.push(an);
-      jobs.push(an.finished.then(() => { slot.style.zIndex = ''; }).catch(() => { slot.style.zIndex = ''; }));
+      jobs.push(an.finished.then(() => { slot.style.zIndex = ''; t.style.transformOrigin = ''; }).catch(() => { slot.style.zIndex = ''; t.style.transformOrigin = ''; }));
     });
     // 待ち中のタップ：回す／維持などの押下としては扱わず、飛ばすことだけに使う（押した指が離れたときの click も、少しのあいだ止める）
     let tapped = false, tapRes = null;
