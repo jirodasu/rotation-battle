@@ -40,16 +40,12 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     await p.click('#btnStart');
     let tip = false; for (let i = 0; i < 80; i++) { tip = await p.evaluate(() => !document.getElementById('tip').hidden && window.__rb.phase === 'choose'); if (tip) break; await p.waitForTimeout(150); }
     const t0 = await p.evaluate(() => ({ on: document.body.classList.contains('tip-on'), turn: window.__rb.turn }));
-    ok(tip && t0.on, '2 ヒントが出ると判断が止まる：' + JSON.stringify(t0));
+    ok(tip && t0.on, '2 ヒントが出る：' + JSON.stringify(t0));
+    // v5.10.38（修正指示 A1）：ヒントを出したままでも「維持」は押せる。押すとヒントは閉じて（既読）、ターンが進む
     const bx = await p.evaluate(() => { const r = document.getElementById('btnStay').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-    await p.touchscreen.tap(bx[0], bx[1]); await p.waitForTimeout(500);
-    const t1 = await p.evaluate(() => ({ ph: window.__rb.phase, turn: window.__rb.turn }));
-    ok(t1.ph === 'choose' && t1.turn === t0.turn, '2 ヒントのあいだは「維持」を押しても進まない：' + JSON.stringify(t1));
-    // v5.10.13：縦画面では「わかった」が維持の位置にあるので、上のタップで案内が閉じていることもある（ターンは進まない）
-    await closeTip(p); await p.waitForTimeout(300);
-    ok(!(await p.evaluate(() => document.body.classList.contains('tip-on'))), '2 「わかった」で判断が戻る');
-    await p.click('#btnStay'); await p.waitForTimeout(600);
-    ok(await p.evaluate(() => window.__rb.phase !== 'choose' || window.__rb.turn > 1), '2 そのあとは「維持」で進む');
+    await p.touchscreen.tap(bx[0], bx[1]); await p.waitForTimeout(600);
+    const t1 = await p.evaluate(() => ({ ph: window.__rb.phase, turn: window.__rb.turn, tip: !document.getElementById('tip').hidden, on: document.body.classList.contains('tip-on'), seen: JSON.parse(localStorage.getItem('rb-tips') || '{}') }));
+    ok(!t1.tip && !t1.on && (t1.ph !== 'choose' || t1.turn > t0.turn), '2 ヒントのあいだに「維持」を押すと、ヒントが閉じてターンが進む：' + JSON.stringify(t1).slice(0, 160));
     ok(!errs.length, '2 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 3 遠征の終わり（初めての踏破：実績・開いたものの行がある）
   for (const [w, h] of [[390, 844], [320, 568]]) {
