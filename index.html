@@ -9901,7 +9901,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       document.body.classList.remove('tut-nofc'); render();
       await tutSay('敵の頭の上の記号は、次の行動', () => $('tutIntent'), 'bottom'); if (!T()) return;
       await tutSay('記号の横の数字は、そのダメージ', () => $('tutIntent'), 'bottom'); if (!T()) return;
-      tutAsk('赤い数字が出た仲間が、それを受ける', () => bd().querySelector('.tok .inc'), 'btnStay', 'top');
+      await tutSay('赤い数字が出た仲間が、それを受ける', () => bd().querySelector('.tok .inc'), 'top'); if (!T()) return;   // v5.10.38：見るだけの文はタップで次へ。押すボタンは次の文で光らせる
+      tutAsk('「維持」で1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     } else if (s === 2) {   // ため・後ろの列・回す（11〜13）
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
       document.body.classList.remove('tut-dark'); render();
