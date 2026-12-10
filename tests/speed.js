@@ -7,7 +7,7 @@ async function battle(b, fast) {
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   // 通常と2倍速で同じ敵・同じ隊になるよう、遠征の乱数の種（時刻）を固定する。以前は毎回別の敵と比べていて、群れの敵（攻撃回数が多い）に当たると結果がぶれた
   await p.clock.setFixedTime(new Date('2026-11-05T12:00:00+09:00'));
-  await p.addInitScript((f) => { try { localStorage.setItem('rb-fast', f ? '1' : '0'); localStorage.setItem('rb-tips', JSON.stringify({})); } catch (e) { /* */ } }, fast);
+  await p.addInitScript((f) => { try { localStorage.setItem('rb-fast', f ? '1' : '0'); localStorage.setItem('rb-tips', JSON.stringify({ sup17: 1, entry26: 1 }));   /* v5.10.36：初めての帯（読む時間は速さで変えない）は測る対象から外す */ } catch (e) { /* */ } }, fast);
   await p.goto(indexURL); await p.waitForTimeout(400);
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
   await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);

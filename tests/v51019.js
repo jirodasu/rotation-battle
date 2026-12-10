@@ -35,7 +35,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
   // 4 ヒントの札と吹き出し
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', (e) => p.__errs.push(e.message));
-    await p.addInitScript(([m]) => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1,"combo":1,"hmIntro":1,"bench":1,"einfo":1,"bind":1,"charge":1,"pierce":1,"stamina":1,"gate":1}'); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [META]);
+    await p.addInitScript(([m]) => { try { localStorage.setItem('rb-tips', '{"stars":1,"combo":1,"hmIntro":1,"bench":1,"einfo":1,"bind":1,"charge":1,"pierce":1,"stamina":1,"gate":1,"sup17":1,"swap23":1,"cut21":1,"spd24":1}'); localStorage.setItem('rb-used', '{"rot":1}'); localStorage.setItem('rb-swapdemo', '1');   /* v5.10.36：前の「突入技」のヒントは帯（26）になった。最初の選ぶ場面のヒントは「回すと●を2つ使う」 */ localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [META]);
     await p.goto(testPage({ name: 'v51019b.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
     await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 400);
     await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
