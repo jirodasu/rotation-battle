@@ -3153,6 +3153,8 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
   background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .32) 0 1.5px, transparent 1.5px 44px), repeating-linear-gradient(0deg, rgba(0, 0, 0, .32) 0 1.5px, transparent 1.5px 30px),
     linear-gradient(180deg, var(--s2), var(--s1) 45%);
   transform: perspective(160px) rotateX(38deg); transform-origin: 50% 0; }
+/* v5.10.39：床の敷石の線（AIで作ったように見える、という意見）をやめ、暗い土の地面（img/ground.webp）にする。列の色は薄く重ねて残す（攻撃＝赤・補助＝青・回復＝緑） */
+.board .strip::before { background: linear-gradient(180deg, color-mix(in srgb, var(--s2) 55%, transparent), color-mix(in srgb, var(--s1) 40%, transparent) 45%), url("img/ground.webp") center top / 100% auto repeat; background-blend-mode: normal; }
 .board .strip .stone { display: none; }
 .board .strip::after { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 3px rgba(255, 255, 255, .07), inset 0 6px 10px rgba(0, 0, 0, .35) !important; }
 
