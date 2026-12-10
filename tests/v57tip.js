@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript((t) => { try { localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-order-n', '9'); localStorage.setItem('rb-tips', t); } catch (e) { /* */ } }, tips);
     await p.goto(testPage() + '?qa&ch=1&v=none&' + q); await p.waitForTimeout(1200);
-    await p.click('#btnStart').catch(() => {});   // 案内は判断の場面（気力の案内）で出る
+    if (await p.evaluate(() => document.getElementById('tip').hidden)) await p.click('#btnStart').catch(() => {});   // 案内は判断の場面（気力の案内）で出る。v5.10.38 から案内中もボタンは押せて、押すと案内は閉じるので、陣立てで出ていたら押さない
     let shown = false; for (let k = 0; k < 120 && !shown; k++) { shown = await p.evaluate(() => !document.getElementById('tip').hidden); if (shown) break;
       if (await p.evaluate(() => window.__rb.phase === 'choose' && !document.getElementById('btnStay').disabled)) { await p.waitForTimeout(2200); if (await p.evaluate(() => !document.getElementById('tip').hidden)) { shown = true; break; } await p.click('#btnStay').catch(() => {}); } await p.waitForTimeout(150); }   // 案内は判断の場面になって少しあとに出る
     if (!shown) { ok(false, w + '×' + h + ' 案内が出なかった'); await ctx.close(); continue; }

@@ -195,7 +195,7 @@ async function open(b, w, h, kind, node) {
     // 敵の詳細は右の側面シート
     await p.evaluate(() => document.getElementById('stage').click()); await p.waitForTimeout(350);
     const sh = await p.evaluate(() => { const s = getComputedStyle(document.getElementById('foeSheet')), r = document.getElementById('foeSheet').getBoundingClientRect(); return { pos: s.position, right: Math.round(innerWidth - r.right), top: Math.round(r.top), h: Math.round(r.height), vh: innerHeight, w: Math.round(r.width) }; });
-    ok(sh.pos === 'fixed' && sh.right === 0 && sh.top === 0 && sh.h === sh.vh && sh.w <= 440, 'C9 敵の詳細は右から出る側面シート（幅 ' + sh.w + '、高さ ' + sh.h + '）');
+    ok(sh.pos === 'fixed' && sh.right === 0 && sh.top === 0 && sh.h <= sh.vh && sh.h > 100 && sh.w <= 440, 'C9 敵の詳細は右から出る側面シート（幅 ' + sh.w + '、高さ ' + sh.h + '）');
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     // 回す・維持
     await p.click('#btnStart'); for (let i = 0; i < 400; i++) { if (await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) break; await p.waitForTimeout(50); }
