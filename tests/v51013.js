@@ -3,7 +3,7 @@
 //  1. 遠征の終わり（最初の灯／灯は、ここで途絶えた）：記録が長くても、次の行動のボタン（もう一度・タイトルへ・隊と深さを選ぶ）が
 //     スクロールせずに画面の中にあり、押せる（上に別のものが重ならない）。記録は上でスクロールして読める（390×844・375×667・320×568）
 //  2. 報酬（320×568）：報酬の札4枚がスクロールせずに全部画面の中にあり、札の高さは44px以上
-//  3. ヒント（縦画面の戦闘）：「わかった」が画面の下半分（親指の届く位置）にあり、敵の名前・HP・予告の札・盤に重ならない
+//  3. ヒント（縦画面の戦闘）：予告の札・盤・回す／維持に重ならず、回す／維持は押せる（v5.10.38 修正指示 A1。以前は「わかった」を下の欄に重ねていた）
 //  4. 深さ3・4の重ねた亜種の前置き（例「飢えた鎧の」）の文字は11px以上（320×568・375×667）
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -53,11 +53,12 @@ async function toBattle(p, depth) {
     let shown = false; for (let i = 0; i < 20 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); }
     if (!shown) { await p.click('#btnStart'); for (let i = 0; i < 30 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); } }
     const r = await p.evaluate(() => { const g = (id) => { const e = document.getElementById(id) || document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
-      const tip = g('tip'), ok = g('tipOk'), others = { name: g('ename'), hp: g('.ehp'), ticket: g('ticket'), board: g('board') };
+      const tip = g('tip'), ok = g('tipOk'), others = { ticket: g('ticket'), board: g('board'), rot: g('btnRotate'), stay: g('btnStay'), start: g('btnStart') };
+      const free = ['btnRotate', 'btnStay', 'btnStart'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden && e.offsetParent).every((e) => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && (e === h || e.contains(h)); });
       const hit = (a, b2) => a && b2 && Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > 1 && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > 1;
-      return { k: document.getElementById('tip').dataset.k, okY: ok ? Math.round((ok.t + ok.b) / 2) : -1, H: innerHeight, over: Object.keys(others).filter((k) => hit(tip, others[k])) }; });
-    ok(shown && r.okY > r.H / 2, `3 ${w}×${h} ヒント（${r.k}）の「わかった」が画面の下半分（y=${r.okY}/${r.H}）`);
-    ok(shown && !r.over.length, `3 ${w}×${h} ヒントが敵の名前・HP・予告の札・盤に重ならない ` + r.over.join('/'));
+      return { k: document.getElementById('tip').dataset.k, free, over: Object.keys(others).filter((k) => hit(tip, others[k])) }; });
+    ok(shown && r.free, `3 ${w}×${h} ヒント（${r.k}）を出したまま、回す・維持（戦闘開始）が押せる`);
+    ok(shown && !r.over.length, `3 ${w}×${h} ヒントが予告の札・盤・回す・維持に重ならない ` + r.over.join('/'));
     ok(!p.__errs.length, `3 ${w}×${h} エラーなし ` + p.__errs.join('/')); await ctx.close();
   }
   // 4 重ねた亜種の前置きの文字

@@ -1763,6 +1763,7 @@ body { font-family: var(--sans); background: var(--vellum); font-feature-setting
 .chapter::before { top: 12px; } .chapter::after { bottom: 14px; }
 .chapter small { color: var(--rubric); font-family: var(--serif); letter-spacing: 0.5em; }
 .chapter b { font-size: 40px; letter-spacing: 0.08em; }
+.chapter.sm { padding: 16px 0 18px; } .chapter.sm::before { top: 7px; } .chapter.sm::after { bottom: 8px; } .chapter.sm small { font-size: 12px; } .chapter.sm b { font-size: 28px; }   /* v5.10.38：盤の上に入らない背の低い画面 */
 @keyframes chapink {
   0% { opacity: 0; letter-spacing: 0.3em; filter: blur(6px); }
   20% { opacity: 1; letter-spacing: 0.08em; filter: blur(0); }
@@ -2215,6 +2216,7 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 #btnRotate.cbfull .cb-tag { display: inline-block; position: absolute; top: -9px; left: 10px; z-index: 2; white-space: nowrap; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); padding: 1px 5px 2px; border-radius: 6px; background: #3a2506; color: #fff3b8; font: 800 10.5px/1.2 var(--sans, sans-serif); vertical-align: middle; letter-spacing: .02em; }
 @media (prefers-reduced-motion: reduce) { .rot-meter .pips.cb i { animation: none !important; } }
 @media (max-width: 360px) { #btnRotate .cb-l { display: none; } }
+:root[lang="en"] #btnRotate .cb-l { margin-right: .3em; }   /* v5.10.38（A6）：英語は「Vanguard Skill」と「Boost」の間を空ける */
 .rot-meter small { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; opacity: .85; text-shadow: none; }
 /* 回せない（v5.1.57）：ボタンの色は変えない（回す＝いつも金）。無効は「斜線」と「理由の文言」だけで示す */
 #btnRotate:disabled { cursor: not-allowed; pointer-events: none;
@@ -2757,6 +2759,7 @@ body:not(.boss-stage)[data-ch="2"] #runv.is-map .r-card { background-image: line
   box-shadow: inset 1px 0 0 var(--rule-a), -18px 0 40px -12px var(--shadow); animation: sheetin 0.32s cubic-bezier(.2, .9, .3, 1); }
 .sheet::before { display: none; }
 .ls-list { max-height: calc(100dvh - 110px); }
+#foeSheet { bottom: auto; max-height: 100dvh; overflow-y: auto; border-radius: 0 0 0 10px; }   /* v5.10.38（修正指示 A4）：敵の詳細は中身の高さに合わせる（下半分が空いていた） */
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 
 /* ---------- 隊列の石のレーン（v5.1.57） ---------- */
@@ -3030,9 +3033,7 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 .rv-pick { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .rv-pick small { font-size: 11.5px; font-weight: 400; letter-spacing: normal; }
 /* v5.8.17 ヒントが出ているあいだは、ターンの判断（下のボタン・盤）を止める。「わかった」で戻る */
-body.tip-on #dock button, body.tip-on #board { pointer-events: none; }
-body.tip-after #dock button { pointer-events: none; }   /* v5.10.13：案内を閉じた直後の0.4秒 */
-body.tip-on #dock button { opacity: .45; transition: opacity .2s; }
+/* v5.10.38（修正指示 A1）：案内のあいだも回す・維持は押せる（案内は下の欄に重ねない）。押すと案内は閉じる */
 @keyframes rvCardsIn { from { opacity: 0; transform: translateY(8px); } }
 
 /* ===== C 報酬カード：効き目は金の数字の札。説明は札で足りないもの（レリックの条件）だけ残す（v5.1.60） ===== */
@@ -3475,7 +3476,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.37</p>
+    <p class="c-ver" id="cVer">ver 5.10.38</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4026,8 +4027,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "「維持」で1ターン進む": "\"Hold\" moves one turn forward",
 "敵も攻撃してくる": "The enemy attacks too",
 "敵の頭の上の記号は、次の行動": "The icon above the enemy is its next move",
-"記号の横の数字は、そのダメージ": "The number next to it is the damage",
-"赤い数字が出た仲間が、それを受ける": "The ally with the red number takes it",
+"記号の横の数字は、その攻撃のダメージを表す": "The number next to it shows that attack's damage",
+"赤い数字が出た仲間が、そのダメージを受ける": "The ally with the red number takes that damage",
 "HPが0になると、その仲間は倒れる": "An ally falls when their HP hits 0",
 "次のターンに大技が来る": "A Heavy Attack comes next turn",
 "後ろの列にも仲間がいる": "You have allies in the rows behind, too",
@@ -5527,7 +5528,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.37';
+  const APP_VERSION = '5.10.38';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7325,9 +7326,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const bk = $('book').getBoundingClientRect(), r0 = { left: el.offsetLeft }, h = el.offsetHeight, w = el.offsetWidth;   // 出てくる動き（tipin の縮小）の途中でも、本来の大きさで測る（v5.5.4：縮んだ高さで置いて、動きが終わると予告の札に0.3px 重なっていた。v537 の揺れの原因）
     // v5.10.13（人間工学の点検）：縦画面では、案内を下の欄（回す・維持／戦闘開始）の上に重ねて出す。「わかった」が親指の届く位置に来て、
     //   敵の名前・HP・予告・盤は隠れない。案内を読むあいだは下の欄を押せない（tip-on）ので、隠しても判断は失われない。閉じた直後の押し間違いは hideTip で防ぐ
-    if (!(innerWidth > innerHeight && innerWidth >= 640)) { const dk = $('dock').getBoundingClientRect();
-      if (dk.height > 0) { if (!tight && h > dk.height) { placeTip(true); return; }
-        el.style.top = Math.round(Math.max(safeTop() + 8, Math.min(innerHeight - h - 4, dk.bottom - h))) + 'px'; return; } }
+    // v5.10.38（修正指示 A1）：下の欄（回す・維持）には重ねない。案内を出したままでも、回す・維持と予告が見えて押せる。下の欄のすぐ上（行動順の札の上）を先に試す
     // 盤（仲間の列）と予告札は隠さない（v5.2.2）。回す・維持を決めるのに要る情報だから
     // 敵の名前・i・HP も隠さない（v5.3.7：章の行を消して、名前が上の帯のすぐ下に来たため）
     const avoid = [$('ticket'), $('board'), document.querySelector('.plate'), document.querySelector('.ehp')].filter(Boolean).concat(enemy && enemy.party ? [$('party')] : []).map((x) => x.getBoundingClientRect()).filter((x) => x.width > 0).map((r, i) => (i < 2 ? { left: r.left, right: r.right, top: r.top - 3, bottom: r.bottom + 3, width: r.width } : r));   // 予告の札・盤は3px の余白も避ける（v5.4.8：1px 未満の重なりが残っていた）
@@ -7339,13 +7338,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const TOP0 = safeTop() + (innerHeight < 620 ? 2 : 8);   // 背の低い画面では上の余白を詰め、予告の札から離す（v5.3.7）。時計・ノッチの安全域より下に置く（v5.7.5：iPhone で時計に重なっていた）
     const wt = [10, 10, 1, 1].concat(enemy && enemy.party ? [10] : []);
     // 見通しの札（v5.3.8）は、盤・予告より先に隠してよい（案内は「わかった」ですぐ閉じるため）。いちばん下を候補に足す
-    let di = -1; { const dk = $('dock').getBoundingClientRect(); if (dk.height > 0) { di = avoid.length; avoid.push(dk); wt.push(10); cands.push({ top: innerHeight - h - 4, left: null }); } }   // v5.9.14：回す・維持（と見通しの札）は盤・予告と同じく隠さない（muse の実プレイ：わかったを押すまで判断できなかった）
+    let di = -1; { const dk = $('dock').getBoundingClientRect(); if (dk.height > 0) { di = avoid.length; avoid.push(dk); wt.push(1000); cands.unshift({ top: dk.top - h - 4, left: null }); } }   // v5.10.38：下の欄は何よりも隠さない（重み1000）   // v5.9.14：回す・維持（と見通しの札）は盤・予告と同じく隠さない（muse の実プレイ：わかったを押すまで判断できなかった）
     const ov = (c) => { const L = c.left == null ? r0.left : c.left, T = Math.max(TOP0, c.top); return avoid.reduce((a, r, i) => a + (wt[i] || 1) * Math.max(0, Math.min(L + w, r.right) - Math.max(L, r.left)) * Math.max(0, Math.min(T + h, r.bottom) - Math.max(T, r.top)), 0) + (T + h > innerHeight ? 1e6 : 0); };
     let best = cands[0], bv = ov(best);
     cands.slice(1).forEach((c) => { const v = ov(c); if (v < bv - 1) { best = c; bv = v; } });
     // 詰めても予告の札・盤に重なるときは、それに重ならない候補の中から選ぶ（v5.7.5：時計の安全域のぶん上が狭くなった 320×568 で、札に重なった）
     if (tight) { const hardAt = (c) => { const L = c.left == null ? r0.left : c.left, T = Math.max(TOP0, c.top); return avoid.filter((r, i) => i < 2 || i === di).some((r) => Math.min(L + w, r.right) - Math.max(L, r.left) > 0 && Math.min(T + h, r.bottom) - Math.max(T, r.top) > 0); };
-      if (hardAt(best)) { let okC = cands.filter((c) => !hardAt(c)); if (!okC.length && di >= 0) { const d0 = di; di = -1; okC = cands.filter((c) => !hardAt(c)); di = d0; }   // v5.9.14：どこに置いても盤・予告・下の欄のどれかに重なる（320×568＋iPhone の上の安全域）ときは、下の欄より盤・予告を守る（下の欄は案内のあいだ押せない）
+      if (hardAt(best)) { const okC = cands.filter((c) => !hardAt(c));   // v5.10.38：どこに置いても重なるときは、重みの軽い所（下の欄は最後）
         if (okC.length) { best = okC.reduce((x, y) => (ov(y) < ov(x) ? y : x)); bv = ov(best); } } }
     // どこに置いても予告の札・盤（重み10）に重なるときは、案内を詰めて（見出しの上の小さな字を外し、文字を少し小さく）置き直す（v5.4.8：320×568 で1〜2px 重なっていた）
     if (!tight) { const L = best.left == null ? r0.left : best.left, T = Math.max(TOP0, best.top), hard = avoid.filter((r, i) => i < 2 || i === di).some((r) => Math.min(L + w, r.right) - Math.max(L, r.left) > 0 && Math.min(T + h, r.bottom) - Math.max(T, r.top) > 0);
@@ -7394,7 +7393,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   setTimeout(coverStage, 0);
   try { const tro = new ResizeObserver(() => placeTip()); ['ticket', 'board', 'dock'].forEach((id) => { const e = document.getElementById(id); if (e) tro.observe(e); }); } catch (e) { /* 古い端末 */ }
   function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } $('tip').hidden = true; document.body.classList.remove('tip-on');
-    if (!window.__rbPhaseFree) { document.body.classList.add('tip-after'); clearTimeout(hideTip.t); hideTip.t = setTimeout(() => document.body.classList.remove('tip-after'), 400); } if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
+    if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
     if ((tut && !tut.free) || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
@@ -8204,15 +8203,17 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 候補：①anchor の上 ②下 ③敵の絵の上（矢印なし）。重さ：剣・赤い数字・予告・下の欄は10、名前の札は1、敵の名前とHPは1
     const hard = [...document.querySelectorAll('#board .tok .dm, #board .tok .inc, #ticket, #dock')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0);
     const soft = [...document.querySelectorAll('#board .tok .nm, #stage .plate, #stage .ehp')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0);
+    const sw = (c) => (c.k === 'up' && c.x !== x ? 0.5 : 0);   // 矢印が回す・維持の真上から少しずれるので、同じ重なりなら真上を選ぶ
     const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
     const stTop = Math.max(4, $('stage').getBoundingClientRect().top + 4);
     const dk = $('dock').getBoundingClientRect(), inDock = dk.height > 0 && r.top >= dk.top - 1 && r.bottom <= dk.bottom + 1;   // 回す・維持の上に出すときは、欄の上の端より上に（ボタンの上だと欄の縁に7px重なった）
-    const cands = [{ x, y: (inDock ? dk.top : r.top) - h - 10, k: 'up' }, { x, y: r.bottom + 10, k: 'below' }, { x: Math.round((innerWidth - w) / 2), y: stTop, k: 'free' }];
+    const uy = (inDock ? dk.top : r.top) - h - 10;
+    const cands = [{ x, y: uy, k: 'up' }, { x: 8, y: uy, k: 'up' }, { x: Math.max(8, innerWidth - w - 8), y: uy, k: 'up' }, { x, y: r.bottom + 10, k: 'below' }, { x: Math.round((innerWidth - w) / 2), y: stTop, k: 'free' }];   // v5.10.38（B3）：上に出すときは左寄せ・右寄せも試し、仲間の名前・HPの札を避ける
     const ov = (c, q) => Math.max(0, Math.min(c.x + w, q.right) - Math.max(c.x, q.left)) * Math.max(0, Math.min(c.y + h, q.bottom) - Math.max(c.y, q.top));
     let best = null, bv = Infinity;
     for (const c of cands) {
       if (c.y < 2 || c.y + h > innerHeight - 2) continue;
-      const v = hard.reduce((a, q) => a + ov(c, q) * 10, 0) + soft.reduce((a, q) => a + ov(c, q), 0) + (c.k === 'free' ? 1 : 0);
+      const v = hard.reduce((a, q) => a + ov(c, q) * 10, 0) + soft.reduce((a, q) => a + ov(c, q), 0) + (c.k === 'free' ? 1 : 0) + sw(c);
       if (v < bv) { bv = v; best = c; }
     }
     return best;
@@ -8244,7 +8245,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     d.style.left = x + 'px'; d.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
     d.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + 'px');
     d.classList.remove('free');
-    if (id in COACH && phase === 'choose') { const c = coachSpot(d, r, w, h); if (c) { below = c.k === 'below'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - c.x)) + 'px'); d.classList.toggle('free', c.k === 'free'); } }
+    if ((id in COACH || el.closest('#dock')) && phase === 'choose') { const c = coachSpot(d, r, w, h); if (c) { below = c.k === 'below'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - c.x)) + 'px'); d.classList.toggle('free', c.k === 'free'); } }
     d.classList.toggle('below', below);
     d.style.visibility = ''; void d.offsetWidth; d.classList.add('on');
     clearTimeout(bubbleT[id]);
@@ -9053,7 +9054,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const el = ev.target.closest('.slot');
     if (!el) return;
     const r = +el.dataset.r, c = +el.dataset.c, u = grid[r][c];
-    if (!tutSlotOk(r, c)) { tutNudge(); return; }
+    if (!tutSlotOk(r, c) && !(phase === 'choose' && (r === 0 || !document.body.classList.contains('tut-dark')))) { tutNudge(); return; }   // v5.10.38（修正指示 A3）：練習でも、選ぶ場面なら仲間の詳細は開ける（暗い列はまだ開けない）
     SFX.pick(r);
     if (phase !== 'prep') { const du = showGhost() ? previewGrid()[r][c] : u; inspect = (inspect === du) ? null : (du || null); renderBook();
       // ミニ窓（v5.9.13）：枠光のマスは受ける効果、剣の数字は攻撃の内訳。仲間の詳細（従来のタップ）はそのまま開く。同じマスをもう一度で閉じる
@@ -9090,7 +9091,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   window.addEventListener('resize', () => { if (!$('peek').hidden) renderBook(); });
   function toggleFoe() {
     if (phase === 'resolve' || phase === 'over') return;
-    if (tut && !tut.free && !(tut.expect && tut.expect.foe && !inspect)) { tutNudge(); return; }
+    if (tut && !tut.free && !(tut.expect && tut.expect.foe && !inspect) && phase !== 'choose') { tutNudge(); return; }   // v5.10.38（A3）：練習の選ぶ場面でも、敵の詳細は開ける
     SFX.tap();
     if (tut && !tut.free && tut.expect && tut.expect.foe) { inspect = FOE; render(); return; }   // チュートリアル：敵の詳細を開いたら、次の手順（閉じる）へ
     if (phase === 'prep') sel = null;
@@ -9900,8 +9901,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (s === 1) {   // 2ターン目の始め：予告（6〜8）
       document.body.classList.remove('tut-nofc'); render();
       await tutSay('敵の頭の上の記号は、次の行動', () => $('tutIntent'), 'bottom'); if (!T()) return;
-      await tutSay('記号の横の数字は、そのダメージ', () => $('tutIntent'), 'bottom'); if (!T()) return;
-      await tutSay('赤い数字が出た仲間が、それを受ける', () => bd().querySelector('.tok .inc'), 'top'); if (!T()) return;   // v5.10.38：見るだけの文はタップで次へ。押すボタンは次の文で光らせる
+      await tutSay('記号の横の数字は、その攻撃のダメージを表す', () => $('tutIntent'), 'bottom'); if (!T()) return;
+      await tutSay('赤い数字が出た仲間が、そのダメージを受ける', () => bd().querySelector('.tok .inc'), 'top'); if (!T()) return;   // v5.10.38：見るだけの文はタップで次へ。押すボタンは次の文で光らせる
       tutAsk('「維持」で1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     } else if (s === 2) {   // ため・後ろの列・回す（11〜13）
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
@@ -9978,10 +9979,20 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     $('chSmall').textContent = run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章　' + chName(expCh(run.node + 1)) + '　地点' + (run.node + 1) : '騎士団 ' + run.year + '年目') : CHAP[battleIdx];
     $('chName').textContent = enemy.name;
     c.hidden = false; chapEnd = Date.now() + 1950;
+    placeChapter();
     if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; $('tip').hidden = true; document.body.classList.remove('tip-on'); clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), 2100); }   // 準備に入った瞬間に出たヒントは、帯のあとに出し直す（v5.9.6。既読にはしない）
     SFX.chapter();
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
     setTimeout(() => { c.hidden = true; }, 1950);
+  }
+  // v5.10.38（修正指示 A2）：地点の帯は盤（仲間の顔・名前・HP）に重ねない。盤のすぐ上（敵の絵のあたり）に置き、入らなければ字を小さくする
+  function placeChapter() {
+    const c = $('chapter'); if (c.hidden) return;
+    c.classList.remove('sm'); c.style.top = '';
+    const bd = $('board').getBoundingClientRect(); if (!bd.height) return;
+    const top0 = safeTop() + 4;
+    let h = c.offsetHeight; if (bd.top - h - 4 < top0) { c.classList.add('sm'); h = c.offsetHeight; }
+    c.style.top = Math.round(Math.max(top0, bd.top - h - 4)) + 'px';
   }
   // 敵の名前の帯（章・地点）が出ている間は、ヒントや案内の吹き出しを重ねない（v5.9.6）。帯が消えてから出す
   let chapEnd = 0;
@@ -10000,6 +10011,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   $('help').addEventListener('click', (ev) => { if (ev.target === $('help')) closeHelp(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('help').hidden) closeHelp(); });
   $('tipOk').addEventListener('click', () => { SFX.tap(); hideTip(); });
+  $('dock').addEventListener('click', (e) => { if (tipKey && e.target.closest && e.target.closest('button')) hideTip(); }, true);   // v5.10.38：案内を出したまま回す・維持を押したら、案内は閉じて（既読）、押した操作はそのまま進む
   ['btnStart', 'btnRotate', 'btnStay', 'homeBtn'].forEach((id) => $(id).addEventListener('click', () => { if (tipKey) hideTip(); demoStop(false); }, true));
   $('btnStart').addEventListener('click', () => { if (!tutBtnOk('btnStart')) { tutNudge(); return; } startBattle(); tutAdvance(); });
   $('dock').addEventListener('click', (e) => {
@@ -12649,8 +12661,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (sv) li.push('いまの遠征の続き（地点 ' + Math.min(sv.run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + '）');
     li.push('これまでの遠征 ' + runs + '回・踏破 ' + won + '回の記録');
     li.push('解放した隊・深さ、実績、星');
-    li.push('物語と操作の説明の既読<wbr><span class="nw">（もう一度はじめから出ます）</span>');
-    return 'つぎの記録が<b>消えて、元に戻せません</b>。<ul>' + li.map((t) => '<li class="jw">' + t + '</li>').join('') + '</ul><span class="rc-keep">音・振動・文字の大きさなどの設定は、そのまま残ります。</span>';
+    li.push('物語と操作の説明の既読' + (EN ? ' ' : '') + '<wbr><span class="nw">（もう一度はじめから出ます）</span>');   // v5.10.38（A6）：英語は括弧の前に空白
+    return (EN ? 'The following records <b>will be erased and can\'t be restored</b>.' : 'つぎの記録が<b>消えて、元に戻せません</b>。') + '<ul>' + li.map((t) => '<li class="jw">' + t + '</li>').join('') + '</ul><span class="rc-keep">音・振動・文字の大きさなどの設定は、そのまま残ります。</span>';   // v5.10.38（修正指示 A6）：英語は文ごと（語の切れ目の空白が抜けていた）
   }
   function openRst() {
     if (QA_REQ) return;
