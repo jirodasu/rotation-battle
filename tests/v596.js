@@ -47,10 +47,10 @@ const watch = async (p, ms) => {
     await p.waitForTimeout(500);
     await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.click('#rvGo').catch(() => {});
     const rows = await watch(p, 4500);
-    const both = rows.filter((r) => r.ch && r.tip).length, last = rows.map((r) => r.ch).lastIndexOf(true), tipAt = rows.findIndex((r) => r.tipT === '章の主の技を見よう');
+    const both = rows.filter((r) => r.ch && r.tip).length, last = rows.map((r) => r.ch).lastIndexOf(true), tipAt = rows.findIndex((r) => r.tipT === '敵の先の行動');
     if (!rm) {
       ok(last >= 0 && both === 0, '2 章の主：帯が出ている間はヒントなし（重なり ' + both + ' 回）');
-      ok(tipAt > last && tipAt - last <= 30, '2 帯のあと「章の主の技を見よう」が出る（' + (tipAt - last) * 100 + 'ms後）');
+      ok(tipAt > last && tipAt - last <= 30, '2 帯のあと「敵の先の行動」（章の主の i）が出る（' + (tipAt - last) * 100 + 'ms後）');
     } else {
       ok(last < 0 && tipAt >= 0 && tipAt <= 10, '3 動きを減らす設定：帯なし、ヒントは ' + tipAt * 100 + 'ms で出る');
     }

@@ -32,15 +32,17 @@ const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return [
     ok(g && /^まずは「戦闘開始」$/.test(g.t) && g.in, w + ' 1 隊列の案内が画面の中に ' + JSON.stringify(g));
     await p.click('#btnStart');
     let seenTogether = false, guide = null, tipSeen = false;
-    for (let k = 0; k < 160 && !guide; k++) {
+    for (let k = 0; k < 90 && !guide; k++) {
       const st = await p.evaluate(() => ({ ph: window.__rb.phase, tip: !document.getElementById('tip').hidden }));
       const gg = await bub(p);
       if (st.tip) { tipSeen = true; if (gg) seenTogether = true; if (k % 8 === 7) await p.evaluate(() => document.getElementById('tipOk').click()); }
       else if (gg && st.ph === 'choose' && /比べて選ぼう/.test(gg.t)) guide = gg;
       await p.waitForTimeout(100);
     }
-    ok(guide && guide.t === 'ボタンに、押したあとのHPが出る。比べて選ぼう' && guide.in, w + ' 2 最初に選ぶときの案内 ' + JSON.stringify(guide));
-    ok(tipSeen && !seenTogether, w + ' 2 説明（tip）と同時には出ない（説明あり：' + tipSeen + '）');
+    // v5.10.36：「ボタンに、押したあとのHPが出る」は、回す・維持の両方を使ったあとのヒント（20）へ移した。最初に選ぶ場面では案内もボタンの数字も出さない
+    const oc = await p.evaluate(() => { const o = document.querySelector('#btnStay .oc-b'); return o ? getComputedStyle(o).display : 'none'; });
+    ok(!guide && oc === 'none', w + ' 2 最初に選ぶときは「比べて選ぼう」もボタンの数字も出さない ' + JSON.stringify({ guide, oc }));
+    ok(!seenTogether, w + ' 2 説明（tip）と案内は同時には出ない（説明あり：' + tipSeen + '）');
     if (w === 390) {
       // 初戦を勝ちきる：維持で倒れる見込みなら回す
       for (let k = 0; k < 900; k++) {

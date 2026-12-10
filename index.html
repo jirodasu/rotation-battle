@@ -7400,7 +7400,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     let k = null;
     const used = usedSeen(), chooseNow = phase === 'choose';
     const cutNow = chooseNow && !!act.dmg && act.rule !== 'random' && (() => { const h = actHit(enemy, act); return !!h && h.hi != null && h.hi < act.dmg * (act.hits || 1); })();
-    if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
+    if (enemy.party && !seen.trinity) k = 'trinity';   // 3体の戦いは、まず攻撃対象の選び方
+    else if (lampOn() && chooseNow && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったその場で
+    else if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
     else if (chooseNow && used.rot && !seen.gauge18) k = 'gauge18';   // 18
     else if (chooseNow && seen.gauge18 && gaugeOn() && !gaugeOk() && !enemy.bound && !seen.gauge19) k = 'gauge19';   // 19
     else if (chooseNow && fellOnce && !seen.fall27) k = 'fall27';   // 27
@@ -7420,7 +7422,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     else if (enemy.rotCost && phase === 'choose' && !seen.gate) k = 'gate';   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
     else if ((act.rule === 'highhp' || (act.rule === 'charge' && (nextActOf(enemy) || {}).rule === 'highhp')) && phase === 'choose' && !seen.highhp) k = 'highhp';   // 準備では陣立ての案内と重なるので、選ぶフェーズで（ためのターンは次の大槌の狙いとして）
     else if (doomIn(enemy) && phase === 'choose' && !seen.doom) k = 'doom';
-    else if (act.rule === 'charge') k = seen.einfo ? null : 'einfo';   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
+    else if (act.rule === 'charge') k = (seen.einfo || seen.charge) ? null : 'einfo';   // 前の「ためている」のヒントを見た人には出さない   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
     else if (act.pierce) k = 'pierce';
     if (!k || seen[k] || tipSession[k]) return;
     tipSession[k] = 1; tipKey = k;
@@ -9752,6 +9754,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // v5.10.36：行動の順番だけを「回す」を教える流れに合わせた（2026-12-10 承認）。数値は前のチュートリアル（かみつき14・ひっかき11）と
   //   ヒュージラット（ちからをためる・のしかかり30）のものをそのまま使う。本編の敵は変えない
   //   1ターン目 かみつき → 2ターン目 かみつき（戦士がHP半分を切る）→ 3ターン目 ため（大技の予告）→ 4ターン目 のしかかり → 以後 ひっかき
+  //   HP は 100 → 70（2026-12-10 承認。「しのいだ」のあと2ターンほどで勝てる長さ）
   const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 70, spd: 4, pattern: [
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },

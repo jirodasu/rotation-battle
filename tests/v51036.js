@@ -63,7 +63,8 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     await p.waitForTimeout(300);
     await p.click('#btnStart').catch(() => {});
     let tip = '';
-    for (let i = 0; i < 200; i++) { const st = await p.evaluate(() => ({ ph: window.__rb.phase, tip: document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent })); if (st.tip) { tip = st.tip; break; } if (st.ph === 'choose' && i > 40) break; await p.waitForTimeout(100); }
+    let chooseN = 0;   // 選ぶ場面に入ってから最大6秒待つ（ヒントは演出の数字が消えてから出る）
+    for (let i = 0; i < 400; i++) { const st = await p.evaluate(() => ({ ph: window.__rb.phase, tip: document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent })); if (st.tip) { tip = st.tip; break; } if (st.ph === 'choose' && ++chooseN > 60) break; await p.waitForTimeout(100); }
     ok(tip === want, '5 ' + label + '：最初の選ぶ場面のヒント「' + tip + '」（期待「' + want + '」）');
     const oc = await p.evaluate(() => { const o = document.querySelector('#btnStay .oc-b'); return o ? getComputedStyle(o).display : 'none'; });
     ok(want ? oc === 'none' : oc !== 'none', '6 ' + label + '：結果の予告 ' + (want ? '出さない' : '出す') + '（' + oc + '）');
