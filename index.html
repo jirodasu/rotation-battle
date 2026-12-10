@@ -1024,6 +1024,25 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .co-quit { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; padding: 6px 4px; cursor: pointer; }
 .co-title { display: block; font-size: 19px; line-height: 1.3; margin: 2px 0 4px; }
 .co-text { margin: 0 0 8px; font-size: 14px; line-height: 1.65; }
+/* v5.10.36 段階的開示のチュートリアル：見出し1行だけを出す（空の段・文・ヒントは詰める） */
+.co-step:empty, .co-text:empty, .co-hint:empty { display: none; }
+.coach .co-title { margin-bottom: 0; }
+/* まだ教えていない所は暗くする・出さない */
+body.tut-dark #board .slot[data-r="1"], body.tut-dark #board .slot[data-r="2"], body.tut-dark #board .strip.r1, body.tut-dark #board .strip.r2 { opacity: 0.16; filter: grayscale(1); transition: opacity .5s, filter .5s; }
+body.tut-dark .sup-ar, body.tut-dark #supAr, body.tut-dark #fxLn { visibility: hidden !important; }
+body.tut-on #espd { visibility: hidden; }
+body.tut-nofc .beam, body.tut-nofc #board .tok .inc { visibility: hidden; }
+body.tut-on #ticket, body.tut-on #foeMore, body.tut-on #board .tok .dm, body.tut-on #board .tok .ent { display: none !important; }
+body.tut-on .rot-meter, body.no-meter .rot-meter { display: none !important; }
+body.tut-on .dock .oc-b, body.no-oc .dock .oc-b { display: none !important; }
+/* 敵の頭の上の予告（記号＋数字） */
+.intent { position: absolute; z-index: 6; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 999px;
+  background: #2a0d08; color: #ffe9dc; box-shadow: 0 0 0 2px #e0533c, 0 3px 0 rgba(0,0,0,.45); pointer-events: none; }
+.intent[hidden] { display: none; }
+.intent svg { width: 18px; height: 18px; fill: currentColor; }
+.intent b { font-size: 20px; line-height: 1; color: #ff8a72; }
+.intent.chg { box-shadow: 0 0 0 2px #e0a33c, 0 3px 0 rgba(0,0,0,.45); }
+.intent.chg b { color: #ffd27a; letter-spacing: .1em; }
 .co-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .co-hint { font-size: 13px; font-weight: 700; color: var(--accent-text); }
 /* 背の低い画面では解説を詰める（v5.3.2）：盤の仲間を隠す面積を減らす */
@@ -2192,6 +2211,16 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 /* 回せない（v5.1.57）：ボタンの色は変えない（回す＝いつも金）。無効は「斜線」と「理由の文言」だけで示す */
 #btnRotate:disabled { cursor: not-allowed; pointer-events: none;
   background: repeating-linear-gradient(135deg, rgba(74, 38, 8, 0.2) 0 7px, transparent 7px 14px), var(--b); }
+/* v5.10.36（2026-12-10 承認）：押せない「回す」は灰色に沈める。縛られたときは糸が巻き付いた絵をかぶせる（文を読まなくても押せないと分かる） */
+#btnRotate:disabled { filter: grayscale(1) brightness(.62); box-shadow: none !important; }
+#btnRotate[data-block="bind"]:disabled { position: relative; }
+#btnRotate[data-block="bind"]:disabled::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  background:
+    linear-gradient(28deg, transparent 47%, rgba(245,240,230,.9) 48%, rgba(245,240,230,.9) 50%, transparent 51%),
+    linear-gradient(-24deg, transparent 47%, rgba(245,240,230,.85) 48%, rgba(245,240,230,.85) 50%, transparent 51%),
+    linear-gradient(8deg, transparent 63%, rgba(245,240,230,.7) 64%, rgba(245,240,230,.7) 65.5%, transparent 66.5%),
+    linear-gradient(-6deg, transparent 32%, rgba(245,240,230,.7) 33%, rgba(245,240,230,.7) 34.5%, transparent 35.5%),
+    radial-gradient(circle at 50% 50%, transparent 0 10px, rgba(245,240,230,.75) 10.5px 12px, transparent 12.5px); }
 #btnRotate:disabled .rot-meter small { color: #7a1f10; opacity: 1; font-weight: 800; text-shadow: none; }
 #btnRotate:disabled .rot-meter .pips i { color: #7a1f10; }
 /* v5.3.6：縛られたときの「縛」の印は出さない（理由は押したときの吹き出しで） */
@@ -3361,6 +3390,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     <div class="eart" id="eart"></div>
     <div class="foes" id="party" role="group" aria-label="敵の3体（タップで攻撃対象を選ぶ）"></div>
     <div class="ticket" id="ticket"></div>
+    <div class="intent" id="tutIntent" aria-hidden="true" hidden></div>
     <button class="foe-more" id="foeMore" type="button" aria-label="敵の詳細を開く（行動パターン・その次の行動）" hidden>敵の詳細（その次の行動）<i aria-hidden="true">▸</i></button>
   </section>
   <div class="peek" id="peek" role="region" aria-label="仲間の詳細" aria-live="polite" hidden></div>
@@ -3977,6 +4007,26 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "灯": "Flame",
 "縛り": "Bind",
+"結果の予告": "Preview",
+"予告の数字": "Forecast numbers",
+"並べ替え": "Rearranging",
+"速さ": "Speed",
+"倒れた仲間": "Fallen allies",
+"敵の先の行動": "Upcoming moves",
+"敵のHPを0にすれば勝ち": "Bring the enemy's HP to 0 to win",
+"いちばん上の列の仲間が、敵を攻撃する": "Allies in the top row attack the enemy",
+"「維持」で1ターン進む": "\"Hold\" moves one turn forward",
+"敵も攻撃してくる": "The enemy attacks too",
+"敵の頭の上の記号は、次の行動": "The icon above the enemy is its next move",
+"記号の横の数字は、そのダメージ": "The number next to it is the damage",
+"赤い数字が出た仲間が、それを受ける": "The ally with the red number takes it",
+"HPが0になると、その仲間は倒れる": "An ally falls when their HP hits 0",
+"次のターンに大技が来る": "A Heavy Attack comes next turn",
+"後ろの列にも仲間がいる": "You have allies in the rows behind, too",
+"「回す」で、並びが1段ずつずれる": "\"Rotate\" shifts everyone one row",
+"いちばん下の列では、HPが戻る": "Allies in the bottom row recover HP",
+"真ん中の列の仲間は、上の仲間を助ける": "Allies in the middle row help the ally above them",
+"上の列に入った瞬間に技が出る": "An ally uses a skill the moment they enter the top row",
 "留守番": "Reserve",
 "ちからをためている": "Charging",
 "居続けると狙われる": "Staying gets you targeted",
@@ -4933,6 +4983,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "ずっとなくならない宝とは、受け渡されてきたこの灯のこと。灯は、また次の者へ。": "The treasure that never runs out<br>is <em>this flame</em>, passed from hand to hand.<br>And on it goes, to the next.",
 "回すたびに列のランタンが1つ灯る。3つ目が灯る回転で、炎の印の2人が攻撃列に戻り、突入技が2倍。": "Each rotation lights one <em>lantern</em>. On <em>the rotation that lights the third</em>, the two with the <em>flame mark</em> return to the Attack row and their Vanguard Skills are <em>doubled</em>.",
 "維持すると灯が育ち、攻撃列の攻撃が上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。": "<em>Holding grows the flame</em> and raises the Attack row's ATK. <em>Rotating passes the flame on</em>, strengthening the Vanguard Skill of allies entering the Attack row (<span class=\"nw\">Lv2 ×1.5</span>, <span class=\"nw\">Lv3 ×2</span>). After passing, it restarts at Lv1.",
+"回すと●を#つ使う。": "Rotating uses <em>#1 ●</em>.",
+"●は毎ターン#つたまる。": "<em>You gain #1 ● each turn</em>.",
+"ボタンに、押したときの結果が出る。": "Each button shows <em>what happens if you press it</em>.",
+"減ったあとの数字が、本当に受けるダメージ。": "The reduced number is <em>the damage you actually take</em>.",
+"仲間をタップして、入れ替え先をタップすると、並べ替えられる。": "Tap an ally, then <em>tap where to move them</em>, to rearrange.",
+"速い仲間は、敵より先に動く。": "<em>Fast allies</em> act before the enemy.",
+"このターンは回せない。": "You <em>can't rotate</em> this turn.",
+"全員倒れたら負け。": "<em>If everyone falls</em>, you lose.",
+"敵の名前の横のiで、この敵の先の行動が見られる。": "Tap the <em>i</em> next to the enemy's name to see <em>its upcoming moves</em>.",
 "縛られると、次のターンは回せない。縛りの次に大技が来るなら、縛られる前に元気な仲間を前へ。": "When bound, <em>you can't rotate next turn</em>. If a Heavy Attack follows a Bind, move healthy allies up front before you get bound.",
 "このターンは攻撃なし。次のターンに大技が来る。今のうちに回して、元気な仲間を前へ。": "No attack this turn. <em>A Heavy Attack comes next turn</em>. Rotate now and move healthy allies up front.",
 "この技は、前のターンも攻撃列にいた仲間に2倍で当たる。「維持」すると赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。": "This move hits <em>allies who were also in the Attack row last turn</em> for <em>double</em> damage. Holding doubles the red number. Rotate them out and it hits normally.",
@@ -7212,11 +7271,19 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     combo: () => ['一巡りの灯', '回すたびに列の<em>ランタン</em>が1つ灯る。<em>3つ目が灯る回転</em>で、<em>炎の印</em>の2人が攻撃列に戻り、突入技が<em>2倍</em>。'],
     lamp: () => ['灯', '<em>維持すると灯が育ち</em>、攻撃列の攻撃が上がる。<em>回すと灯が次の仲間へ渡り</em>、攻撃列に入った仲間の突入技が強まる（<span class="nw">2段×1.5</span>・<span class="nw">3段×2</span>）。渡したあとは1段から。'],
     gauge: () => ['気力', '回すには<em>気力' + EXP.rot.cost + '</em>が要る。気力は毎ターン' + EXP.rot.gain + 'たまる（最大' + EXP.rot.cap + '）。「回す」ボタンの●が気力。<em>いつ回すか</em>を考えよう。'],
-    bind: () => ['縛り', '縛られると、<em>次のターンは回せない</em>。縛りの次に大技が来るなら、縛られる前に元気な仲間を前へ。'],
+    // v5.10.36 段階的開示（18〜27）：1つのヒントで教えるのは1つだけ。その出来事が初めて起きた瞬間に出す
+    gauge18: () => ['気力', '回すと<em>●を' + rotCost() + 'つ</em>使う。'],
+    gauge19: () => ['気力', '<em>●は毎ターン' + EXP.rot.gain + 'つ</em>たまる。'],
+    res20: () => ['結果の予告', 'ボタンに、<em>押したときの結果</em>が出る。'],
+    cut21: () => ['予告の数字', '減ったあとの数字が、<em>本当に受けるダメージ</em>。'],
+    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>すると、並べ替えられる。'],
+    spd24: () => ['速さ', '<em>速い仲間</em>は、敵より先に動く。'],
+    bind: () => ['縛り', 'このターンは<em>回せない</em>。'],
+    fall27: () => ['倒れた仲間', '<em>全員倒れたら</em>負け。'],
     bench: () => ['留守番', '出撃は<em>' + RUN.sortie + '人まで</em>。下に並んだ顔は留守番で、戦闘のあと全快する。顔をタップ→盤面の仲間をタップで入れ替え。'],
     charge: () => ['ちからをためている', 'このターンは攻撃なし。<em>次のターンに大技</em>が来る。今のうちに回して、元気な仲間を前へ。'],
     stayed: () => ['居続けると狙われる', 'この技は、<em>前のターンも攻撃列にいた仲間</em>に<em>2倍</em>で当たる。「維持」すると赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。'],
-    einfo: () => ['章の主の技を見よう', '章の主は技が多い。敵の名前の横の<em>i</em>を押すと、技の一覧と<em>その次の行動</em>が見られる。'],
+    einfo: () => ['敵の先の行動', '敵の名前の横の<em>i</em>で、この敵の<em>先の行動</em>が見られる。'],   // 22
     highhp: () => ['元気な仲間ほど狙う', 'この技は、前列で<em>HPがいちばん多い仲間</em>に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。'],
     gate: () => ['ねばつく体', 'この戦いでは、<em>最初に回すときだけ気力3</em>が要る（2回目からはふだんどおり2）。最初の大技の前に、気力をためておく。'],
     doom: () => ['終の刻が近い', '8ターン目に<em>一番前の列の全員へ防御無効の大技</em>「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。'],
@@ -7226,6 +7293,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     trinity: () => ['敵は3体。攻撃対象を選ぼう', '敵のパネルを<em>タップ</em>して、攻撃する敵を選ぶ。どれから倒すかで戦いが変わる。']   // v5.9.7：3体の技の説明はパネルと敵の詳細にある。ヒントは操作だけ（以前は約200字）
   };
   let tipKey = null;
+  let fellOnce = false, fastOnce = false;   // 27：仲間が倒れた・24：仲間が敵より先に動いた（v5.10.36。次に選ぶ場面でヒント）
+  function usedMark(k) { try { const o = JSON.parse(localStorage.getItem('rb-used') || '{}') || {}; o[k] = 1; localStorage.setItem('rb-used', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
+  function usedSeen() { try { return JSON.parse(localStorage.getItem('rb-used') || '{}') || {}; } catch (e) { return {}; } }
   function tipSeen() { try { return JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { return {}; } }
   function tipMark(k) { const o = tipSeen(); o[k] = 1; try { localStorage.setItem('rb-tips', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
   const tipSession = {};
@@ -7317,7 +7387,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (!window.__rbPhaseFree) { document.body.classList.add('tip-after'); clearTimeout(hideTip.t); hideTip.t = setTimeout(() => document.body.classList.remove('tip-after'), 400); } if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
-    if (tut || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
+    if ((tut && !tut.free) || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
     if (tipKey) return;
     // 演出の数字（ダメージなど）が残っている間は出さない。落ち着いてから（v5.3.7）
@@ -7325,24 +7395,34 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { const w = chapLeft(); if (w) { clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), w + 150); return; } }   // 帯と重ねない（v5.9.6）
     const seen = tipSeen();
     let k = null;
-    if (enemy.party && !seen.trinity) k = 'trinity';
+    const used = usedSeen(), chooseNow = phase === 'choose';
+    const cutNow = chooseNow && !!act.dmg && act.rule !== 'random' && (() => { const h = actHit(enemy, act); return !!h && h.hi != null && h.hi < act.dmg * (act.hits || 1); })();
+    if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
+    else if (chooseNow && used.rot && !seen.gauge18) k = 'gauge18';   // 18
+    else if (chooseNow && seen.gauge18 && gaugeOn() && !gaugeOk() && !enemy.bound && !seen.gauge19) k = 'gauge19';   // 19
+    else if (chooseNow && fellOnce && !seen.fall27) k = 'fall27';   // 27
+    else if (chooseNow && fastOnce && !seen.spd24) k = 'spd24';   // 24
+    else if (chooseNow && used.rot && used.stay && !seen.res20) k = 'res20';   // 20
+    else if (cutNow && !seen.cut21) k = 'cut21';   // 21
+    else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && !seen.swap23) k = 'swap23';   // 23（初戦は「戦闘開始」だけにする）
+    else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
+    else if (enemy.party && !seen.trinity) k = 'trinity';
     else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の章の主（初めて）で、敵の i をもう一度教える
     else if (!EXPM() && battleIdx === 0 && ((phase === 'prep' && swappedOnce) || phase === 'choose') && !seen.stars) k = 'stars';   // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
     else if (run && phase === 'prep' && benchList().length && !seen.bench) k = 'bench';
-    else if (EXPM() && phase === 'choose' && !seen.gauge) k = 'gauge';
     else if (comboOn() && phase === 'choose' && !seen.combo) k = 'combo';
     else if (lampOn() && phase === 'choose' && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったときに一度だけ   // 第2章で初めて出る（v5.4.7）
-    else if (act.rule === 'bind') k = 'bind';
     else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
     else if (act.rule === 'mid' && !seen.mid) k = 'mid';
     else if (enemy.rotCost && phase === 'choose' && !seen.gate) k = 'gate';   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
     else if ((act.rule === 'highhp' || (act.rule === 'charge' && (nextActOf(enemy) || {}).rule === 'highhp')) && phase === 'choose' && !seen.highhp) k = 'highhp';   // 準備では陣立ての案内と重なるので、選ぶフェーズで（ためのターンは次の大槌の狙いとして）
     else if (doomIn(enemy) && phase === 'choose' && !seen.doom) k = 'doom';
-    else if (phase === 'choose' && !seen.entry) k = 'entry';
-    else if (act.rule === 'charge') k = 'charge';
+    else if (act.rule === 'charge') k = seen.einfo ? null : 'einfo';   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
     else if (act.pierce) k = 'pierce';
     if (!k || seen[k] || tipSession[k]) return;
     tipSession[k] = 1; tipKey = k;
+    if (k === 'res20') document.body.classList.remove('no-oc');
+    if (k === 'gauge18') document.body.classList.remove('no-meter');
     { const g = document.getElementById('firstGuide'); if (g && !g.hidden && fgShow) { hideBubble('firstGuide'); fgPend = fgShow; } }   // 初戦の案内（v5.8.7）と重ねない
     const [ti, bo] = TIPS[k]();
     $('tipT').textContent = ti; $('tipB').innerHTML = jaWrap(bo);
@@ -7489,6 +7569,20 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       b.classList.toggle('maybe', showBeam && has && maybe && !cols.has(c));
     });
     document.querySelectorAll('.ctag').forEach((g) => g.classList.remove('hit'));   // 赤は「当たる仲間」だけに出す。列の札（一・二）は光らせない（v5.3.0：「2列目まで来る」と読まれたため）
+  }
+  // 敵の頭の上の予告（v5.10.36。いまはチュートリアルだけ）：記号と、実際に受けるダメージの数字だけ。ためのターンは「…」
+  function renderIntent() {
+    const el = $('tutIntent'); if (!el) return;
+    const on = !!tut && !!enemy && !enemy.party && (phase === 'choose' || phase === 'prep') && !document.body.classList.contains('tut-nofc');
+    el.hidden = !on; if (!on) return;
+    const act = curAct(), chg = act.rule === 'charge' || act.rule === 'bind';
+    let n = '';
+    if (!chg && act.dmg) { const h = act.rule === 'random' ? null : actHit(enemy, act); n = String(h && h.hi != null ? h.hi : act.dmg * (act.hits || 1)); }
+    el.className = 'intent' + (chg ? ' chg' : '');
+    el.innerHTML = (chg ? ICON.bolt : ICON.sword) + '<b class="disp">' + (n || '…') + '</b>';
+    const st = $('stage').getBoundingClientRect(), ea = $('eart').getBoundingClientRect();
+    if (ea.width > 0 && ea.height >= 70) { el.style.left = Math.round(ea.left - st.left + ea.width / 2) + 'px'; el.style.top = Math.round(ea.top - st.top + 2) + 'px'; }
+    else { const hp = document.querySelector('.ehp').getBoundingClientRect(); el.style.left = Math.round(st.width - 44) + 'px'; el.style.top = Math.round(hp.top - st.top - 6) + 'px'; }   // 小さい画面で敵の絵が小さいときは、HPの行の右端（上の帯のボタンに重ねない）
   }
   function renderTicket() {
     if (enemy.party) { const g = showGhost(); renderPartyTicket(g, g ? previewGrid() : grid); return; }
@@ -7778,7 +7872,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       teachLater();
       return;
     }
-    if (phase === 'prep') hint = '仲間→入れ替え先の順にタップ' + (grid[0].some(Boolean) ? '' : '（攻撃列が空だと被害2倍）');
+    if (tut && !tut.free) hint = '';   // チュートリアルの決まった流れでは、下の一言も出さない（1つの場面に1つ。v5.10.36）
+    else if (phase === 'prep') hint = '仲間→入れ替え先の順にタップ' + (grid[0].some(Boolean) ? '' : '（攻撃列が空だと被害2倍）');
     else if (phase === 'choose') {
       hint = (enemy.bound || !gaugeOk()) ? '赤い数字は受けるダメージ' : '回す？ 維持する？ 赤い数字は受けるダメージ';   // 回せない理由は、無効になった「回す」ボタンの文言1か所だけ（v5.1.57）
       if (previewOn) {
@@ -8074,8 +8169,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     else if (phase === 'choose' && !fgDone.ch) {
       fgDone.ch = 1; hideBubble('firstGuide');
       // 気力などの説明（tip）が開いているあいだは出さず、閉じてから出す（説明は少し遅れて開くので、出す前にもう一度確かめる）
-      const t0 = turn, show = () => { fgPend = null; if (phase !== 'choose' || turn !== t0) return; if (!$('tip').hidden) { fgPend = show; return; } fgShow = show; bubble('ボタンに、押したあとのHPが出る。比べて選ぼう', $('dock'), 4500, 'firstGuide'); };
-      setTimeout(show, 1600);
+      // v5.10.36：「ボタンに、押したあとのHPが出る」は、回す・維持の両方を使ったあとのヒント（20）に移した
     }
   }
   /* v5.9.15 判断の場面の吹き出し（初めての人への案内）は、同時に1つだけ。あとから来たものは順番待ちにして、前のが消えてから出す。
@@ -8235,13 +8329,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     renderParty();
     renderBook();
     { const e = !$('book').innerHTML; if (e !== bookWasEmpty) { bookWasEmpty = e; requestAnimationFrame(() => { fitBoard(); setBleed(); }); } }   // 枠が消えた・戻ったら盤を合わせ直す（v5.3.6）
-    $('btnStart').hidden = phase !== 'prep';
+    $('btnStart').hidden = phase !== 'prep' || !!tut;   // チュートリアルは「維持」で始める（v5.10.36）
+    { const bc = document.body.classList, sn = tipSeen();
+      bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
+      bc.toggle('no-oc', !sn.res20);   // 20：ボタンに出る結果は、教えるまで出さない
+      bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
     $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで戦闘開始' : '戦闘開始';   // 狭い画面では折れないよう短く（v5.3.8）
-    $('btnRotate').hidden = phase !== 'choose';
+    $('btnRotate').hidden = phase !== 'choose' || (!!tut && !tut.rotShown);   // 13 まで「回す」は出さない
     $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk());
     renderRotBtn();
-    $('btnStay').hidden = phase !== 'choose';
+    $('btnStay').hidden = !(phase === 'choose' || (!!tut && tut.stayPrep && phase === 'prep'));
+    renderIntent();
     renderOutcome();
     $('btnPreview').hidden = true;   // 目のボタンは出さない（v5.3.8）。先読みは「回す」の長押し
     $('btnPreview').setAttribute('aria-pressed', String(previewOn));
@@ -8804,7 +8903,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     setTimeout(() => box.remove(), RM ? 700 : 950);
   }
   function flySeal(a, b, txt, cls) {
-    if (!a || !b || RM) return Promise.resolve();
+    if (!a || !b || RM || document.body.classList.contains('tut-dark')) return Promise.resolve();   // 暗くした列からは飛ばさない（まだ教えていない。v5.10.36）
     const A = center(a), B = center(b);
     // 印は顔の上を通らない（v5.6.4）：補助の頭の上から出て、受ける仲間のあご（肖像の下の縁）に止まる
     { const da = a.querySelector('.disc'), db = b.querySelector('.disc'); if (da) A.y = da.getBoundingClientRect().top + 4; if (db) B.y = db.getBoundingClientRect().bottom - 6; }
@@ -8981,7 +9080,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (phase === 'resolve' || phase === 'over') return;
     if (tut && !tut.free && !(tut.expect && tut.expect.foe && !inspect)) { tutNudge(); return; }
     SFX.tap();
-    if (tut && !tut.free && tut.expect && tut.expect.foe) { inspect = FOE; render(); tutShow(tut.i + 1); return; }   // チュートリアル：敵の詳細を開いたら、次の手順（閉じる）へ
+    if (tut && !tut.free && tut.expect && tut.expect.foe) { inspect = FOE; render(); return; }   // チュートリアル：敵の詳細を開いたら、次の手順（閉じる）へ
     if (phase === 'prep') sel = null;
     inspect = inspect === FOE ? null : FOE;
     render();
@@ -9000,7 +9099,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     ev.stopPropagation();
     pickTarget(fc.dataset.f);
   });
-  const closeFoe = () => { if (tut && !tut.free && tut.expect && tut.expect.foeClose && inspect === FOE) { inspect = null; render(); tutShow(tut.i + 1); return; }
+  const closeFoe = () => { if (tut && !tut.free && tut.expect && tut.expect.foeClose && inspect === FOE) { inspect = null; render(); return; }
     if (inspect) { const wasFoe = inspect === FOE; inspect = null; render(); if (wasFoe) { try { $('stage').focus({ preventScroll: true }); } catch (e) { /* 非対応 */ } } } };
   $('foeBg').addEventListener('click', closeFoe);
   $('foeSheet').addEventListener('click', (ev) => { if (ev.target.closest('#cardClose')) closeFoe(); });
@@ -9071,7 +9170,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       }
     }
     if (!any) return;
-    await tutBand('heal', '回復列の仲間は、HPが回復する');
+    await tutBand('heal', 'いちばん下の列では、HPが戻る');   // 14
   }
 
 
@@ -9087,13 +9186,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       linkFlash(tokEl(1, c), tokEl(0, c), 'atk');
       await flySeal(tokEl(1, c), tokEl(0, c), '攻', 'atk');
       renderBoard();
-      await tutBand('atkSup', '「攻」でダメージ+' + sup + '。1回で使い切り');
+      await mainBand('sup17', '真ん中の列の仲間は、上の仲間を助ける');   // 17（本編で初めて）
     }
     if (!sup && r === 0) {
       const m2 = grid[1][c];
-      if (m2 && m2.atkSup > 0 && !m2.atkReady) await tutBand('atkUsed', '使い切った「攻」は乗らない');
     }
-    if (r === 1) await tutBand('ranged', u.name + 'は、補助列からでも攻撃できる');
     const en = r === 0 ? entryNow[u.uid] : null, R = RX();
     if (r === 0) {
       if (en && en.atk && !en.hits) power += en.atk;   // 速射（2本撃つ技）の強化の攻撃+は、1本目の矢だけ（v5.9.4・案A。下の en1）
@@ -9181,7 +9278,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       linkFlash(tokEl(1, col), tokEl(0, col), 'def');
       await flySeal(tokEl(1, col), tokEl(0, col), '防', 'def');
       const gm = grid[1][col];
-      await tutBand('guard', '「防」でダメージ-' + gm.defSup + '。1回で使い切り');
+      await mainBand('sup17', '真ん中の列の仲間は、上の仲間を助ける');   // 17（本編で初めて）
     }
     v.hp = Math.max(0, v.hp - d);
     if (stats) stats.taken += d;
@@ -9219,6 +9316,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         renderEnemy && renderEnemy();
       }
     }
+    if (v.hp > 0 && v.hp * 2 < v.max) await tutBand('half', 'HPが0になると、その仲間は倒れる');   // 10
+    if (v.hp === 0 && !tut) fellOnce = true;   // 27：初めて仲間が倒れた（次に選ぶ場面でヒント）
     if (!units().length) finish('lose');
   }
 
@@ -9337,15 +9436,17 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     await wait(320);
     if (turn > 1) await healPhase();
     await entryPhase();
-    await tutBand('turn1', '素早い順に、自動で動く');
     const actors = actorList(grid);
     order = actors; orderIdx = -1;
+    let foeMoved = false;
     for (const a of actors) {
       if (phase === 'over') return;
       orderIdx += 1; renderBook();
-      if (a.kind === 'e') { if (!a.foe || foeAlive(a.foe)) await enemyAct(a.foe); }
-      else if (a.u.hp > 0 && grid[a.r][a.c] === a.u) await playerAttack(a.u, a.r, a.c);
+      if (a.kind === 'e') { foeMoved = true; if (!a.foe || foeAlive(a.foe)) await enemyAct(a.foe); }
+      else if (a.u.hp > 0 && grid[a.r][a.c] === a.u) { if (!foeMoved && !tut && turn > 1) fastOnce = true; await playerAttack(a.u, a.r, a.c); }   // 24：敵より先に動いた
     }
+    if (phase === 'over') return;
+    if (tut && tut.stage === 0) await tutBand('foeHit', '敵も攻撃してくる');   // 5（4 は減るのを見せるだけ）
     if (phase === 'over') return;
     if (enemy.party) enemy.party.forEach((f) => { f.defUp = f.defNext || 0; f.defNext = 0; });   // 構え・補助は、次のターンに働く
     turn += 1;
@@ -9395,7 +9496,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       }
       renderBoard(); renderBook();
       await wait(RM ? 60 : 520);
-      await tutBand('entry', '前に出た' + x.u.name + 'の突入技「' + en.name + '」');
+      await mainBand('entry26', '上の列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
   }
   function entryGuard(col) {
@@ -9495,7 +9596,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     await Promise.all(jobs);
     if (tapOn) { document.removeEventListener('pointerdown', onTap, true); if (tapped) setTimeout(() => document.removeEventListener('click', onTap, true), 400); else document.removeEventListener('click', onTap, true); }
     if (!RM) ic.remove();
-    await tutBand('rotated', '回ると「攻」「防」が戻る');
     runTurn();
   }
 
@@ -9533,6 +9633,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     actx();
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
+    if (!tut || tut.free) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
     else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列を維持。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
@@ -9645,15 +9746,21 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     toPrep(true);
   });
   /* ============ チュートリアル ============ */
-  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 100, spd: 4, pattern: [
+  // v5.10.36：行動の順番だけを「回す」を教える流れに合わせた（2026-12-10 承認）。数値は前のチュートリアル（かみつき14・ひっかき11）と
+  //   ヒュージラット（ちからをためる・のしかかり30）のものをそのまま使う。本編の敵は変えない
+  //   1ターン目 かみつき → 2ターン目 かみつき（戦士がHP半分を切る）→ 3ターン目 ため（大技の予告）→ 4ターン目 のしかかり → 以後 ひっかき
+  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 70, spd: 4, pattern: [
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
-    { name: 'ひっかき', glyph: '爪', rule: 'lowhp', dmg: 11 },
-    { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 }] });
+    { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
+    { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
+    { name: 'のしかかり', glyph: '圧', rule: 'lowhp', dmg: 30 },
+    { name: 'ひっかき', glyph: '爪', rule: 'lowhp', dmg: 11 }] });
   function tutDone() { try { return localStorage.getItem('rb-tut') === '1'; } catch (e) { return false; } }
   function tutGrid() {
     const g = emptyGrid();
-    // 本番（遠征）と同じ4人・3列×2マス。サムライは回復列にいて、最初に攻撃列へ動かす
-    [['warrior', 0, 0], ['witch', 1, 0], ['cleric', 2, 0], ['samurai', 2, 1]].forEach(([id, r, c]) => { g[r][c] = roster.find((u) => u.id === id); });
+    // v5.10.36：左の列に上から戦士・サムライ・神官。回すと1段ずつずれて、傷ついた戦士がいちばん下（回復列）へ行く
+    //   右の列の真ん中に騎士。回すと前に出て、サムライと並んで戦う（前のチュートリアルと同じく、攻撃するのは2人）
+    [['warrior', 0, 0], ['samurai', 1, 0], ['cleric', 2, 0], ['knight', 1, 1]].forEach(([id, r, c]) => { g[r][c] = roster.find((u) => u.id === id); });
     return g;
   }
   const bd = () => $('board');
@@ -9662,20 +9769,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // v5.9.9 チュートリアルを短く（2026-11-19 通しプレイの指摘 4）：押して進む画面は25→11。1画面の文は30字前後。
   //   見れば分かること（ようこそ・4人の仲間・攻撃列に出た・敵の番・札を見比べる）は削り、気力は「回す」に、回る向きは点線の矢印に、
   //   戦闘中の気づき（補助・回復・回った）は押さずに消える帯（tutNote の帯）にした
-  const STEPS = [
-    { t: '攻撃列が最前線', x: 'ふだん、戦うのも狙われるのも、いちばん上の攻撃列。', pos: 'bottom', spot: () => bd().querySelector('.strip.r0'), next: true },
-    { t: '敵の予告', x: '赤い数字が、次に受けるダメージ。', pos: 'bottom', spot: () => [$('ticket'), document.querySelector('.beam.on')].filter(Boolean), next: true },
-    { t: '敵を調べる', x: '「i」を押すと、敵の技が見られる。', pos: 'bottom', spot: () => document.querySelector('.plate'), expect: { foe: true }, hint: '光っている「i」を押す' },
-    { t: '技の一覧', x: '「次」と「その次」が分かる。×で閉じよう。', pos: 'bottom', cls: 'over-sheet', expect: { foeClose: true }, hint: '右上の × で閉じる' },
-    { t: '仲間を動かす ①', x: '休んでいるサムライをタップ。', pos: 'top', spot: () => slotEl(2, 1), expect: { slot: [2, 1] }, hint: '光っているマスをタップ' },
-    { t: '仲間を動かす ②', x: '攻撃列の空きマスをタップ。', pos: 'bottom', spot: () => slotEl(0, 1), expect: { slot: [0, 1] }, hint: '光っているマスをタップ' },
-    { t: '戦闘開始', x: '「戦闘開始」を押そう。', pos: 'top', spot: () => $('btnStart'), expect: { btn: 'btnStart' }, hint: '光っているボタンを押す', runs: true, glow: true },
-    { t: '1ターン終了', x: '毎ターン「回す」か「維持」。札に結果が出ている。', pos: 'top', spot: () => $('dock'), next: true },
-    { t: 'まず「維持」', x: 'まず「維持」を押してみよう。', pos: 'top', spot: () => $('btnStay'), expect: { btn: 'btnStay' }, hint: '光っているボタンを押す', runs: true },
-    { t: '回す', x: '回すには●2つ。押してみよう。', pos: 'top', spot: () => $('btnRotate'), expect: { btn: 'btnRotate' }, hint: '光っているボタンを押す', runs: true, arrows: true },
-    { t: '基本はここまで', x: 'あとは自由に。「i」でいつでも技が見られる。', pos: 'bottom', next: true, last: true }
-  ];
-
   function placeSpot() {
     drawArrows();
     const sp = $('spot');
@@ -9741,32 +9834,78 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     });
     placeSpot();
   }
-  function tutShow(i) {
+  // v5.10.36 段階的開示（2026-12-10 承認の1〜16）：1つの場面で出す新しい事実は1つだけ。文は、操作か画面で起きたことを合図に出し、
+  //   「つぎへ」で送らせない（見るだけの文は少し置いて自動で消える）。出した予告は必ず当たる
+  const TUT_SAY_MS = 2600;
+  function tutSay(text, spot, pos) {   // 見るだけ：自動で消える
+    return new Promise((resolve) => {
+      if (!tut) { resolve(); return; }
+      tut.expect = { note: true };
+      showCoach({ label: '', t: text, x: '', pos: pos || 'bottom', spot, next: false });
+      tutRefresh();
+      clearTimeout(tut.sayT);
+      tut.sayT = setTimeout(() => { if (!tut) { resolve(); return; } hideCoach(); tut.expect = null; tutRefresh(); setTimeout(resolve, RM ? 0 : 160); }, TUT_SAY_MS);   // 読む時間は、動きを減らす設定でも同じ
+    });
+  }
+  function tutAsk(text, spot, btn, pos) {   // 操作を待つ：押すまで出したまま
     if (!tut) return;
-    tut.i = i;
-    const st = STEPS[i];
-    tut.expect = st.expect || null;
-    showCoach(Object.assign({ label: 'STEP ' + (i + 1) + ' / ' + STEPS.length }, st));
-    document.body.classList.toggle('tut-glow', !!st.glow);   // v5.9.9：攻撃列に出たサムライの剣の数字を光らせる（「攻撃列に出た」の手順の代わり）
-    tut.arrows = !!st.arrows; placeSpot();   // v5.9.9：「回す」の手順では、並びが回る向きを点線の矢印で見せる（「回すと」の手順の代わり）
+    tut.expect = { btn };
+    showCoach({ label: '', t: text, x: '', pos: pos || 'top', spot, next: false });
     tutRefresh();
   }
   function tutAdvance() {
     if (!tut || tut.free) return;
-    const st = STEPS[tut.i];
-    if (st.last) { tut.free = true; tut.expect = null; hideCoach(); tutRefresh(); return; }
-    if (st.runs) { tut.expect = null; hideCoach(); tutRefresh(); return; }
-    tutShow(tut.i + 1);
+    if (tut.expect && tut.expect.btn) { tut.expect = null; hideCoach(); tutRefresh(); }
   }
-  function tutOnChoose() {
+  const tutRows = (...rs) => () => rs.map((r) => bd().querySelector('.strip.r' + r)).filter(Boolean);
+  async function tutOnChoose() {
     if (!tut || tut.free) return;
     tut.stage += 1;
-    // 何ターン目の「選ぶ」で、どの手順を見せるか（番号ではなく見出しで引く。手順を足してもずれない）
-    const map = { 1: '1ターン終了', 2: '回す', 3: '基本はここまで' }, at = map[tut.stage] ? STEPS.findIndex((x) => x.t === map[tut.stage]) : -1;
-    if (at >= 0) tutShow(at);
+    const s = tut.stage, T = () => tut && tut.stage === s;
+    if (s === 1) {   // 2ターン目の始め：予告（6〜8）
+      document.body.classList.remove('tut-nofc'); render();
+      await tutSay('敵の頭の上の記号は、次の行動', () => $('tutIntent'), 'bottom'); if (!T()) return;
+      await tutSay('記号の横の数字は、そのダメージ', () => $('tutIntent'), 'bottom'); if (!T()) return;
+      tutAsk('赤い数字が出た仲間が、それを受ける', () => bd().querySelector('.tok .inc'), 'btnStay', 'top');
+    } else if (s === 2) {   // ため・後ろの列・回す（11〜13）
+      await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
+      document.body.classList.remove('tut-dark'); render();
+      await tutSay('後ろの列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
+      tut.rotShown = true; render();
+      tut.arrows = true;
+      tutAsk('「回す」で、並びが1段ずつずれる', () => $('btnRotate'), 'btnRotate', 'top');
+      tut.arrows = true; placeSpot();
+    } else if (s === 3) {   // 大技のターン：「維持」だけを光らせる（文は出さない）
+      tut.expect = { btn: 'btnStay' }; tutRefresh();
+    } else {   // 16：あとは自由に
+      tutFree();
+    }
+  }
+  function tutFree() {
+    if (!tut) return;
+    tut.free = true; tut.expect = null; tut.rotShown = true; hideCoach();
+    document.body.classList.remove('tut-dark', 'tut-nofc');
+    tutRefresh(); render();
   }
   // 押さずに消える帯（v5.9.9）：戦闘中の気づきは1行で出し、2.5秒で消える。押すとすぐ消える。そのあいだ戦闘は待つ
   const BAND_MS = 2500;
+  // 本編の「初めて」の帯（v5.10.36）：一度見たら出さない（rb-tips に記録）。チュートリアルの決まった流れの間は出さない
+  function mainBand(key, text) {
+    if (qaOn || (tut && !tut.free)) return Promise.resolve();
+    if (tipSeen()[key]) return Promise.resolve();
+    tipMark(key);
+    return bandShow(text);
+  }
+  function bandShow(text) {
+    const b = $('tutBand');
+    return new Promise((resolve) => {
+      let done = false;
+      const end = () => { if (done) return; done = true; clearTimeout(t); b.classList.remove('on'); b.onclick = null; setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 200); setTimeout(resolve, RM ? 0 : 180); };
+      b.textContent = text; b.hidden = false; void b.offsetWidth; b.classList.add('on');
+      b.onclick = end;
+      const t = setTimeout(end, BAND_MS);
+    });
+  }
   function tutBand(key, text) {
     if (!tut || tut.free || tut.seen[key]) return Promise.resolve();
     tut.seen[key] = true;
@@ -9849,7 +9988,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     try { document.getAnimations().forEach((a) => { try { a.playbackRate = 8; } catch (e) { /* 対象外 */ } }); } catch (e) { /* 非対応 */ }
   });
   $('btnRotate').addEventListener('click', () => { if (!tutBtnOk('btnRotate')) { tutNudge(); return; } choose(true); tutAdvance(); });
-  $('btnStay').addEventListener('click', () => { if (!tutBtnOk('btnStay')) { tutNudge(); return; } choose(false); tutAdvance(); });
+  $('btnStay').addEventListener('click', () => {
+    if (!tutBtnOk('btnStay')) { tutNudge(); return; }
+    if (tut && phase === 'prep') { tutAdvance(); tut.stayPrep = false; startBattle(); return; }   // チュートリアルの1ターン目は「維持」で始める
+    choose(false); tutAdvance();
+  });
   /* E 回すボタンの長押しで先読み（v5.1.60）：押している間だけ、回したあとの並びと被ダメが点線で見える。
      指を離せば、そのまま「回す」。ボタンの外へずらして離せば取り消し（何も決まらない）。目のボタンはそのまま残す */
   { let hold = null;
@@ -12103,7 +12246,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function beginTutorial() {
     run = null; $('runv').hidden = true;
-    tut = { i: 0, stage: 0, free: false, seen: {}, expect: null, spotFn: null, noteDone: null };
+    tut = { i: 0, stage: 0, free: false, seen: {}, expect: null, spotFn: null, noteDone: null, rotShown: false, stayPrep: false };
+    document.body.classList.add('tut-on', 'tut-dark', 'tut-nofc');
     roster = makeRoster();
     grid = tutGrid();
     battleIdx = 0;
@@ -12111,7 +12255,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     $('resultAlt').hidden = true;
     toPrep(false);
     if (!$('cover').hidden) closeCover();
-    setTimeout(() => tutShow(0), RM ? 0 : 700);
+    // 1〜3：勝ち方 → 攻撃するのは上の列 → 「維持」で1ターン進む（戦闘開始の代わりに「維持」を押す）
+    const me = tut;
+    setTimeout(async () => {
+      if (tut !== me) return;
+      await tutSay('敵のHPを0にすれば勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
+      await tutSay('いちばん上の列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
+      tut.stayPrep = true; render();
+      tutAsk('「維持」で1ターン進む', () => $('btnStay'), 'btnStay', 'top');
+    }, RM ? 0 : 700);
   }
   // 最初のタップで、タイトル画面の音楽を鳴らし始める
   const firstTouch = () => { Music.warm(); if (document.body.classList.contains('is-cover')) Music.set('title'); };

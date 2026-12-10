@@ -34,8 +34,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const ctx = await b.newContext({ viewport: { width: 393, height: 759 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#beginTut'); await p.waitForTimeout(1500);
-    const lbl = await p.evaluate(() => document.getElementById('coStep').textContent);
-    ok(/1 \/ 11/.test(lbl), '5 チュートリアルは11手順（v5.9.9 で18→11に減らした）：' + lbl);
+    const lbl = await p.evaluate(() => ({ step: document.getElementById('coStep').textContent, x: document.getElementById('coText').textContent, nx: !document.getElementById('coNext').hidden, t: document.getElementById('coTitle').textContent }));
+    ok(!lbl.step && !lbl.x && !lbl.nx && !!lbl.t, '5 チュートリアルの解説は見出し1行だけで、「つぎへ」で送らない（v5.10.36）：' + JSON.stringify(lbl));
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

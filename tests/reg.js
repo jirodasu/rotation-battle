@@ -1,4 +1,4 @@
-const { launch, indexURL, closeTip, clickDock } = require('./_env');
+const { launch, indexURL, closeTip, clickDock, tutWalk } = require('./_env');
 (async () => {
   const b = await launch();
   const errs = [];
@@ -30,19 +30,8 @@ const { launch, indexURL, closeTip, clickDock } = require('./_env');
     p.on('pageerror', e => errs.push('tut: ' + e.message));
     await p.goto(indexURL); await p.waitForTimeout(400);
     await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
-    const acts = { '敵を調べる': '#ename', '技の一覧': '#cardClose', '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', '先読みしてみよう': '#btnPreview', 'まず「維持」': '#btnStay', '回す': '#btnRotate' };
-    let steps = 0;
-    for (let i = 0; i < 200; i++) {
-      const st = await p.evaluate(() => ({ vis: !document.getElementById('coach').hidden, t: document.getElementById('coTitle').textContent, nx: !document.getElementById('coNext').hidden, res: !document.getElementById('result').hidden }));
-      if (st.res) break;
-      if (st.vis) { steps++; if (acts[st.t]) await p.click(acts[st.t]); else if (st.nx) await p.click('#coNext'); }
-      else {
-        const can = await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden');
-        const dis = await p.evaluate(() => document.getElementById('btnRotate').disabled);   // 気力が足りないと回せない
-        if (can) await p.click(i % 2 && !dis ? '#btnRotate' : '#btnStay');
-      }
-      await p.waitForTimeout(350);
-    }
+    const seenT = await tutWalk(p, 'end');   // v5.10.36：光っているボタンだけを押して最後まで
+    const steps = seenT.filter((x) => x.kind === 'coach').length;
     console.log('tut:', await p.evaluate(() => document.getElementById('rTitle').textContent), 'coach steps', steps);
     // チュートリアルを終えたら「本番モードへ」で遠征が始まる
     await p.click('#next'); await p.waitForTimeout(900);
