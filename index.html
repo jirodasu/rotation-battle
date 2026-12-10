@@ -1001,6 +1001,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 /* v5.9.9 チュートリアル：押さずに消える帯・回る向きの点線の矢印・剣の数字を光らせる */
 .tut-band { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 43; width: min(calc(100% - 32px), 420px); margin: 0 auto; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 24px -10px var(--shadow); opacity: 0; transform: translateY(-8px); transition: opacity 0.18s, transform 0.18s; cursor: pointer; }
 .tut-band.on { opacity: 1; transform: none; }
+@media (max-width: 360px) { .tut-band { font-size: 13.5px; padding: 9px 12px; } }   /* v5.10.36：320幅でも1行（18字まで）に収める */
 .tut-band[hidden] { display: none; }
 .tut-arrows { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 41; pointer-events: none; overflow: visible; }
 .tut-arrows[hidden] { display: none; }
@@ -3467,7 +3468,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.35</p>
+    <p class="c-ver" id="cVer">ver 5.10.36</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5519,7 +5520,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.35';
+  const APP_VERSION = '5.10.36';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7296,7 +7297,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   let fellOnce = false, fastOnce = false;   // 27：仲間が倒れた・24：仲間が敵より先に動いた（v5.10.36。次に選ぶ場面でヒント）
   function usedMark(k) { try { const o = JSON.parse(localStorage.getItem('rb-used') || '{}') || {}; o[k] = 1; localStorage.setItem('rb-used', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
   function usedSeen() { try { return JSON.parse(localStorage.getItem('rb-used') || '{}') || {}; } catch (e) { return {}; } }
-  function tipSeen() { try { return JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { return {}; } }
+  // v5.10.36：前の「気力」のヒントを見た人（もう遊び方を知っている人）には、段階的開示の新しいヒント（17〜27）を出さない
+  const TIPS36 = ['sup17', 'gauge18', 'gauge19', 'res20', 'cut21', 'swap23', 'spd24', 'entry26', 'fall27'];
+  function tipSeen() { let o = {}; try { o = JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { o = {}; } if (o.gauge) TIPS36.forEach((k) => { o[k] = 1; }); return o; }
   function tipMark(k) { const o = tipSeen(); o[k] = 1; try { localStorage.setItem('rb-tips', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
   const tipSession = {};
   // 画面上端の安全域（iPhone の時計・ノッチ）。CSS の env() を、見えない要素で px に直して読む

@@ -28,22 +28,23 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
       if (st.band) { if (!bandCur || bandCur.x !== st.band.x) { bandCur = { x: st.band.x, h: st.band.h, t0: now }; bands.push(bandCur); } bandCur.t1 = now; }
       else if (bandCur) { bandCur.gone = now; bandCur = null; }
       if (st.vis && st.t !== lastT) { lastT = st.t; if (st.label === '解説') noteSeen.push(st.t); else coach.push(st.t); if (st.x.length > 40) longText.push(st.t + ' ' + st.x.length + '字'); }
-      if (st.vis && st.t === '戦闘開始' && glow === null) { await p.waitForTimeout(950); glow = await p.evaluate(() => { const dm = document.querySelector('.slot[data-r="0"][data-c="1"] .dm'); return document.body.classList.contains('tut-glow') && !!dm; }); }
-      if (st.vis && st.t === '回す' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
+      if (false && st.vis && st.t === '戦闘開始' && glow === null) { await p.waitForTimeout(950); glow = await p.evaluate(() => { const dm = document.querySelector('.slot[data-r="0"][data-c="1"] .dm'); return document.body.classList.contains('tut-glow') && !!dm; }); }
+      if (st.vis && st.t === '「回す」で、並びが1段ずつずれる' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
       if (st.band && !shotA) { shotA = true; await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_band.png') }); }
-      if (st.vis) {   // 帯は押さない（押さなくても消えることを確かめる）
-        if (st.t === '基本はここまで') { await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_end.png') }); await p.click('#coNext').catch(() => {}); finished = true; break; }
-        if (ACT[st.t]) await p.click(ACT[st.t]).catch(() => {}); else if (st.nx) await p.click('#coNext').catch(() => {});
-      }
+      // v5.10.36：光っているボタンだけを押す（帯は押さない。押さなくても消えることを確かめる）。結果の画面まで
+      { const d = await p.evaluate(() => { const $ = (id) => document.getElementById(id), on = (id) => !$(id).hidden && !$(id).classList.contains('tut-off') && !$(id).disabled; return { res: !$('result').hidden, tip: !$('tip').hidden, s: on('btnStay'), r: on('btnRotate') }; });
+        if (d.res) { await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_end.png') }); finished = true; break; }
+        if (d.tip) await p.click('#tipOk').catch(() => {});
+        else if (st.ph === 'choose' || st.ph === 'prep') { if (d.s && d.r) { const rot = await p.evaluate(() => { const R = window.__rb, f = R.units().filter((x) => x.r === 0), n = R.units().filter((x) => x.r === 1); return f.some((x) => x.u.hp < 13) && n.every((x) => x.u.hp >= 13); }); await p.click(rot ? '#btnRotate' : '#btnStay').catch(() => {}); } else if (d.s) await p.click('#btnStay').catch(() => {}); else if (d.r) await p.click('#btnRotate').catch(() => {}); } }
       await p.waitForTimeout(100);
     }
     await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ glow: document.body.classList.contains('tut-glow'), arrows: getComputedStyle(document.getElementById('tutArrows')).display !== 'none', band: !document.getElementById('tutBand').hidden }));
-    ok(coach.length <= 11 && !noteSeen.length, tag + ' 1 押して進む解説 ' + coach.length + '画面（11以内）・途中の解説 ' + noteSeen.length + '回 ' + JSON.stringify(coach));
+    ok(coach.length <= 11 && !noteSeen.length, tag + ' 1 解説 ' + coach.length + '画面（11以内）・途中の解説 ' + noteSeen.length + '回 ' + JSON.stringify(coach));
     ok(!longText.length, tag + ' 1 解説の本文は40字以内 ' + JSON.stringify(longText));
     const slow = bands.filter((x) => !x.gone || x.gone - x.t0 > 3200), big = bands.filter((x) => x.h > 60 || x.x.length > 40);
-    ok(bands.length >= 3 && !slow.length && !big.length, tag + ' 2 帯 ' + bands.length + '本、押さずに消える ' + JSON.stringify(bands.map((x) => x.x + ' ' + (x.gone ? x.gone - x.t0 : '?') + 'ms')));
-    ok(glow === true, tag + ' 3 「戦闘開始」で剣の数字が光る');
+    ok(bands.length >= 3 && !slow.length && !big.length, tag + ' 2 帯 ' + bands.length + '本、押さずに消える ' + JSON.stringify(bands.map((x) => x.x + ' ' + (x.gone ? x.gone - x.t0 : '?') + 'ms h' + Math.round(x.h))));
+    // v5.10.36：「戦闘開始」の手順は無くなった（1ターン目は「維持」で始める）。剣の数字はチュートリアルでは出さない
     ok(arrows === 3, tag + ' 3 「回す」で点線の矢印が3本（' + arrows + '）');
     ok(finished && !after.glow && !after.arrows && !after.band, tag + ' 4 最後まで進み、光・矢印・帯が残らない ' + JSON.stringify(after));
     ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
