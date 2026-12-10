@@ -3,7 +3,7 @@
 //  1 チュートリアルの見出し・帯は、承認した順（1〜15）に1つずつ出る。見出しは1行だけ（本文・「つぎへ」なし）、40字以内
 //  2 12 までは補助列・回復列が暗く（不透明度 0.3 未満）、13 まで「回す」は出ない。「戦闘開始」は出ない。1ターン目は予告（赤い数字・頭の上の記号）を出さない
 //  3 頭の上の記号の数字は、赤い数字（実際に受けるダメージ）と同じ。ためのターンは「…」
-//  4 光っている所を見出しが隠さない（390・320）。見るだけの見出しは、動きを減らす設定でも 2 秒以上出ている
+//  4 光っている所を見出しが隠さない（390・320）。見るだけの見出しと帯は時間で消えず、タップで次へ（v5.10.37）。そのタップで下の部品は動かない
 //  5 本編：「気力」を見ていない人が初めて回したあとの選ぶ場面で「回すと●を2つ使う」。「気力」を見た人には新しいヒントは出ない
 //  6 押せない「回す」は灰色（grayscale）。縛られたときは糸の絵（::after）。結果の予告（ボタンの数字）は 20 を見るまで出さない
 //  7 英語：新しい見出し・帯・ヒントに日本語が残らない
@@ -46,12 +46,30 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     ok(p11 && p11.intent === '…', tag + ' 3 ためのターンは「…」 ' + JSON.stringify(p11 && p11.intent));
     ok(p13 && !p13.rotHidden && p13.dark[0] > 0.9, tag + ' 2 13 で「回す」が出て、後ろの列が明るい ' + JSON.stringify(p13 && { rot: !p13.rotHidden, dark: p13.dark }));
     ok(coach.every((x) => x.ov === 0), tag + ' 4 光っている所を見出しが隠さない ' + JSON.stringify(coach.filter((x) => x.ov).map((x) => x.text + ' ' + Math.round(x.ov))));
-    const i0 = probe.findIndex((x) => x.text === WANT[0]), i1 = probe.findIndex((x) => x.text === WANT[1]);
-    ok(i0 >= 0 && i1 > i0 && probe[i1].t0 - probe[i0].t0 >= 2000, tag + ' 4 見るだけの見出しは2秒以上（動きを減らす設定でも） ' + (i1 > i0 ? probe[i1].t0 - probe[i0].t0 : '?') + 'ms');
     ok(await p.evaluate(() => !document.getElementById('result').hidden), tag + ' 1 最後まで進めた（結果の画面）');
     ok(!errs.length, tag + ' 8 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }
+  // 4 タップで次へ（v5.10.37）：見るだけの見出しと帯は、時間では消えない。タップで次へ進み、そのタップで下のボタンは押されない
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(testPage({ bandTap: true, name: 'v51036tap.html' })); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1500);
+    const t = () => p.evaluate(() => ({ co: document.getElementById('coach').hidden ? '' : document.getElementById('coTitle').textContent, tap: document.getElementById('coach').classList.contains('tap'), band: document.getElementById('tutBand').hidden ? '' : document.getElementById('tutBand').textContent, bt: document.getElementById('tutBand').classList.contains('tap'), ph: window.__rb.phase, mk: getComputedStyle(document.getElementById('coach'), '::after').content }));
+    const a0 = await t(); await p.waitForTimeout(3500); const a1 = await t();
+    ok(a0.co === WANT[0] && a1.co === WANT[0] && a1.tap && /▼/.test(a1.mk), '4 見るだけの見出しは時間で消えず、▼が出る ' + JSON.stringify([a0.co, a1.co, a1.mk]));
+    await p.touchscreen.tap(195, 420); await p.waitForTimeout(500);
+    const a2 = await t();
+    ok(a2.co === WANT[1] && a2.ph === 'prep', '4 タップで次の見出しへ（盤をタップしても並べ替えは始まらない） ' + JSON.stringify(a2));
+    await p.touchscreen.tap(195, 420); await p.waitForTimeout(500);
+    const a3 = await t();   // 「維持」で1ターン進む（押すまで待つ）
+    ok(a3.co === WANT[2] && !a3.tap, '4 操作を待つ見出しには▼を出さない ' + JSON.stringify(a3));
+    await p.click('#btnStay'); let band = null;
+    for (let i = 0; i < 120 && !band; i++) { const x = await t(); if (x.band) band = x; else await p.waitForTimeout(100); }
+    await p.waitForTimeout(3500); const b1 = await t();
+    ok(band && band.band === WANT[3] && b1.band === WANT[3] && b1.bt, '4 帯も時間では消えず、タップ待ち ' + JSON.stringify({ band: band && band.band, after: b1.band }));
+    await p.touchscreen.tap(195, 420); await p.waitForTimeout(800); const b2 = await t();
+    ok(!b2.band, '4 帯はタップで消える ' + JSON.stringify(b2.band));
+    ok(!errs.length, '8 タップの確かめ：ページのエラーなし ' + errs.join(' / '));
+    await ctx.close(); }
   // 5・6 本編のヒント
   for (const [label, tips, used, want] of [['気力を見ていない・回したことがある', { stars: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1, swap23: 1, cut21: 1 }, { rot: 1 }, '気力'], ['気力を見た人', { stars: 1, gauge: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1 }, { rot: 1, stay: 1 }, '']]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
