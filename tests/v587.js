@@ -41,7 +41,8 @@ const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return [
     }
     // v5.10.36：「ボタンに、押したあとのHPが出る」は、回す・維持の両方を使ったあとのヒント（20）へ移した。最初に選ぶ場面では案内もボタンの数字も出さない
     const oc = await p.evaluate(() => { const o = document.querySelector('#btnStay .oc-b'); return o ? getComputedStyle(o).display : 'none'; });
-    ok(!guide && oc === 'none', w + ' 2 最初に選ぶときは「比べて選ぼう」もボタンの数字も出さない ' + JSON.stringify({ guide, oc }));
+    // v5.10.40：ボタンの数字（結果の予告）は最初から出す（利用者の判断 C）。「比べて選ぼう」の案内は出さないまま
+    ok(!guide && oc !== 'none', w + ' 2 最初に選ぶときは「比べて選ぼう」は出さず、ボタンの数字は出す ' + JSON.stringify({ guide, oc }));
     ok(!seenTogether, w + ' 2 説明（tip）と案内は同時には出ない（説明あり：' + tipSeen + '）');
     if (w === 390) {
       // 初戦を勝ちきる：維持で倒れる見込みなら回す

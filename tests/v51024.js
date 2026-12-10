@@ -39,7 +39,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
       const seq = T ? T.fx.map((f) => f.cls).filter((c) => /bolt|thunder/.test(c)) : [];
       const onos = T ? T.fx.filter((f) => f.cls === 'ono').map((f) => (f.html.match(/>([^<]+)<\/text>/) || [])[1]) : [];
       ok(!!T && seq[0] === 'bolt-charge' && seq.indexOf('thunder-bolt') > 0 && seq.includes('thunder-impact') && seq.includes('thunder-flash') && seq.filter((c) => c === 'thunder-crawl').length === 3, '2 ため → 雷 → 足もとの光・画面の光・体を這う電気3本 ' + seq.join(','));
-      ok(onos.includes('バリバリッ') && log.every((x) => !x.fx.some((f) => f.cls === 'ono' && /バリバリッ/.test(f.html)) || x.fx.some((f) => f.cls === 'thunder-bolt')), '2 雷撃のターンの音の文字は「バリバリッ」（雷撃のないターンには出ない） ' + onos.join(','));
+      ok(!!T && !log.some((x) => x.fx.some((f) => f.cls === 'ono')), '2 音の文字（「バリバリッ」など）は出さない（v5.10.39） ' + onos.join(','));
       if (T) {
         const bo = T.fx.find((f) => f.cls === 'thunder-bolt'), d = (bo.html.match(/class="thunder-core" d="([^"]+)"/) || [])[1] || '', vb = (bo.html.match(/viewBox="([^"]+)"/) || [])[1].split(' ').map(Number);
         const nums = d.replace(/[ML]/g, ' ').trim().split(/\s+/).map(Number), st = nums.slice(0, 2), en = nums.slice(-2), tg = T.tg[0] || [0, 0, 0, 0], foot = tg[1] + tg[3] / 2;

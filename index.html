@@ -220,6 +220,12 @@ button { font-family: inherit; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cloud { background: rgba(120, 130, 210, 0.22); } }
 .hills { position: absolute; left: 0; width: 100%; top: calc(var(--hz) - 120px); height: 150px; filter: drop-shadow(0 -2px 0 rgba(255, 255, 255, 0.18)); }
 .ground { position: absolute; left: 0; right: 0; top: calc(var(--hz) + 29px); bottom: 0; background: var(--ground); }
+/* v5.10.39：敵が立つ床。仲間の列と同じ土の地面（img/ground.webp）を、列の床と同じ奥行きのかけ方（perspective 160px・38度・上端が基準）で敷く。
+   敵は列より奥にいるので、絵は列の床より小さく敷き、手前（盤の上端）で列の床の大きさに近づく。奥の端は暗がりへ溶かす。ろうそくの列より手前に重ねるので、ろうそくの根もとは床の奥の端に隠れ、床の向こうに立って見える */
+.efloor { position: absolute; left: -60%; right: -60%; top: var(--ef, calc(var(--hz) - 44px)); height: 170px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 6, 10, .55), rgba(8, 6, 10, .15) 60%), url("img/ground.webp") center top / 360px auto repeat;
+  transform: perspective(160px) rotateX(38deg); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%); mask-image: linear-gradient(180deg, transparent 0, #000 9%); }
 .grain {
   position: absolute; inset: 0; z-index: 5; pointer-events: none; mix-blend-mode: var(--grain-blend); opacity: var(--grain-op); contain: strict;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -772,12 +778,12 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-anc { width: 16px; height: 16px; vertical-align: -2px; margin-right: 4px; }
 .dock #btnStay.oc { flex: 1 1 0; }
 .oc-r.oc-l b { overflow: visible; }
-/* 幅の狭い画面：「HP」の字を省き、名前は顔のアイコンに任せて短く切る（数字は必ず全部見せる） */
-@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { display: none; } .oc-r.oc-l { gap: 5px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l i { max-width: 3.2em; } }
+/* 幅の狭い画面：数字の横の「HP」は12pxで残し（v5.10.40。359px以下は入りきらないので省く）、名前は短く切る。数字は必ず全部見せる */
+@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { font-size: 12px; margin-right: 1px; } .oc-r.oc-l { gap: 4px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l b em { margin: 0 1px; } .oc-r.oc-l i { max-width: 3.2em; } }
 @media (max-width: 359px) { .oc-r.oc-l i { display: none; } .oc-r.oc-l { grid-template-columns: 22px minmax(0, 1fr); } .dock .btn.oc { padding-left: 10px; padding-right: 10px; } }
 /* v5.9.21：見通しの数字は判断の答えなので、右にそろえて大きく（名前は左、数字は右。回すと維持の2枚で同じ行の数字が縦にそろう） */
 .oc-r.oc-l b { text-align: right; font-size: 19px; }
-@media (max-width: 419px) { .oc-r.oc-l b { font-size: 19px; } }
+@media (max-width: 419px) { .oc-r.oc-l b { font-size: 17px; } }
 @media (max-width: 359px) { .oc-r.oc-l b { font-size: 17px; } }
 /* 背の低い画面（700px 未満）も、2行を詰めて札の高さを従来の2行と同じに（v5.5.1。盤とチュートリアルの案内の場所を減らさない） */
 @media (max-height: 700px) { .dock .btn.oc { gap: 2px; } .oc-b:not(:empty) { min-height: calc(2 * 17px + 1px); gap: 1px; } .oc-r.oc-l { min-height: 17px; gap: 4px; grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); } .oc-ico.uc-disc { width: 16px; height: 16px; } .oc-r.oc-l b { font-size: 14px; line-height: 1; } }
@@ -1042,7 +1048,15 @@ body.tut-on #espd { visibility: hidden; }
 body.tut-nofc .beam, body.tut-nofc #board .tok .inc { visibility: hidden; }
 body.tut-on #ticket, body.tut-on #foeMore, body.tut-on #board .tok .dm, body.tut-on #board .tok .ent { display: none !important; }
 body.tut-on .rot-meter, body.no-meter .rot-meter { display: none !important; }
-body.tut-on .dock .oc-b, body.no-oc .dock .oc-b { display: none !important; }
+/* v5.10.40：ボタンの結果（敵・味方のHPの変わり方）は、最初から（チュートリアル中も）出す。以前は 20 の案内まで隠していた */
+/* v5.10.40：オープニングの実演。画面全体で受けて、どこをタップしても飛ばせる（ボタンは押せない）。右下に小さく案内 */
+#opdVeil { position: fixed; inset: 0; z-index: 900; cursor: pointer; background: rgba(6, 8, 12, 0); transition: background .35s ease; }
+#opdVeil.fade { background: rgba(6, 8, 12, 1); }
+#opdVeil .opd-hint { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 22px); padding: 6px 12px; border-radius: 999px; background: rgba(10, 12, 18, .62); border: 1px solid rgba(236, 226, 206, .22); font-size: 12px; color: rgba(236, 226, 206, .85); letter-spacing: .08em; }
+body.opd-on #homeBtn, body.opd-on .top-r { visibility: hidden; }   /* 実演のあいだは押せないので、上のボタンは隠して「タップでスキップ」をそこに出す */
+#opdVeil.fade .opd-hint { opacity: 0; }
+.dock .btn.opd-press { transform: translateY(2px) scale(.97); filter: brightness(1.18); transition: transform .08s, filter .08s; }
+body.opd-on #btnSkip { display: none !important; }
 /* 敵の頭の上の予告（記号＋数字） */
 .intent { position: absolute; z-index: 6; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 999px;
   background: #2a0d08; color: #ffe9dc; box-shadow: 0 0 0 2px #e0533c, 0 3px 0 rgba(0,0,0,.45); pointer-events: none; }
@@ -3124,6 +3138,7 @@ body.fast #stampOk.on { animation-duration: .5s; }
   .oc-r.oc-l[data-k="hurt"] i { display: block; max-width: 3.4em; font-size: 12px; }
   .oc-r.oc-l[data-k="hurt"] { grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr); }
   .oc-r.oc-l b { font-size: 14px; }
+  .oc-r.oc-l b small:not(.oc-more) { display: none; }
 }
 @media (max-height: 700px) and (max-width: 359px) { .oc-r.oc-l[data-k="hurt"] { grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); } }
 /* v5.9.21：背の低い画面・狭い画面でも、見通しの数字を行の高さに収まる範囲で大きく（14px → 17px・16px）。横向きのごく低い画面は14pxのまま */
@@ -3153,6 +3168,8 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
   background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .32) 0 1.5px, transparent 1.5px 44px), repeating-linear-gradient(0deg, rgba(0, 0, 0, .32) 0 1.5px, transparent 1.5px 30px),
     linear-gradient(180deg, var(--s2), var(--s1) 45%);
   transform: perspective(160px) rotateX(38deg); transform-origin: 50% 0; }
+/* v5.10.39：床の敷石の線（AIで作ったように見える、という意見）をやめ、暗い土の地面（img/ground.webp）にする。列の色は薄く重ねて残す（攻撃＝赤・補助＝青・回復＝緑） */
+.board .strip::before { background: linear-gradient(180deg, color-mix(in srgb, var(--s2) 55%, transparent), color-mix(in srgb, var(--s1) 40%, transparent) 45%), url("img/ground.webp") center top / 100% auto repeat; background-blend-mode: normal; }
 .board .strip .stone { display: none; }
 .board .strip::after { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 3px rgba(255, 255, 255, .07), inset 0 6px 10px rgba(0, 0, 0, .35) !important; }
 
@@ -3363,6 +3380,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 <div class="scene" aria-hidden="true">
   <div class="sky"></div>
   <div class="chl c0"></div><div class="chl c1"></div><div class="chl c2"></div>
+  <div class="efloor"></div>
   <div class="stars"></div>
   <div class="sun"></div>
   <span class="cloud" style="left:-10px;top:96px;width:104px"></span>
@@ -3422,6 +3440,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <span class="pr-l">並びを回す<small>気力いらず</small></span>
     </button>
     <button class="btn primary" id="btnStart" type="button" hidden><span class="oc-h" id="startLbl">戦闘開始</span><span class="oc-b" id="ocStart"></span></button>
+    <div id="opdVeil" hidden><span class="opd-hint">タップでスキップ ▶▶</span></div>
     <button class="btn skip" id="btnSkip" type="button" aria-label="この演出を飛ばして先へ進む" hidden>演出を飛ばす ▶▶</button>
     <button class="btn primary" id="btnRotate" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3430,7 +3449,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     <button class="btn icon" id="btnPreview" type="button" aria-pressed="false" aria-label="回した後の配置を先読み" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
     </button>
-    <button class="btn" id="btnStay" type="button" hidden><span class="oc-h"><svg class="oc-anc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V20M8 11h8M4.5 13.5a7.5 7.5 0 0 0 15 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>維持</span><span class="oc-b" id="ocStay"></span></button>
+    <button class="btn" id="btnStay" type="button" hidden><span class="oc-h"><svg class="oc-anc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V20M8 11h8M4.5 13.5a7.5 7.5 0 0 0 15 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>回さない</span><span class="oc-b" id="ocStay"></span></button>
   </div>
 </main>
 
@@ -3476,7 +3495,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.38</p>
+    <p class="c-ver" id="cVer">ver 5.10.40</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3497,8 +3516,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     <h2 class="disp">あそびかた</h2>
     <div class="h-tabs" role="tablist" aria-label="説明の深さ"><button type="button" role="tab" id="hTab0" data-tier="0" aria-selected="true" aria-controls="hTier0">はじめに</button><button type="button" role="tab" id="hTab1" data-tier="1" aria-selected="false" aria-controls="hTier1">しくみ</button><button type="button" role="tab" id="hTab2" data-tier="2" aria-selected="false" aria-controls="hTier2">くわしく</button></div>
     <ul class="steps" id="hTier0" role="tabpanel" aria-labelledby="hTab0">
-      <li><span class="ico rr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>やること</b>4人の並びを回して、敵の大技をしのぎ、倒す。毎ターン「回す」か「維持」を選ぶ。</div></li>
-      <li><span class="ico rs disp" style="font-size:14px">比</span><div><b>「回す」「維持」の結果を比べる</b>ボタンに出る、敵と仲間のHPの変わり方を比べて選ぼう。</div></li>
+      <li><span class="ico rr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>やること</b>4人の並びを回して、敵の大技をしのぎ、倒す。毎ターン、回すか回さないかを選ぶ。</div></li>
+      <li><span class="ico rs disp" style="font-size:14px">比</span><div><b>回す・回さないの結果を比べる</b>ボタンに出る、敵と仲間のHPの変わり方を比べて選ぼう。</div></li>
       <li><span class="ico rd" style="font-size:13px">-9</span><div><b>赤い数字</b>次に受けるダメージの見込み。「倒」が付いたら、そのままだと倒れる。</div></li>
       <li><span class="ico rr" style="font:italic 700 18px/1 Georgia,serif">i</span><div><b>敵をタップ</b>敵の能力と、この先の行動パターンが見られる。</div></li>
       <li class="h-more"><button type="button" class="h-next" data-tier="1">慣れたら「しくみ」へ →</button></li>
@@ -3509,7 +3528,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <li><span class="ico r2"><svg viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z" fill="currentColor"/></svg></span><div><b>回復列</b>休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。</div></li>
       <li><span class="ico rr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>回す（ローテーション）</b>ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。</div></li>
       <li><span class="ico rr disp" style="font-size:14px">気</span><div><b>気力</b>回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。</div></li>
-      <li id="hCombo"><span class="ico rs disp" style="font-size:14px">◆</span><div><b>一巡りの灯</b>第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（維持では消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。</div></li>
+      <li id="hCombo"><span class="ico rs disp" style="font-size:14px">◆</span><div><b>一巡りの灯</b>第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（回さないときは消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。</div></li>
       <li><span class="ico rd">!</span><div><b>赤く光る仲間</b>敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。</div></li>
       <li class="h-more"><button type="button" class="h-next" data-tier="2">もっと「くわしく」 →</button></li>
     </ul>
@@ -3551,7 +3570,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         <dt class="jw">キャラクターの<wbr>絵</dt><dd>MiMU STUDIO<br><a href="https://assetstore.unity.com/publishers/1600" target="_blank" rel="noopener noreferrer">https://assetstore.unity.com/publishers/1600</a></dd>
         <dt class="jw">背景・<wbr>画面の<wbr>絵</dt><dd>このゲームのために、コードで描いています。</dd>
         <dt class="jw">画面の<wbr>部品</dt><dd>決断の札の枠・HPのゲージ・会話の窓は、空想曲線（こ・ぱんだ）さんの素材を使っています。</dd>
-        <dt>音</dt><dd>BGMと、戦闘の主な効果音（回す・維持・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。</dd>
+        <dt>音</dt><dd>BGMと、戦闘の主な効果音（回す・回さない・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。</dd>
       </dl>
       <p class="set-note">進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。</p>
       <p class="set-contact"><b>不具合・ご意見</b><a href="https://github.com/jirodasu/rotation-battle/issues" target="_blank" rel="noopener noreferrer">GitHub の Issues へ</a></p>
@@ -3612,7 +3631,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     <p class="hm-story">書庫の古い記録に、灯の受け渡しの型が残っていた。<br>灯を掲げた二人が列を一巡りして戻るとき、灯は燃え上がる。</p>
     <ul>
       <li>灯を掲げるのは、戦闘開始のとき<b>攻撃列にいた2人</b>（炎の印）。</li>
-      <li>回すたびに灯は回復列・補助列と巡り、<b>列のランタンが1つ灯る</b>。維持では消えない。</li>
+      <li>回すたびに灯は回復列・補助列と巡り、<b>列のランタンが1つ灯る</b>。回さないときは消えない。</li>
       <li><b>3つ目が灯る回転</b>で2人が攻撃列に戻り、<b>突入技が2倍</b>になる。</li>
     </ul>
     <div class="h-foot"><button class="btn primary big" id="hmGo" type="button">灯を受け継ぐ</button></div>
@@ -3773,7 +3792,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     'スマホを縦にしてください': 'Please hold your phone upright', '縦に戻すと、続きから遊べます': 'Turn it back to continue where you left off',
     '第#戦　ターン#': 'Battle # · Turn #', 'ターン#': 'Turn #', '履歴': 'Log', '第一章': 'Chapter I', '第二章': 'Chapter II', '第三章': 'Chapter III', '第四章': 'Chapter IV',
     '敵の詳細（その次の行動）': 'Enemy details (next moves)', '並びを回す': 'Rotate order', '気力いらず': 'No Spirit cost', '戦闘開始': 'Start Battle', '演出を飛ばす ▶▶': 'Skip ▶▶',
-    '回す': 'Rotate', '突入技': 'Vanguard Skill', '強化': 'Boost', '維持': 'Hold', 'これまでの出来事': 'Battle log', '終了': 'Quit', 'つぎへ': 'Next',
+    '回す': 'Rotate', '突入技': 'Vanguard Skill', '強化': 'Boost', '回さない': 'Hold', 'これまでの出来事': 'Battle log', '終了': 'Quit', 'つぎへ': 'Next',
     'タイトルへ戻る': 'Back to title', 'これまでの出来事を全部見る': 'View the full battle log', '戦闘を2倍速にする': 'Battle speed ×2', '効果音': 'Sound effects',
     '敵（タップで詳細）': 'Enemy (tap for details)', '敵のHP': 'Enemy HP', '敵の3体（タップで攻撃対象を選ぶ）': 'Three enemies (tap to choose a target)', '敵の詳細を開く（行動パターン・その次の行動）': 'Open enemy details (pattern and next move)',
     '仲間の詳細': 'Ally details', '隊列': 'Formation', '隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は気力を使わず、何度でも回せる': 'Rotate the formation vertically (left and right stay). Before battle it costs no Spirit and you can rotate freely',
@@ -3785,8 +3804,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     'ホーム画面に追加して全画面で遊ぶ': 'Add to Home Screen to play full screen', '全画面で遊ぶには、Safariの': 'To play full screen, tap Safari\'s ', '共有': 'Share', 'から': ' then ', '「ホーム画面に追加」': '"Add to Home Screen"', '操作しながら一つずつ覚える': 'Learn step by step as you play',
     // あそびかた
     'あそびかた': 'How to Play', 'はじめに': 'Basics', 'しくみ': 'Mechanics', 'くわしく': 'Details', '説明の深さ': 'Detail level',
-    'やること': 'Your goal', '4人の並びを回して、敵の大技をしのぎ、倒す。毎ターン「回す」か「維持」を選ぶ。': 'Rotate your four allies to survive the enemy\'s Heavy Attacks and defeat it. Each turn, choose Rotate or Hold.',
-    '比': 'vs', '「回す」「維持」の結果を比べる': 'Compare Rotate and Hold', 'ボタンに出る、敵と仲間のHPの変わり方を比べて選ぼう。': 'Each button shows how enemy and ally HP will change. Compare them, then choose.',
+    'やること': 'Your goal', '4人の並びを回して、敵の大技をしのぎ、倒す。毎ターン、回すか回さないかを選ぶ。': 'Rotate your four allies to survive the enemy\'s Heavy Attacks and defeat it. Each turn, choose Rotate or Hold.',
+    '比': 'vs', '回す・回さないの結果を比べる': 'Compare Rotate and Hold', 'ボタンに出る、敵と仲間のHPの変わり方を比べて選ぼう。': 'Each button shows how enemy and ally HP will change. Compare them, then choose.',
     '赤い数字': 'Red numbers', '次に受けるダメージの見込み。「倒」が付いたら、そのままだと倒れる。': 'Expected damage next turn. "KO" means that ally will fall if nothing changes.',
     '敵をタップ': 'Tap the enemy', '敵の能力と、この先の行動パターンが見られる。': 'See its stats and upcoming attack pattern.', '慣れたら「しくみ」へ →': 'Ready for more? Mechanics →',
     '攻撃列': 'Attack row', '敵を攻撃する。素早い順に動く。剣マークの数字は次に与えるダメージの見込み（金色は攻撃補助込み）。': 'Attacks the enemy. Faster allies act first. The number by the sword is expected damage (gold includes ATK Support).',
@@ -3794,7 +3813,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     '回復列': 'Heal row', '休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。': 'Rests to recover HP. A Cleric or Monk also heals the other allies in the Heal row (not themselves). When someone gets hurt in the Attack row, rotate them here to rest.',
     '回す（ローテーション）': 'Rotate', 'ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。': 'Chosen at the end of a turn. Attack moves to Heal, Support to Attack, Heal to Support. Support becomes usable again.',
     '気': 'SP', '気力': 'Spirit', '回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。': 'Rotating costs 2 Spirit. You gain 1 Spirit each turn (max 3). Think about when to rotate.',
-    '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（維持では消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Heal and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
+    '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（回さないときは消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Heal and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
     '赤く光る仲間': 'Allies glowing red', '敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。': 'The enemy\'s next target. Enemies only target the frontmost row. If the Attack row is empty, the next row is targeted and takes double damage.',
     'もっと「くわしく」 →': 'More details →', '突': 'V', '回して攻撃列に入った仲間は、そのターンだけ職業ごとの技を出す。「回す」を長押しした先読みで「突」が付いた仲間が対象。': 'An ally who rotates into the Attack row uses their class skill that turn. Long-press Rotate to preview; allies marked "V" will use it.',
     '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap the enemy to see the move after that too. Look two moves ahead to decide whether to rotate.',
@@ -3810,14 +3829,14 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     '記録': 'Records', '記録をリセット': 'Reset records', '遠征の続き・踏破記録・集めた星・解放した隊などを削除して、初めて遊ぶ状態に戻す': 'Deletes your saved expedition, clear records, stars, unlocked squads and more, returning to a fresh start', 'リセット': 'Reset',
     'このゲームについて': 'About this game', '企画・制作': 'Design & development', '制作協力': 'Development support', '書体': 'Fonts', 'キャラクターの': 'Character ', '絵': 'art', '背景・': 'Backgrounds & ', '画面の': 'screen ', '部品': 'parts',
     'このゲームのために、コードで描いています。': 'Drawn in code for this game.', '決断の札の枠・HPのゲージ・会話の窓は、空想曲線（こ・ぱんだ）さんの素材を使っています。': 'The decision card frames, HP gauges and dialogue windows use assets by Kuusou Kyokusen (Ko-Panda).',
-    '音': 'Sound', 'BGMと、戦闘の主な効果音（回す・維持・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。': 'Music and the main battle sounds (Rotate, Hold, attacks, Vanguard Skills, hits, enemy attacks, etc.) are recorded audio. Other sound effects are synthesized in the game.',
+    '音': 'Sound', 'BGMと、戦闘の主な効果音（回す・回さない・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。': 'Music and the main battle sounds (Rotate, Hold, attacks, Vanguard Skills, hits, enemy attacks, etc.) are recorded audio. Other sound effects are synthesized in the game.',
     '進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。': 'Your progress is saved only in this device\'s browser and is never sent to a server.', '不具合・ご意見': 'Bugs & feedback', 'GitHub の Issues へ': 'Go to GitHub Issues',
     '閉じる': 'Close', '新しく始めますか？': 'Start a new expedition?', '記録を消して始める': 'Erase and start', 'やめる': 'Cancel', '記録を消しますか？': 'Erase all records?', 'すべて消す': 'Erase all',
     // 会話・物語・図鑑
     '会話が開いた': 'New talk unlocked', 'あとで': 'Later', '見る': 'Watch', 'とばす ›': 'Skip ›', 'タップで次へ': 'Tap to continue', '仲間': 'Allies', '敵': 'Foe', '遠征へ': 'Set out', '会話': 'Talk', '環廊の物語': 'Story of the Ring Cloister', 'エンディング': 'Ending',
     '第#章　@': 'Chapter # · @', '書庫の古い記録に、灯の受け渡しの型が残っていた。': 'Old records in the archive described a way to pass the flame.', '灯を掲げた二人が列を一巡りして戻るとき、灯は燃え上がる。': 'When the two flame-bearers circle the rows and return, the flame blazes up.',
     '灯を掲げるのは、戦闘開始のとき': 'The flame is carried by the ', '攻撃列にいた#人': '# allies in the Attack row', '（炎の印）。': ' when battle starts (flame mark).', '回すたびに灯は回復列・補助列と巡り、': 'Each rotation moves the flame through the Heal and Support rows and ',
-    '列のランタンが#つ灯る': 'lights one lantern', '。維持では消えない。': '. Hold does not put it out.', '#つ目が灯る回転': 'On the rotation that lights the third lantern', 'で#人が攻撃列に戻り、': ', the two return to the Attack row and ', '突入技が#倍': 'Vanguard Skills are doubled', 'になる。': '.',
+    '列のランタンが#つ灯る': 'lights one lantern', '。回さないときは消えない。': '. Hold does not put it out.', '#つ目が灯る回転': 'On the rotation that lights the third lantern', 'で#人が攻撃列に戻り、': ', the two return to the Attack row and ', '突入技が#倍': 'Vanguard Skills are doubled', 'になる。': '.',
     '灯を受け継ぐ': 'Take up the flame', 'ひとめぐりの戦術': 'Tactics of the Full Circle', 'おしまい': 'The End', 'もう一度、★を集めに': 'Go again for more ★', 'タイトルへ': 'To title', 'タップで早送り': 'Tap to fast-forward',
     '第一章　完': 'Chapter I · Complete', '勝利': 'Victory', '次の戦闘へ': 'Next battle', 'もう一度練習する': 'Practice again', '目標と隊の育ちを見る': 'View goals and squad growth'
   });
@@ -4015,6 +4034,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "倒れた仲間は戻らない。": "Fallen allies don't return.",
 "★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "灯": "Flame",
+"タップでスキップ ▶▶": "Tap to skip ▶▶",
 "縛り": "Bind",
 "結果の予告": "Preview",
 "予告の数字": "Forecast numbers",
@@ -4024,7 +4044,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "敵の先の行動": "Upcoming moves",
 "敵のHPを0にすれば勝ち": "Bring the enemy's HP to 0 to win",
 "いちばん上の列の仲間が、敵を攻撃する": "Allies in the top row attack the enemy",
-"「維持」で1ターン進む": "\"Hold\" moves one turn forward",
+"「回さない」：並びはそのままで、1ターン進む": "\"Hold\": keep the formation and move one turn forward",
 "敵も攻撃してくる": "The enemy attacks too",
 "敵の頭の上の記号は、次の行動": "The icon above the enemy is its next move",
 "記号の横の数字は、その攻撃のダメージを表す": "The number next to it shows that attack's damage",
@@ -4032,7 +4052,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "HPが0になると、その仲間は倒れる": "An ally falls when their HP hits 0",
 "次のターンに大技が来る": "A Heavy Attack comes next turn",
 "後ろの列にも仲間がいる": "You have allies in the rows behind, too",
-"「回す」で、並びが1段ずつずれる": "\"Rotate\" shifts everyone one row",
+"「回す」で隊列を回す。並びが1段ずつずれる": "\"Rotate\" turns the formation: everyone shifts one row",
 "いちばん下の列では、HPが戻る": "Allies in the bottom row recover HP",
 "真ん中の列の仲間は、上の仲間を助ける": "Allies in the middle row help the ally above them",
 "上の列に入った瞬間に技が出る": "An ally uses a skill the moment they enter the top row",
@@ -4063,7 +4083,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "半減後": "After halving",
 "倒せる": "Can defeat",
 "回すと": "Rotate:",
-"維持だと": "Hold:",
+"回さないと": "Hold:",
 "断罪者の大技！": "Executioner's Heavy Attack!",
 "断罪者が大技をためる": "The Executioner charges a Heavy Attack",
 "次に大技が来る": "Heavy Attack next",
@@ -4108,15 +4128,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "仲間→入れ替え先の順にタップ": "Tap an ally, then where to move them",
 "（攻撃列が空だと被害2倍）": "(empty Attack row means ×2 damage)",
 "赤い数字は受けるダメージ": "Red numbers show damage you'll take",
-"回す？ 維持する？ 赤い数字は受けるダメージ": "Rotate or Hold? Red numbers show damage you'll take",
+"回す？ 回さない？ 赤い数字は受けるダメージ": "Rotate or Hold? Red numbers show damage you'll take",
 "履歴 ▸": "Log ▸",
 "練習": "Practice",
 "（回せる）": "(can rotate)",
 "縛られている": "Bound",
 "次のターン回せる": "Can rotate next turn",
-"縛られている。このターンは維持だけ": "Bound. Only Hold this turn",
+"縛られている。このターンは「回さない」だけ": "Bound. Only Hold this turn",
 "次のターンに回せる": "Can rotate next turn",
-"回せない：縛られている。このターンは維持のみ": "Can't rotate: bound. Hold only this turn",
+"回せない：縛られている。このターンは「回さない」のみ": "Can't rotate: bound. Hold only this turn",
 "無傷": "unhurt",
 "ダメージなし": "No damage",
 "運しだい。": "Up to luck.",
@@ -4160,7 +4180,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "一巡りの灯！　灯を掲げた仲間が攻撃列に戻り、突入技が強まる。": "Circuit of Flame! The flame-bearers return to the Attack row and their Vanguard Skills grow stronger.",
 "灯を渡した。": "Passed the flame.",
 "回ると「攻」「防」が戻る": "Rotating restores \"ATK\" and \"DEF\"",
-"隊列を維持。": "Held the formation.",
+"隊列はそのまま。": "Held the formation.",
 "新しく下る": "New descent",
 "勝利": "Victory",
 "いちばん活躍": "MVP",
@@ -4196,9 +4216,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "「戦闘開始」を押そう。": "Press \"Start Battle\".",
 "光っているボタンを押す": "Press the glowing button",
 "1ターン終了": "Turn 1 done",
-"毎ターン「回す」か「維持」。札に結果が出ている。": "Each turn: Rotate or Hold. The cards show the results.",
-"まず「維持」": "First, Hold",
-"まず「維持」を押してみよう。": "Try pressing Hold first.",
+"毎ターン「回す」か「回さない」。札に結果が出ている。": "Each turn: Rotate or Hold. The cards show the results.",
+"まず「回さない」": "First, Hold",
+"まず「回さない」を押してみよう。": "Try pressing Hold first.",
 "回すには●2つ。押してみよう。": "Rotating needs 2 ●. Try it.",
 "基本はここまで": "That's the basics",
 "あとは自由に。「i」でいつでも技が見られる。": "Now play freely. Tap \"i\" anytime to see moves.",
@@ -4211,15 +4231,15 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-2": "Each rotation, allies entering the Attack row take -2 damage that turn",
 "回すたび、回復列に下がった仲間のHP+6": "Each rotation, allies moving to the Heal row gain +6 HP",
 "突入技の攻撃+4（速射は1本目だけ）": "Vanguard Skill ATK +4 (Rapid Shot: first arrow only)",
-"維持するたび、攻撃列の攻撃+2（最大+6。回すと消える）": "Each Hold, Attack row ATK +2 (max +6, lost when you rotate)",
+"回さなかったターンごとに、攻撃列の攻撃+2（最大+6。回すと消える）": "Each Hold, Attack row ATK +2 (max +6, lost when you rotate)",
 "攻撃列の攻撃+2": "Attack row ATK +2",
 "攻撃列 攻+2": "Attack row ATK+2",
 "回復列で休むとき、回復+3": "Resting in the Heal row heals +3 more",
 "休む 回復+3": "Rest heal +3",
 "防御補助が、さらに2減らす": "DEF Support reduces 2 more",
 "防御補助+2": "DEF Support +2",
-"維持したターン、攻撃列が受けるダメージ-2": "On Hold turns, the Attack row takes -2 damage",
-"維持で 被ダメ-2": "Hold: dmg taken -2",
+"回さなかったターン、攻撃列が受けるダメージ-2": "On Hold turns, the Attack row takes -2 damage",
+"回さないと 被ダメ-2": "Hold: dmg taken -2",
 "敵の防御-2（0より下にはならない）": "Enemy DEF -2 (not below 0)",
 "敵の防御-2": "Enemy DEF -2",
 "休んでも、章の主が強くならない": "Resting doesn't strengthen the Chapter Boss",
@@ -4360,7 +4380,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "回すと 被ダメ-2": "Rotate: dmg taken -2",
 "回すと 後ろへ HP+6": "Rotate: to back HP+6",
 "突入技 攻+4": "Vanguard ATK+4",
-"維持で 攻+2": "Hold: ATK+2",
+"回さないと 攻+2": "Hold: ATK+2",
 "最大+6": "max +6",
 "全員 全快": "All full heal",
 "強化済み": "Boosted",
@@ -4845,7 +4865,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "背景・画面の絵": "Background & screen art",
 "画面の部品": "UI parts",
 "@で踏破済み": "Cleared with @",
-"回せない： 縛られている。このターンは維持だけ": "Can't rotate: bound. Hold only this turn",
+"回せない： 縛られている。このターンは「回さない」だけ": "Can't rotate: bound. Hold only this turn",
 "環廊（深さ#）": "Ring Cloister (Depth #)",
 "地点#（深さ#）": "Stop # (Depth #)",
 "目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は戻らない。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・手当て・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies don't return. After each win, choose a reward to grow your squad (relics, skill boosts, healing, allies).",
@@ -4863,11 +4883,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#": "Each rotation: allies entering the Attack row take -# damage that turn",
 "回すたび、回復列に下がった仲間のHP+#": "Each rotation: allies moving to the Heal row heal +# HP",
 "突入技の攻撃+#（速射は1本目だけ）": "Vanguard ATK +# (Rapid Shot: first arrow only)",
-"維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）": "Each Hold: Attack row ATK +# (max +#; resets when you rotate)",
+"回さなかったターンごとに、攻撃列の攻撃+#（最大+#。回すと消える）": "Each Hold: Attack row ATK +# (max +#; resets when you rotate)",
 "攻撃列の攻撃+#": "Attack row ATK +#",
 "回復列で休むとき、回復+#": "When resting in the Heal row, Heal +#",
 "防御補助が、さらに#減らす": "DEF Support reduces # more",
-"維持したターン、攻撃列が受けるダメージ-#": "On turns you Hold, the Attack row takes -# damage",
+"回さなかったターン、攻撃列が受けるダメージ-#": "On turns you Hold, the Attack row takes -# damage",
 "敵の防御-#（0より下にはならない）": "Enemy DEF -# (not below 0)",
 "手に入れたとき、全員の最大HP+#（HPも増える）": "On pickup, everyone's Max HP +# (HP rises too)",
 "亜種の敵への攻撃+#（1回ごと）": "ATK +# against variant enemies (per hit)",
@@ -4875,11 +4895,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "回すたび、攻撃列に入った仲間はそのターン受けるダメージ-#。": "Each rotation: allies entering the Attack row take -# damage that turn.",
 "回すたび、回復列に下がった仲間のHP+#。": "Each rotation: allies moving to the Heal row heal +# HP.",
 "突入技の攻撃+#（速射は1本目だけ）。": "Vanguard ATK +# (Rapid Shot: first arrow only).",
-"維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
+"回さなかったターンごとに、攻撃列の攻撃+#（最大+#。回すと消える）。": "Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
 "攻撃列の攻撃+#。": "Attack row ATK +#.",
 "回復列で休むとき、回復+#。": "When resting in the Heal row, Heal +#.",
 "防御補助が、さらに#減らす。": "DEF Support reduces # more.",
-"維持したターン、攻撃列が受けるダメージ-#。": "On turns you Hold, the Attack row takes -# damage.",
+"回さなかったターン、攻撃列が受けるダメージ-#。": "On turns you Hold, the Attack row takes -# damage.",
 "敵の防御-#（0より下にはならない）。": "Enemy DEF -# (not below 0).",
 "休んでも、章の主が強くならない。": "Resting doesn't strengthen the Chapter Boss.",
 "手に入れたとき、全員の最大HP+#（HPも増える）。": "On pickup, everyone's Max HP +# (HP rises too).",
@@ -4949,7 +4969,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "灯油で灯が太くなった（全員の最大HP+#）。": "The lamp oil fed the flame (everyone's Max HP +#).",
 "回復列（いちばん後ろ）の全員に当たる": "Hits everyone in the Heal row (back)",
 "倒れた者の灯：@": "The Fallen One's Flame: @",
-"@を手に入れた。維持するたび、攻撃列の攻撃+#（最大+#。回すと消える）。": "Got @. Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
+"@を手に入れた。回さなかったターンごとに、攻撃列の攻撃+#（最大+#。回すと消える）。": "Got @. Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
 "前列でHPが最も低い仲間（回して入ったばかりなら×#）": "Lowest-HP ally in front (×# if just rotated in)",
 "@ #／#": "Circuit of Flame #1/#2",
 "@に#ダメージ（攻撃列が空で#倍）": "@1 takes #1 damage (×2, Attack row empty)",
@@ -4991,7 +5011,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "誰ひとり欠けずに、ここまで来た。それでも輪の中には、名も知らぬ者たちの灯があった。": "You made it here without losing anyone.<br>Yet in the ring burned<br>the flames of people you never knew.",
 "ずっとなくならない宝とは、受け渡されてきたこの灯のこと。灯は、また次の者へ。": "The treasure that never runs out<br>is <em>this flame</em>, passed from hand to hand.<br>And on it goes, to the next.",
 "回すたびに列のランタンが1つ灯る。3つ目が灯る回転で、炎の印の2人が攻撃列に戻り、突入技が2倍。": "Each rotation lights one <em>lantern</em>. On <em>the rotation that lights the third</em>, the two with the <em>flame mark</em> return to the Attack row and their Vanguard Skills are <em>doubled</em>.",
-"維持すると灯が育ち、攻撃列の攻撃が上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。": "<em>Holding grows the flame</em> and raises the Attack row's ATK. <em>Rotating passes the flame on</em>, strengthening the Vanguard Skill of allies entering the Attack row (<span class=\"nw\">Lv2 ×1.5</span>, <span class=\"nw\">Lv3 ×2</span>). After passing, it restarts at Lv1.",
+"回さないと灯が育ち、攻撃列の攻撃が上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。": "<em>Holding grows the flame</em> and raises the Attack row's ATK. <em>Rotating passes the flame on</em>, strengthening the Vanguard Skill of allies entering the Attack row (<span class=\"nw\">Lv2 ×1.5</span>, <span class=\"nw\">Lv3 ×2</span>). After passing, it restarts at Lv1.",
 "回すと●を#つ使う。": "Rotating uses <em>#1 ●</em>.",
 "●は毎ターン#つたまる。": "<em>You gain #1 ● each turn</em>.",
 "ボタンに、押したときの結果が出る。": "Each button shows <em>what happens if you press it</em>.",
@@ -5003,7 +5023,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "敵の名前の横のiで、この敵の先の行動が見られる。": "Tap the <em>i</em> next to the enemy's name to see <em>its upcoming moves</em>.",
 "縛られると、次のターンは回せない。縛りの次に大技が来るなら、縛られる前に元気な仲間を前へ。": "When bound, <em>you can't rotate next turn</em>. If a Heavy Attack follows a Bind, move healthy allies up front before you get bound.",
 "このターンは攻撃なし。次のターンに大技が来る。今のうちに回して、元気な仲間を前へ。": "No attack this turn. <em>A Heavy Attack comes next turn</em>. Rotate now and move healthy allies up front.",
-"この技は、前のターンも攻撃列にいた仲間に2倍で当たる。「維持」すると赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。": "This move hits <em>allies who were also in the Attack row last turn</em> for <em>double</em> damage. Holding doubles the red number. Rotate them out and it hits normally.",
+"この技は、前のターンも攻撃列にいた仲間に2倍で当たる。「回さない」と赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。": "This move hits <em>allies who were also in the Attack row last turn</em> for <em>double</em> damage. Holding doubles the red number. Rotate them out and it hits normally.",
 "章の主は技が多い。敵の名前の横のiを押すと、技の一覧とその次の行動が見られる。": "Chapter Bosses have many moves. Tap the <em>i</em> next to the enemy's name to see its move list and <em>the move after next</em>.",
 "この技は、前列でHPがいちばん多い仲間に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。": "This move hits <em>the front ally with the most HP</em> (left if tied). It's the opposite of usual, so keep a high-HP ally up front or rotate to choose who takes it.",
 "この戦いでは、最初に回すときだけ気力3が要る（2回目からはふだんどおり2）。最初の大技の前に、気力をためておく。": "In this battle, <em>your first rotation costs 3 Spirit</em> (2 as usual after that). Save up Spirit before the first Heavy Attack.",
@@ -5040,11 +5060,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       q = /^一番前の列からランダム（(\d+)回）$/.exec(x); if (q) return 'random front-row ally ×' + q[1];
       return tr(x);
     };
-    const aim = (k, x) => (k === '維持だと' ? 'If you hold: ' : 'Target: ') + tgt(x);
+    const aim = (k, x) => (k === '回さないと' ? 'If you hold: ' : 'Target: ') + tgt(x);
     i18nRule(/^敵の予告：(.+?)。次に (.+?)（(.+?)）・狙い (.+)$/, (m) => 'Enemy forecast: ' + tr(m[1]) + '. Next: ' + tr(m[2]) + ' (' + m[3] + ') · Target: ' + tgt(m[4]));
-    i18nRule(/^敵の予告：(.+?)。(狙い|維持だと)[ 　](.+)$/, (m) => 'Enemy forecast: ' + tr(m[1]) + '. ' + aim(m[2], m[3]));
+    i18nRule(/^敵の予告：(.+?)。(狙い|回さないと)[ 　](.+)$/, (m) => 'Enemy forecast: ' + tr(m[1]) + '. ' + aim(m[2], m[3]));
     i18nRule(/^敵の予告：(.+?)。$/, (m) => 'Enemy forecast: ' + tr(m[1]) + '.');
-    i18nRule(/^(狙い|維持だと)[ 　](.+)$/, (m) => aim(m[1], m[2]));
+    i18nRule(/^(狙い|回さないと)[ 　](.+)$/, (m) => aim(m[1], m[2]));
     i18nRule(/^(.+ HP \d+から\d+.*)$/, (m) => hpList(m[1]));
     // ダメージの計算：「トワ　11 ＋研ぎ石2 ＋補助7 － 防御3」「ツムギ　（9 ＋補助1 － 防御3）＋（9 － 防御3） ＝ 13」
     const RS = { '研ぎ石': 'Whetstone', '構え': 'Stance', '鐘': 'Bell', '眼鏡': 'Spectacles', '牙': 'Fang', '盾': 'Shield', '衣': 'Robe', '外套': 'Cloak', '杯': 'Chalice', '香': 'Incense' };
@@ -5528,7 +5548,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.38';
+  const APP_VERSION = '5.10.40';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7278,7 +7298,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const TIPS = {
     stars: () => ['★3を目指そう', '勝つ・' + ((enemy.allowFallen || 0) ? '倒れる仲間を' + enemy.allowFallen + '人以下に' : '誰も倒れない') + '・<em>' + enemy.par + 'ターン以内</em>で★がそろう。' + (EXPM() ? '倒れた仲間は戻らない。' : '★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。')],
     combo: () => ['一巡りの灯', '回すたびに列の<em>ランタン</em>が1つ灯る。<em>3つ目が灯る回転</em>で、<em>炎の印</em>の2人が攻撃列に戻り、突入技が<em>2倍</em>。'],
-    lamp: () => ['灯', '<em>維持すると灯が育ち</em>、攻撃列の攻撃が上がる。<em>回すと灯が次の仲間へ渡り</em>、攻撃列に入った仲間の突入技が強まる（<span class="nw">2段×1.5</span>・<span class="nw">3段×2</span>）。渡したあとは1段から。'],
+    lamp: () => ['灯', '<em>回さないと灯が育ち</em>、攻撃列の攻撃が上がる。<em>回すと灯が次の仲間へ渡り</em>、攻撃列に入った仲間の突入技が強まる（<span class="nw">2段×1.5</span>・<span class="nw">3段×2</span>）。渡したあとは1段から。'],
     gauge: () => ['気力', '回すには<em>気力' + EXP.rot.cost + '</em>が要る。気力は毎ターン' + EXP.rot.gain + 'たまる（最大' + EXP.rot.cap + '）。「回す」ボタンの●が気力。<em>いつ回すか</em>を考えよう。'],
     // v5.10.36 段階的開示（18〜27）：1つのヒントで教えるのは1つだけ。その出来事が初めて起きた瞬間に出す
     gauge18: () => ['気力', '回すと<em>●を' + (typeof rotCost === 'function' ? rotCost() : EXP.rot.cost) + 'つ</em>使う。'],
@@ -7291,7 +7311,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     fall27: () => ['倒れた仲間', '<em>全員倒れたら</em>負け。'],
     bench: () => ['留守番', '出撃は<em>' + RUN.sortie + '人まで</em>。下に並んだ顔は留守番で、戦闘のあと全快する。顔をタップ→盤面の仲間をタップで入れ替え。'],
     charge: () => ['ちからをためている', 'このターンは攻撃なし。<em>次のターンに大技</em>が来る。今のうちに回して、元気な仲間を前へ。'],
-    stayed: () => ['居続けると狙われる', 'この技は、<em>前のターンも攻撃列にいた仲間</em>に<em>2倍</em>で当たる。「維持」すると赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。'],
+    stayed: () => ['居続けると狙われる', 'この技は、<em>前のターンも攻撃列にいた仲間</em>に<em>2倍</em>で当たる。「回さない」と赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。'],
     einfo: () => ['敵の先の行動', '敵の名前の横の<em>i</em>で、この敵の<em>先の行動</em>が見られる。'],   // 22
     highhp: () => ['元気な仲間ほど狙う', 'この技は、前列で<em>HPがいちばん多い仲間</em>に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。'],
     gate: () => ['ねばつく体', 'この戦いでは、<em>最初に回すときだけ気力3</em>が要る（2回目からはふだんどおり2）。最初の大技の前に、気力をためておく。'],
@@ -7396,7 +7416,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
-    if ((tut && !tut.free) || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
+    if ((tut && !tut.free) || opd || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
     if (tipKey) return;
     // 演出の数字（ダメージなど）が残っている間は出さない。落ち着いてから（v5.3.7）
@@ -7540,7 +7560,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       if (a.rule === 'all') info.cols.forEach((c) => cols.add(c)); else if (a.rule !== 'back' && a.rule !== 'mid' && info.cols.length) cols.add(info.cols[0]);   // 尾払いは回復列なので、列の帯は出さない
     });
     const jinfo = Ja ? targetInfo(Ja, src, J) : null, lead = targetInfo(La, src, L);
-    const verb = (d) => (phase === 'choose' ? d.replace('狙い　', gh ? '回すと　' : '維持だと　') : d);
+    const verb = (d) => (phase === 'choose' ? d.replace('狙い　', gh ? '回すと　' : '回さないと　') : d);
     let ico = Ja ? Ja.glyph : La.glyph, head, sub = '', dmg = null, big = false, chg = false;
     if (warn && warn.seen) {
       dmg = warn.dmg;
@@ -7599,7 +7619,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (enemy.party) { const g = showGhost(); renderPartyTicket(g, g ? previewGrid() : grid); return; }
     $('ticket').classList.remove('p', 'off'); $('stage').classList.remove('noticket'); $('foeMore').hidden = true;
     const act = curAct(), gh = showGhost(), info = targetInfo(act, gh ? previewGrid() : grid);
-    if (phase === 'choose') info.desc = info.desc.replace('狙い　', gh ? '回すと　' : '維持だと　');
+    if (phase === 'choose') info.desc = info.desc.replace('狙い　', gh ? '回すと　' : '回さないと　');
     const t = $('ticket');
     t.classList.toggle('busy', phase === 'resolve' || phase === 'over');
     const chg = act.rule === 'charge' || act.rule === 'bind', bnd = act.rule === 'bind';
@@ -7886,7 +7906,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (tut && !tut.free) hint = '';   // チュートリアルの決まった流れでは、下の一言も出さない（1つの場面に1つ。v5.10.36）
     else if (phase === 'prep') hint = '仲間→入れ替え先の順にタップ' + (grid[0].some(Boolean) ? '' : '（攻撃列が空だと被害2倍）');
     else if (phase === 'choose') {
-      hint = (enemy.bound || !gaugeOk()) ? '赤い数字は受けるダメージ' : '回す？ 維持する？ 赤い数字は受けるダメージ';   // 回せない理由は、無効になった「回す」ボタンの文言1か所だけ（v5.1.57）
+      hint = (enemy.bound || !gaugeOk()) ? '赤い数字は受けるダメージ' : '回す？ 回さない？ 赤い数字は受けるダメージ';   // 回せない理由は、無効になった「回す」ボタンの文言1か所だけ（v5.1.57）
       if (previewOn) {
         const pg = previewGrid();
         const hole = !pg[0].some(Boolean);
@@ -7942,7 +7962,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (key !== bookKey || !bookH) {
       const keep = b.innerHTML;
       b.style.removeProperty('height'); b.classList.remove('locked');
-      b.innerHTML = tut ? orderHTML() + '<div class="logbox"><p class="l1">あ</p><p class="l2">あ</p><i class="lb-more">履歴 ▸</i></div><p class="hint">回す？ 維持する？ 赤い数字は受けるダメージ</p>' : slimBookHTML();   // 案内はいちばん長い定型文で測る（折り返しも含めて収まる高さ）
+      b.innerHTML = tut ? orderHTML() + '<div class="logbox"><p class="l1">あ</p><p class="l2">あ</p><i class="lb-more">履歴 ▸</i></div><p class="hint">回す？ 回さない？ 赤い数字は受けるダメージ</p>' : slimBookHTML();   // 案内はいちばん長い定型文で測る（折り返しも含めて収まる高さ）
       bookH = Math.ceil(b.getBoundingClientRect().height); bookKey = key;
       b.innerHTML = keep; b.classList.add('locked');
     }
@@ -7995,7 +8015,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const wait = cost - g;
     const sub = bound ? '縛られている' : low ? (wait <= 1 ? '次のターン回せる' : 'あと' + wait + 'ターン') : '気力' + cost + 'を使う';
     // ボタンには●だけを出す。回せない理由は、押したときの吹き出しで返す（v5.1.58：常に文字を並べない）
-    b.dataset.why = bound ? '縛られている。このターンは維持だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
+    b.dataset.why = bound ? '縛られている。このターンは「回さない」だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
     // 回転コンボの目盛り（v5.4.5）：気力の下に◆×3。満タンは光る。「回す」の長押し（先読み）中は、回した後の目盛りを出す（満タンで回すと発動して0）
     let ch = '', cSay = '';
     if (lampOn() && on) {   // 灯の段（試作）：気力の下に段の数だけ灯る。最大段は光る。回したときの突入技の倍率を添える
@@ -8011,7 +8031,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     }
     setMeter(m, on ? '<span class="pips">' + h + '</span>' + ch : '');
     b.classList.toggle('cbfull', (lampOn() ? lamp >= lampMax() : comboFull()) && on && !bound && !low);
-    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは維持のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : '隊列を回す（気力' + cost + 'を使う。今' + g + '）') + cSay);
+    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : '隊列を回す（気力' + cost + 'を使う。今' + g + '）') + cSay);
   }
   /* 選ぶ前に結果を見せる（v5.3.0）：「回す」「維持」のボタンに、それぞれを選んだときにこのターン受けるダメージを出す。
      盤の赤い数字（-17）と同じ計算・同じ見た目。敵の予告（上）と盤を見比べなくても、押す場所で決められる。数値・計算は変えない */
@@ -8116,12 +8136,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(outlook(previewGrid(), true, true));
     }
     if (pr) hp = outlookHTML(outlook(grid, true, false));
+    if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     const key = hs + '|' + hr + '|' + hp; if (key === ocKey) return; ocKey = key;
     $('ocStay').innerHTML = hs; $('ocRot').innerHTML = hr; $('ocStart').innerHTML = hp;
     ocRollIn();
     firstGuide();
     // 遠征で初めて「倒れる」見込みが出たとき、一度だけ念を押す（v5.6.4：地点1で倒れやすいのに、戻らないことが伝わっていなかった）
-    // 「回せば、倒れずにすむ」（v5.7.2）：維持だと誰かが倒れる見込みで、回せば誰も倒れない見込みのとき、回すボタンの上で教える。
+    // 「回せば、倒れずにすむ」（v5.7.2）：回さないと誰かが倒れる見込みで、回せば誰も倒れない見込みのとき、回すボタンの上で教える。
     //   初めての遠征と2回目だけ、1回の遠征で2回まで（覚えたら出さない）。その遠征で初めての「倒れる」の場面なら、倒れる注意と1つの吹き出しにまとめる
     if (EXPM() && !tut && run) {
       if (phase === 'choose' && !rb.hidden && !rb.disabled && $('ocStay').querySelector('b.ko') && !$('ocRot').querySelector('b.ko')) {
@@ -8135,7 +8156,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       if (koWarnRun !== run) { const kb = [[st, 'ocStart'], [sb, 'ocStay'], [rb, 'ocRot']].find(([b, id]) => !b.hidden && $(id).querySelector('b.ko')); if (kb) { koWarnRun = run; setTimeout(() => bubble('倒れた仲間は、この遠征のあいだ戻らない', kb[0], 3200, 'koWarn'), 350); } }
     }
     if (ch) teachEmpty(rb);
-    if (ch) { sb.setAttribute('aria-label', '維持：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot')) + (comboFull() && !rb.disabled ? '。一巡りの灯で突入技強化' : '') + (!rb.disabled && rotEmpties() ? '。回すと攻撃列が空になり、受けるダメージ2倍' : '')); }
+    if (ch) { sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot')) + (comboFull() && !rb.disabled ? '。一巡りの灯で突入技強化' : '') + (!rb.disabled && rotEmpties() ? '。回すと攻撃列が空になり、受けるダメージ2倍' : '')); }
     if (pr) st.setAttribute('aria-label', $('startLbl').textContent + '：' + ocSay($('ocStart'))); else st.removeAttribute('aria-label');
     requestAnimationFrame(() => { dockLock(); fitBoard(); setBleed(); placeTip(); });   // 念のためもう一度。盤の大きさを合わせ直したら、案内も置き直す（v5.4.8：先に置いた案内が、後から伸びた予告の札に重なっていた。v537 が時々落ちる原因）
   }
@@ -8221,7 +8242,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // v5.10.19 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
   const bubWait = [], bubArgs = {};
   function bubble(text, el, ms, id) {
-    if (!el || !text) return;
+    if (!el || !text || opd) return;
     bubArgs[id] = [text, el, ms, id];
     if (document.body.classList.contains('tip-on')) { if (!bubWait.some((a) => a[3] === id)) bubWait.push([text, el, ms, id]); return; }
     if (id in COACH && phase === 'choose') {
@@ -8345,7 +8366,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     $('btnStart').hidden = phase !== 'prep' || !!tut;   // チュートリアルは「維持」で始める（v5.10.36）
     { const bc = document.body.classList, sn = tipSeen();
       bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
-      bc.toggle('no-oc', !sn.res20);   // 20：ボタンに出る結果は、教えるまで出さない
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
     $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで戦闘開始' : '戦闘開始';   // 狭い画面では折れないよう短く（v5.3.8）
@@ -8856,6 +8876,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   const done = (an, e) => an.finished.then(() => e.remove()).catch(() => e.remove());
   function ono(text, x, y, tilt) {
+    return;   // v5.10.39（遊んだ方の意見）：「ズバッ」などの音の文字は出さない。剣の光・火花などの形の演出だけにする
     const vw = document.documentElement.clientWidth; x = Math.min(Math.max(x, 64), vw - 64);
     const e = fxEl('<svg width="1" height="1" aria-hidden="true"><text x="0" y="0" text-anchor="middle" dominant-baseline="central">' + text + '</text></svg>', 'ono', x, y);
     done(e.animate([
@@ -8981,7 +9002,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     roster.forEach((u) => { if (!run || tut) u.hp = u.max; u.entered = false; });
     entryNow = {};
     resetFlags();
-    const edef = tut ? TUT_ENEMY : (run && run.enemy) || ENEMIES[battleIdx];
+    const edef = opd ? OPD_ENEMY : tut ? TUT_ENEMY : (run && run.enemy) || ENEMIES[battleIdx];
     enemy = Object.assign({}, edef, { max: edef.hp, pattern: (edef.pattern || []).map((a) => Object.assign({}, a)) });   // 技は戦闘ごとの写し（灯喰いので強くなっても、遠征の記録は変えない）
     tgtId = null;
     if (edef.party) {
@@ -8989,7 +9010,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       enemy.def = 0; enemy.spd = Math.max.apply(null, enemy.party.map((f) => f.spd)); syncParty(); enemy.max = enemy.hp;
     }
     if (run && run.mode === 'exp' && !tut && edef.zk) zkSet((z) => { zkKeys(edef).forEach((k) => { z.seen[k] = 1; }); });   // 図鑑：会った敵
-    const lastFight = !!(run && !tut && enemy.boss);
+    const lastFight = !!((run && !tut && enemy.boss) || opd);   // v5.10.40：オープニングの実演は、最後の戦いの見た目で
     document.body.classList.toggle('boss-stage', lastFight);
     Music.boss(lastFight);
     Music.era(run && !tut ? run.node / (RUN.nodes - 1) : 1);
@@ -9124,7 +9145,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 
   function startBattle() {
     if (phase !== 'prep') return;
-    if (!tut) { try { localStorage.setItem('rb-order-n', String(orderN() + 1)); } catch (e) { /* 保存できない環境 */ } }
+    if (!tut && !opd) { try { localStorage.setItem('rb-order-n', String(orderN() + 1)); } catch (e) { /* 保存できない環境 */ } }
     actx(); SFX.go();
     snapshot = units().map((x) => ({ u: x.u, r: x.r, c: x.c }));
     stats = { dealt: {}, who: {}, taken: 0, fallen: 0 };
@@ -9472,6 +9493,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     battleSave('choose');
     render();
     tutOnChoose();
+    opdOnChoose();
     if (saveMark && saveMark.length) {
       const live = units().length < saveN ? [] : saveMark.filter((u) => u.hp > 0); saveMark = null;   // このターンに誰かが倒れたら出さない
       live.forEach((u, i) => { const el = $('board').querySelector('.tok[data-id="' + u.uid + '"]'); if (el) setTimeout(() => { if (i === 0) try { SFX.save(); vib(12); } catch (e) { /* */ } boardPress(3, el); }, 120 + i * 160); });   // v5.9.16：仲間の上の「しのいだ！」の文字は出さない（Jiro さん）。音・振動・盤の沈み・履歴の1行は残す
@@ -9646,10 +9668,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     actx();
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
-    if (!tut || tut.free) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
+    if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
-    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列を維持。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -9687,6 +9709,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function finish(result) {
     dangerEdge(false);
+    if (opd) { phase = 'over'; render(); opdFinish(result); return; }   // v5.10.40：オープニングの実演は結果の画面を出さず、練習へつなぐ
     phase = 'over';
     lastResult = result;
     battleSave('over', { result });
@@ -9903,14 +9926,14 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       await tutSay('敵の頭の上の記号は、次の行動', () => $('tutIntent'), 'bottom'); if (!T()) return;
       await tutSay('記号の横の数字は、その攻撃のダメージを表す', () => $('tutIntent'), 'bottom'); if (!T()) return;
       await tutSay('赤い数字が出た仲間が、そのダメージを受ける', () => bd().querySelector('.tok .inc'), 'top'); if (!T()) return;   // v5.10.38：見るだけの文はタップで次へ。押すボタンは次の文で光らせる
-      tutAsk('「維持」で1ターン進む', () => $('btnStay'), 'btnStay', 'top');
+      tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     } else if (s === 2) {   // ため・後ろの列・回す（11〜13）
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
       document.body.classList.remove('tut-dark'); render();
       await tutSay('後ろの列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
       tut.rotShown = true; render();
       tut.arrows = true;
-      tutAsk('「回す」で、並びが1段ずつずれる', () => $('btnRotate'), 'btnRotate', 'top');
+      tutAsk('「回す」で隊列を回す。並びが1段ずつずれる', () => $('btnRotate'), 'btnRotate', 'top');
       tut.arrows = true; placeSpot();
     } else if (s === 3) {   // 大技のターン：「維持」だけを光らせる（文は出さない）
       tut.expect = { btn: 'btnStay' }; tutRefresh();
@@ -9928,7 +9951,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const BAND_MS = 2500;
   // 本編の「初めて」の帯（v5.10.36）：一度見たら出さない（rb-tips に記録）。チュートリアルの決まった流れの間は出さない
   function mainBand(key, text) {
-    if (qaOn || (tut && !tut.free)) return Promise.resolve();
+    if (qaOn || opd || (tut && !tut.free)) return Promise.resolve();
     if (tipSeen()[key]) return Promise.resolve();
     tipMark(key);
     return bandShow(text);
@@ -10547,12 +10570,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       { id: 'shield', name: '先陣の盾', desc: '回すたび、攻撃列に入った仲間はそのターン受けるダメージ-2', guard: 2 },
       { id: 'incense', name: '休息の香', desc: '回すたび、回復列に下がった仲間のHP+6', backHeal: 6 },
       { id: 'bell', name: '勢いの鐘', desc: '突入技の攻撃+4（速射は1本目だけ）', entryAtk: 4 },
-      { id: 'stance', name: '不動の構え', desc: '維持するたび、攻撃列の攻撃+2（最大+6。回すと消える）', stayAtk: 2, stayMax: 6 },
+      { id: 'stance', name: '不動の構え', desc: '回さなかったターンごとに、攻撃列の攻撃+2（最大+6。回すと消える）', stayAtk: 2, stayMax: 6 },
       // v5.8.0（提案F）：遠征を重ねるほど、見つかる回転レリックが増える（unlock：遠征の回数 runs・最深 best・踏破 clears のどれかに届けば出る）
       { id: 'whet', name: '研ぎ石', desc: '攻撃列の攻撃+2', atk: 2, tag: ['攻撃列 攻+2'], unlock: { runs: 1 } },
       { id: 'cup', name: '癒しの杯', desc: '回復列で休むとき、回復+3', rest: 3, tag: ['休む 回復+3'], unlock: { runs: 1 } },
       { id: 'cloak', name: '守りの外套', desc: '防御補助が、さらに2減らす', def: 2, tag: ['防御補助+2'], unlock: { best: 4 } },
-      { id: 'veil', name: '静けさの衣', desc: '維持したターン、攻撃列が受けるダメージ-2', guard: 2, tag: ['維持で 被ダメ-2'], unlock: { best: 4 } },
+      { id: 'veil', name: '静けさの衣', desc: '回さなかったターン、攻撃列が受けるダメージ-2', guard: 2, tag: ['回さないと 被ダメ-2'], unlock: { best: 4 } },
       { id: 'lens', name: '見抜きの眼鏡', desc: '敵の防御-2（0より下にはならない）', def: 2, tag: ['敵の防御-2'], unlock: { best: 7 } },
       { id: 'chart', name: '古い地図', desc: '休んでも、章の主が強くならない', tag: ['休んでも 主はそのまま'], unlock: { best: 7 } },
       { id: 'stone', name: '灯の石', desc: '手に入れたとき、全員の最大HP+6（HPも増える）', hp: 6, tag: ['全員 最大HP+6'], unlock: { clears: 1 } },
@@ -10628,7 +10651,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // 灯の試作（?lamp）：不動の構えは灯に吸収されるので、「灯芯」（灯の最大段+1）に置き換える。id は保存のためそのまま
   if (LAMPQ) Object.assign(EXP.relics.find((x) => x.id === 'stance'), { name: '灯芯', desc: '灯の最大段+1（4段で突入技×2.5）', stayAtk: 0, stayMax: 0, tag: ['灯の最大段+1'] });
   // 灯（試作）：遊び方の「一巡りの灯」を灯の説明に差し替える
-  if (LAMPQ) { const li = document.getElementById('hCombo'); if (li) { li.querySelector('.ico').innerHTML = FLAME; li.querySelector('div').innerHTML = '<b>灯</b>攻撃列に宿る。維持するたびに1段育ち（最大3）、攻撃列の攻撃が段の数だけ上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。攻撃列の仲間が倒れると1段下がる。'; } }
+  if (LAMPQ) { const li = document.getElementById('hCombo'); if (li) { li.querySelector('.ico').innerHTML = FLAME; li.querySelector('div').innerHTML = '<b>灯</b>攻撃列に宿る。回さなかったターンごとに1段育ち（最大3）、攻撃列の攻撃が段の数だけ上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。攻撃列の仲間が倒れると1段下がる。'; } }
   EXP.trinity = { name: TRI.name, party: TRI.foes, par: TRI.par, allowFallen: TRI.allowFallen };   // 三位一体（定数は TRI）。tools/expsim.mjs が EXP を取り出すので、リテラルの外に置く
   const AGE_PH = [
     { max: 19, key: 'young', label: '若手', mul: 0.85, ent: 1 },
@@ -12033,7 +12056,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function expReward(pre) {
     const cards = [], free = relFree();
-    if (free.length) { const r = pick(free); cards.push({ ico: '<i class="gemc">' + ICON.gem + '</i>', t: '回転レリック　' + r.name, d: r.desc, tags: (r.tag || { shield: ['回すと 被ダメ-2'], incense: ['回すと 後ろへ HP+6'], bell: ['突入技 攻+4'], stance: ['維持で 攻+2', '最大+6'] }[r.id] || []).map((x) => ({ k: 'st', t: x })), hideD: !!(r.tag || { shield: 1, incense: 1, bell: 1, stance: 1 }[r.id]) /* v5.9.8：札が出せるレリックは札だけ（説明の文は長押し） */, act: () => { const msg = relGet(r.id); SFX.buff(); return msg; } }); }
+    if (free.length) { const r = pick(free); cards.push({ ico: '<i class="gemc">' + ICON.gem + '</i>', t: '回転レリック　' + r.name, d: r.desc, tags: (r.tag || { shield: ['回すと 被ダメ-2'], incense: ['回すと 後ろへ HP+6'], bell: ['突入技 攻+4'], stance: ['回さないと 攻+2', '最大+6'] }[r.id] || []).map((x) => ({ k: 'st', t: x })), hideD: !!(r.tag || { shield: 1, incense: 1, bell: 1, stance: 1 }[r.id]) /* v5.9.8：札が出せるレリックは札だけ（説明の文は長押し） */, act: () => { const msg = relGet(r.id); SFX.buff(); return msg; } }); }
     // 上限に届いた突入技（踏み込み）は、強化の候補から外す（効かない報酬を出さない。v5.4.3）
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members);
     cards.push({ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''), hideD: true, tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: '強化 ' + (upsOf(m) + 1) + '回目' }]), act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return m.name + 'の「' + m.entry.name + '」が強くなった（' + d + (uh ? '・最大HP+' + uh : '') + '）。'; } });   // 強化した仲間は最大HPも増える（v5.6.2。入れ替えの「強化済み」には付かない＝自動対戦と同じ）
@@ -12300,9 +12323,85 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       await tutSay('敵のHPを0にすれば勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
       await tutSay('いちばん上の列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
       tut.stayPrep = true; render();
-      tutAsk('「維持」で1ターン進む', () => $('btnStay'), 'btnStay', 'top');
+      tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     }, RM ? 0 : 700);
   }
+  /* ============ オープニングの実演（v5.10.40・2026-12-11 承認：約25秒・字幕なし・タップで飛ばせる・先の章の強い敵） ============
+     チュートリアルの前に、4人の隊が毒竜と戦うところを自動で見せる。本物の戦闘の仕組みで動かし（動画ではない）、ボタンは押した見た目だけ出して自動で選ぶ。
+     筋書き：1 ため（回さない）→ 2 回して大技をしのぐ → 3 攻める → 4 ため（回さない）→ 5 もう一度回してしのぐ → 6 とどめ。
+     遠征の保存・図鑑・案内の既読・「回す/回さない」の使用記録は残さない。終わったら（飛ばしても）そのまま練習（ネズミ）へ */
+  const OPD_ENEMY = Object.assign({}, BOSS, { hp: 100, def: 2, spd: 7, pattern: [
+    { name: '毒を吸いこむ', glyph: '溜', rule: 'charge' },
+    { name: '毒の息吹', glyph: '毒', rule: 'all', dmg: 18, pierce: true },
+    { name: '尾の一撃', glyph: '尾', rule: 'lowhp', dmg: 12 },
+    { name: '毒を吸いこむ', glyph: '溜', rule: 'charge' },
+    { name: '毒の息吹', glyph: '毒', rule: 'all', dmg: 18, pierce: true },
+    { name: '尾の一撃', glyph: '尾', rule: 'lowhp', dmg: 12 }] });
+  // 2ターン目からの選び方（true＝回す）。1ターン目は「戦闘開始」。
+  //   2 回す：戦士・騎士が前に出て毒の息吹を受ける → 3 回さない → 4 回す：傷ついた戦士・騎士は回復列へ（敵はため）→ 5 回す：休んだサムライ・アーチャーが前で息吹を受ける → 6 とどめ
+  const OPD_PLAN = [true, false, true, true, false, false, false];
+  let opd = null;
+  function opdGrid() {
+    const g = emptyGrid();
+    [['samurai', 0, 0], ['warrior', 1, 0], ['cleric', 2, 0], ['archer', 0, 1], ['knight', 1, 1], ['witch', 2, 1]].forEach(([id, r, c]) => { g[r][c] = roster.find((u) => u.id === id); });
+    return g;
+  }
+  function beginOpening() {
+    if (RM) { beginTutorial(); return; }   // 動きを減らす設定では見せない
+    run = null; tut = null; $('runv').hidden = true;
+    opd = { t: [], skip: false, spd: SPD };
+    SPD = 2; spdSync();   // 実演は2倍速で（終わったら元の速さに戻す）
+    document.body.classList.add('opd-on');
+    roster = makeRoster();
+    grid = opdGrid();
+    battleIdx = 0;
+    setCols(EXP.cols);
+    $('resultAlt').hidden = true;
+    toPrep(false);
+    if (!$('cover').hidden) closeCover();
+    $('opdVeil').hidden = false; $('opdVeil').classList.remove('fade');
+    const me = opd;
+    opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 1200));
+  }
+  function opdPress(b, fn) {   // 押した見た目（少し沈む）を出してから進める
+    const me = opd; if (!me) return;
+    b.classList.add('opd-press');
+    me.t.push(setTimeout(() => { b.classList.remove('opd-press'); if (opd === me && !me.skip) fn(); }, 280));
+  }
+  function opdOnChoose() {
+    if (!opd) return;
+    if (opd.skip) { opdEnd(); return; }
+    const rot = !!OPD_PLAN[turn - 2], me = opd;   // ここに来るのは2ターン目から（1ターン目は「戦闘開始」）。turn はもう次のターン
+    me.t.push(setTimeout(() => { if (opd !== me || phase !== 'choose') return; opdPress(rot ? $('btnRotate') : $('btnStay'), () => choose(rot)); }, 1000));
+  }
+  function opdFinish() {
+    const me = opd; if (!me) return;
+    if (me.skip) { opdEnd(); return; }
+    try { SFX.win(); } catch (e) { /* 音なし */ }
+    me.t.push(setTimeout(() => { if (opd === me) opdEnd(); }, 1600));
+  }
+  function opdEnd() {
+    const me = opd; if (!me || me.ending) return; me.ending = true;
+    me.t.forEach(clearTimeout);
+    const v = $('opdVeil'); v.classList.add('fade');
+    setTimeout(() => {
+      SPD = me.spd; spdSync();
+      opd = null;
+      ['btnStart', 'btnRotate', 'btnStay'].forEach((id) => $(id).classList.remove('opd-press'));
+      document.body.classList.remove('opd-on', 'boss-stage'); Music.boss(false);
+      $('btnSkip').hidden = true; $('dock').style.visibility = '';
+      beginTutorial();
+      requestAnimationFrame(() => { v.classList.remove('fade'); setTimeout(() => { if (!opd) v.hidden = true; }, 380); });
+    }, 380);
+  }
+  // 飛ばす：準備・選ぶ場面ならすぐ練習へ。演出の途中なら演出を早送りし、ターンが終わったところで練習へ（戦闘の処理の途中では切らない）
+  $('opdVeil').addEventListener('click', () => {
+    if (!opd || opd.skip) return; opd.skip = true;
+    try { SFX.tap(); } catch (e) { /* 音なし */ }
+    if (phase === 'prep' || phase === 'choose' || phase === 'over') { opdEnd(); return; }
+    SKIP = true;
+    try { document.getAnimations().forEach((a) => { try { a.playbackRate = 8; } catch (e) { /* 対象外 */ } }); } catch (e) { /* 非対応 */ }
+  });
   // 最初のタップで、タイトル画面の音楽を鳴らし始める
   const firstTouch = () => { Music.warm(); if (document.body.classList.contains('is-cover')) Music.set('title'); };
   document.addEventListener('pointerdown', firstTouch, { once: true, capture: true });
@@ -12698,7 +12797,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   //   「続きから」「本番モード」などのタップが同じ役目をするので、ここで音の準備（actx・warm）も済ませる
   if (expSaved()) { gated = false; $('cover').classList.remove('gate'); $('cover').classList.add('revealed'); }
   $('resume').addEventListener('click', () => { actx(); Music.warm(); resumeExp(); });
-  $('beginTut').addEventListener('click', beginTutorial);
+  $('beginTut').addEventListener('click', () => { if (window.__rbNoOpening) beginTutorial(); else beginOpening(); });
   $('resultAlt').addEventListener('click', () => { SFX.tap(); if (tut) beginTutorial(); else toPrep(true); });
   tutSubSet();
   const QA_STEP = qaStep(location.search);
@@ -12767,6 +12866,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     document.querySelector('.scene').style.setProperty('--hz', Math.round(r.bottom + window.scrollY - 24) + 'px');
   }
   window.addEventListener('resize', layout);
+  // v5.10.39：敵が立つ床（.efloor）の奥の端を、敵の絵の足もとに合わせる。盤の大きさが決まると敵の枠も動くので、枠の大きさの変化で置き直す
+  function placeFloor() { const a = $('eart'), sc = document.querySelector('.scene'); if (!a || !sc) return; const r = a.getBoundingClientRect(); if (!r.height) return;
+    sc.style.setProperty('--ef', Math.round(r.bottom + window.scrollY - r.height * 0.22) + 'px'); }
+  try { new ResizeObserver(placeFloor).observe($('stage')); } catch (e) { /* ResizeObserver がない端末は、--hz からの位置のまま */ }
+  window.addEventListener('resize', placeFloor);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   init();
   if (QA_STEP && !qaBoot(QA_STEP)) qaExit();

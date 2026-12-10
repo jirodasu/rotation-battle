@@ -31,7 +31,7 @@ const OLD = ['攻撃列', '補助列', '回復列', '回す（ローテーショ
     const s0 = await st();
     ok(s0.n === 1 && s0.id === 'hTier0' && s0.items.length <= 4, tag + ' 1 はじめは「はじめに」だけ（' + s0.items.length + '項目）' + JSON.stringify(s0.items));
     if (h >= 568 && w < 800) ok(s0.fits, tag + ' 1 「はじめに」はスクロールせずに全部見える');
-    ok(s0.items.includes('やること') && s0.items.includes('「回す」「維持」の結果を比べる') && s0.items.includes('赤い数字'), tag + ' 2 はじめに：やること・下の札・赤い数字');
+    ok(s0.items.includes('やること') && s0.items.includes('回す・回さないの結果を比べる') && s0.items.includes('赤い数字'), tag + ' 2 はじめに：やること・下の札・赤い数字');
     ok(s0.tabs.join() === 'はじめに*,しくみ,くわしく', tag + ' 3 段は3つ ' + s0.tabs.join());
     // 3
     await p.click('#hTab1'); await p.waitForTimeout(200); const s1 = await st();

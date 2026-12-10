@@ -56,7 +56,7 @@ const TIPS = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stam
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
     let box = null;   // v5.10.36：光っているボタンだけを押して「回す」の見出しまで進め、矢印を測る
-    await tutWalk(p, '「回す」で、並びが1段ずつずれる', async (pg, st) => { if (st.text !== '「回す」で、並びが1段ずつずれる') return; await pg.waitForTimeout(400); box = await pg.evaluate(() => { const v = document.getElementById('tutArrows'); const ps = [...v.querySelectorAll('path[marker-end]')]; return { n: ps.length, b: ps.map((q) => { const r = q.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }), W: innerWidth }; }); });
+    await tutWalk(p, '「回す」で隊列を回す。並びが1段ずつずれる', async (pg, st) => { if (st.text !== '「回す」で隊列を回す。並びが1段ずつずれる') return; await pg.waitForTimeout(400); box = await pg.evaluate(() => { const v = document.getElementById('tutArrows'); const ps = [...v.querySelectorAll('path[marker-end]')]; return { n: ps.length, b: ps.map((q) => { const r = q.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }), W: innerWidth }; }); });
     ok(!!box && box.n === 3 && box.b.every(([l, r]) => l >= 0 && r <= box.W), w + '×' + h + ' 4 点線の矢印3本が画面の中 ' + JSON.stringify(box));
     await ctx.close();
   }

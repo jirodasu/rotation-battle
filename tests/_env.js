@@ -18,6 +18,7 @@ function testPage(opt) {
   s = s.replace('<head>', '<head><script>window.__rbLang = ' + JSON.stringify(process.env.RB_LANG || 'ja') + ';</script>');
   // 説明の文（見出し・帯）は v5.10.37 からタップで次へ進む。テストは 0.9 秒で自動で進める（opt.bandTap でタップ待ちのまま開く）
   if (!(opt && opt.bandTap)) s = s.replace('<head>', '<head><script>window.__rbBandAuto = true;</script>');
+  if (!(opt && opt.opening)) s = s.replace('<head>', '<head><script>window.__rbNoOpening = true;</script>');   // v5.10.40：オープニングの実演は、それを確かめるテストだけで動かす
   // 並べて流す（run-all の1段目）ときに、ほかのテストが書きかけのページを読まないよう、別名に書いてから置き換える（v5.5.6）。中身はどのテストでも同じ
   const p = path.join(OUT, opt && opt.name ? opt.name : process.env.RB_KEEP_WIN ? 'tk.html' : 't.html'), tmp = p + '.' + process.pid; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p);
   try { const tj = path.join(OUT, 'tune.js'), tt = tj + '.' + process.pid; fs.copyFileSync(path.join(ROOT, 'tune.js'), tt); fs.renameSync(tt, tj); } catch (e) { /* 調整モードの道具（v5.3.4）。無ければ読まない */ }

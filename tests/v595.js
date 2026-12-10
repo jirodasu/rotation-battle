@@ -14,7 +14,7 @@ function safePage(top, bot) {
   h = h.replace(/env\(safe-area-inset-top(,\s*0px)?\)/g, top + 'px').replace(/env\(safe-area-inset-bottom(,\s*0px)?\)/g, bot + 'px');
   const g = f.replace('t.html', 'v595s' + top + '.html'); fs.writeFileSync(g, h); return 'file://' + g;
 }
-const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', 'まず「維持」': '#btnStay', '回す': '#btnRotate', '敵を調べる': '#ename', '技の一覧': '#cardClose' };
+const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', 'まず「回さない」': '#btnStay', '回す': '#btnRotate', '敵を調べる': '#ename', '技の一覧': '#cardClose' };
 (async () => {
   const b = await launch();
   // 1・2・4 チュートリアル
@@ -29,13 +29,13 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
       if (ph === 'choose') { const m = await pg.evaluate(() => { const r = document.getElementById('dock').getBoundingClientRect(), s = document.getElementById('btnStay').getBoundingClientRect(); return { dockB: r.bottom, stayB: s.bottom, vh: innerHeight, sh: document.documentElement.scrollHeight }; });
         chooseN++; if (!worst || m.stayB - m.vh > worst.stayB - worst.vh) worst = m;
         if (!shot) { await pg.waitForTimeout(300); await pg.screenshot({ path: path.join(OUT, 'v595_' + w + 'x' + h + '_choose.png') }); shot = 1; } }
-      if (st.text === '「維持」で1ターン進む' && !wrong) {   // 光っていない所（盤・敵）を押しても進まない
+      if (st.text === '「回さない」：並びはそのままで、1ターン進む' && !wrong) {   // 光っていない所（盤・敵）を押しても進まない
         await pg.click('.slot[data-r="0"][data-c="0"]').catch(() => {}); await pg.click('#ename').catch(() => {}); await pg.waitForTimeout(300);
         wrong = await pg.evaluate(() => ({ t: document.getElementById('coTitle').textContent, sheet: !document.getElementById('foeSheet').hidden, ph: window.__rb.phase }));
       }
     });
     ok(chooseN > 0 && worst.stayB <= worst.vh + 0.5 && worst.sh <= worst.vh + 1, tag + ' 1 「維持」が画面に収まる（下端 ' + Math.round(worst.stayB) + ' ≦ ' + worst.vh + '・ページの高さ ' + worst.sh + '）');
-    ok(wrong && wrong.t === '「維持」で1ターン進む' && !wrong.sheet && wrong.ph === 'prep', tag + ' 2 光っていない所を押しても進まない（v5.10.36。敵の詳細は本編のヒント22へ移した） ' + JSON.stringify(wrong));
+    ok(wrong && wrong.t === '「回さない」：並びはそのままで、1ターン進む' && !wrong.sheet && wrong.ph === 'prep', tag + ' 2 光っていない所を押しても進まない（v5.10.36。敵の詳細は本編のヒント22へ移した） ' + JSON.stringify(wrong));
     ok(seenT.length > 5, tag + ' 2 自由に遊べる所まで進んだ ' + seenT.length);
     ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
