@@ -779,7 +779,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .dock #btnStay.oc { flex: 1 1 0; }
 .oc-r.oc-l b { overflow: visible; }
 /* 幅の狭い画面：「HP」の字を省き、名前は顔のアイコンに任せて短く切る（数字は必ず全部見せる） */
-@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { display: none; } .oc-r.oc-l { gap: 5px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l i { max-width: 3.2em; } }
+@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { font-size: 9px; margin-right: 2px; } .oc-r.oc-l { gap: 5px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l i { max-width: 3.2em; } }
 @media (max-width: 359px) { .oc-r.oc-l i { display: none; } .oc-r.oc-l { grid-template-columns: 22px minmax(0, 1fr); } .dock .btn.oc { padding-left: 10px; padding-right: 10px; } }
 /* v5.9.21：見通しの数字は判断の答えなので、右にそろえて大きく（名前は左、数字は右。回すと維持の2枚で同じ行の数字が縦にそろう） */
 .oc-r.oc-l b { text-align: right; font-size: 19px; }
@@ -1048,7 +1048,15 @@ body.tut-on #espd { visibility: hidden; }
 body.tut-nofc .beam, body.tut-nofc #board .tok .inc { visibility: hidden; }
 body.tut-on #ticket, body.tut-on #foeMore, body.tut-on #board .tok .dm, body.tut-on #board .tok .ent { display: none !important; }
 body.tut-on .rot-meter, body.no-meter .rot-meter { display: none !important; }
-body.tut-on .dock .oc-b, body.no-oc .dock .oc-b { display: none !important; }
+/* v5.10.40：ボタンの結果（敵・味方のHPの変わり方）は、最初から（チュートリアル中も）出す。以前は 20 の案内まで隠していた */
+/* v5.10.40：オープニングの実演。画面全体で受けて、どこをタップしても飛ばせる（ボタンは押せない）。右下に小さく案内 */
+#opdVeil { position: fixed; inset: 0; z-index: 900; cursor: pointer; background: rgba(6, 8, 12, 0); transition: background .35s ease; }
+#opdVeil.fade { background: rgba(6, 8, 12, 1); }
+#opdVeil .opd-hint { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 22px); padding: 6px 12px; border-radius: 999px; background: rgba(10, 12, 18, .62); border: 1px solid rgba(236, 226, 206, .22); font-size: 12px; color: rgba(236, 226, 206, .85); letter-spacing: .08em; }
+body.opd-on #homeBtn, body.opd-on .top-r { visibility: hidden; }   /* 実演のあいだは押せないので、上のボタンは隠して「タップでスキップ」をそこに出す */
+#opdVeil.fade .opd-hint { opacity: 0; }
+.dock .btn.opd-press { transform: translateY(2px) scale(.97); filter: brightness(1.18); transition: transform .08s, filter .08s; }
+body.opd-on #btnSkip { display: none !important; }
 /* 敵の頭の上の予告（記号＋数字） */
 .intent { position: absolute; z-index: 6; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 999px;
   background: #2a0d08; color: #ffe9dc; box-shadow: 0 0 0 2px #e0533c, 0 3px 0 rgba(0,0,0,.45); pointer-events: none; }
@@ -3431,6 +3439,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <span class="pr-l">並びを回す<small>気力いらず</small></span>
     </button>
     <button class="btn primary" id="btnStart" type="button" hidden><span class="oc-h" id="startLbl">戦闘開始</span><span class="oc-b" id="ocStart"></span></button>
+    <div id="opdVeil" hidden><span class="opd-hint">タップでスキップ ▶▶</span></div>
     <button class="btn skip" id="btnSkip" type="button" aria-label="この演出を飛ばして先へ進む" hidden>演出を飛ばす ▶▶</button>
     <button class="btn primary" id="btnRotate" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3485,7 +3494,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.39</p>
+    <p class="c-ver" id="cVer">ver 5.10.40</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4024,6 +4033,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "倒れた仲間は戻らない。": "Fallen allies don't return.",
 "★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "灯": "Flame",
+"タップでスキップ ▶▶": "Tap to skip ▶▶",
 "縛り": "Bind",
 "結果の予告": "Preview",
 "予告の数字": "Forecast numbers",
@@ -5537,7 +5547,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.39';
+  const APP_VERSION = '5.10.40';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7405,7 +7415,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
-    if ((tut && !tut.free) || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
+    if ((tut && !tut.free) || opd || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
     if (tipKey) return;
     // 演出の数字（ダメージなど）が残っている間は出さない。落ち着いてから（v5.3.7）
@@ -8125,6 +8135,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(outlook(previewGrid(), true, true));
     }
     if (pr) hp = outlookHTML(outlook(grid, true, false));
+    if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     const key = hs + '|' + hr + '|' + hp; if (key === ocKey) return; ocKey = key;
     $('ocStay').innerHTML = hs; $('ocRot').innerHTML = hr; $('ocStart').innerHTML = hp;
     ocRollIn();
@@ -8230,7 +8241,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // v5.10.19 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
   const bubWait = [], bubArgs = {};
   function bubble(text, el, ms, id) {
-    if (!el || !text) return;
+    if (!el || !text || opd) return;
     bubArgs[id] = [text, el, ms, id];
     if (document.body.classList.contains('tip-on')) { if (!bubWait.some((a) => a[3] === id)) bubWait.push([text, el, ms, id]); return; }
     if (id in COACH && phase === 'choose') {
@@ -8354,7 +8365,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     $('btnStart').hidden = phase !== 'prep' || !!tut;   // チュートリアルは「維持」で始める（v5.10.36）
     { const bc = document.body.classList, sn = tipSeen();
       bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
-      bc.toggle('no-oc', !sn.res20);   // 20：ボタンに出る結果は、教えるまで出さない
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
     $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで戦闘開始' : '戦闘開始';   // 狭い画面では折れないよう短く（v5.3.8）
@@ -8991,7 +9001,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     roster.forEach((u) => { if (!run || tut) u.hp = u.max; u.entered = false; });
     entryNow = {};
     resetFlags();
-    const edef = tut ? TUT_ENEMY : (run && run.enemy) || ENEMIES[battleIdx];
+    const edef = opd ? OPD_ENEMY : tut ? TUT_ENEMY : (run && run.enemy) || ENEMIES[battleIdx];
     enemy = Object.assign({}, edef, { max: edef.hp, pattern: (edef.pattern || []).map((a) => Object.assign({}, a)) });   // 技は戦闘ごとの写し（灯喰いので強くなっても、遠征の記録は変えない）
     tgtId = null;
     if (edef.party) {
@@ -8999,7 +9009,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       enemy.def = 0; enemy.spd = Math.max.apply(null, enemy.party.map((f) => f.spd)); syncParty(); enemy.max = enemy.hp;
     }
     if (run && run.mode === 'exp' && !tut && edef.zk) zkSet((z) => { zkKeys(edef).forEach((k) => { z.seen[k] = 1; }); });   // 図鑑：会った敵
-    const lastFight = !!(run && !tut && enemy.boss);
+    const lastFight = !!((run && !tut && enemy.boss) || opd);   // v5.10.40：オープニングの実演は、最後の戦いの見た目で
     document.body.classList.toggle('boss-stage', lastFight);
     Music.boss(lastFight);
     Music.era(run && !tut ? run.node / (RUN.nodes - 1) : 1);
@@ -9134,7 +9144,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 
   function startBattle() {
     if (phase !== 'prep') return;
-    if (!tut) { try { localStorage.setItem('rb-order-n', String(orderN() + 1)); } catch (e) { /* 保存できない環境 */ } }
+    if (!tut && !opd) { try { localStorage.setItem('rb-order-n', String(orderN() + 1)); } catch (e) { /* 保存できない環境 */ } }
     actx(); SFX.go();
     snapshot = units().map((x) => ({ u: x.u, r: x.r, c: x.c }));
     stats = { dealt: {}, who: {}, taken: 0, fallen: 0 };
@@ -9482,6 +9492,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     battleSave('choose');
     render();
     tutOnChoose();
+    opdOnChoose();
     if (saveMark && saveMark.length) {
       const live = units().length < saveN ? [] : saveMark.filter((u) => u.hp > 0); saveMark = null;   // このターンに誰かが倒れたら出さない
       live.forEach((u, i) => { const el = $('board').querySelector('.tok[data-id="' + u.uid + '"]'); if (el) setTimeout(() => { if (i === 0) try { SFX.save(); vib(12); } catch (e) { /* */ } boardPress(3, el); }, 120 + i * 160); });   // v5.9.16：仲間の上の「しのいだ！」の文字は出さない（Jiro さん）。音・振動・盤の沈み・履歴の1行は残す
@@ -9656,7 +9667,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     actx();
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
-    if (!tut || tut.free) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
+    if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
     else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
@@ -9697,6 +9708,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function finish(result) {
     dangerEdge(false);
+    if (opd) { phase = 'over'; render(); opdFinish(result); return; }   // v5.10.40：オープニングの実演は結果の画面を出さず、練習へつなぐ
     phase = 'over';
     lastResult = result;
     battleSave('over', { result });
@@ -9938,7 +9950,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const BAND_MS = 2500;
   // 本編の「初めて」の帯（v5.10.36）：一度見たら出さない（rb-tips に記録）。チュートリアルの決まった流れの間は出さない
   function mainBand(key, text) {
-    if (qaOn || (tut && !tut.free)) return Promise.resolve();
+    if (qaOn || opd || (tut && !tut.free)) return Promise.resolve();
     if (tipSeen()[key]) return Promise.resolve();
     tipMark(key);
     return bandShow(text);
@@ -12313,6 +12325,82 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     }, RM ? 0 : 700);
   }
+  /* ============ オープニングの実演（v5.10.40・2026-12-11 承認：約25秒・字幕なし・タップで飛ばせる・先の章の強い敵） ============
+     チュートリアルの前に、4人の隊が毒竜と戦うところを自動で見せる。本物の戦闘の仕組みで動かし（動画ではない）、ボタンは押した見た目だけ出して自動で選ぶ。
+     筋書き：1 ため（回さない）→ 2 回して大技をしのぐ → 3 攻める → 4 ため（回さない）→ 5 もう一度回してしのぐ → 6 とどめ。
+     遠征の保存・図鑑・案内の既読・「回す/回さない」の使用記録は残さない。終わったら（飛ばしても）そのまま練習（ネズミ）へ */
+  const OPD_ENEMY = Object.assign({}, BOSS, { hp: 100, def: 2, spd: 7, pattern: [
+    { name: '毒を吸いこむ', glyph: '溜', rule: 'charge' },
+    { name: '毒の息吹', glyph: '毒', rule: 'all', dmg: 18, pierce: true },
+    { name: '尾の一撃', glyph: '尾', rule: 'lowhp', dmg: 12 },
+    { name: '毒を吸いこむ', glyph: '溜', rule: 'charge' },
+    { name: '毒の息吹', glyph: '毒', rule: 'all', dmg: 18, pierce: true },
+    { name: '尾の一撃', glyph: '尾', rule: 'lowhp', dmg: 12 }] });
+  // 2ターン目からの選び方（true＝回す）。1ターン目は「戦闘開始」。
+  //   2 回す：戦士・騎士が前に出て毒の息吹を受ける → 3 回さない → 4 回す：傷ついた戦士・騎士は回復列へ（敵はため）→ 5 回す：休んだサムライ・アーチャーが前で息吹を受ける → 6 とどめ
+  const OPD_PLAN = [true, false, true, true, false, false, false];
+  let opd = null;
+  function opdGrid() {
+    const g = emptyGrid();
+    [['samurai', 0, 0], ['warrior', 1, 0], ['cleric', 2, 0], ['archer', 0, 1], ['knight', 1, 1], ['witch', 2, 1]].forEach(([id, r, c]) => { g[r][c] = roster.find((u) => u.id === id); });
+    return g;
+  }
+  function beginOpening() {
+    if (RM) { beginTutorial(); return; }   // 動きを減らす設定では見せない
+    run = null; tut = null; $('runv').hidden = true;
+    opd = { t: [], skip: false, spd: SPD };
+    SPD = 2; spdSync();   // 実演は2倍速で（終わったら元の速さに戻す）
+    document.body.classList.add('opd-on');
+    roster = makeRoster();
+    grid = opdGrid();
+    battleIdx = 0;
+    setCols(EXP.cols);
+    $('resultAlt').hidden = true;
+    toPrep(false);
+    if (!$('cover').hidden) closeCover();
+    $('opdVeil').hidden = false; $('opdVeil').classList.remove('fade');
+    const me = opd;
+    opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 1200));
+  }
+  function opdPress(b, fn) {   // 押した見た目（少し沈む）を出してから進める
+    const me = opd; if (!me) return;
+    b.classList.add('opd-press');
+    me.t.push(setTimeout(() => { b.classList.remove('opd-press'); if (opd === me && !me.skip) fn(); }, 280));
+  }
+  function opdOnChoose() {
+    if (!opd) return;
+    if (opd.skip) { opdEnd(); return; }
+    const rot = !!OPD_PLAN[turn - 2], me = opd;   // ここに来るのは2ターン目から（1ターン目は「戦闘開始」）。turn はもう次のターン
+    me.t.push(setTimeout(() => { if (opd !== me || phase !== 'choose') return; opdPress(rot ? $('btnRotate') : $('btnStay'), () => choose(rot)); }, 1000));
+  }
+  function opdFinish() {
+    const me = opd; if (!me) return;
+    if (me.skip) { opdEnd(); return; }
+    try { SFX.win(); } catch (e) { /* 音なし */ }
+    me.t.push(setTimeout(() => { if (opd === me) opdEnd(); }, 1600));
+  }
+  function opdEnd() {
+    const me = opd; if (!me || me.ending) return; me.ending = true;
+    me.t.forEach(clearTimeout);
+    const v = $('opdVeil'); v.classList.add('fade');
+    setTimeout(() => {
+      SPD = me.spd; spdSync();
+      opd = null;
+      ['btnStart', 'btnRotate', 'btnStay'].forEach((id) => $(id).classList.remove('opd-press'));
+      document.body.classList.remove('opd-on', 'boss-stage'); Music.boss(false);
+      $('btnSkip').hidden = true; $('dock').style.visibility = '';
+      beginTutorial();
+      requestAnimationFrame(() => { v.classList.remove('fade'); setTimeout(() => { if (!opd) v.hidden = true; }, 380); });
+    }, 380);
+  }
+  // 飛ばす：準備・選ぶ場面ならすぐ練習へ。演出の途中なら演出を早送りし、ターンが終わったところで練習へ（戦闘の処理の途中では切らない）
+  $('opdVeil').addEventListener('click', () => {
+    if (!opd || opd.skip) return; opd.skip = true;
+    try { SFX.tap(); } catch (e) { /* 音なし */ }
+    if (phase === 'prep' || phase === 'choose' || phase === 'over') { opdEnd(); return; }
+    SKIP = true;
+    try { document.getAnimations().forEach((a) => { try { a.playbackRate = 8; } catch (e) { /* 対象外 */ } }); } catch (e) { /* 非対応 */ }
+  });
   // 最初のタップで、タイトル画面の音楽を鳴らし始める
   const firstTouch = () => { Music.warm(); if (document.body.classList.contains('is-cover')) Music.set('title'); };
   document.addEventListener('pointerdown', firstTouch, { once: true, capture: true });
@@ -12708,7 +12796,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   //   「続きから」「本番モード」などのタップが同じ役目をするので、ここで音の準備（actx・warm）も済ませる
   if (expSaved()) { gated = false; $('cover').classList.remove('gate'); $('cover').classList.add('revealed'); }
   $('resume').addEventListener('click', () => { actx(); Music.warm(); resumeExp(); });
-  $('beginTut').addEventListener('click', beginTutorial);
+  $('beginTut').addEventListener('click', () => { if (window.__rbNoOpening) beginTutorial(); else beginOpening(); });
   $('resultAlt').addEventListener('click', () => { SFX.tap(); if (tut) beginTutorial(); else toPrep(true); });
   tutSubSet();
   const QA_STEP = qaStep(location.search);
