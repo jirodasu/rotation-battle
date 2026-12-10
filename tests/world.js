@@ -34,8 +34,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
-    await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300);
-    await p.click('#beginTut'); await p.waitForTimeout(1300);
+    await p.goto(testPage({ bandTap: true, name: 'world_tap.html' })); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300);
+    await p.click('#beginTut'); await p.waitForTimeout(1300);   // v5.10.37：タップ待ちのページで開き、最初の見出しを読む
     const t = await p.evaluate(() => document.getElementById('coTitle').textContent);
     ok(t === '敵のHPを0にすれば勝ち', 'チュートリアルの冒頭は勝ち方（v5.10.36 段階的開示。環廊の名前は表紙と冒頭の物語で出す） ' + t);
     await ctx.close();

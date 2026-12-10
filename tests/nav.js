@@ -12,6 +12,10 @@ const { launch, indexURL } = require('./_env');
   const chip = await p.evaluate(() => document.getElementById('chipTurn').textContent);
   await p.click('#btnStart'); await p.waitForTimeout(300);
   const disabledDuring = await p.evaluate(() => document.getElementById('homeBtn').disabled);
+  for (let i = 0; i < 300; i++) {   // v5.10.37：初めての帯（タップで消える）が出たらタップする
+    const st = await p.evaluate(() => ({ band: document.getElementById('tutBand').classList.contains('tap'), rot: !document.getElementById('btnRotate').hidden }));
+    if (st.rot) break; if (st.band) { await p.mouse.click(10, 400); await p.waitForTimeout(300); } else await p.waitForTimeout(100);
+  }
   await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(400);
   // 案内は上の帯の上に出る（v5.2.2）。閉じてから押す。重いときは案内が遅れて出るので、少し待って続けて出る分も閉じる（v5.6.5：「気力」の案内が遅れて出て、ホームを押せなかった）
   for (let i = 0; i < 12; i++) { if (await p.evaluate(() => !document.getElementById('tip').hidden)) { await p.click('#tipOk'); await p.waitForTimeout(250); continue; } await p.waitForTimeout(150); }

@@ -16,6 +16,8 @@ function testPage(opt) {
   if (process.env.RB_KEEP_WIN) s = s.replace('<head>', '<head><script>window.__rbKeepWinPanel = true;</script>');
   // 言語（v5.10.30）：テストは日本語で開く（端末の言語・保存に関係なく）。RB_LANG=en で英語
   s = s.replace('<head>', '<head><script>window.__rbLang = ' + JSON.stringify(process.env.RB_LANG || 'ja') + ';</script>');
+  // 説明の文（見出し・帯）は v5.10.37 からタップで次へ進む。テストは 0.9 秒で自動で進める（opt.bandTap でタップ待ちのまま開く）
+  if (!(opt && opt.bandTap)) s = s.replace('<head>', '<head><script>window.__rbBandAuto = true;</script>');
   // 並べて流す（run-all の1段目）ときに、ほかのテストが書きかけのページを読まないよう、別名に書いてから置き換える（v5.5.6）。中身はどのテストでも同じ
   const p = path.join(OUT, opt && opt.name ? opt.name : process.env.RB_KEEP_WIN ? 'tk.html' : 't.html'), tmp = p + '.' + process.pid; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p);
   try { const tj = path.join(OUT, 'tune.js'), tt = tj + '.' + process.pid; fs.copyFileSync(path.join(ROOT, 'tune.js'), tt); fs.renameSync(tt, tj); } catch (e) { /* 調整モードの道具（v5.3.4）。無ければ読まない */ }
@@ -79,6 +81,10 @@ async function tutWalk(p, until = 'free', onStep = null, max = 1200) {
     if (!k) last = '';
     if (st.res) { if (until === 'end') return seen; return seen; }
     if (st.tip) { await p.click('#tipOk').catch(() => {}); await p.waitForTimeout(200); continue; }
+    if ((st.co && !st.s && !st.r) || st.band) {   // タップ待ちの説明（自動で進まないページ）なら、画面をタップする
+      const tapWait = await p.evaluate(() => document.getElementById('coach').classList.contains('tap') || document.getElementById('tutBand').classList.contains('tap'));
+      if (tapWait) { await p.mouse.click(10, 300).catch(() => {}); await p.waitForTimeout(250); continue; }
+    }
     if (st.ph === 'choose' || st.ph === 'prep') {
       if (st.s && st.r) { if (until === 'free') return seen;
         const rot = await p.evaluate(() => { const R = window.__rb; if (!R) return false; const f = R.units().filter((x) => x.r === 0), n = R.units().filter((x) => x.r === 1); return f.some((x) => x.u.hp < 13) && n.every((x) => x.u.hp >= 13); });

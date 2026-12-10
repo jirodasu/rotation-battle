@@ -1027,6 +1027,13 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .co-text { margin: 0 0 8px; font-size: 14px; line-height: 1.65; }
 /* v5.10.36 段階的開示のチュートリアル：見出し1行だけを出す（空の段・文・ヒントは詰める） */
 .co-step:empty, .co-text:empty, .co-hint:empty { display: none; }
+/* v5.10.37：タップで次へ進む説明には、右下に小さな ▼ を出す（文は増やさない） */
+.coach.tap { padding-bottom: 22px; }   /* ▼ は文の下の行に置く（文の幅は変えない）。位置は fixed なので ::after はこの箱の右下に付く */
+.tut-band.tap { padding-right: 26px; }
+.coach.tap::after, .tut-band.tap::after { content: "▼"; position: absolute; right: 12px; bottom: 7px; font-size: 11px; line-height: 1; opacity: .85; animation: tapNod 1s ease-in-out infinite; }
+.tut-band.tap::after { bottom: auto; top: 50%; margin-top: -6px; right: 10px; }
+@keyframes tapNod { 50% { transform: translateY(3px); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .coach.tap::after, .tut-band.tap::after { animation: none; } }
 .coach .co-title { margin-bottom: 0; }
 /* まだ教えていない所は暗くする・出さない */
 body.tut-dark #board .slot[data-r="1"], body.tut-dark #board .slot[data-r="2"], body.tut-dark #board .strip.r1, body.tut-dark #board .strip.r2 { opacity: 0.16; filter: grayscale(1); transition: opacity .5s, filter .5s; }
@@ -3468,7 +3475,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.36</p>
+    <p class="c-ver" id="cVer">ver 5.10.37</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5520,7 +5527,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.36';
+  const APP_VERSION = '5.10.37';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9842,7 +9849,28 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   // v5.10.36 段階的開示（2026-12-10 承認の1〜16）：1つの場面で出す新しい事実は1つだけ。文は、操作か画面で起きたことを合図に出し、
   //   「つぎへ」で送らせない（見るだけの文は少し置いて自動で消える）。出した予告は必ず当たる
-  const TUT_SAY_MS = 2600;
+  // v5.10.37（2026-12-10 依頼）：説明の文は時間で消さず、画面のどこかをタップしたら次へ進む。タップは下の部品へ通さない
+  let waitTapOff = null;   // 待っている途中でチュートリアルを終えたときに、待ちを外す
+  function waitTap(el) {
+    if (waitTapOff) waitTapOff();
+    return new Promise((resolve) => {
+      const t0 = Date.now();
+      const stop = (e) => { if (e.target && e.target.closest && e.target.closest('#coQuit')) return; e.preventDefault(); e.stopPropagation(); };   // そのタップの click は下のボタンへ届けない（「終了」は除く）
+      const on = (e) => {
+        if (e.target && e.target.closest && e.target.closest('#coQuit')) return;   // 「終了」はそのまま押せる
+        if (Date.now() - t0 < 250) return;   // 前の操作の指がまだ触れているうちは数えない
+        e.preventDefault(); e.stopPropagation();
+        document.removeEventListener('pointerdown', on, true); waitTapOff = null;
+        setTimeout(() => document.removeEventListener('click', stop, true), 450);
+        if (el) el.classList.remove('tap');
+        resolve();
+      };
+      document.addEventListener('pointerdown', on, true);
+      document.addEventListener('click', stop, true);
+      if (el) el.classList.add('tap');
+      waitTapOff = () => { waitTapOff = null; document.removeEventListener('pointerdown', on, true); document.removeEventListener('click', stop, true); if (el) el.classList.remove('tap'); };
+    }).then(() => { waitTapOff = null; });
+  }
   function tutSay(text, spot, pos) {   // 見るだけ：自動で消える
     return new Promise((resolve) => {
       if (!tut) { resolve(); return; }
@@ -9850,7 +9878,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       showCoach({ label: '', t: text, x: '', pos: pos || 'bottom', spot, next: false });
       tutRefresh();
       clearTimeout(tut.sayT);
-      tut.sayT = setTimeout(() => { if (!tut) { resolve(); return; } hideCoach(); tut.expect = null; tutRefresh(); setTimeout(resolve, RM ? 0 : 160); }, TUT_SAY_MS);   // 読む時間は、動きを減らす設定でも同じ
+      const me = tut;
+      (window.__rbBandAuto ? new Promise((r) => setTimeout(r, 900)) : waitTap($('coach'))).then(() => { if (tut !== me || !tut) { resolve(); return; } hideCoach(); tut.expect = null; tutRefresh(); setTimeout(resolve, RM ? 0 : 160); });   // タップで次へ（テストだけ自動）
     });
   }
   function tutAsk(text, spot, btn, pos) {   // 操作を待つ：押すまで出したまま
@@ -9902,28 +9931,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     tipMark(key);
     return bandShow(text);
   }
-  function bandShow(text) {
+  function bandShow(text) {   // v5.10.37：帯もタップで消える（時間では消えない。テストだけ自動）
     const b = $('tutBand');
-    return new Promise((resolve) => {
-      let done = false;
-      const end = () => { if (done) return; done = true; clearTimeout(t); b.classList.remove('on'); b.onclick = null; setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 200); setTimeout(resolve, RM ? 0 : 180); };
-      b.textContent = text; b.hidden = false; void b.offsetWidth; b.classList.add('on');
-      b.onclick = end;
-      const t = setTimeout(end, BAND_MS);
-    });
+    b.textContent = text; b.hidden = false; void b.offsetWidth; b.classList.add('on');
+    return (window.__rbBandAuto ? new Promise((r) => setTimeout(r, 900)) : waitTap(b)).then(() => new Promise((resolve) => {
+      b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 200); setTimeout(resolve, RM ? 0 : 180);
+    }));
   }
   function tutBand(key, text) {
     if (!tut || tut.free || tut.seen[key]) return Promise.resolve();
     tut.seen[key] = true;
-    const b = $('tutBand');
-    return new Promise((resolve) => {
-      let done = false;
-      const end = () => { if (done) return; done = true; clearTimeout(t); b.classList.remove('on'); b.onclick = null; setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 200); if (tut) tut.expect = null; tutRefresh(); setTimeout(resolve, RM ? 0 : 180); };
-      tut.expect = { note: true }; tutRefresh();
-      b.textContent = text; b.hidden = false; void b.offsetWidth; b.classList.add('on');
-      b.onclick = end;
-      const t = setTimeout(end, BAND_MS);
-    });
+    tut.expect = { note: true }; tutRefresh();
+    return bandShow(text).then(() => { if (tut) tut.expect = null; tutRefresh(); });
   }
   function tutNote(key, title, text, spotFn, pos) {
     if (!tut || tut.free || tut.seen[key]) return Promise.resolve();
@@ -9948,7 +9967,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (tut && tut.noteDone) { tut.noteDone(); return; }
     tutAdvance();
   });
-  $('coQuit').addEventListener('click', () => goTitle());
+  $('coQuit').addEventListener('click', () => { if (waitTapOff) waitTapOff(); goTitle(); });   // タップ待ちの途中でも、次のタップを食べないように外す
   window.addEventListener('resize', placeSpot);
   window.addEventListener('scroll', placeSpot, { passive: true });
 

@@ -50,12 +50,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   for (const [w, h] of [[393, 759], [320, 568]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#beginTut'); await p.waitForTimeout(1500);
+    await p.goto(testPage({ bandTap: true, name: 'ui522_tap.html' })); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#beginTut'); await p.waitForTimeout(1500);   // v5.10.37：タップで進める
     const got = [];
     for (let i = 0; i < 80 && got.length < 2; i++) {   // v5.10.36：見出しは自動で次へ進む。最初は勝ち方→上の列
       const g = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), co = document.getElementById('coach'); if (co.hidden) return null; const c = R(co), s = document.getElementById('spot'), sp = s.hidden ? null : R(s);
         return { t: document.getElementById('coTitle').textContent, spot: !!sp, ov: sp ? Math.max(0, Math.min(c.bottom, sp.bottom) - Math.max(c.top, sp.top)) * Math.max(0, Math.min(c.right, sp.right) - Math.max(c.left, sp.left)) : 0 }; });
-      if (g && (!got.length || got[got.length - 1].t !== g.t)) got.push(g);
+      if (g && (!got.length || got[got.length - 1].t !== g.t)) { got.push(g); await p.waitForTimeout(400); await p.mouse.click(5, 5); }
       await p.waitForTimeout(150);
     }
     ok(got.length === 2 && got[0].t === '敵のHPを0にすれば勝ち' && got.every((g) => g.spot && g.ov === 0) && got[1].t === 'いちばん上の列の仲間が、敵を攻撃する', w + '×' + h + ' チュートリアル：勝ち方→上の列（光っている所を隠さない） ' + JSON.stringify(got.map((g) => g.t + ' ' + Math.round(g.ov))));
