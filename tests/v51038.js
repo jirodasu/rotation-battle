@@ -19,7 +19,7 @@ const sleep = (p, ms) => p.waitForTimeout(ms);
     await p.mouse.click(10, 300); await sleep(p, 700);
     const c = await p.evaluate(() => { const s = document.getElementById('spot'), st = document.getElementById('btnStay').getBoundingClientRect(), sr = s && !s.hidden ? s.getBoundingClientRect() : null;
       return { t: document.getElementById('coach').hidden ? '' : document.getElementById('coTitle').textContent, tap: document.getElementById('coach').classList.contains('tap'), spotOnStay: !!sr && sr.left <= st.left + 4 && sr.right >= st.right - 4 && sr.top <= st.top + 4 && sr.bottom >= st.bottom - 4 }; });
-    ok(c.t === '「維持」で1ターン進む' && !c.tap && c.spotOnStay, '1 次に「「維持」で1ターン進む」が出て、「維持」が光る：' + JSON.stringify(c));
+    ok(c.t === '「回さない」：並びはそのままで、1ターン進む' && !c.tap && c.spotOnStay, '1 次に「「維持」で1ターン進む」が出て、「維持」が光る：' + JSON.stringify(c));
     // 2 敵の詳細・仲間の詳細
     const eb = await p.evaluate(() => { const st = document.getElementById('stage'), r = st.getBoundingClientRect();   // 見出しに隠れていない敵の絵の所
       for (let y = r.bottom - 6; y > r.top; y -= 8) for (let x = r.right - 10; x > r.left; x -= 12) { const h = document.elementFromPoint(x, y); if (h && st.contains(h) && !h.closest('#ticket')) return [x, y]; } return [r.left + r.width * 0.7, r.top + r.height * 0.4]; });

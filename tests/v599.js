@@ -9,7 +9,7 @@ const { launch, testPage } = require('./_env');
 const path = require('path');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const OUT = path.join(__dirname, 'out');
-const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', 'まず「維持」': '#btnStay', '回す': '#btnRotate', '敵を調べる': '#ename', '技の一覧': '#cardClose' };
+const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', 'まず「回さない」': '#btnStay', '回す': '#btnRotate', '敵を調べる': '#ename', '技の一覧': '#cardClose' };
 (async () => {
   const b = await launch();
   for (const [w, h] of [[390, 844], [375, 667], [320, 568]]) {
@@ -29,7 +29,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
       else if (bandCur) { bandCur.gone = now; bandCur = null; }
       if (st.vis && st.t !== lastT) { lastT = st.t; if (st.label === '解説') noteSeen.push(st.t); else coach.push(st.t); if (st.x.length > 40) longText.push(st.t + ' ' + st.x.length + '字'); }
       if (false && st.vis && st.t === '戦闘開始' && glow === null) { await p.waitForTimeout(950); glow = await p.evaluate(() => { const dm = document.querySelector('.slot[data-r="0"][data-c="1"] .dm'); return document.body.classList.contains('tut-glow') && !!dm; }); }
-      if (st.vis && st.t === '「回す」で、並びが1段ずつずれる' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
+      if (st.vis && st.t === '「回す」で隊列を回す。並びが1段ずつずれる' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
       if (st.band && !shotA) { shotA = true; await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_band.png') }); }
       // v5.10.36：光っているボタンだけを押す（帯は押さない。押さなくても消えることを確かめる）。結果の画面まで
       { const d = await p.evaluate(() => { const $ = (id) => document.getElementById(id), on = (id) => !$(id).hidden && !$(id).classList.contains('tut-off') && !$(id).disabled; return { res: !$('result').hidden, tip: !$('tip').hidden, s: on('btnStay'), r: on('btnRotate') }; });
