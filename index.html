@@ -778,12 +778,12 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-anc { width: 16px; height: 16px; vertical-align: -2px; margin-right: 4px; }
 .dock #btnStay.oc { flex: 1 1 0; }
 .oc-r.oc-l b { overflow: visible; }
-/* 幅の狭い画面：「HP」の字を省き、名前は顔のアイコンに任せて短く切る（数字は必ず全部見せる） */
-@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { font-size: 9px; margin-right: 2px; } .oc-r.oc-l { gap: 5px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l i { max-width: 3.2em; } }
+/* 幅の狭い画面：数字の横の「HP」は12pxで残し（v5.10.40。359px以下は入りきらないので省く）、名前は短く切る。数字は必ず全部見せる */
+@media (max-width: 419px) { .oc-r.oc-l b small:not(.oc-more) { font-size: 12px; margin-right: 1px; } .oc-r.oc-l { gap: 4px; } .oc-r.oc-l b { font-size: 15px; } .oc-r.oc-l b em { margin: 0 1px; } .oc-r.oc-l i { max-width: 3.2em; } }
 @media (max-width: 359px) { .oc-r.oc-l i { display: none; } .oc-r.oc-l { grid-template-columns: 22px minmax(0, 1fr); } .dock .btn.oc { padding-left: 10px; padding-right: 10px; } }
 /* v5.9.21：見通しの数字は判断の答えなので、右にそろえて大きく（名前は左、数字は右。回すと維持の2枚で同じ行の数字が縦にそろう） */
 .oc-r.oc-l b { text-align: right; font-size: 19px; }
-@media (max-width: 419px) { .oc-r.oc-l b { font-size: 19px; } }
+@media (max-width: 419px) { .oc-r.oc-l b { font-size: 17px; } }
 @media (max-width: 359px) { .oc-r.oc-l b { font-size: 17px; } }
 /* 背の低い画面（700px 未満）も、2行を詰めて札の高さを従来の2行と同じに（v5.5.1。盤とチュートリアルの案内の場所を減らさない） */
 @media (max-height: 700px) { .dock .btn.oc { gap: 2px; } .oc-b:not(:empty) { min-height: calc(2 * 17px + 1px); gap: 1px; } .oc-r.oc-l { min-height: 17px; gap: 4px; grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); } .oc-ico.uc-disc { width: 16px; height: 16px; } .oc-r.oc-l b { font-size: 14px; line-height: 1; } }
@@ -3138,6 +3138,7 @@ body.fast #stampOk.on { animation-duration: .5s; }
   .oc-r.oc-l[data-k="hurt"] i { display: block; max-width: 3.4em; font-size: 12px; }
   .oc-r.oc-l[data-k="hurt"] { grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr); }
   .oc-r.oc-l b { font-size: 14px; }
+  .oc-r.oc-l b small:not(.oc-more) { display: none; }
 }
 @media (max-height: 700px) and (max-width: 359px) { .oc-r.oc-l[data-k="hurt"] { grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); } }
 /* v5.9.21：背の低い画面・狭い画面でも、見通しの数字を行の高さに収まる範囲で大きく（14px → 17px・16px）。横向きのごく低い画面は14pxのまま */

@@ -5,7 +5,7 @@
 //  3 頭の上の記号の数字は、赤い数字（実際に受けるダメージ）と同じ。ためのターンは「…」
 //  4 光っている所を見出しが隠さない（390・320）。見るだけの見出しと帯は時間で消えず、タップで次へ（v5.10.37）。そのタップで下の部品は動かない
 //  5 本編：「気力」を見ていない人が初めて回したあとの選ぶ場面で「回すと●を2つ使う」。「気力」を見た人には新しいヒントは出ない
-//  6 押せない「回す」は灰色（grayscale）。縛られたときは糸の絵（::after）。結果の予告（ボタンの数字）は 20 を見るまで出さない
+//  6 押せない「回す」は灰色（grayscale）。縛られたときは糸の絵（::after）。結果の予告（ボタンの数字）は v5.10.40 からいつも出す
 //  7 英語：新しい見出し・帯・ヒントに日本語が残らない
 //  8 ページのエラーなし
 const { launch, testPage, tutWalk } = require('./_env');
@@ -85,7 +85,7 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     for (let i = 0; i < 400; i++) { const st = await p.evaluate(() => ({ ph: window.__rb.phase, tip: document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent })); if (st.tip) { tip = st.tip; break; } if (st.ph === 'choose' && ++chooseN > 60) break; await p.waitForTimeout(100); }
     ok(tip === want, '5 ' + label + '：最初の選ぶ場面のヒント「' + tip + '」（期待「' + want + '」）');
     const oc = await p.evaluate(() => { const o = document.querySelector('#btnStay .oc-b'); return o ? getComputedStyle(o).display : 'none'; });
-    ok(want ? oc === 'none' : oc !== 'none', '6 ' + label + '：結果の予告 ' + (want ? '出さない' : '出す') + '（' + oc + '）');
+    ok(oc !== 'none', '6 ' + label + '：結果の予告 出す（v5.10.40 からいつも出す）（' + oc + '）');
     if (!want) {   // 押せない「回す」の見た目
       const look = await p.evaluate(async () => { const R = window.__rb; R.setGauge(0); await new Promise((r) => setTimeout(r, 50)); const b = document.getElementById('btnRotate'); const f1 = getComputedStyle(b).filter;
         R.enemy.bound = true; R.render(); await new Promise((r) => setTimeout(r, 50)); const a = getComputedStyle(b, '::after'); return { dis: b.disabled, f1, blk: b.dataset.block, after: a.content, bg: a.backgroundImage.slice(0, 30) }; });

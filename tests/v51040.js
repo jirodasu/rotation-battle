@@ -5,7 +5,7 @@
 //     長さの目安は端末で約25秒。テストの機械は全体テストと並ぶと数倍遅くなるので、ここでは止まらずに終わること（120秒以内）だけを見る
 //  2. 実演のあいだ、遠征の保存・「回す/回さない」の使用記録・行動順の回数・図鑑は書かれない。2倍速の設定も元に戻る
 //  3. 準備の場面でタップすると、すぐ練習へ。演出の途中でタップすると、そのターンを早送りして練習へ（10秒以内）
-//  4. 練習の最初から、回さないボタンに結果（敵・味方のHP）が出ている。320px でも数字の横に小さな「HP」が見える
+//  4. 練習の最初から、回さないボタンに結果（敵・味方のHP）が出ている。375px でも数字の横に小さな「HP」（12px）が見える（359px 以下は入りきらないので省く）
 //  5. ページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -54,15 +54,15 @@ async function open(b, w, h) {
     ok(rat && Date.now() - t0 < 10000, '3 ' + (when === 'prep' ? '準備' : '演出の途中') + 'でタップ → 練習へ（' + ((Date.now() - t0) / 1000).toFixed(1) + '秒）');
     ok(!p.__errs.length, '5 エラーなし（' + when + '）' + p.__errs.join(' / '));
     await ctx.close(); }
-  // 4 320px：数字の横の小さな「HP」
-  { const ctx = await b.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  // 4 375px：数字の横の小さな「HP」
+  { const ctx = await b.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage({ name: 'v51040-hp.html' })); await sleep(p, 500); await p.click('#cover').catch(() => {}); await sleep(p, 300);
     await p.click('#beginTut'); for (let i = 0; i < 60; i++) { if (/回さない/.test(await coach(p))) break; await sleep(p, 200); } await sleep(p, 300);
     const r = await p.evaluate(() => { const sm = [...document.querySelectorAll('#ocStay b small')].filter((x) => !x.classList.contains('oc-more')); const b = document.getElementById('btnStay').getBoundingClientRect();
-      return { n: sm.length, shown: sm.every((x) => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().width > 0 && x.textContent === 'HP'),
+      return { n: sm.length, shown: sm.every((x) => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().width > 0 && x.textContent === 'HP' && parseFloat(getComputedStyle(x).fontSize) >= 12),
         inBtn: [...document.querySelectorAll('#ocStay .oc-r')].every((x) => { const q = x.getBoundingClientRect(); return q.right <= b.right + 0.5 && q.left >= b.left - 0.5; }) }; });
-    ok(r.n >= 1 && r.shown && r.inBtn, '4 320px：数字の横に小さな「HP」があり、ボタンからはみ出さない ' + JSON.stringify(r));
-    ok(!errs.length, '5 エラーなし（320）' + errs.join(' / '));
+    ok(r.n >= 1 && r.shown && r.inBtn, '4 375px：数字の横に小さな「HP」があり、ボタンからはみ出さない ' + JSON.stringify(r));
+    ok(!errs.length, '5 エラーなし（375）' + errs.join(' / '));
     await ctx.close(); }
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
