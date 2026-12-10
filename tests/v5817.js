@@ -14,7 +14,7 @@ async function open(b, o) {
   const ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const tips = Object.assign({}, ALL); (o.unseen || []).forEach((k) => delete tips[k]);
-  await p.addInitScript(([t, m]) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-ending', '1'); if (m) localStorage.setItem('rb-exp', m); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* */ } }, [JSON.stringify(tips), o.meta ? JSON.stringify(o.meta) : null]);
+  await p.addInitScript(([t, m]) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-ending', '1'); if (m) localStorage.setItem('rb-exp', m); localStorage.setItem('rb-used', JSON.stringify({ rot: 1 })); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* */ } }, [JSON.stringify(tips), o.meta ? JSON.stringify(o.meta) : null]);
   const url = testPage();
   await p.goto(url); await p.waitForTimeout(400); await p.click('#cover').catch(() => {}); await p.waitForTimeout(500); await p.click('#begin'); await p.waitForTimeout(900);
   if (!o.goal) { await p.touchscreen.tap(195, 120); await p.waitForTimeout(300); }   // 初めての地図の吹き出しを閉じて道の札を出す
@@ -34,7 +34,7 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200);
     ok(!(await p.evaluate(() => document.getElementById('rvGo').disabled)), '1 そのあとは札を選べる');
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  // 2 戦闘のヒント（気力のヒントは遠征の最初の「回す／維持」で出る）
+  // 2 戦闘のヒント（v5.10.36：「気力」を見ていない人で、前に回したことがあれば、最初の選ぶ場面で「回すと●を2つ使う」が出る）
   { const { ctx, p, errs } = await open(b, { unseen: ['gauge'] });
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
     await p.click('#btnStart');

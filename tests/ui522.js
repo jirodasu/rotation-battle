@@ -52,12 +52,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#beginTut'); await p.waitForTimeout(1500);
     const got = [];
-    for (let i = 0; i < 2; i++) {   // v5.9.9：「ようこそ」「4人の仲間」を削った。最初は攻撃列→敵の予告
-      got.push(await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), c = R(document.getElementById('coach')), s = document.getElementById('spot'), sp = s.hidden ? null : R(s);
-        return { t: document.getElementById('coTitle').textContent, x: document.getElementById('coText') ? document.getElementById('coText').textContent : '', spot: !!sp, ov: sp ? Math.max(0, Math.min(c.bottom, sp.bottom) - Math.max(c.top, sp.top)) * Math.max(0, Math.min(c.right, sp.right) - Math.max(c.left, sp.left)) : 0 }; }));
-      await p.click('#coNext'); await p.waitForTimeout(400);
+    for (let i = 0; i < 80 && got.length < 2; i++) {   // v5.10.36：見出しは自動で次へ進む。最初は勝ち方→上の列
+      const g = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), co = document.getElementById('coach'); if (co.hidden) return null; const c = R(co), s = document.getElementById('spot'), sp = s.hidden ? null : R(s);
+        return { t: document.getElementById('coTitle').textContent, spot: !!sp, ov: sp ? Math.max(0, Math.min(c.bottom, sp.bottom) - Math.max(c.top, sp.top)) * Math.max(0, Math.min(c.right, sp.right) - Math.max(c.left, sp.left)) : 0 }; });
+      if (g && (!got.length || got[got.length - 1].t !== g.t)) got.push(g);
+      await p.waitForTimeout(150);
     }
-    ok(got[0].t === '攻撃列が最前線' && got[0].spot && got[0].ov === 0 && got[1].t === '敵の予告', w + '×' + h + ' チュートリアル：攻撃列（光っている所を隠さない）→敵の予告 ' + JSON.stringify(got.map((g) => g.t + ' ' + Math.round(g.ov))));
+    ok(got.length === 2 && got[0].t === '敵のHPを0にすれば勝ち' && got.every((g) => g.spot && g.ov === 0) && got[1].t === 'いちばん上の列の仲間が、敵を攻撃する', w + '×' + h + ' チュートリアル：勝ち方→上の列（光っている所を隠さない） ' + JSON.stringify(got.map((g) => g.t + ' ' + Math.round(g.ov))));
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

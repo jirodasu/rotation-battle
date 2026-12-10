@@ -35,9 +35,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300);
-    await p.click('#beginTut'); await p.waitForTimeout(900);
-    const t = await p.evaluate(() => document.getElementById('coText').textContent);
-    ok(/攻撃列/.test(t), 'チュートリアルの冒頭は攻撃列の説明（v5.9.9 で「ようこそ」を削った。環廊の名前は表紙と冒頭の物語で出す） ' + t);
+    await p.click('#beginTut'); await p.waitForTimeout(1300);
+    const t = await p.evaluate(() => document.getElementById('coTitle').textContent);
+    ok(t === '敵のHPを0にすれば勝ち', 'チュートリアルの冒頭は勝ち方（v5.10.36 段階的開示。環廊の名前は表紙と冒頭の物語で出す） ' + t);
     await ctx.close();
   }
   await b.close();

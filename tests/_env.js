@@ -63,4 +63,31 @@ const launch = async (opt) => {
 async function closeTip(p) { for (let i = 0; i < 6; i++) { const on = await p.evaluate(() => { const t = document.getElementById('tip'); return !!t && !t.hidden; }); if (!on) return; await p.click('#tipOk').catch(() => {}); await p.waitForTimeout(250); } }
 // 欄のボタンを押す。押す直前に次の案内が出てきたら、閉じてから押し直す
 async function clickDock(p, sel) { for (let i = 0; i < 5; i++) { await closeTip(p); try { await p.click(sel, { timeout: 3000 }); return; } catch (e) { if (i === 4) throw e; } } }
-module.exports = { chromium, devices, launch, testPage, indexURL, OUT, ROOT, closeTip, clickDock };
+// v5.10.36 のチュートリアルを、光っているボタンだけを押して進める。出た見出し（coach）・帯・ヒントを順に集める
+//   until: 'free'（自由に遊べる所まで）・'end'（結果の画面まで）・見出しの文字列（その見出しが出たら止める）
+//   onStep: 見出しや帯が新しく出るたびに呼ぶ（p, {kind, text}）。自由になってからは、前列が危なければ回し、そうでなければ維持する
+async function tutWalk(p, until = 'free', onStep = null, max = 1200) {
+  const seen = []; let last = '';
+  for (let i = 0; i < max; i++) {
+    const st = await p.evaluate(() => {
+      const $ = (id) => document.getElementById(id), off = (id) => $(id).hidden || $(id).classList.contains('tut-off');
+      return { co: $('coach').hidden ? '' : $('coTitle').textContent, band: $('tutBand').hidden ? '' : $('tutBand').textContent, tip: $('tip').hidden ? '' : $('tipT').textContent,
+        res: !$('result').hidden, ph: window.__rb ? window.__rb.phase : (getComputedStyle($('dock')).visibility === 'hidden' ? 'resolve' : 'choose'), s: !off('btnStay'), r: !off('btnRotate') && !$('btnRotate').disabled };
+    });
+    const k = st.co ? 'coach:' + st.co : st.band ? 'band:' + st.band : st.tip ? 'tip:' + st.tip : '';
+    if (k && k !== last) { last = k; const kind = k.split(':')[0], text = k.slice(kind.length + 1); seen.push({ kind, text }); if (onStep) await onStep(p, { kind, text }); if (until !== 'free' && until !== 'end' && text === until) return seen; }
+    if (!k) last = '';
+    if (st.res) { if (until === 'end') return seen; return seen; }
+    if (st.tip) { await p.click('#tipOk').catch(() => {}); await p.waitForTimeout(200); continue; }
+    if (st.ph === 'choose' || st.ph === 'prep') {
+      if (st.s && st.r) { if (until === 'free') return seen;
+        const rot = await p.evaluate(() => { const R = window.__rb; if (!R) return false; const f = R.units().filter((x) => x.r === 0), n = R.units().filter((x) => x.r === 1); return f.some((x) => x.u.hp < 13) && n.every((x) => x.u.hp >= 13); });
+        await p.click(rot ? '#btnRotate' : '#btnStay').catch(() => {});
+      } else if (st.s) await p.click('#btnStay').catch(() => {});
+      else if (st.r) await p.click('#btnRotate').catch(() => {});
+    }
+    await p.waitForTimeout(150);
+  }
+  return seen;
+}
+module.exports = { chromium, devices, launch, testPage, indexURL, OUT, ROOT, closeTip, clickDock, tutWalk };

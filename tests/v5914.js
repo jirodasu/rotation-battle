@@ -21,8 +21,9 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
   // 3 ヒント札が回す・維持・盤・予告に重ならない
   for (const [w, h] of [[390, 844], [375, 667], [320, 568], [852, 393], [1024, 768], [1280, 720]]) {
     const tag = w + '×' + h;
-    const T = Object.assign({}, ALL); delete T.gauge;
+    const T = Object.assign({}, ALL); delete T.gauge;   // v5.10.36：「気力」を見ていない人で、前に回したことがある → 最初の選ぶ場面で「回すと●を2つ使う」のヒント
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 800, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('rb-used', JSON.stringify({ rot: 1 })); } catch (e) { /* */ } });
     await toBattle(p, w, T);
     await p.click('#btnStart');
     let shown = false;
@@ -43,8 +44,8 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
     let txt = '';
-    for (let i = 0; i < 60 && !txt; i++) { txt = await p.evaluate(() => (!document.getElementById('coach').hidden && document.getElementById('coTitle').textContent === '攻撃列が最前線') ? document.getElementById('coach').textContent : ''); if (!txt) await p.waitForTimeout(100); }
-    ok(txt.includes('ふだん、戦うのも狙われるのも、いちばん上の攻撃列。') && !txt.includes('攻撃列だけ'), '4 チュートリアル最初の文 ' + txt.slice(0, 60));
+    for (let i = 0; i < 60 && !txt; i++) { txt = await p.evaluate(() => (!document.getElementById('coach').hidden && /上の列/.test(document.getElementById('coTitle').textContent)) ? document.getElementById('coTitle').textContent : ''); if (!txt) await p.waitForTimeout(100); }
+    ok(txt === 'いちばん上の列の仲間が、敵を攻撃する' && !txt.includes('だけ'), '4 チュートリアルの上の列の文（v5.10.36：「だけ」と言い切らない） ' + txt.slice(0, 60));
     const help = await p.evaluate(() => document.body.innerHTML.replace(/<wbr>|<span class="nw">|<\/span>/g, '').match(/<b>補助列<\/b>[^<]*/)[0]);
     ok(!help.includes('点線') && !help.includes('金の矢印') && help.includes('回して入り直すと戻る'), '4 あそびかたの補助列の説明 ' + help);
     ok(!errs.length, '5 ページのエラーなし ' + errs.join(' / '));

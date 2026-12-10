@@ -5,7 +5,7 @@
 //  3 戦闘で補助の「攻」が攻撃列の仲間に乗るとき、2人をつなぐ光（輪2つと線1本）が出て、1.2秒以内に消える
 //  4 チュートリアル「回す」の点線の矢印は3本とも画面の中に収まる（390・375・320）
 //  5 ページのエラーなし
-const { launch, testPage } = require('./_env');
+const { launch, testPage, tutWalk } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, lamp: 1, stayed: 1, mid: 1, highhp: 1, gate: 1, doom: 1, rel: 1, einfo: 1 };
 (async () => {
@@ -55,14 +55,8 @@ const TIPS = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stam
   for (const [w, h] of [[390, 844], [375, 667], [320, 568]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
-    const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間を動かす ②': '.slot[data-r="0"][data-c="1"]', '戦闘開始': '#btnStart', 'まず「維持」': '#btnStay', '敵を調べる': '#ename', '技の一覧': '#cardClose' };
-    let box = null;
-    for (let i = 0; i < 600 && !box; i++) {
-      const st = await p.evaluate(() => ({ vis: !document.getElementById('coach').hidden, t: document.getElementById('coTitle').textContent, nx: !document.getElementById('coNext').hidden }));
-      if (st.vis && st.t === '回す') { await p.waitForTimeout(400); box = await p.evaluate(() => { const v = document.getElementById('tutArrows'); const ps = [...v.querySelectorAll('path[marker-end]')]; return { n: ps.length, b: ps.map((q) => { const r = q.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }), W: innerWidth }; }); break; }
-      if (st.vis) { if (ACT[st.t]) await p.click(ACT[st.t]).catch(() => {}); else if (st.nx) await p.click('#coNext').catch(() => {}); }
-      await p.waitForTimeout(100);
-    }
+    let box = null;   // v5.10.36：光っているボタンだけを押して「回す」の見出しまで進め、矢印を測る
+    await tutWalk(p, '「回す」で、並びが1段ずつずれる', async (pg, st) => { if (st.text !== '「回す」で、並びが1段ずつずれる') return; await pg.waitForTimeout(400); box = await pg.evaluate(() => { const v = document.getElementById('tutArrows'); const ps = [...v.querySelectorAll('path[marker-end]')]; return { n: ps.length, b: ps.map((q) => { const r = q.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }), W: innerWidth }; }); });
     ok(!!box && box.n === 3 && box.b.every(([l, r]) => l >= 0 && r <= box.W), w + '×' + h + ' 4 点線の矢印3本が画面の中 ' + JSON.stringify(box));
     await ctx.close();
   }

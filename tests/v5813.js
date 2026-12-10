@@ -13,7 +13,7 @@ const HOOK = () => { window.__fly = []; const go = () => new MutationObserver((m
 async function open(b, q, rm) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(HOOK);
-  await ctx.addInitScript(() => { try { localStorage.setItem('rb-exp', JSON.stringify({ runs: 3, best: 6 })); localStorage.setItem('rb-teach-inc', '3'); } catch (e) { /* */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('rb-exp', JSON.stringify({ runs: 3, best: 6 })); localStorage.setItem('rb-teach-inc', '3'); localStorage.setItem('rb-tips', JSON.stringify({ swap23: 1 })); } catch (e) { /* */ } });   // v5.10.36：2戦目からの隊列の「並べ替え」のヒントが戦闘開始を止めないように
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(testPage() + q); await p.waitForTimeout(500); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#begin'); await p.waitForTimeout(1000);
   await p.click('#rvCards .rv-card[data-i="1"]'); await p.waitForTimeout(1200);
