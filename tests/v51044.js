@@ -31,8 +31,13 @@ const SEEN = (p) => p.addInitScript(() => { try { ['rb-swapdemo', 'rb-ending', '
     await p.goto(testPage({ opening: true, bandTap: true, name: 'v51044-c.html' })); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
     await p.tap('#beginTut'); await p.waitForTimeout(600);
     const on = await p.evaluate(() => document.getElementById('opdLogo').classList.contains('on'));
-    const t0 = Date.now(); await p.touchscreen.tap(195, 420); let off = null, done = null;
-    for (let i = 0; i < 60; i++) { const s = await p.evaluate(() => ({ off: !document.getElementById('opdLogo').classList.contains('on'), rat: /ネズミ/.test((window.__rb.enemy || {}).name || '') && !document.getElementById('opd-on') && !document.body.classList.contains('opd-on') })); if (s.off && off == null) off = Date.now() - t0; if (s.rat && done == null) done = Date.now() - t0; if (off != null && done != null) break; await p.waitForTimeout(25); }
+    // ページの中で測る（テストが外から見に行く待ちを含めない）：指が触れた時刻から、題字の on が外れた時刻・練習の敵になった時刻まで
+    await p.evaluate(() => { const L = document.getElementById('opdLogo'); window.__t = {}; document.addEventListener('pointerdown', () => { if (!window.__t.down) window.__t.down = performance.now(); }, true);
+      new MutationObserver(() => { if (!L.classList.contains('on') && window.__t.down && !window.__t.off) window.__t.off = performance.now(); }).observe(L, { attributes: true, attributeFilter: ['class'] });
+      const iv = setInterval(() => { if (window.__t.down && !window.__t.done && /ネズミ/.test((window.__rb.enemy || {}).name || '') && !document.body.classList.contains('opd-on')) { window.__t.done = performance.now(); clearInterval(iv); } }, 10); });
+    await p.touchscreen.tap(195, 420);
+    for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !!window.__t.done)) break; await p.waitForTimeout(30); }
+    const T = await p.evaluate(() => window.__t); const off = T.off && T.down ? Math.round(T.off - T.down) : null, done = T.done && T.down ? Math.round(T.done - T.down) : null;
     ok(on && off != null && off <= 500 && done != null && done <= 1000, '3 題字でタップ：題字が消え始め ' + off + 'ms・練習へ ' + done + 'ms');
     ok(errs.length === 0, '5 ページのエラーなし（題字） ' + errs.join(' / ')); await ctx.close(); }
   // 4

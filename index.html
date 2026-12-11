@@ -12436,6 +12436,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     me.t.forEach(clearTimeout);
     const v = $('opdVeil'); v.classList.add('fade');
     const onLogo = $('opdLogo').classList.contains('on');   // v5.10.44（検証の指摘）：題字の止め絵で飛ばしたときは、暗転を待たずにすぐ練習へ（題字の背景も暗いので、0.38秒の暗転では押したことが見えなかった）
+    if (onLogo) opdLogo(false);   // 押した瞬間に題字を消し始める（後ろは暗転の黒）。練習の組み立ては重いので、その前に
     setTimeout(() => {
       SPD = me.spd; spdSync();
       opd = null;
@@ -12447,6 +12448,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     }, onLogo ? 60 : 380);
   }
   // 飛ばす：準備・選ぶ場面ならすぐ練習へ。演出の途中なら演出を早送りし、ターンが終わったところで練習へ（戦闘の処理の途中では切らない）
+  // v5.10.44：題字の止め絵のあいだは、指が触れた瞬間に飛ばす（click を待つと0.3秒ほど遅れて、押したことが見えなかった）。続く click は幕が受け止める（幕は練習が見えてから消える）
+  $('opdVeil').addEventListener('pointerdown', () => { if (opd && !opd.skip && $('opdLogo').classList.contains('on')) $('opdVeil').click(); });
   $('opdVeil').addEventListener('click', () => {
     if (!opd || opd.skip) return; opd.skip = true;
     try { SFX.tap(); } catch (e) { /* 音なし */ }
