@@ -87,7 +87,12 @@ async function measure(p, need) {
     const tutShot = async (screen, need) => { await p2.screenshot({ path: path.join(dir, name + '-' + screen + '.png') }); const m = await measure(p2, need); failCount += m.fails.length; report.push({ size: name, screen, ...m }); };
     // 解説と光っている所が重ならないか
     const overlap = await p2.evaluate(() => { const a = document.getElementById('coach').getBoundingClientRect(), s = document.getElementById('spot'); if (s.hidden) return 0; const b = s.getBoundingClientRect(); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) / Math.max(1, b.width * b.height); });
-    await tutShot('tutorial', [['#coTitle', 'text']]);
+    // v5.10.42：見出しは0.9秒で次へ送られ、送る途中は一瞬消える。見出しが出ている時に測る（決まった時刻で測ると、切り替わりの瞬間に当たって落ちることがあった）
+    const coachOn = async () => { for (let i = 0; i < 60; i++) { if (await p2.evaluate(() => { const c = document.getElementById('coach'), t = document.getElementById('coTitle'); return !c.hidden && t && t.getBoundingClientRect().height > 0 && getComputedStyle(c).opacity === '1'; })) return; await p2.waitForTimeout(50); } };
+    await coachOn();
+    { let m = await measure(p2, [['#coTitle', 'text']]);
+      if (m.fails.some((f) => /coTitle/.test(f))) { await coachOn(); m = await measure(p2, [['#coTitle', 'text']]); }   // 切り替わりの瞬間に当たったときは、次の見出しで測り直す
+      await p2.screenshot({ path: path.join(dir, name + '-tutorial.png') }); failCount += m.fails.length; report.push({ size: name, screen: 'tutorial', ...m }); }
     if (overlap > 0.25) { failCount++; report.at(-1).fails.push('解説が光っている所の ' + Math.round(overlap * 100) + '% を隠す'); }
     await p2.click('#helpBtn'); await p2.waitForTimeout(500);
     await tutShot('help', [['#helpClose', 'btn']]);
