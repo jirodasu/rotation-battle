@@ -228,7 +228,7 @@ function reinforce(members, cfg, cols, R, uidBase) {
 export function playRun(seed, policy, strat = {}, over = {}) {
   const cfg = Object.assign({}, EXP, over), R = rng(seed), pick = (a) => a[Math.floor(R() * a.length)];
   if (cfg.lamp) { cfg.combo = null; cfg.relics = cfg.relics.map((x) => (x.id === 'stance' ? { id: 'wick', name: '灯芯', desc: '灯の最大段+1' } : x)); }
-  const BD = cfg.buddy || null;   // バディ（試作・2026-12-12 承認）：{ pair:[前の職業, 後ろの職業], hp, dmg（敵の倍率）, train:{ atk, hp }（鍛錬の報酬） }
+  const BD = over.buddy && over.buddy.pair ? over.buddy : null;   // バディ（試作・2026-12-12 承認）：{ pair:[前の職業, 後ろの職業], hp, dmg（敵の倍率）, train:{ atk, hp }（鍛錬の報酬） }
   const form = BD ? [[BD.pair[0], 0, 0], [BD.pair[1], 2, 0]] : cfg.size === 5 ? cfg.party5 : cfg.party, cols = BD ? 1 : cfg.size === 5 ? 3 : cfg.cols;
   let members = form.map(([j, r, c], i) => member(j, r, c, 'm' + i, cfg));
   const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0;
@@ -341,7 +341,7 @@ export function report(n = 200, over = {}) {
   const out = { stay: rate(STAY), always: rate(() => true), combo: !!cfg.combo }; rr = rng2(12345); out.random = rate(RANDOM);
   CSTAT.fires = 0; CSTAT.battles = 0; Object.assign(LSTAT, { on: true, n: 0, sum: 0, top: 0 }); out.smart = rate(SMART); LSTAT.on = false; out.lamp = cfg.lamp ? { avg: LSTAT.n ? LSTAT.sum / LSTAT.n : 0, top: LSTAT.n ? LSTAT.top / LSTAT.n : 0 } : null; out.fires = CSTAT.battles ? CSTAT.fires / CSTAT.battles : 0; out.plan = rate('plan', {}, Math.min(n, 120));
   out.rewards = { relic: rate(SMART, { reward: () => 'relic' }).clear, up: rate(SMART, { reward: () => 'up' }).clear, heal: rate(SMART, { reward: () => 'heal' }).clear };
-  if (cfg.buddy) out.rewards.train = rate(SMART, { reward: () => 'train' }).clear; else if (cfg.swap) out.rewards.swap = rate(SMART, { reward: () => 'swap' }).clear;
+  if (over.buddy && over.buddy.pair) out.rewards.train = rate(SMART, { reward: () => 'train' }).clear; else if (cfg.swap) out.rewards.swap = rate(SMART, { reward: () => 'swap' }).clear;
   out.nodes = { fight: rate(SMART, { node: () => 'battle' }).clear, rest: rate(SMART, { node: () => 'rest' }).clear };
   return out;
 }

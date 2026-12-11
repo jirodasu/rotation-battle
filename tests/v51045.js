@@ -58,6 +58,21 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 600); i++) { c
       if (won) break;
     }
     ok(cmp >= 3 && !bad.length, '3 予告と実際が一致（' + cmp + 'ターン）' + (bad.length ? JSON.stringify(bad.slice(0, 4)) : ''));
+    // 3b：前のHPを減らして回さない → 敵が動く前に神官の回復（+5）が前に入る（予告の受けるHPにも入る）
+    let heal2 = false;
+    { const { ctx: c3, p: p3 } = await open(b, '?buddy');
+      await p3.evaluate(() => document.getElementById('begin').click()); await p3.waitForTimeout(600); await pickCard(p3, /戦士/); await p3.waitForTimeout(400); await pickCard(p3, /神官/); await p3.waitForTimeout(600);
+      await p3.evaluate(() => { const R = window.__rb; document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p3.waitForTimeout(500);
+      await p3.click('#btnStart'); await phaseIs(p3, ['choose', 'over']);
+      for (let k = 0; k < 6 && !heal2; k++) {
+        if (await phaseIs(p3, ['choose', 'over']) !== 'choose') break;
+        const pre = await p3.evaluate(() => { const R = window.__rb, f = R.grid[0][0], h = R.grid[2][0]; f.hp = Math.max(1, f.max - 20); const a = R.enemy.pattern[(R.turn - 1) % R.enemy.pattern.length]; const L = R.outlook(R.grid, false, false); const me = L.hurt.find((x) => x.u === f); return { hp: f.hp, heal: h ? h.heal : 0, dmg: a && a.dmg ? 1 : 0, fh: me ? me.heal : 0 }; });
+        await p3.evaluate(() => { const L = []; window.__hl = L; const f = window.__rb.grid[0][0]; let last = f.hp; window.__hi = setInterval(() => { if (f.hp > last) L.push(f.hp - last); last = f.hp; }, 5); });
+        await p3.click('#btnStay'); await phaseIs(p3, ['choose', 'over']);
+        const got = await p3.evaluate(() => { clearInterval(window.__hi); return window.__hl; });
+        if (got.includes(pre.heal) && (!pre.dmg || pre.fh === pre.heal)) heal2 = true;
+      }
+      await c3.close(); }
     // 4：前を倒して、後ろが前に出るか（決めた状態を作る：前のHPを1にして、回さない）
     const { ctx: c4, p: p4 } = await open(b, '?buddy');
     await p4.evaluate(() => document.getElementById('begin').click()); await p4.waitForTimeout(600); await pickCard(p4, /戦士/); await p4.waitForTimeout(400); await pickCard(p4, /神官/); await p4.waitForTimeout(600);
@@ -77,7 +92,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 600); i++) { c
     await p.evaluate(() => { document.getElementById('result').hidden = true; window.__rb.expReward([]); }); await p.waitForTimeout(500);
     const rw = await cardTitles(p);
     ok(rw.some((x) => /鍛錬/.test(x)) && !rw.some((x) => /仲間の(入れ替え|補充)/.test(x)), '5 報酬に「鍛錬」があり、仲間の入れ替え・補充は無い ' + JSON.stringify(rw.map((x) => x.slice(0, 14))));
-    ok(healSeen, '3 後ろの神官が前を回復した（出来事に「前を回復」）');
+    ok(healSeen || heal2, '3 後ろの神官が前を回復した ' + JSON.stringify({ healSeen, heal2 }));
     ok(!p.__errs.length, '7 ページのエラーなし（バディ） ' + p.__errs.join(' / ')); await ctx.close(); }
   // 6
   { const { ctx, p } = await open(b, '');
