@@ -52,6 +52,7 @@ export function battle(en, party, policy, o) {
       const back = []; for (let c = 0; c < COLS; c++) if (grid[2][c]) back.push(grid[2][c]);
       back.forEach((u) => { u.hp = Math.min(u.max, u.hp + (u.rest || 0) + RN('cup', 'rest')); });
       back.filter((h) => h.heal > 0).forEach((h) => back.forEach((u) => { if (u !== h) u.hp = Math.min(u.max, u.hp + h.heal); }));
+      if (o.buddy) back.filter((h) => h.heal > 0).forEach((h) => { for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (u) u.hp = Math.min(u.max, u.hp + h.heal); } });   // バディ（試作）：後ろの回復役は前の仲間も回復する
     }
     const ent = new Map();
     unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.entered && u.entry) ent.set(u, boosted.has(u) && boosted.get(u) !== 1 ? boostEntry(u.entry, boosted.get(u)) : u.entry); });
@@ -133,12 +134,15 @@ export function battle(en, party, policy, o) {
       }
     }
     unitsOf(grid).forEach(({ u }) => { u.entered = false; });
+    if (o.buddy) for (let c = 0; c < COLS; c++) if (!grid[0][c] && grid[2][c]) { grid[0][c] = grid[2][c]; grid[2][c] = null; }   // バディ：前が倒れたら、ターンの終わりに後ろの仲間が前に出る（ゲームと同じ）
     boosted.clear();
     if (RT) gauge = Math.min(RT.cap, gauge + RT.gain);
     const RC = RT ? (e.rotCost && !rots ? e.rotCost : RT.cost) : 0; const canRot = !bound && (!RT || gauge >= RC); bound = false;   // 粘りつく大スライム：最初に回すときだけ気力が増える（v5.10.14）
-    if (canRot && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax })) {
+    const pair = !o.buddy || unitsOf(grid).length >= 2;
+    if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy })) {
       const n = empty();
-      for (let c = 0; c < COLS; c++) { n[0][c] = grid[1][c]; n[1][c] = grid[2][c]; n[2][c] = grid[0][c]; }
+      if (o.buddy) for (let c = 0; c < COLS; c++) { n[0][c] = grid[2][c]; n[2][c] = grid[0][c]; }   // バディ：前と後ろの交代
+      else for (let c = 0; c < COLS; c++) { n[0][c] = grid[1][c]; n[1][c] = grid[2][c]; n[2][c] = grid[0][c]; }
       if (rel.has('incense')) for (let c = 0; c < COLS; c++) { const u = n[2][c]; if (u) u.hp = Math.min(u.max, u.hp + RD.incense.backHeal); }
       grid = n; stay = 0; rots++; if (RT) gauge -= RC;
       unitsOf(grid).forEach(({ u, r }) => { u.atkReady = true; u.defReady = true; u.entered = r === 0; });
@@ -159,6 +163,12 @@ export function battle(en, party, policy, o) {
 export const STAY = () => false;
 export const SMART = (s) => {
   const g = s.grid, e = s.enemy, act = e.pattern[s.turn % e.pattern.length];
+  if (s.buddy) {   // バディ：前が次の攻撃で倒れそうで、後ろのほうがHPが多いなら交代。前のHPが半分を切り、後ろが十分なら交代
+    const f = g[0][0], b = g[2][0]; if (!f || !b) return false;
+    const d = act.dmg ? act.dmg * (act.hits || 1) : 0;
+    if (d && f.hp <= d && b.hp > d) return true;
+    return f.hp / f.max < 0.45 && b.hp / b.max > 0.75;
+  }
   const front = []; for (let c = 0; c < s.cols; c++) if (g[0][c]) front.push(g[0][c]);
   if (!front.length) return true;
   if (act.dmg && act.rule === 'mid') {   // 第4章の試作：補助列が倒れそうなら回す（回すと回復列の仲間が補助列に来る）
@@ -218,15 +228,17 @@ function reinforce(members, cfg, cols, R, uidBase) {
 export function playRun(seed, policy, strat = {}, over = {}) {
   const cfg = Object.assign({}, EXP, over), R = rng(seed), pick = (a) => a[Math.floor(R() * a.length)];
   if (cfg.lamp) { cfg.combo = null; cfg.relics = cfg.relics.map((x) => (x.id === 'stance' ? { id: 'wick', name: '灯芯', desc: '灯の最大段+1' } : x)); }
-  const form = cfg.size === 5 ? cfg.party5 : cfg.party, cols = cfg.size === 5 ? 3 : cfg.cols;
+  const BD = cfg.buddy || null;   // バディ（試作・2026-12-12 承認）：{ pair:[前の職業, 後ろの職業], hp, dmg（敵の倍率）, train:{ atk, hp }（鍛錬の報酬） }
+  const form = BD ? [[BD.pair[0], 0, 0], [BD.pair[1], 2, 0]] : cfg.size === 5 ? cfg.party5 : cfg.party, cols = BD ? 1 : cfg.size === 5 ? 3 : cfg.cols;
   let members = form.map(([j, r, c], i) => member(j, r, c, 'm' + i, cfg));
   const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0;
   const giveReward = (step) => {
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
-      const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], cfg.swap ? ['swap'] : []);
+      const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
       let t = strat.reward ? strat.reward(tags) : pick(tags); if (!tags.includes(t)) t = pick(tags);
       // 入れ替え候補：いまの隊にいない職業から（全職業がいれば全体から）
       const have = new Set(members.map((m) => m.job)), pool = JOBS.filter((j) => !have.has(j.id)), job = (pool.length ? pick(pool) : pick(JOBS)).id;
+      if (t === 'train') { const pw = (m) => m.hp * (m.atk + (m.heal || 0) * 2 + 4), m = members.reduce((a, b) => (pw(b) < pw(a) ? b : a)); m.atk += BD.train.atk; m.max += BD.train.hp; m.hp += BD.train.hp; return; }   // 鍛錬：1人の攻撃と最大HPを上げる
       if (t === 'swap' && cfg.refill && members.length < cfg.party.length) {
         // 補充：仲間が欠けているときは、誰も抜けずに空いたマスへ加わる（ゲームの runGrid と同じく回復列→補助列→攻撃列の順で空きを探す）
         const used = new Set(members.map((m) => m.r + ',' + m.c)); let pos = null;
@@ -259,18 +271,19 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     const dp = cfg.depth || 1, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS);
     const pairV = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !['armor+layer', 'layer+armor', 'swarm+starve', 'starve+swarm'].includes(a + '+' + b)) return a + '+' + b; } };
     const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
-    const en = enemyAt(step, fk, cfg, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
+    const en0 = enemyAt(step, fk, cfg, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
+    const en = BD ? Object.assign({}, en0, { hp: Math.round(en0.hp * BD.hp), pattern: en0.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.max(1, Math.round(a.dmg * BD.dmg)) }) : a)) }) : en0;
     const party = () => members.map((m) => Object.assign({}, m, { entry: Object.assign({}, m.entry) }));
     let res;
     if (policy === 'plan') {
       let best = null, sc0 = -1e9;
       for (let mk = 0; mk < 1024; mk++) {
-        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null });
+        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, buddy: !!BD });
         const sc = (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
         if (sc > sc0) { sc0 = sc; best = r; }
       }
       res = best;
-    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null });
+    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, buddy: !!BD });
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
     members = members.filter((m) => m.hp > 0);
@@ -278,7 +291,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * cfg.afterHeal)); });
     if (!last) {
       giveReward(step);
-      if (chief) { reinforce(members, cfg, cols, R, 's' + step); rests = 0; }   // 章を越えた
+      if (chief) { if (BD) members.forEach((m) => { m.hp = m.max; }); else reinforce(members, cfg, cols, R, 's' + step); rests = 0; }   // 章を越えた（バディは仲間を補わず、全快だけ）
     }
   }
   // 第4章（試作・ステージ4設計書 2026-11-16）：cfg.ch4 を渡したときだけ。毒竜のあと「さらに底へ」（倒れた仲間は戻らない・章の主の休みの数え直し）。
@@ -328,7 +341,7 @@ export function report(n = 200, over = {}) {
   const out = { stay: rate(STAY), always: rate(() => true), combo: !!cfg.combo }; rr = rng2(12345); out.random = rate(RANDOM);
   CSTAT.fires = 0; CSTAT.battles = 0; Object.assign(LSTAT, { on: true, n: 0, sum: 0, top: 0 }); out.smart = rate(SMART); LSTAT.on = false; out.lamp = cfg.lamp ? { avg: LSTAT.n ? LSTAT.sum / LSTAT.n : 0, top: LSTAT.n ? LSTAT.top / LSTAT.n : 0 } : null; out.fires = CSTAT.battles ? CSTAT.fires / CSTAT.battles : 0; out.plan = rate('plan', {}, Math.min(n, 120));
   out.rewards = { relic: rate(SMART, { reward: () => 'relic' }).clear, up: rate(SMART, { reward: () => 'up' }).clear, heal: rate(SMART, { reward: () => 'heal' }).clear };
-  if (cfg.swap) out.rewards.swap = rate(SMART, { reward: () => 'swap' }).clear;
+  if (cfg.buddy) out.rewards.train = rate(SMART, { reward: () => 'train' }).clear; else if (cfg.swap) out.rewards.swap = rate(SMART, { reward: () => 'swap' }).clear;
   out.nodes = { fight: rate(SMART, { node: () => 'battle' }).clear, rest: rate(SMART, { node: () => 'rest' }).clear };
   return out;
 }
