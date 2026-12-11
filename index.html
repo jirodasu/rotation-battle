@@ -1014,6 +1014,11 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
   animation: spotpulse 1.5s ease-in-out infinite;
 }
 @keyframes spotpulse { 50% { outline-color: #fff; } }
+/* v5.10.43：チュートリアルの説明の窓が出ているときは、窓のほかを暗くして、目が窓に向くようにする。
+   光らせる所がある説明は .spot の影がまわりを暗くするので、光らせる所がない説明のときだけ、この幕で画面全体を同じ暗さにする（窓は z-index 42 で上） */
+.tut-dim { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: rgba(12, 18, 40, 0.62); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+.tut-dim.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+@media (prefers-reduced-motion: reduce) { .tut-dim, .tut-dim.on { transition: none; } }
 /* v5.9.9 チュートリアル：押さずに消える帯・回る向きの点線の矢印・剣の数字を光らせる */
 .tut-band { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 43; width: min(calc(100% - 32px), 420px); margin: 0 auto; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 24px -10px var(--shadow); opacity: 0; transform: translateY(-8px); transition: opacity 0.18s, transform 0.18s; cursor: pointer; }
 .tut-band.on { opacity: 1; transform: none; }
@@ -1913,6 +1918,7 @@ html .cover.tight .c-kicker { display: block; margin-top: -6px; font-size: 12px;
 .co-title { font-family: var(--serif); font-weight: 800; }
 .co-hint { color: var(--rubric); font-family: var(--serif); }
 .spot { border-radius: 10px; outline: 2px solid var(--gold-hi); box-shadow: 0 0 0 9999px rgba(30, 18, 6, 0.58), 0 0 0 5px rgba(195, 147, 56, 0.35); }
+.tut-dim { background: rgba(30, 18, 6, 0.58); }   /* 光らせる所のまわりと同じ暗さ */
 @keyframes spotpulse { 50% { outline-color: #fff6dc; } }
 .tip { border-radius: 6px; background: radial-gradient(130% 100% at 50% 0%, var(--vellum-hi), var(--paper)); border-left: 0;
   box-shadow: inset 0 0 0 1px var(--rule-a), inset 4px 0 0 var(--rubric), 0 22px 40px -14px rgba(30, 18, 6, 0.6); }
@@ -3478,7 +3484,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 <div class="sheet-bg" id="logBg" hidden></div>
 <div class="sheet" id="logSheet" role="dialog" aria-label="これまでの出来事" hidden><div class="ls-head"><b class="disp">これまでの出来事</b><button class="ls-x" id="logX" type="button" aria-label="閉じる">×</button></div><div class="ls-list" id="logList"></div></div>
 
-<div class="spot" id="spot" hidden aria-hidden="true"></div>
+<div class="spot" id="spot" hidden aria-hidden="true"></div><div class="tut-dim" id="tutDim" aria-hidden="true"></div>
 <div class="tut-band" id="tutBand" role="status" aria-live="polite" hidden></div>
 <svg class="tut-arrows" id="tutArrows" aria-hidden="true" hidden></svg>
 <div class="coach pos-top" id="coach" hidden role="dialog" aria-live="polite" aria-label="チュートリアル">
@@ -9828,7 +9834,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   // v5.9.9 チュートリアルを短く（2026-11-19 通しプレイの指摘 4）：押して進む画面は25→11。1画面の文は30字前後。
   //   見れば分かること（ようこそ・4人の仲間・攻撃列に出た・敵の番・札を見比べる）は削り、気力は「回す」に、回る向きは点線の矢印に、
   //   戦闘中の気づき（補助・回復・回った）は押さずに消える帯（tutNote の帯）にした
-  function placeSpot() {
+  function placeSpot() { placeSpot0(); tutDimSync(); }
+  function tutDimSync() {   // 説明の窓が出ていて、光らせる所がないときは、画面全体を暗くする（v5.10.43）
+    const d = $('tutDim'); if (!d) return;
+    d.classList.toggle('on', !!tut && ((!$('coach').hidden && $('spot').hidden) || !$('tip').hidden));   // 「はじめての仕掛け」の窓（練習の自由な部分で出る）も同じ
+  }
+  function placeSpot0() {
     drawArrows();
     const sp = $('spot');
     if (!tut || !tut.spotFn || $('coach').hidden) { sp.hidden = true; coachSide(null); return; }
@@ -12918,6 +12929,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     requestAnimationFrame(() => { if (typeof placeFloor === 'function') placeFloor(); });
   }
   window.addEventListener('resize', () => { if (tut) requestAnimationFrame(tutArtLock); });
+  { const mo = new MutationObserver(() => tutDimSync()); ['coach', 'tip'].forEach((id) => mo.observe($(id), { attributes: true, attributeFilter: ['hidden'] })); }   // 窓を閉じたら幕も外す（v5.10.43）
   // v5.10.39：敵が立つ床（.efloor）の奥の端を、敵の絵の足もとに合わせる。盤の大きさが決まると敵の枠も動くので、枠の大きさの変化で置き直す
   function placeFloor() { const a = $('eart'), sc = document.querySelector('.scene'); if (!a || !sc) return; const r = a.getBoundingClientRect(); if (!r.height) return;
     sc.style.setProperty('--ef', Math.round(r.bottom + window.scrollY - r.height * 0.22) + 'px'); }
