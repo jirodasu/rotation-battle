@@ -1,7 +1,7 @@
 // v5.10.44：検証レポート（2026-12-11）の指摘
 // 合格の基準（測る前に決めたもの）：
 //  1. 地点の帯を押すと、帯だけが閉じて、下の敵の詳細は開かない（帯を通り抜けない）
-//  2. チュートリアルの戦闘中の帯は、敵の名前とHPより下、盤より下（画面の下の欄のあたり）に出る
+//  2. チュートリアルの戦闘中の帯は、敵の名前とHPより下、盤より下に出て、「回す」「回さない」のボタンにかからない（375×667 でも）
 //  3. オープニングの題字の止め絵で指でタップすると、0.5秒以内に題字が消え始め、1秒以内に練習へ進む（最初は0.3秒で決めたが、単体で287msと境目に近く、全体テストの混んだ端末では落ちうるので0.5秒にした。押してから0.5秒以内なら「すぐ効く」と感じる範囲）
 //  4. 深さ1の章の主（地点3）の陣立てでは、「並べ替え」より先に「敵の先の行動」の案内を出す
 //  5. ページのエラーなし
@@ -20,11 +20,11 @@ const SEEN = (p) => p.addInitScript(() => { try { ['rb-swapdemo', 'rb-ending', '
     ok(r[2] && !s.ban && !s.foe, '1 地点の帯を押すと帯だけ閉じ、敵の詳細は開かない ' + JSON.stringify(s));
     ok(errs.length === 0, '5 ページのエラーなし（帯） ' + errs.join(' / ')); await ctx.close(); }
   // 2
-  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(testPage({ name: 'v51044-b.html' })); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300); await p.click('#beginTut');
+  for (const [W, H] of [[390, 844], [375, 667], [320, 568]]) { const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(testPage({ name: 'v51044-b' + W + '.html' })); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300); await p.click('#beginTut');
     const bands = [];
-    await tutWalk(p, 'end', async (pp, st) => { if (st.kind !== 'band') return; await pp.waitForTimeout(250); bands.push(await pp.evaluate(() => { const b = document.getElementById('tutBand').getBoundingClientRect(), n = document.getElementById('ename').getBoundingClientRect(), h = document.querySelector('.ehp').getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect(); return { top: Math.round(b.top), name: Math.round(n.bottom), hp: Math.round(h.bottom), board: Math.round(bd.bottom) }; })); });
-    ok(bands.length >= 2 && bands.every((x) => x.top > x.hp && x.top >= x.board - 2), '2 チュートリアルの帯は敵の名前・HPと盤より下 ' + JSON.stringify(bands.slice(0, 3)));
+    await tutWalk(p, 'end', async (pp, st) => { if (st.kind !== 'band') return; await pp.waitForTimeout(250); bands.push(await pp.evaluate(() => { const b = document.getElementById('tutBand').getBoundingClientRect(), n = document.getElementById('ename').getBoundingClientRect(), h = document.querySelector('.ehp').getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect(); const btn = ['btnStay', 'btnRotate'].map((id) => document.getElementById(id)).filter((e) => !e.hidden && e.offsetParent).map((e) => e.getBoundingClientRect()); const lap = btn.some((r) => r.top < b.bottom && r.bottom > b.top); return { top: Math.round(b.top), bot: Math.round(b.bottom), name: Math.round(n.bottom), hp: Math.round(h.bottom), board: Math.round(bd.bottom), lap }; })); });
+    ok(bands.length >= 2 && bands.every((x) => x.top > x.hp && x.top >= x.board - 2 && !x.lap), '2 ' + W + ' チュートリアルの帯は敵の名前・HPと盤より下で、ボタンにかからない ' + JSON.stringify(bands.slice(0, 3)));
     ok(errs.length === 0, '5 ページのエラーなし（チュートリアル） ' + errs.join(' / ')); await ctx.close(); }
   // 3
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));

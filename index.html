@@ -1024,8 +1024,8 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 /* v5.9.9 チュートリアル：押さずに消える帯・回る向きの点線の矢印・剣の数字を光らせる */
 .tut-band { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 43; width: min(calc(100% - 32px), 420px); margin: 0 auto; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 24px -10px var(--shadow); opacity: 0; transform: translateY(-8px); transition: opacity 0.18s, transform 0.18s; cursor: pointer; }
 .tut-band.on { opacity: 1; transform: none; }
-/* v5.10.44（検証の指摘）：戦闘中の帯は、画面の上だと敵の名前・HP・上半身を隠していた。下の欄（出来事の欄）の上に出し、敵と盤を隠さない */
-.tut-band { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateY(8px); }
+/* v5.10.44（検証の指摘）：戦闘中の帯は、画面の上だと敵の名前・HP・上半身を隠していた。盤のすぐ下（出来事の欄のあたり）に出し、敵・盤・ボタンを隠さない */
+.tut-band { bottom: auto; transform: translateY(8px); }   /* 上下の位置は出すときに盤の下へ合わせる（bandShow） */
 @media (max-width: 360px) { .tut-band { font-size: 13.5px; padding: 9px 12px; } }   /* v5.10.36：320幅でも1行（18字まで）に収める */
 .tut-band[hidden] { display: none; }
 .tut-arrows { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 41; pointer-events: none; overflow: visible; }
@@ -9996,7 +9996,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function bandShow(text) {   // v5.10.37：帯もタップで消える（時間では消えない。テストだけ自動）
     const b = $('tutBand');
-    b.textContent = text; b.hidden = false; void b.offsetWidth; b.classList.add('on');
+    b.textContent = text; b.hidden = false;
+    { const bd = $('board').getBoundingClientRect(), h = b.offsetHeight; if (bd.height) b.style.top = Math.round(Math.min(innerHeight - h - 8, bd.bottom + 6)) + 'px'; else b.style.removeProperty('top'); }   // v5.10.44：盤のすぐ下（出来事の欄のあたり）に置く。上だと敵の名前・HPを、いちばん下だと背の低い画面で「回す」「回さない」を隠した
+    void b.offsetWidth; b.classList.add('on');
     return (window.__rbBandAuto ? new Promise((r) => setTimeout(r, 900)) : waitTap(b)).then(() => new Promise((resolve) => {
       b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 200); setTimeout(resolve, RM ? 0 : 180);
     }));
