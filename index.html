@@ -1050,11 +1050,18 @@ body.tut-on #ticket, body.tut-on #foeMore, body.tut-on #board .tok .dm, body.tut
 body.tut-on .rot-meter, body.no-meter .rot-meter { display: none !important; }
 /* v5.10.40：ボタンの結果（敵・味方のHPの変わり方）は、最初から（チュートリアル中も）出す。以前は 20 の案内まで隠していた */
 /* v5.10.40：オープニングの実演。画面全体で受けて、どこをタップしても飛ばせる（ボタンは押せない）。右下に小さく案内 */
-#opdVeil { position: fixed; inset: 0; z-index: 900; cursor: pointer; background: rgba(6, 8, 12, 0); transition: background .35s ease; }
+#opdVeil { position: fixed; inset: 0; z-index: 900; visibility: visible; cursor: pointer; background: rgba(6, 8, 12, 0); transition: background .35s ease; }
 #opdVeil.fade { background: rgba(6, 8, 12, 1); }
 #opdVeil .opd-hint { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 22px); padding: 6px 12px; border-radius: 999px; background: rgba(10, 12, 18, .62); border: 1px solid rgba(236, 226, 206, .22); font-size: 12px; color: rgba(236, 226, 206, .85); letter-spacing: .08em; }
 body.opd-on #homeBtn, body.opd-on .top-r { visibility: hidden; }   /* 実演のあいだは押せないので、上のボタンは隠して「タップでスキップ」をそこに出す */
 #opdVeil.fade .opd-hint { opacity: 0; }
+/* v5.10.41：アーケードのデモのように、始めと終わりに題字を止めて見せ、動いているあいだは「DEMO」を点滅させる（見本だと分かるように） */
+#opdVeil .opd-logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(60% 40% at 50% 46%, rgba(60, 40, 14, .55), transparent 75%), #06080c; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+#opdVeil .opd-logo.on { opacity: 1; }
+#opdVeil .opd-logo .c-tag { margin-top: 6px; }
+#opdVeil .opd-demo { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 22px); padding: 4px 12px; border-radius: 6px; border: 2px solid rgba(236, 208, 138, .85); background: rgba(10, 12, 18, .62); font: 900 15px/1.2 var(--serif, serif); letter-spacing: .3em; padding-right: calc(12px - .3em); color: #ecd08a; text-shadow: 0 0 8px rgba(240, 190, 90, .6); animation: opdBlink 1.2s steps(1, end) infinite; }
+@keyframes opdBlink { 0%, 100% { opacity: 1; } 70% { opacity: .15; } }
+#opdVeil.logo .opd-demo, #opdVeil.fade .opd-demo { visibility: hidden; animation: none; }
 .dock .btn.opd-press { transform: translateY(2px) scale(.97); filter: brightness(1.18); transition: transform .08s, filter .08s; }
 body.opd-on #btnSkip { display: none !important; }
 /* 敵の頭の上の予告（記号＋数字） */
@@ -3440,7 +3447,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <span class="pr-l">並びを回す<small>気力いらず</small></span>
     </button>
     <button class="btn primary" id="btnStart" type="button" hidden><span class="oc-h" id="startLbl">戦闘開始</span><span class="oc-b" id="ocStart"></span></button>
-    <div id="opdVeil" hidden><span class="opd-hint">タップでスキップ ▶▶</span></div>
+    <div id="opdVeil" hidden><div class="opd-logo" id="opdLogo" aria-hidden="true"></div><span class="opd-demo" aria-hidden="true">DEMO</span><span class="opd-hint">タップでスキップ ▶▶</span></div>
     <button class="btn skip" id="btnSkip" type="button" aria-label="この演出を飛ばして先へ進む" hidden>演出を飛ばす ▶▶</button>
     <button class="btn primary" id="btnRotate" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3495,7 +3502,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.40</p>
+    <p class="c-ver" id="cVer">ver 5.10.41</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5548,7 +5555,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.40';
+  const APP_VERSION = '5.10.41';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -12360,8 +12367,16 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     toPrep(false);
     if (!$('cover').hidden) closeCover();
     $('opdVeil').hidden = false; $('opdVeil').classList.remove('fade');
+    opdLogo(true, true);   // v5.10.41：始めは題字を1.8秒止めて見せる（「これは見本」と分かってから戦闘が動く）
     const me = opd;
-    opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 1200));
+    opd.t.push(setTimeout(() => { if (opd === me) opdLogo(false); }, 1800));
+    opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 2900));
+  }
+  function opdLogo(on, now) {   // 題字の止め絵（タイトル画面の星・題字・副題・キャッチコピーを写す）
+    const L = $('opdLogo'), v = $('opdVeil');
+    if (on && !L.firstChild) ['.c-star', '.c-title', '.c-kicker', '.c-tag'].forEach((q) => { const e = document.querySelector('#cover ' + q); if (e) L.appendChild(e.cloneNode(true)); });
+    if (now) { L.style.transition = 'none'; requestAnimationFrame(() => { L.style.transition = ''; }); }
+    L.classList.toggle('on', on); v.classList.toggle('logo', on);
   }
   function opdPress(b, fn) {   // 押した見た目（少し沈む）を出してから進める
     const me = opd; if (!me) return;
@@ -12378,7 +12393,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const me = opd; if (!me) return;
     if (me.skip) { opdEnd(); return; }
     try { SFX.win(); } catch (e) { /* 音なし */ }
-    me.t.push(setTimeout(() => { if (opd === me) opdEnd(); }, 1600));
+    me.t.push(setTimeout(() => { if (opd === me) opdLogo(true); }, 1300));   // v5.10.41：終わりも題字を止めて見せてから練習へ
+    me.t.push(setTimeout(() => { if (opd === me) opdEnd(); }, 3300));
   }
   function opdEnd() {
     const me = opd; if (!me || me.ending) return; me.ending = true;
@@ -12391,7 +12407,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       document.body.classList.remove('opd-on', 'boss-stage'); Music.boss(false);
       $('btnSkip').hidden = true; $('dock').style.visibility = '';
       beginTutorial();
-      requestAnimationFrame(() => { v.classList.remove('fade'); setTimeout(() => { if (!opd) v.hidden = true; }, 380); });
+      requestAnimationFrame(() => { v.classList.remove('fade'); opdLogo(false); setTimeout(() => { if (!opd) v.hidden = true; }, 450); });
     }, 380);
   }
   // 飛ばす：準備・選ぶ場面ならすぐ練習へ。演出の途中なら演出を早送りし、ターンが終わったところで練習へ（戦闘の処理の途中では切らない）
