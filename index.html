@@ -553,6 +553,16 @@ body.boss-stage #ename::after { color: #e4a8ff; box-shadow: inset 0 0 0 1px #e4a
   .pk-grid { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
+/* v5.10.42：仲間の詳細は、数字（素早さ・攻撃など）を名前のすぐ下に出し、説明の文はその後ろに回す。
+   詳細の高さは敵の舞台までなので、以前は数字の段が下の端で切れていた（390×844 でも）。中を送れるときは下の端をぼかして続きがあると分かるようにする */
+.peek:not([hidden]) { display: flex; flex-direction: column; }
+.peek .pk-head { order: 0; flex: none; } .peek .pk-grid { order: 1; flex: none; } .peek .pk-role, .peek .pk-extra { order: 2; flex: none; } .peek .pk-hint { order: 3; flex: none; }
+@media (max-height: 700px) {   /* 背の低い画面（375×667 など）：今いる列の札は盤で分かるので外し、数字の段を少し小さくして、詳細の高さ（敵の舞台まで）に収める */
+  .peek .pk-row { display: none; }
+  .peek .st { padding: 3px 1px 3px; } .peek .st-ic { width: 18px; height: 18px; } .peek .st-ic svg { width: 11px; height: 11px; } .peek .st-ic .seal { width: 18px; height: 18px; font-size: 10px; } .peek .st b { font-size: 14px; } .peek .pk-grid { margin-top: 5px; }
+}
+@media (max-width: 359px) { .peek .pk-head { gap: 6px; } .peek .pk-hp .uc-hpbar { width: 56px; } .peek .pk-id .uc-tags { flex-wrap: nowrap; } .peek .pk-id .uc-tag { padding: 0 7px; } .peek .st small { font-size: 9.5px; letter-spacing: -0.06em; white-space: nowrap; } }   /* 320px：札を1行に収め、数字の下の名前（休んで回復など）が隣と重ならないようにする */
+.peek.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
 .ending {
   position: fixed; inset: 0; z-index: 47; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; overflow: hidden;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px calc(env(safe-area-inset-bottom, 0px) + 18px);
@@ -3502,7 +3512,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.41</p>
+    <p class="c-ver" id="cVer">ver 5.10.42</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5555,7 +5565,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.41';
+  const APP_VERSION = '5.10.42';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7784,7 +7794,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const pos = posOfUnit(u), r = pos ? pos.r : -1, act = activeStats(r, u), p = pct(u);
     return '<div class="pk-head"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' +
       '<span class="pk-id"><b class="disp">' + u.name + '</b><span class="uc-tags">' + (u.age != null ? '<span class="uc-tag ph-' + u.phase + '">' + u.jname + (EXPM() ? '' : '・' + u.age + '歳・' + u.phaseLabel) + '</span>' : '') + '<span class="uc-tag">' + ROLE[u.cls] + '</span>' +
-      (r >= 0 ? '<span class="uc-tag r' + r + '">' + [ICON.sword, ICON.star, ICON.plus][r] + ROWLBL[r] + '</span>' : '') +
+      (r >= 0 ? '<span class="uc-tag pk-row r' + r + '">' + [ICON.sword, ICON.star, ICON.plus][r] + ROWLBL[r] + '</span>' : '') +
       (u.heal ? '<span class="uc-tag r2">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span>' : '') + '</span></span>' +
       '<span class="pk-hp"><b class="disp">' + ICON.heart + u.hp + '<small> / ' + u.max + '</small></b><span class="uc-hpbar' + (p <= 35 ? ' low' : '') + '"><i style="width:' + p + '%"></i></span></span>' +
       '<button type="button" class="pk-x" aria-label="閉じる">' + ICON.x + '</button></div>' +
@@ -7809,6 +7819,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 盤に重ならないよう、高さを敵の舞台の高さまでにする（中は縦に送れる。v5.3.7）
     pk.style.maxHeight = Math.max(120, st.offsetHeight - 4) + 'px'; pk.style.overflowY = 'auto';
     pk.style.top = Math.max(st.offsetTop, st.offsetTop + st.offsetHeight - pk.offsetHeight - 12) + 'px';
+    const more = () => pk.classList.toggle('more', pk.scrollHeight - pk.clientHeight - pk.scrollTop > 4);   // 続きがあれば下の端をぼかす（v5.10.42）
+    if (!pk.__more) { pk.__more = true; pk.addEventListener('scroll', more, { passive: true }); }
+    more();
     const pos = posOfUnit(u), slot = pos && slotEl(pos.r, pos.c);
     if (slot) { const sr = slot.getBoundingClientRect(), pr = pk.getBoundingClientRect(); pk.style.setProperty('--ax', Math.min(Math.max(sr.left + sr.width / 2 - pr.left, 26), pr.width - 26) + 'px'); }
     if (fresh && !RM) { pk.style.animation = 'none'; void pk.offsetWidth; pk.style.animation = ''; }
@@ -9673,6 +9686,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (phase !== 'choose') return;
     if (rot && (enemy.bound || !gaugeOk())) { render(); return; }
     actx();
+    Object.keys(COACH).forEach((k) => { if (bubOn(k)) hideBubble(k); });   // v5.10.42：選ぶ場面の吹き出し（回せば倒れずにすむ など）は、押したら閉じる（残ると演出中に回復列の名前・HPを隠していた）
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
