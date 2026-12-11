@@ -972,6 +972,8 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
   animation: chap 1.9s cubic-bezier(.2, .8, .2, 1) forwards;
 }
 .chapter[hidden] { display: none; }
+/* v5.10.44（検証の指摘）：地点の帯を押すと、下の敵の詳細が開いていた（押した指が帯を通り抜けていた）。帯で受け止めて、帯だけを閉じる */
+#chapter { pointer-events: auto; cursor: pointer; }
 .chapter small { display: block; font-size: 14px; letter-spacing: 0.4em; color: var(--ink-soft); padding-left: 0.4em; }
 .chapter b { display: block; font-size: 36px; line-height: 1.25; }
 @keyframes chap {
@@ -1022,6 +1024,8 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 /* v5.9.9 チュートリアル：押さずに消える帯・回る向きの点線の矢印・剣の数字を光らせる */
 .tut-band { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 43; width: min(calc(100% - 32px), 420px); margin: 0 auto; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 24px -10px var(--shadow); opacity: 0; transform: translateY(-8px); transition: opacity 0.18s, transform 0.18s; cursor: pointer; }
 .tut-band.on { opacity: 1; transform: none; }
+/* v5.10.44（検証の指摘）：戦闘中の帯は、画面の上だと敵の名前・HP・上半身を隠していた。下の欄（出来事の欄）の上に出し、敵と盤を隠さない */
+.tut-band { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateY(8px); }
 @media (max-width: 360px) { .tut-band { font-size: 13.5px; padding: 9px 12px; } }   /* v5.10.36：320幅でも1行（18字まで）に収める */
 .tut-band[hidden] { display: none; }
 .tut-arrows { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 41; pointer-events: none; overflow: visible; }
@@ -3518,7 +3522,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.43</p>
+    <p class="c-ver" id="cVer">ver 5.10.44</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5571,7 +5575,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.43';
+  const APP_VERSION = '5.10.44';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7459,6 +7463,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     else if (chooseNow && fastOnce && !seen.spd24) k = 'spd24';   // 24
     else if (chooseNow && used.rot && used.stay && !seen.res20) k = 'res20';   // 20
     else if (cutNow && !seen.cut21) k = 'cut21';   // 21
+    else if (!tut && EXPM() && run && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && phase === 'prep' && !seen.einfo) k = 'einfo';   // v5.10.44（検証の指摘：章の主の案内が出ない）：深さ1の章の主では、並べ替えより先に「敵の先の行動」を出す（並べ替えは次の戦闘で）
     else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && !seen.swap23) k = 'swap23';   // 23（初戦は「戦闘開始」だけにする）
     else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
     else if (enemy.party && !seen.trinity) k = 'trinity';
@@ -10050,6 +10055,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     let h = c.offsetHeight; if (bd.top - h - 4 < top0) { c.classList.add('sm'); h = c.offsetHeight; }
     c.style.top = Math.round(Math.max(top0, bd.top - h - 4)) + 'px';
   }
+  { const c = $('chapter');   // v5.10.44：地点の帯は押すと閉じる（下の敵へは通さない）。指を離したとき（click）に閉じる：触れた瞬間に消すと、続く click が下の敵に届いてしまう
+    c.addEventListener('pointerdown', (e) => e.stopPropagation());
+    c.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (c.hidden) return; setTimeout(() => { c.hidden = true; chapEnd = Date.now(); }, 0); }); }
   // 敵の名前の帯（章・地点）が出ている間は、ヒントや案内の吹き出しを重ねない（v5.9.6）。帯が消えてから出す
   let chapEnd = 0;
   const chapLeft = () => ($('chapter').hidden ? 0 : Math.max(0, chapEnd - Date.now()));
@@ -12427,6 +12435,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const me = opd; if (!me || me.ending) return; me.ending = true;
     me.t.forEach(clearTimeout);
     const v = $('opdVeil'); v.classList.add('fade');
+    const onLogo = $('opdLogo').classList.contains('on');   // v5.10.44（検証の指摘）：題字の止め絵で飛ばしたときは、暗転を待たずにすぐ練習へ（題字の背景も暗いので、0.38秒の暗転では押したことが見えなかった）
     setTimeout(() => {
       SPD = me.spd; spdSync();
       opd = null;
@@ -12435,7 +12444,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       $('btnSkip').hidden = true; $('dock').style.visibility = '';
       beginTutorial();
       requestAnimationFrame(() => { v.classList.remove('fade'); opdLogo(false); setTimeout(() => { if (!opd) v.hidden = true; }, 450); });
-    }, 380);
+    }, onLogo ? 60 : 380);
   }
   // 飛ばす：準備・選ぶ場面ならすぐ練習へ。演出の途中なら演出を早送りし、ターンが終わったところで練習へ（戦闘の処理の途中では切らない）
   $('opdVeil').addEventListener('click', () => {
