@@ -1019,7 +1019,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 /* v5.10.43：チュートリアルの説明の窓が出ているときは、窓のほかを暗くして、目が窓に向くようにする。
    光らせる所がある説明は .spot の影がまわりを暗くするので、光らせる所がない説明のときだけ、この幕で画面全体を同じ暗さにする（窓は z-index 42 で上） */
 /* バディ（試作）：補助列は使わないので出さない（盤は 攻撃列＝前・回復列＝後ろ の2段） */
-body.buddy #board .slot[data-r="1"], body.buddy #board .strip.r1 { display: none !important; }
+body.buddy #board .slot[data-r="1"], body.buddy #board .strip.r1, body.buddy #board .rail.r1 { display: none !important; }
 .tut-dim { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: rgba(12, 18, 40, 0.62); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
 .tut-dim.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
 @media (prefers-reduced-motion: reduce) { .tut-dim, .tut-dim.on { transition: none; } }
@@ -3524,7 +3524,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.44</p>
+    <p class="c-ver" id="cVer">ver 5.10.45</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5577,7 +5577,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.44';
+  const APP_VERSION = '5.10.45';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -10623,7 +10623,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     // 気力：回すには cost が要り、毎ターン gain たまる（考えずに毎ターン回すだけでは勝てないように）
     rot: { start: 2, gain: 1, cost: 2, cap: 3 },
     // バディ（試作・?buddy）：敵のHP・技の威力の倍率と、鍛錬の報酬（1人の攻撃+・最大HP+）。自動対戦 tools/buddysim.mjs で、標準の遊び方の踏破率がいつもと同じ（約47%）になるように決める
-    buddy: { hp: 0.5, dmg: 0.85, train: { atk: 2, hp: 6 } },
+    buddy: { hp: 0.5, dmg: 1, train: { atk: 2, hp: 6 } },   // 2026-12-12：自動対戦（全42組×40回）で踏破率 69.3%（いつもの4人は 70.7%）
     // 回転コンボ（v5.4.5）：回すたびに+1。満タン（max）になる回転で、その回転で攻撃列に入った仲間の突入技が mul 倍になり、0に戻る。戦闘ごとに0から
     combo: { max: 3, mul: 2, from: 1 },
     // 灯（試作・段階3。URL に ?lamp を付けたときだけ。2026-11-15 ユーザー承認の数値）：攻撃列に宿り、維持で gain 段育つ（最大 max）。攻撃列の攻撃+atk×段。
