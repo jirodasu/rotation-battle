@@ -12349,7 +12349,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     $('resultAlt').hidden = true;
     toPrep(false);
     if (!$('cover').hidden) closeCover();
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(tutArtLock, 0)));   // v5.10.43：敵の絵の大きさを、練習のあいだ一定にする
+    tutArtLock(); requestAnimationFrame(() => { fitBoard(); tutArtLock(); });   // v5.10.43：敵の絵の大きさを、練習のあいだ一定にする（最初の絵を出す前に決める。混んでいても最初の見出しに間に合うように）
     // 1〜3：勝ち方 → 攻撃するのは上の列 → 「維持」で1ターン進む（戦闘開始の代わりに「維持」を押す）
     const me = tut;
     setTimeout(async () => {
