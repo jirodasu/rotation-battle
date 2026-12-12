@@ -1018,8 +1018,6 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 @keyframes spotpulse { 50% { outline-color: #fff; } }
 /* v5.10.43：チュートリアルの説明の窓が出ているときは、窓のほかを暗くして、目が窓に向くようにする。
    光らせる所がある説明は .spot の影がまわりを暗くするので、光らせる所がない説明のときだけ、この幕で画面全体を同じ暗さにする（窓は z-index 42 で上） */
-/* バディ（試作）：補助列は使わないので出さない（盤は 攻撃列＝前・回復列＝後ろ の2段） */
-body.buddy #board .slot[data-r="1"], body.buddy #board .strip.r1, body.buddy #board .rail.r1 { display: none !important; }
 .tut-dim { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: rgba(12, 18, 40, 0.62); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
 .tut-dim.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
 @media (prefers-reduced-motion: reduce) { .tut-dim, .tut-dim.on { transition: none; } }
@@ -3524,7 +3522,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.45</p>
+    <p class="c-ver" id="cVer">ver 5.10.46</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5577,7 +5575,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.45';
+  const APP_VERSION = '5.10.46';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6517,10 +6515,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   let combo = 0, comboFire = false;
   // 灯（試作・?lamp のときだけ）：lamp＝いまの段、fireMul＝このターンの突入技の倍率（回した直後だけ）。数値は EXP.lampCfg
   const LAMPQ = /[?&]lamp(=|&|$)/.test(location.search);
-  // バディ（試作・2026-12-12 Jiro さん承認：?buddy を付けたときだけ）：2人だけで遠征する。前＝攻撃して受ける、後ろ＝回復だけ。回す＝前と後ろの交代。
-  //   遠征の最初に2人を選ぶ（途中で仲間は増えない。報酬は2人を育てる）。1人が倒れても残る1人で戦い続ける（交代はできない）。敵の強さは EXP.buddy（自動対戦 tools/buddysim.mjs で決めた）
-  const BUDDYQ = /[?&]buddy(=|&|$)/.test(location.search);
-  const BUD = () => !!(run && run.buddy) && !tut && !opd;
   const DEEP4Q = /[?&]deep4(=|&|$)/.test(location.search);   // 第4章の試作（ステージ4設計書・手順2）。URL に ?deep4 を付けたときだけ
   let lamp = 0, fireMul = 0, lampTurn = 0;   // lampTurn：このターンの攻撃に効く段（ターンの始まりで決める。途中で倒れて段が下がっても、このターンの攻撃は変わらない。予報・自動対戦と同じ）
   const lampOn = () => LAMPQ && EXPM() && !!EXP.lampCfg;
@@ -6782,7 +6776,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       if (entering && relOn('incense')) back.forEach((x) => add(x.u, relD('incense').backHeal));
       if (phase === 'choose' || turn > 1) { back.forEach((x) => add(x.u, (x.u.rest || 0) + relN('cup', 'rest'))); const hs = back.filter((x) => x.u.heal > 0); back.forEach((x) => add(x.u, hs.reduce((a, h) => a + (h.u !== x.u ? h.u.heal : 0), 0))); }
     }
-    if (fr === 0 && BUD() && (phase === 'choose' || turn > 1)) { const hs = units(src).filter((x) => x.r === 2 && x.u.heal > 0); const n = hs.reduce((a, h) => a + h.u.heal, 0); if (n) src[0].forEach((u) => { if (u) add(u, n); }); }   // バディ：後ろの回復役が前を回復（敵が動く前。healPhase と同じ）
     if (fr === 0 && entering && RX().entry) { const n = src[0].reduce((a, x) => { const xe = x && entryFor(x, true); return a + ((xe && xe.heal) || 0); }, 0); src[0].forEach((u) => { if (u) add(u, n); }); }
     return m;
   }
@@ -6871,13 +6864,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   const ROWLBL = ['攻撃列', '補助列', '回復列'];
 
-  function rotOf(src) {   // 回したあとの並び。バディは前と後ろの交代（補助列は使わない）
+  function previewGrid() {
     const g = emptyGrid();
-    if (BUD()) { for (let c = 0; c < COLS; c++) { g[0][c] = src[2][c]; g[2][c] = src[0][c]; } return g; }
-    for (let c = 0; c < COLS; c++) { g[0][c] = src[1][c]; g[1][c] = src[2][c]; g[2][c] = src[0][c]; }
+    for (let c = 0; c < COLS; c++) { g[0][c] = grid[1][c]; g[1][c] = grid[2][c]; g[2][c] = grid[0][c]; }
     return g;
   }
-  function previewGrid() { return rotOf(grid); }
   const showGhost = () => phase === 'choose' && previewOn;
   function renderBoard() {
     const ghost = showGhost(), src = ghost ? previewGrid() : grid;
@@ -8056,7 +8047,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const wait = cost - g;
     const sub = bound ? '縛られている' : low ? (wait <= 1 ? '次のターン回せる' : 'あと' + wait + 'ターン') : '気力' + cost + 'を使う';
     // ボタンには●だけを出す。回せない理由は、押したときの吹き出しで返す（v5.1.58：常に文字を並べない）
-    b.dataset.why = BUD() && units().length < 2 && phase === 'choose' ? '1人になったので、交代できない' : bound ? '縛られている。このターンは「回さない」だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
+    b.dataset.why = bound ? '縛られている。このターンは「回さない」だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
     // 回転コンボの目盛り（v5.4.5）：気力の下に◆×3。満タンは光る。「回す」の長押し（先読み）中は、回した後の目盛りを出す（満タンで回すと発動して0）
     let ch = '', cSay = '';
     if (lampOn() && on) {   // 灯の段（試作）：気力の下に段の数だけ灯る。最大段は光る。回したときの突入技の倍率を添える
@@ -8406,12 +8397,12 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { const e = !$('book').innerHTML; if (e !== bookWasEmpty) { bookWasEmpty = e; requestAnimationFrame(() => { fitBoard(); setBleed(); }); } }   // 枠が消えた・戻ったら盤を合わせ直す（v5.3.6）
     $('btnStart').hidden = phase !== 'prep' || !!tut;   // チュートリアルは「維持」で始める（v5.10.36）
     { const bc = document.body.classList, sn = tipSeen();
-      bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc'); bc.toggle('buddy', BUD());
+      bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
     $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで戦闘開始' : '戦闘開始';   // 狭い画面では折れないよう短く（v5.3.8）
     $('btnRotate').hidden = phase !== 'choose' || (!!tut && !tut.rotShown);   // 13 まで「回す」は出さない
-    $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk() || (BUD() && units().length < 2));   // バディ：1人になったら交代できない
+    $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk());
     renderRotBtn();
     $('btnStay').hidden = !(phase === 'choose' || (!!tut && tut.stayPrep && phase === 'prep'));
     renderIntent();
@@ -9244,19 +9235,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
         await wait(600);
       }
     }
-    // ③ バディ：後ろの回復役（神官・僧侶）は、前の仲間も回復する
-    if (BUD() && healers.length) {
-      const list = []; for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (!u) continue; const g = Math.min(healers.reduce((a, h) => a + h.u.heal, 0), u.max - u.hp); if (g > 0) list.push({ u, c, from: pct(u), g }); }
-      if (list.length) {
-        any = true; SFX.heal();
-        await Promise.all(healers.flatMap((h) => list.map((t) => flySeal(tokEl(2, h.c), tokEl(0, t.c), '回', 'heal'))));
-        list.forEach((t) => { t.u.hp += t.g; });
-        say(healers.map((h) => h.u.name).join('・') + 'が前を回復　' + list.map((t) => t.u.name + '+' + t.g).join('　'));
-        renderBoard(); renderBook();
-        list.forEach((t) => { const el = tokEl(0, t.c); animRing(el, t.from, pct(t.u)); popAt(el, '+' + t.g, 'heal'); const cc = center(el); sparks(cc.x, cc.y, '#8be0b0', 7); });
-        await wait(600);
-      }
-    }
     if (!any) return;
     await tutBand('heal', 'いちばん下の列では、HPが戻る');   // 14
   }
@@ -9538,7 +9516,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (phase === 'over') return;
     if (enemy.party) enemy.party.forEach((f) => { f.defUp = f.defNext || 0; f.defNext = 0; });   // 構え・補助は、次のターンに働く
     turn += 1;
-    if (BUD()) for (let c = 0; c < COLS; c++) if (!grid[0][c] && grid[2][c]) { const u = grid[2][c]; grid[0][c] = u; grid[2][c] = null; u.entered = false; say(u.name + 'が前に出た。ここからは1人で戦う。'); }   // バディ：前が倒れたら、ターンの終わりに後ろの仲間が前に出る（倒れたターンの残りの攻撃は、今までどおり空いた列を通って2倍）
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
     units().forEach(({ u }) => { u.entered = false; });
     entryNow = {}; comboFire = false; fireMul = 0;
@@ -9597,7 +9574,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return g;
   }
   function rotateGrid() {
-    grid = rotOf(grid);
+    const g = emptyGrid();
+    for (let c = 0; c < COLS; c++) { g[0][c] = grid[1][c]; g[1][c] = grid[2][c]; g[2][c] = grid[0][c]; }
+    grid = g;
     resetFlags();
     units().forEach(({ u, r }) => { u.entered = phase !== 'prep' && r === 0; });
   }
@@ -10622,8 +10601,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       // 報酬「仲間の入れ替え」：いまの隊にいない職業の仲間と1人入れ替える。新しい仲間は突入技の強化1回（v5.6.2 から最大HP+はなし）
     // 気力：回すには cost が要り、毎ターン gain たまる（考えずに毎ターン回すだけでは勝てないように）
     rot: { start: 2, gain: 1, cost: 2, cap: 3 },
-    // バディ（試作・?buddy）：敵のHP・技の威力の倍率と、鍛錬の報酬（1人の攻撃+・最大HP+）。自動対戦 tools/buddysim.mjs で、標準の遊び方の踏破率がいつもと同じ（約47%）になるように決める
-    buddy: { hp: 0.5, dmg: 1, train: { atk: 2, hp: 6 } },   // 2026-12-12：自動対戦（全42組×40回）で踏破率 69.3%（いつもの4人は 70.7%）
     // 回転コンボ（v5.4.5）：回すたびに+1。満タン（max）になる回転で、その回転で攻撃列に入った仲間の突入技が mul 倍になり、0に戻る。戦闘ごとに0から
     combo: { max: 3, mul: 2, from: 1 },
     // 灯（試作・段階3。URL に ?lamp を付けたときだけ。2026-11-15 ユーザー承認の数値）：攻撃列に宿り、維持で gain 段育つ（最大 max）。攻撃列の攻撃+atk×段。
@@ -10846,7 +10823,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     run.members.forEach((m) => { if (m.r != null && !g[m.r][m.c] && n < RUN.sortie) { g[m.r][m.c] = m; n++; } else { m.r = null; m.c = null; } });
     run.members.filter((m) => m.r == null).forEach((m) => {
       if (n >= RUN.sortie) return;
-      for (const r of (run.buddy ? [2, 0] : [2, 1, 0])) for (let c = 0; c < COLS; c++) if (m.r == null && !g[r][c]) { g[r][c] = m; m.r = r; m.c = c; n++; }   // バディは補助列を使わない
+      for (const r of [2, 1, 0]) for (let c = 0; c < COLS; c++) if (m.r == null && !g[r][c]) { g[r][c] = m; m.r = r; m.c = c; n++; }
     });
     return g;
   }
@@ -11991,9 +11968,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       zk: k === 'first' ? 'rat' : k === 'boss' ? 'dragon' : typeof k === 'number' ? (['rat', 'giant', 'oddnose'][k] || 'rat') : k,
       name: (v ? v.pre : '') + (k === 'binder' ? BINDER_NAME : base.name), chief, ch, variant: v ? vkey : null, vf: v ? v.f : base.f || null, art, def: base.def + ((v && v.def) || 0),
       eat: (v && v.eat) || null, starve: !!(v && v.starve), layer: !!(v && v.layer),
-      hp: Math.round(base.hp * EXP.hp[t] * kh * ((v && v.hp) || 1) * (run && run.ward && ch === 0 ? EXP.bless.ward : 1) * (lampOn() ? EXP.lampCfg.hpMul : 1) * (run && run.buddy ? EXP.buddy.hp : 1)), boss: k === 'boss', restUp: nr,
+      hp: Math.round(base.hp * EXP.hp[t] * kh * ((v && v.hp) || 1) * (run && run.ward && ch === 0 ? EXP.bless.ward : 1) * (lampOn() ? EXP.lampCfg.hpMul : 1)), boss: k === 'boss', restUp: nr,
       pattern: base.pattern.map((a) => {
-        const o = Object.assign({}, a, a.dmg ? { dmg: Math.max(1, Math.round(a.dmg * EXP.dmg[t] * kd * ((v && v.dmg) || 1) * (lampOn() ? EXP.lampCfg.dmgMul : 1) * (run && run.buddy ? EXP.buddy.dmg : 1))) } : {});
+        const o = Object.assign({}, a, a.dmg ? { dmg: Math.round(a.dmg * EXP.dmg[t] * kd * ((v && v.dmg) || 1) * (lampOn() ? EXP.lampCfg.dmgMul : 1)) } : {});
         if (vs.includes('swarm') && o.dmg && (o.rule === 'job' || o.rule === 'lowhp')) Object.assign(o, { rule: 'random', hits: 2, dmg: Math.round(o.dmg * 0.6) });
         if (vs.includes('poison') && o.dmg) o.pierce = true;
         return o;
@@ -12127,12 +12104,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members);
     cards.push({ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''), hideD: true, tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: '強化 ' + (upsOf(m) + 1) + '回目' }]), act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return m.name + 'の「' + m.entry.name + '」が強くなった（' + d + (uh ? '・最大HP+' + uh : '') + '）。'; } });   // 強化した仲間は最大HPも増える（v5.6.2。入れ替えの「強化済み」には付かない＝自動対戦と同じ）
     cards.push({ ico: ICON.heart, t: '手当て', d: '全員のHPが全快し、最大HP+' + EXP.healMax + '。', hideD: true, tags: [{ k: 'st', t: '全員 全快' }, { k: 'st', t: '最大HP+' + EXP.healMax + ((+run.tend || 0) ? '（合計+' + ((+run.tend || 0) + 1) * EXP.healMax + '）' : '') }], act: () => { run.tend = (+run.tend || 0) + 1; run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + EXP.healMax; applyAge(x, true); }); SFX.heal(); return '手当てをした。全員のHPが全快し、最大HP+' + EXP.healMax + '。'; } });
-    if (run.buddy) {   // バディ：仲間は増えない。代わりに「鍛錬」（いちばん力の弱い1人の攻撃+・最大HP+）
-      const pw = (x) => x.hp * (x.atk + (x.heal || 0) * 2 + 4), T = EXP.buddy.train, tm = run.members.reduce((a, b) => (pw(b) < pw(a) ? b : a));
-      cards.push({ ico: '<span class="uc-disc c-' + tm.cls + '">' + face(tm) + '</span>', t: '鍛錬　' + tm.name, d: tm.jname + 'の攻撃+' + T.atk + '・最大HP+' + T.hp + '（HPも増える）。', hideD: true, tags: [{ k: 'st', t: '攻撃+' + T.atk }, { k: 'st', t: '最大HP+' + T.hp }],
-        act: () => { tm.bonus.atk = (tm.bonus.atk || 0) + T.atk; tm.bonus.hp = (tm.bonus.hp || 0) + T.hp; applyAge(tm); tm.hp = Math.min(tm.max, tm.hp + T.hp); run.events.push('地点' + (run.node + 1) + '　' + tm.name + 'を鍛えた'); return tm.name + 'の攻撃+' + T.atk + '・最大HP+' + T.hp; } });
-      expRewardShow(pre, cards); return;
-    }
     // 仲間の入れ替え：いまの隊にいない職業から1人。経験を積んでいて、突入技の強化1回・最大HP+ が付く
     if (EXP.swap) {
       const have = new Set(run.members.map((x) => x.job)), pool = JOBS.filter((j) => !have.has(j.id)), nm = newMember(pick(pool.length ? pool : JOBS).id, EXP.age);
@@ -12179,7 +12150,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const ch = expCh(run.node + 1);
     run.members.forEach((m) => { m.hp = m.max; });
     const joined = [];
-    while (!run.buddy && run.members.length < EXP.party.length) { const m = newMember(pick(JOBS).id, EXP.age); run.members.push(m); joined.push(m.name + '（' + m.jname + '）'); }   // バディは仲間を補わない
+    while (run.members.length < EXP.party.length) { const m = newMember(pick(JOBS).id, EXP.age); run.members.push(m); joined.push(m.name + '（' + m.jname + '）'); }
     roster = run.members; run.chRests = 0;
     events.unshift(chName(ch) + 'を抜けた（第' + (ch + 1) + '章を突破）。全員のHPが全快した。' + (joined.length ? joined.join('・') + 'が合流した。' : ''));
     run.events.push(chName(ch) + 'を抜けた' + (joined.length ? '　' + joined.join('・') + 'が合流' : ''));
@@ -12244,13 +12215,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     rseed = (Date.now() & 0xffffffff) || 7; uidSeq = 0;
     run = { mode: 'exp', node: 0, year: 1, act: 0, rests: 0, chRests: 0, members: [], gone: [], events: [], best: 0, lastStars: 0, hist: [], mentors: {}, path: [], relics: [], squad: 'exp', sq: sqId, depth, gen: 0, fame: 0, spent: 0, region: [] };
     { const mm = expMeta(), x = xmeta(mm); x.pick = { sq: sqId, depth }; xSave(mm, x); try { localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 保存できない環境 */ } }
-    if (BUDDYQ && !qaOn) { run.buddy = true; budPick((ids) => { ids.forEach((id, i) => { const m = newMember(id, EXP.age); m.r = i ? 2 : 0; m.c = 0; run.members.push(m); }); beginExp2(); }); return; }
     XSQ.find((q) => q.id === sqId).party.forEach(([id, r, c]) => { const m = newMember(id, EXP.age); m.r = r; m.c = c; run.members.push(m); });
-    beginExp2();
-  }
-  function beginExp2() {
     roster = run.members;
-    setCols(run.buddy ? 1 : EXP.cols);
+    setCols(EXP.cols);
     grid = runGrid();
     run.map = expFill();
     run.choices = routeChoices();
@@ -12259,15 +12226,6 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (!$('cover').hidden) closeCover();
     swappedOnce = false;
     if (!blessing(() => expShowMap(legacyLine()))) expShowMap(legacyLine());
-  }
-  // バディ：遠征の最初に、前に立つ1人 → 後ろで回復する1人 を順に選ぶ（1画面で選ぶのは1人だけ）
-  function budPick(done) {
-    const jobCard = (j, back) => { const m = newMember(j.id, EXP.age); return { ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: j.name + '　' + m.name,
-      d: back ? ('休むとHP+' + m.rest + (m.heal ? '・前の仲間をHP+' + m.heal : '（自分だけ）')) : ('HP' + m.max + '・攻撃' + m.atk + '・突入技「' + m.entry.name + '」'), hideD: true,
-      tags: back ? [{ k: 'st', t: '休む +' + m.rest }].concat(m.heal ? [{ k: 'st', t: '前を回復 +' + m.heal }] : []) : [{ k: 'st', t: 'HP' + m.max }, { k: 'st', t: '攻撃' + m.atk }, { k: 'st', t: '突入技 ' + m.entry.name }] }; };
-    const step2 = (front) => { const list = JOBS.filter((j) => j.id !== front); rvShow({ small: '環廊　·　2人の隊（試作）', title: '後ろで回復する仲間', sub: '後ろの仲間は休んでHPを戻す。神官・僧侶は前の仲間も回復する。「回す」で前と交代する。', cards: list.map((j) => jobCard(j, true)),
-      on: (i) => { try { SFX.recruit(); } catch (e) { /* */ } done([front, list[i].id]); } }); };
-    rvShow({ small: '環廊　·　2人の隊（試作）', title: '前に立つ仲間', sub: '前の仲間が敵を攻撃し、敵の攻撃を受ける。', cards: JOBS.map((j) => jobCard(j, false)), on: (i) => step2(JOBS[i].id) });
   }
   /* 灯の祝福（v5.7.7・提案B）：2回目からの遠征の最初に、1つ選ぶ。初めての遠征には出さない（最初の戦闘の「しのいだ！」の数値が崩れるため）。QAジャンプにも出さない
      ・回転レリック（まだ持っていないものから1つ）・灯の油（全員の最大HP+5）・突入技の強化（1人。報酬と同じ）
@@ -12369,7 +12327,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (run.chRests == null) run.chRests = run.rests || 0;
     run.choices = routeChoices();
     roster = run.members;
-    setCols(run.buddy ? 1 : EXP.cols);
+    setCols(EXP.cols);
     battleIdx = 0; run.enemy = expEnemy(Math.min(run.node + 1, EXP.nodes), null, 0);
     grid = runGrid();
     if (o.battle && o.battle.edef && o.battle.enemy && Array.isArray(o.battle.grid)) {
