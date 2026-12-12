@@ -840,6 +840,16 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
   76% { opacity: 1; transform: translate(-50%, -78%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
 }
+/* v5.10.47（面白さの分析 A：突入技を見せ場に）：突入技の名前は、金の札で一瞬大きく出す（ふつうの小さな札と見分ける） */
+.pop.sub.ent { font-size: 16px; font-weight: 700; color: #2a1a06; background: linear-gradient(#f6dc93, #e0b65a); box-shadow: 0 2px 0 #8a6420, 0 0 14px rgba(246, 200, 110, .55); padding: 4px 13px; animation: popent 1.15s ease-out forwards; }
+@keyframes popent {
+  0% { opacity: 0; transform: translate(-50%, -35%) scale(.6); }
+  12% { opacity: 1; transform: translate(-50%, -55%) scale(1.18); }
+  24% { transform: translate(-50%, -55%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .pop.sub.ent { animation-duration: .6s; } }
 @keyframes popsub {
   0%, 12% { opacity: 0; transform: translate(-50%, -20%); }
   26% { opacity: 1; transform: translate(-50%, -50%); }
@@ -3522,7 +3532,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.46</p>
+    <p class="c-ver" id="cVer">ver 5.10.47</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5575,7 +5585,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.46';
+  const APP_VERSION = '5.10.47';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9544,7 +9554,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       entryNow[x.u.uid] = en;
       SFX.entry(x.c); vib(14);
       flashBright(el.querySelector('.disc'));
-      popAt(el, '突入！' + en.name + (en.boosted ? '（強化）' : ''), 'sub', -34, 0);
+      popAt(el, '突入！' + en.name + (en.boosted ? '（強化）' : ''), 'sub ent', -34, 0);
+      if (x === list[0] && !en.boosted) {   // v5.10.47（面白さの分析 A）：その回で最初に突入した1人だけ、盤に金の光を走らせて、短く止める（60ms）。回すと技が出る、を手応えで覚える
+        const bd = $('board'); if (bd && !RM) anim(bd, [{ boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }, { boxShadow: 'inset 0 0 0 3px rgba(246, 200, 110, .85), 0 0 22px rgba(246, 200, 110, .45)' }, { boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }], { duration: 300, easing: 'ease-out' });
+        await hitStop(60);
+      }
       { const em = entryAnim(x.u.id), sv = el && el.querySelector('.disc svg.mimu');   // 守り・回復系の突入技は、突入した瞬間に構え・祈りの動き（v5.10.21）
         if (em && em.kind === 'pose' && sv && !RM && !SKIP) { const A = MIMU.rigs.human[em.anim], d = Math.round(A.dur * 1000); SFX.entryHit(x.u.id, A.hit * d / SPD / 1000); mimuPlay(sv, em.anim, d); await wait(Math.round(A.hit * d)); entryPoseFx(em.fx, el); await wait(Math.round((1 - A.hit) * d * 0.6)); }
         else if (em && em.kind === 'pose') SFX.entryHit(x.u.id, 0); }   // 動きを減らす・飛ばすときは、頂点からすぐ鳴らす（v5.10.28）
