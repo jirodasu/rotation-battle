@@ -37,6 +37,9 @@ window.MIMU_ART = {"rigs":{"human":{"towa-entry":{"dur":0.8,"n":25,"m":{"Body/He
 (function () { var no = function (e) { e.preventDefault(); }, o = { passive: false };
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (k) { document.addEventListener(k, no, o); });
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, o); })();
+/* 溜めの試作（?charge）：保存を本編と分ける。この端末の保存（localStorage）の名前すべてに「chg:」を付けて読み書きする（buddy の試作で保存を共有して実害が出た反省） */
+(function () { if (!/[?&]charge(=|&|$)/.test(location.search)) return; try { var P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, L = window.localStorage;
+  P.getItem = function (k) { return g.call(this, this === L ? 'chg:' + k : k); }; P.setItem = function (k, v) { return s.call(this, this === L ? 'chg:' + k : k, v); }; P.removeItem = function (k) { return r.call(this, this === L ? 'chg:' + k : k); }; } catch (e) { /* 保存を使えない環境 */ } })();
 </script>
 <meta name="theme-color" content="#0f1520">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2254,6 +2257,17 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 @media (max-height: 400px) { .runv .rec ul, .runv .rec ol { gap: 1px; } .runv .rec li { font-size: 11.5px; line-height: 1.3; } .runv .rec li span { font-size: 10.5px; } .runv .rec h3 { margin-bottom: 2px; font-size: 12px; } }
 @media (max-height: 340px) { .runv .rec li { line-height: 1.2; } .runv .rec { row-gap: 4px; } }
 /* @@SQUAD-END@@ */
+/* ---- 溜め（試作 ?charge）：攻撃列の左の帯の目盛りと、予告の行 ---- */
+html[data-chg] #btnPrepRot .pr-free { display: none; }
+html[data-chg] .board .rail.r0 { position: relative; }
+.rail.r0 .chg { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 2px 3px; border-radius: 6px; background: rgba(20, 14, 8, 0.6); box-shadow: inset 0 0 0 1px rgba(246, 200, 110, 0.45); white-space: nowrap; }   /* 重ねる層：帯の高さを変えない（盤を伸縮させない） */
+.rail.r0 .chg b { font-size: 12px; line-height: 1; color: #f6d27a; font-weight: 800; font-family: var(--serif); }
+.rail.r0 .chg .cg-p { display: flex; flex-direction: column; gap: 1px; }
+.rail.r0 .chg .cg-p i { width: 5px; height: 5px; border-radius: 50%; background: rgba(246, 210, 122, 0.18); box-shadow: inset 0 0 0 1px rgba(246, 210, 122, 0.55); }
+.rail.r0 .chg .cg-p i.on { background: #f6c35a; box-shadow: 0 0 4px rgba(246, 195, 90, 0.8); }
+.rail.r0 .chg.full { box-shadow: inset 0 0 0 1px #f6c35a, 0 0 8px rgba(246, 195, 90, 0.55); }
+.rail.r0.chg-tight > em { visibility: hidden; }   /* 背の低い画面で、溜めの目盛りが「攻撃」の字に重なるときは字を隠す（列の印と色は残る） */
+.oc-r.oc-chg b.max { opacity: 0.75; }
 /* ---- 気力：上の札の目盛り と「回す」ボタンの目盛り（v5.1.28） ---- */
 #chipTurn .gz { display: inline-flex; align-items: center; gap: 3px; margin-left: 2px; padding: 0 2px; border-radius: 3px; }
 #chipTurn .gz b { font-weight: 700; margin-right: 3px; }
@@ -3499,7 +3513,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   <div class="dock" id="dock">
     <button class="btn" id="btnPrepRot" type="button" aria-label="隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は気力を使わず、何度でも回せる" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="pr-l">並びを回す<small>気力いらず</small></span>
+      <span class="pr-l">並びを回す<small class="pr-free">気力いらず</small></span>
     </button>
     <button class="btn primary" id="btnStart" type="button" hidden><span class="oc-h" id="startLbl">戦闘開始</span><span class="oc-b" id="ocStart"></span></button>
     <div id="opdVeil" hidden><div class="opd-logo" id="opdLogo" aria-hidden="true"></div><span class="opd-demo" aria-hidden="true">DEMO</span><span class="opd-hint">タップでスキップ ▶▶</span></div>
@@ -3557,7 +3571,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.52</p>
+    <p class="c-ver" id="cVer">ver 5.10.53</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5610,7 +5624,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.52';
+  const APP_VERSION = '5.10.53';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6559,7 +6573,18 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   let combo = 0, comboFire = false;
   // 灯（試作・?lamp のときだけ）：lamp＝いまの段、fireMul＝このターンの突入技の倍率（回した直後だけ）。数値は EXP.lampCfg
   const LAMPQ = /[?&]lamp(=|&|$)/.test(location.search);
-  const DEEP4Q = /[?&]deep4(=|&|$)/.test(location.search);   // 第4章の試作（ステージ4設計書・手順2）。URL に ?deep4 を付けたときだけ
+  const DEEP4Q = /[?&]deep4(=|&|$)/.test(location.search);
+  // 溜め（試作・?charge のときだけ）：気力をなくし、毎ターン回せる。「回さない」を選ぶたびに溜めが+1（最大 cap）。回すと溜めを全部使い、
+  //   攻撃列に入った仲間の突入技のダメージが、溜め1につき per だけ増える（端数は切り上げ）。戦闘の始めは0。数値はここだけ（指示書 2026-12-13）
+  const CHARGEQ = /[?&]charge(=|&|$)/.test(location.search);
+  const CHARGE = { per: 0.5, cap: 3 };
+  let charge = 0, chargeUsed = 0;
+  if (CHARGEQ) {   // 試作の画面：気力の言葉を出さない（陣立ての「気力いらず」・遊び方の「気力」の行を溜めの説明に）
+    document.documentElement.dataset.chg = '1';
+    window.__rbChg = () => ({ charge, chargeUsed });   // 試作の確かめ用（予告と実際の突き合わせで、回したときの溜めを数える）
+    const pr = document.getElementById('btnPrepRot'); if (pr) pr.setAttribute('aria-label', '隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は何度でも回せる');
+    document.querySelectorAll('.steps li').forEach((li) => { const b = li.querySelector('b'); if (b && b.textContent === '気力') li.innerHTML = '<span class="ico rr disp" style="font-size:14px">溜</span><div><b>溜め（試作）</b>毎ターン回せる。「回さない」を選ぶたびに溜めが1つたまる（最大' + CHARGE.cap + '）。回すと全部使い、攻撃列に入った仲間の突入技のダメージが、溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%。</div>'; });
+  }   // chargeUsed：このターンの回転で使った溜め（突入技に効かせる。ターンの始めで0）   // 第4章の試作（ステージ4設計書・手順2）。URL に ?deep4 を付けたときだけ
   let lamp = 0, fireMul = 0, lampTurn = 0;   // lampTurn：このターンの攻撃に効く段（ターンの始まりで決める。途中で倒れて段が下がっても、このターンの攻撃は変わらない。予報・自動対戦と同じ）
   const lampOn = () => LAMPQ && EXPM() && !!EXP.lampCfg;
   const lampMax = () => EXP.lampCfg.max + (relOn('stance') ? 1 : 0);   // 灯芯（灯のときの不動の構え）で+1
@@ -6573,8 +6598,21 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const hmRow = () => [0, 2, 1][(combo + (previewOn ? 1 : 0)) % EXP.combo.max];
   const FLAME = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 .8c1.2 4 5.2 5.6 5.2 11a5.2 5.2 0 0 1-10.4 0c0-3 1.8-4.2 2.2-6.8 1 1 1.8 2.3 1.9 4 1.4-2.1 1.6-5 1.1-8.2Z" fill="currentColor"/><path d="M8 11.2c.9 1.4 2.3 2 2.3 3.8a2.3 2.3 0 0 1-4.6 0c0-1.3.9-2 1.2-3 .4.4.7.9.8 1.5.4-.7.5-1.4.3-2.3Z" fill="#fff4c9"/></svg>';
   // 列のランタン：灯った数＝combo（先読み中は回した後）。満タン手前は攻撃列のランタンが脈打つ。第1章・チュートリアルは従来どおりの飾り（全部灯る）
+  // 溜め（試作）の目盛り：攻撃列の左の帯（攻撃の字の下）に、数字と●×最大。ここだけに出す（同じ状態を2か所に出さない）
+  function chargeMeter() {
+    const r = $('board') && $('board').querySelector('.rail.r0'); if (!r) return;
+    let m = r.querySelector('.chg');
+    if (!chargeOn() || !enemy) { if (m) m.remove(); return; }
+    if (!m) { m = document.createElement('span'); m.className = 'chg'; r.appendChild(m); }
+    let h = '<b>' + charge + '</b><span class="cg-p">'; for (let i = 0; i < CHARGE.cap; i++) h += '<i' + (i < charge ? ' class="on"' : '') + '></i>'; h += '</span>';
+    if (m.__h !== h) { m.innerHTML = h; m.__h = h; }
+    m.classList.toggle('full', charge >= CHARGE.cap);
+    { r.classList.remove('chg-tight'); const em = r.querySelector(':scope > em'), sv = r.querySelector(':scope > svg'), a = m.getBoundingClientRect(), hit = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top) > 0; };
+      if (hit(em)) r.classList.add('chg-tight'); m.style.bottom = hit(sv) ? 'auto' : ''; } m.setAttribute('aria-label', '溜め ' + charge + '／' + CHARGE.cap); m.title = '溜め：回さないと+1。回すと全部使い、突入技のダメージが溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%';
+  }
   function hmLamps() {
     const b = $('board'); if (!b) return;
+    chargeMeter();
     if (lampOn() && enemy) {   // 灯：攻撃列の左上の炎の大きさと、その下の点で段を示す（先読み中は回した後の段）。ほかの列の提灯はただの飾り
       const v = previewOn ? EXP.lampCfg.after : phase === 'prep' ? EXP.lampCfg.start : lamp, mx = lampMax();   // 準備中は前の戦闘の段が残っているので、開始段を見せる（v5.8.18）
       b.removeAttribute('data-hm'); b.classList.remove('hm-next');
@@ -6625,8 +6663,16 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return o;
   }
   // 先読み（回したら）で使う突入技：この回転でコンボが発動するなら強化後の値
-  const entryFor = (u, entering) => (u && u.entry && entering && (lampOn() ? lampMul(lamp) > 1 : comboFull()) ? boostEntry(u.entry, lampOn() ? lampMul(lamp) : 0) : u && u.entry);
-  const gaugeOn = () => EXPM() || !!tut;
+  const entryFor0 = (u, entering) => (u && u.entry && entering && (lampOn() ? lampMul(lamp) > 1 : comboFull()) ? boostEntry(u.entry, lampOn() ? lampMul(lamp) : 0) : u && u.entry);
+  // 溜め（試作）：回したら入る仲間の突入技に、いまの溜めを効かせる（予告と実際は同じ chargeEntry を通る）
+  const entryFor = (u, entering) => { const e = entryFor0(u, entering); return e && entering && chargeOn() && charge > 0 ? chargeEntry(e, charge) : e; };
+  const chargeOn = () => CHARGEQ && EXPM();
+  function chargeEntry(e, n) {
+    if (!n || !e || !e.atk) return e;   // ダメージのない突入技（守り・回復）は変わらない
+    const o = Object.assign({}, e); o.atk = Math.ceil(e.atk * (1 + CHARGE.per * n)); o.charged = n; o.desc = entryDesc(o);
+    return o;
+  }
+  const gaugeOn = () => (EXPM() && !CHARGEQ) || !!tut;   // 溜めの試作では、遠征の気力をなくす（チュートリアルは本編のまま）
   // 粘りつく大スライム（v5.9.0）：回すのに要る気力が増える。v5.10.14（Jiro さん承認・案B）：増えるのはその戦闘で最初に回すときだけ（2回目からはふだんどおり）。回した回数は stats.rot（戦闘の保存に入る）
   const rotCost = () => (enemy && enemy.rotCost && !(stats && stats.rot) ? enemy.rotCost : EXP.rot.cost);
   const gaugeOk = () => !gaugeOn() || gauge >= rotCost();
@@ -7501,7 +7547,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (enemy.party && !seen.trinity) k = 'trinity';   // 3体の戦いは、まず攻撃対象の選び方
     else if (lampOn() && chooseNow && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったその場で
     else if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
-    else if (chooseNow && used.rot && !seen.gauge18) k = 'gauge18';   // 18
+    else if (chooseNow && used.rot && !seen.gauge18 && gaugeOn()) k = 'gauge18';   // 溜めの試作（気力なし）では出さない   // 18
     else if (chooseNow && seen.gauge18 && gaugeOn() && !gaugeOk() && !enemy.bound && !seen.gauge19) k = 'gauge19';   // 19
     else if (chooseNow && fellOnce && !seen.fall27) k = 'fall27';   // 27
     else if (chooseNow && fastOnce && !seen.spd24) k = 'spd24';   // 24
@@ -7518,7 +7564,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     else if (lampOn() && phase === 'choose' && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったときに一度だけ   // 第2章で初めて出る（v5.4.7）
     else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
     else if (act.rule === 'mid' && !seen.mid) k = 'mid';
-    else if (enemy.rotCost && phase === 'choose' && !seen.gate) k = 'gate';   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
+    else if (enemy.rotCost && gaugeOn() && phase === 'choose' && !seen.gate) k = 'gate';   // 溜めの試作（気力なし）では仕掛けが働かないので出さない   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
     else if ((act.rule === 'highhp' || (act.rule === 'charge' && (nextActOf(enemy) || {}).rule === 'highhp')) && phase === 'choose' && !seen.highhp) k = 'highhp';   // 準備では陣立ての案内と重なるので、選ぶフェーズで（ためのターンは次の大槌の狙いとして）
     else if (doomIn(enemy) && phase === 'choose' && !seen.doom) k = 'doom';
     else if (act.rule === 'charge') k = (seen.einfo || seen.charge) ? null : 'einfo';   // 前の「ためている」のヒントを見た人には出さない   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
@@ -8086,7 +8132,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     m.__h = html;
   }
   function renderRotBtn() {
-    const b = $('btnRotate'), m = $('rotMeter'), on = gaugeOn() && phase === 'choose';
+    const b = $('btnRotate'), m = $('rotMeter'), on = (gaugeOn() || chargeOn()) && phase === 'choose';   // 溜めの試作：気力の●は出さず、回転コンボの目盛りだけ
     const bound = !!(enemy && enemy.bound) && phase === 'choose', low = on && !gaugeOk();
     const why = bound ? 'bind' : low ? 'low' : '';
     if (why) b.dataset.block = why; else delete b.dataset.block;
@@ -8094,7 +8140,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (!on && !bound) { setMeter(m, ''); b.setAttribute('aria-label', '隊列を回す'); return; }
     const cap = EXP.rot.cap, cost = rotCost(), g = Math.max(0, Math.min(cap, gauge));
     let h = '';
-    if (on) { for (let i = 0; i < cap; i++) h += '<i class="' + (i < g ? 'on' : '') + (i < cost ? ' need' : '') + '"></i>'; }
+    if (on && gaugeOn()) { for (let i = 0; i < cap; i++) h += '<i class="' + (i < g ? 'on' : '') + (i < cost ? ' need' : '') + '"></i>'; }
     const wait = cost - g;
     const sub = bound ? '縛られている' : low ? (wait <= 1 ? '次のターン回せる' : 'あと' + wait + 'ターン') : '気力' + cost + 'を使う';
     // ボタンには●だけを出す。回せない理由は、押したときの吹き出しで返す（v5.1.58：常に文字を並べない）
@@ -8112,9 +8158,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       ch = '<span class="pips cb' + (!previewOn && full ? ' full' : '') + (fire ? ' fire' : '') + '" title="一巡りの灯 ' + cv + '／' + mx + '">' + ch + '</span>';
       cSay = full ? '。一巡りの灯：次に回すと灯が戻り、突入技が強化される' : '。一巡りの灯' + combo + '／' + mx;
     }
-    setMeter(m, on ? '<span class="pips">' + h + '</span>' + ch : '');
+    setMeter(m, on ? (h ? '<span class="pips">' + h + '</span>' : '') + ch : '');
     b.classList.toggle('cbfull', (lampOn() ? lamp >= lampMax() : comboFull()) && on && !bound && !low);
-    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : '隊列を回す（気力' + cost + 'を使う。今' + g + '）') + cSay);
+    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : gaugeOn() ? '隊列を回す（気力' + cost + 'を使う。今' + g + '）' : '隊列を回す' + (chargeOn() && charge ? '（溜め' + charge + 'を使う。突入技+' + Math.round(CHARGE.per * charge * 100) + '%）' : '')) + cSay);
   }
   /* 選ぶ前に結果を見せる（v5.3.0）：「回す」「維持」のボタンに、それぞれを選んだときにこのターン受けるダメージを出す。
      盤の赤い数字（-17）と同じ計算・同じ見た目。敵の予告（上）と盤を見比べなくても、押す場所で決められる。数値・計算は変えない */
@@ -8177,6 +8223,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const ocRow = (k, v, cls, x) => '<span class="oc-r' + (x ? ' x' : '') + '"><i>' + k + '</i><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></span>';
   /* 札は2行（v5.5.1）：「敵 HP いま → 次」と「いちばん危ない仲間 HP いま → 次」。顔のアイコンと数字だけで、左右の札を同じ場所で見比べる。
      誰が攻撃するか・敵の技は、盤（剣の数字・先読み）と上の帯に任せる。数字の計算は従来と同じ（盤の剣の合計・赤い数字） */
+  // 溜め（試作）の予告の行：「回さない」は溜めがいくつになるか（最大なら増えない）、「回す」は溜めを使って突入技が何%増えるか
+  function chgRow(rot) {
+    const n = charge, cap = CHARGE.cap, pct = (k) => Math.round(CHARGE.per * k * 100);
+    if (rot) return '<span class="oc-r oc-chg" data-k="chg" data-say="' + (n ? '溜め' + n + 'を使う、突入技+' + pct(n) + '%' : '溜めなし') + '"><i>溜め</i><b class="' + (n ? 'up' : '') + '">' + (n ? '突入+' + pct(n) + '%' : 'なし') + '</b></span>';
+    const full = n >= cap;
+    return '<span class="oc-r oc-chg" data-k="chg" data-say="' + (full ? '溜め' + n + '、最大で増えない' : '溜め' + n + 'から' + (n + 1)) + '"><i>溜め</i><b class="' + (full ? 'max' : 'up') + '">' + (full ? n + ' 最大' : n + '→' + (n + 1)) + '</b></span>';
+  }
   const ocIco = (html, c) => '<span class="oc-ico uc-disc' + (c ? ' c-' + c : '') + '" aria-hidden="true">' + html + '</span>';
   const OC_LUCK = '<span class="oc-luck" title="運しだい">' + ICON.dice + '<s>運</s></span>';   // 見込みが運しだい：小さなサイコロと「運」（v5.6.4）
   const ocNum = (a, b) => '<small>HP</small>' + a + '<em>→</em>' + b;
@@ -8217,6 +8270,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (ch) {
       hs = outlookHTML(outlook(grid, false, false));
       hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(outlook(previewGrid(), true, true));
+      if (chargeOn()) { hs += chgRow(false); if (!rb.disabled) hr += chgRow(true); }
     }
     if (pr) hp = outlookHTML(outlook(grid, true, false));
     if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
@@ -9256,7 +9310,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     savedN = 0;   // この戦闘の「しのいだ！」の回数（v5.7.3。保存しない：続きから再開すると数え直し）
     resetFlags();
     roster.forEach((u) => { u.entered = false; });   // 突入技は「回して攻撃列に入った」ときだけ
-    sel = null; inspect = null; turn = 1; stayN = 0; enemy.bound = false; gauge = gaugeOn() ? EXP.rot.start : 0; combo = 0; comboFire = false; lamp = lampOn() ? EXP.lampCfg.start : 0; fireMul = 0;
+    sel = null; inspect = null; turn = 1; stayN = 0; enemy.bound = false; gauge = gaugeOn() ? EXP.rot.start : 0; combo = 0; comboFire = false; lamp = lampOn() ? EXP.lampCfg.start : 0; fireMul = 0; charge = 0; chargeUsed = 0;
     logLines = ['戦闘開始。'];
     battleSave('start');
     runTurn();
@@ -9590,7 +9644,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     turn += 1;
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
     units().forEach(({ u }) => { u.entered = false; });
-    entryNow = {}; comboFire = false; fireMul = 0;
+    entryNow = {}; comboFire = false; fireMul = 0; chargeUsed = 0;
     order = []; orderIdx = -1;
     phase = 'choose'; SKIP = false;
     Music.set('choose');
@@ -9612,11 +9666,11 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const list = units().filter((x) => x.r === 0 && x.u.entered && x.u.entry);
     for (const x of list) {
       if (phase === 'over') return;
-      const en = comboFire ? boostEntry(x.u.entry, fireMul) : x.u.entry, el = tokEl(0, x.c);
+      const en0 = comboFire ? boostEntry(x.u.entry, fireMul) : x.u.entry, en = chargeUsed ? chargeEntry(en0, chargeUsed) : en0, el = tokEl(0, x.c);   // 溜め（試作）は強化のあとに掛ける（予告の entryFor と同じ順）
       entryNow[x.u.uid] = en;
       SFX.entry(x.c); vib(14);
       flashBright(el.querySelector('.disc'));
-      popAt(el, '突入！' + en.name + (en.boosted ? '（強化）' : ''), 'sub ent', -34, 0);
+      popAt(el, '突入！' + en.name + (en.boosted ? '（強化）' : '') + (en.charged ? '（溜め' + en.charged + '）' : ''), 'sub ent', -34, 0);
       if (x === list[0] && !en.boosted) {   // v5.10.47（面白さの分析 A）：その回で最初に突入した1人だけ、盤に金の光を走らせて、短く止める（60ms）。回すと技が出る、を手応えで覚える
         const bd = $('board'); if (bd && !RM) anim(bd, [{ boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }, { boxShadow: 'inset 0 0 0 3px rgba(246, 200, 110, .85), 0 0 22px rgba(246, 200, 110, .45)' }, { boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }], { duration: 300, easing: 'ease-out' });
         await hitStop(60);
@@ -9669,6 +9723,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     rotateGrid();
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
+    if (chargeOn()) { chargeUsed = charge; charge = 0; if (chargeUsed) say('溜め' + chargeUsed + 'を放った。攻撃列に入った仲間の突入技が+' + Math.round(CHARGE.per * chargeUsed * 100) + '%。'); }
     if (stats) stats.rot = (stats.rot || 0) + 1;   // v5.10.14：この戦闘で回した回数（粘りつく大スライムの気力）
     say('隊列を回した。補助が再び使える。');
     // 回転コンボ（v5.4.5）：+1。満タンになったら、この回転で入った仲間の突入技を強化して0に戻す
@@ -9780,7 +9835,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
-    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (chargeOn() && charge < CHARGE.cap) { charge += 1; try { SFX.combo(charge, false); } catch (e) { /* 音なし */ } } if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -11938,7 +11993,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (run.triRedo) delete run.triRedo;   // v5.10.8：移した地点の戦闘が始まった
     const uid = (u) => (u ? u.uid : null), un = {};
     run.members.forEach((m) => { un[m.uid] = { hp: m.hp, atkReady: m.atkReady, defReady: m.defReady, entered: m.entered }; });
-    bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo, lamp, stayN, tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
+    bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo, lamp, stayN, ...(CHARGEQ ? { charge } : {}),   /* 溜めは試作（?charge。保存は本編と分けてある）のときだけ */ tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
       grid: grid.map((row) => row.map(uid)), snap: (snapshot || []).map((x) => ({ uid: x.u.uid, r: x.r, c: x.c })),
       stats: stats ? { dealt: stats.dealt, who: Object.keys(stats.who).reduce((o, k) => { o[k] = uid(stats.who[k]); return o; }, {}), taken: stats.taken, fallen: stats.fallen, rot: stats.rot || 0 } : null,
       log: (logLines || []).slice(-30) }, extra || {});
@@ -11953,7 +12008,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     toPrep(false);
     enemy = B.enemy;
     run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); } });   // 旧セーブのスタミナ（sta）は読み捨てる
-    turn = B.turn; gauge = B.gauge; combo = +B.combo || 0; lamp = B.lamp != null ? +B.lamp : lampOn() ? EXP.lampCfg.start : 0; stayN = B.stayN;   /* lamp は灯の試作（段階3）で足した。無い保存は始まりの段 */
+    turn = B.turn; gauge = B.gauge; combo = +B.combo || 0; charge = CHARGEQ ? Math.min(CHARGE.cap, +B.charge || 0) : 0; chargeUsed = 0; lamp = B.lamp != null ? +B.lamp : lampOn() ? EXP.lampCfg.start : 0; stayN = B.stayN;   /* lamp は灯の試作（段階3）で足した。無い保存は始まりの段 */
     tgtId = B.tgtId; swappedOnce = true;   // combo は v5.4.5 で足した（それより前の保存は0）
     snapshot = B.snap.map((x) => ({ u: U(x.uid), r: x.r, c: x.c })).filter((x) => x.u);
     stats = B.stats ? { dealt: B.stats.dealt, who: Object.keys(B.stats.who).reduce((o, k) => { const u = U(B.stats.who[k]); if (u) o[k] = u; return o; }, {}), taken: B.stats.taken, fallen: B.stats.fallen, rot: +B.stats.rot || 0 } : null;   // rot：v5.10.14（古い保存には無い＝0）
@@ -12690,7 +12745,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで一番前の列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
     { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
     { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
-    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うとき、最初に回すときだけ気力' + (EXP.gate.rotCost || 3) + 'が要る（2回目からはふだんどおり' + EXP.rot.cost + '）。' },
+    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => CHARGEQ ? 'この試作では、この敵の仕掛け（最初の回転を重くする）は働かない。' : 'この敵と戦うとき、最初に回すときだけ気力' + (EXP.gate.rotCost || 3) + 'が要る（2回目からはふだんどおり' + EXP.rot.cost + '）。' },
     { sec: '第3章　' + EXP_CH[2] },
     { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: 'いちばん後ろの列（回復列）の全員を払う。' },
     { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '第3章の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
@@ -12956,7 +13011,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const d = $('dock'); if (!d || WIDE.matches || $('app').offsetParent === null || !grid || !enemy) return;
     const key = innerWidth + 'x' + innerHeight + ':' + (document.documentElement.lang || '') + ':' + (tut ? 1 : 0); if (key === dockKey) return;
     const kids = [...d.children], sv = kids.map((e) => e.hidden), os = $('ocStay'), orr = $('ocRot'), ost = $('ocStart'), so = [os.innerHTML, orr.innerHTML, ost.innerHTML], mh = d.style.minHeight;
-    let fake = ''; try { fake = outlookHTML(outlook(grid, true, false)); } catch (e) { return; }
+    let fake = ''; try { fake = outlookHTML(outlook(grid, true, false)) + (chargeOn() ? chgRow(false) : ''); } catch (e) { return; }
     d.style.minHeight = '0px'; let h = 0;
     const meas = (ids) => { kids.forEach((e) => { e.hidden = !ids.includes(e.id); }); h = Math.max(h, d.getBoundingClientRect().height); };
     if (!os.innerHTML) os.innerHTML = fake; if (!orr.innerHTML) orr.innerHTML = fake; if (!ost.innerHTML) ost.innerHTML = fake;

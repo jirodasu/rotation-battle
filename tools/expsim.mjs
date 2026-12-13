@@ -21,6 +21,8 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>
 export const CSTAT = { fires: 0, battles: 0 };
 // 灯（段階2の試し・2026-11-15）：受け渡しの回数・そのときの段の合計・最大段での受け渡しの回数（report で標準の平均を出す）
 export const LSTAT = { on: false, n: 0, sum: 0, top: 0 };
+// 溜め（試作 ?charge・2026-12-13）：回したときの溜め（0〜cap）の回数・回さないが続いた長さの分布・突入技の回数・戦闘のターン数
+export const CHSTAT = { on: false, rotAt: [0, 0, 0, 0], streak: {}, entries: 0, turns: 0, battles: 0, rots: 0, stays: 0 };
 // 突入技の強化（回転コンボの発動）：数値効果を mul 倍。攻撃回数（速射）は追加ヒットを +1。速さ（居合の先行）は対象外。端数は四捨五入
 export function boostEntry(e, mul) {
   const o = Object.assign({}, e);
@@ -43,11 +45,13 @@ export function battle(en, party, policy, o) {
   // 回転コンボ：o.combo = { max, mul }。回すたびに+1、満タンになった回転で入った仲間の突入技を強化して0に戻す。戦闘ごとに0から
   const CB = o.combo || null; let combo = 0; const boosted = new Map(); if (CB) CSTAT.battles++;
   // 灯：o.lamp = { start, gain, max, atk, mul:[段0,段1,…], after, fall }。攻撃列に宿り、維持で育ち（攻撃列の攻撃+atk×段）、回すと入った仲間の突入技を mul[段] 倍にして after 段に戻る
+  const CG = o.charge || null; let charge = 0, streakN = 0; const chg = new Map(); if (CHSTAT.on) CHSTAT.battles++;   /* 数えるのは CHSTAT.on のときだけ（溜めなしの比べる相手も同じ数え方） */   // 溜め（試作）：回さないで+1（最大 cap）、回すと入った仲間の突入技の攻撃を ×(1+per×溜め) 切り上げ
   const LP = o.lamp || null, lmax = LP ? LP.max + (rel.has('wick') ? 1 : 0) : 0; let lamp = LP ? LP.start : 0;   /* 発動の平均は、コンボのある戦闘（第2章から）だけで数える */
   const eaten = () => { if (e.eat && e.hpNow > 0) { e.hpNow = Math.min(e.hp, e.hpNow + Math.round(e.hp * e.eat.heal)); e.pattern.forEach((a) => { if (a.dmg) a.dmg += e.eat.dmg; }); } };   // 灯喰いの（v5.6.7）
   const RN = (id, k) => (rel.has(id) && RD[id] ? RD[id][k] || 0 : 0);   // v5.8.0 の回転レリック（研ぎ石・癒しの杯・守りの外套・静けさの衣・見抜きの眼鏡・狩人の牙）
   const hpMap = () => { const m = {}; unitsOf(grid).forEach(({ u }) => { m[u.uid] = u.hp; }); return m; };
   for (let turn = 1; turn <= 40; turn++) {
+    if (CHSTAT.on) CHSTAT.turns++;
     if (turn > 1) {
       const back = []; for (let c = 0; c < COLS; c++) if (grid[2][c]) back.push(grid[2][c]);
       back.forEach((u) => { u.hp = Math.min(u.max, u.hp + (u.rest || 0) + RN('cup', 'rest')); });
@@ -55,7 +59,7 @@ export function battle(en, party, policy, o) {
       if (o.buddy) back.filter((h) => h.heal > 0).forEach((h) => { for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (u) u.hp = Math.min(u.max, u.hp + h.heal); } });   // バディ（試作）：後ろの回復役は前の仲間も回復する
     }
     const ent = new Map();
-    unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.entered && u.entry) ent.set(u, boosted.has(u) && boosted.get(u) !== 1 ? boostEntry(u.entry, boosted.get(u)) : u.entry); });
+    unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.entered && u.entry) { let x = boosted.has(u) && boosted.get(u) !== 1 ? boostEntry(u.entry, boosted.get(u)) : u.entry; if (chg.has(u) && x.atk) x = Object.assign({}, x, { atk: Math.ceil(x.atk * (1 + CG.per * chg.get(u))) }); ent.set(u, x); if (CHSTAT.on) CHSTAT.entries++; } });
     ent.forEach((x) => { if (x.heal) for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (u) u.hp = Math.min(u.max, u.hp + x.heal); } });
     const actors = [{ kind: 'e', spd: e.spd }];
     unitsOf(grid).forEach(({ u, r, c }) => { if (r === 0 || (r === 1 && u.ranged > 0)) actors.push({ kind: 'p', u, r, c, spd: u.spd + ((ent.get(u) && ent.get(u).spd) || 0) }); });
@@ -135,11 +139,11 @@ export function battle(en, party, policy, o) {
     }
     unitsOf(grid).forEach(({ u }) => { u.entered = false; });
     if (o.buddy) for (let c = 0; c < COLS; c++) if (!grid[0][c] && grid[2][c]) { grid[0][c] = grid[2][c]; grid[2][c] = null; }   // バディ：前が倒れたら、ターンの終わりに後ろの仲間が前に出る（ゲームと同じ）
-    boosted.clear();
+    boosted.clear(); chg.clear();
     if (RT) gauge = Math.min(RT.cap, gauge + RT.gain);
     const RC = RT ? (e.rotCost && !rots ? e.rotCost : RT.cost) : 0; const canRot = !bound && (!RT || gauge >= RC); bound = false;   // 粘りつく大スライム：最初に回すときだけ気力が増える（v5.10.14）
     const pair = !o.buddy || unitsOf(grid).length >= 2;
-    if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy })) {
+    if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy, charge, ccap: CG ? CG.cap : 0 })) {
       const n = empty();
       if (o.buddy) for (let c = 0; c < COLS; c++) { n[0][c] = grid[2][c]; n[2][c] = grid[0][c]; }   // バディ：前と後ろの交代
       else for (let c = 0; c < COLS; c++) { n[0][c] = grid[1][c]; n[1][c] = grid[2][c]; n[2][c] = grid[0][c]; }
@@ -147,6 +151,9 @@ export function battle(en, party, policy, o) {
       grid = n; stay = 0; rots++; if (RT) gauge -= RC;
       unitsOf(grid).forEach(({ u, r }) => { u.atkReady = true; u.defReady = true; u.entered = r === 0; });
       // 満タンに「なった」回転で発動して0に戻る（ゲームと同じ。設計書の数値はこの読み方で再現する：発動0.92回／戦）
+      if (CG) unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && charge > 0) chg.set(u, charge); });
+      if (CHSTAT.on) { CHSTAT.rotAt[charge]++; CHSTAT.rots++; if (streakN) CHSTAT.streak[streakN] = (CHSTAT.streak[streakN] || 0) + 1; }
+      charge = 0; streakN = 0;
       if (CB) { combo++; if (combo >= CB.max) { unitsOf(grid).forEach(({ u, r }) => { if (r === 0) boosted.set(u, CB.mul); }); combo = 0; CSTAT.fires++; } }
       if (LP) {
         const m = LP.mul[Math.min(lamp, LP.mul.length - 1)] || 1;
@@ -154,7 +161,7 @@ export function battle(en, party, policy, o) {
         if (LSTAT.on) { LSTAT.n++; LSTAT.sum += lamp; if (lamp >= lmax) LSTAT.top++; }
         lamp = LP.after;
       }
-    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); }
+    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); if (CG) charge = Math.min(CG.cap, charge + 1); streakN++; if (CHSTAT.on) CHSTAT.stays++; }
   }
   return { win: false, turns: 40, fallen, hp: hpMap(), timeout: true };
 }
@@ -227,6 +234,7 @@ function reinforce(members, cfg, cols, R, uidBase) {
 // strat.node(['battle','rest']) / strat.reward(['relic','up','heal'])
 export function playRun(seed, policy, strat = {}, over = {}) {
   const cfg = Object.assign({}, EXP, over), R = rng(seed), pick = (a) => a[Math.floor(R() * a.length)];
+  if (cfg.charge) cfg.rot = null;   // 溜め（試作）：気力をなくし、毎ターン回せる
   if (cfg.lamp) { cfg.combo = null; cfg.relics = cfg.relics.map((x) => (x.id === 'stance' ? { id: 'wick', name: '灯芯', desc: '灯の最大段+1' } : x)); }
   const BD = over.buddy && over.buddy.pair ? over.buddy : null;   // バディ（試作・2026-12-12 承認）：{ pair:[前の職業, 後ろの職業], hp, dmg（敵の倍率）, train:{ atk, hp }（鍛錬の報酬） }
   const form = BD ? [[BD.pair[0], 0, 0], [BD.pair[1], 2, 0]] : cfg.size === 5 ? cfg.party5 : cfg.party, cols = BD ? 1 : cfg.size === 5 ? 3 : cfg.cols;
@@ -278,12 +286,12 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (policy === 'plan') {
       let best = null, sc0 = -1e9;
       for (let mk = 0; mk < 1024; mk++) {
-        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, buddy: !!BD });
+        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
         const sc = (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
         if (sc > sc0) { sc0 = sc; best = r; }
       }
       res = best;
-    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, buddy: !!BD });
+    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
     members = members.filter((m) => m.hp > 0);
@@ -310,7 +318,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
       const vk = !chief && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 ? pairV() : pick(VK)) : null;
       const en = enemyAt(step, fk, c4, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
       const party = () => members.map((m) => Object.assign({}, m, { entry: Object.assign({}, m.entry) }));
-      const bo = { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo || null, lamp: cfg.lamp || null };
+      const bo = { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo || null, lamp: cfg.lamp || null, charge: cfg.charge || null };
       let res;
       if (pol4 === 'plan') { let best = null, sc0 = -1e9; for (let mk = 0; mk < 1024; mk++) { const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), bo); const sc = (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0); if (sc > sc0) { sc0 = sc; best = r; } } res = best; }
       else res = battle(en, party(), pol4, bo);

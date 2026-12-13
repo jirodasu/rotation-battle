@@ -11,7 +11,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   for (let r = 0; r < RUNS; r++) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: process.env.RMOFF ? 'no-preference' : 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.dismiss().catch(() => {}));
     await p.addInitScript((t) => { try { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); ['rb-swapdemo', 'rb-ending', 'rb-story', 'rb-firstmap'].forEach((k) => localStorage.setItem(k, '1')); } catch (e) { /* */ } }, TIPS);
-    await p.goto(testPage({ name: 'fcreal' + r + '.html' })); await p.waitForTimeout(400); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
+    await p.goto(testPage({ name: 'fcreal' + r + '.html' }) + (process.env.Q ? '?' + process.env.Q : ''));   // Q=charge：溜めの試作で測る await p.waitForTimeout(400); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
     await p.evaluate(() => document.getElementById('begin').click()); await p.waitForTimeout(800); stat.runs++;
     let lastTurnKey = '', idle = 0;
     for (let step = 0; step < 700; step++) {
@@ -26,8 +26,8 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
         const snap = await p.evaluate((rot) => { const $ = (i) => document.getElementById(i), R = window.__rb; const rb = $('btnRotate'); const useRot = rot && !rb.disabled && !rb.hidden;
           const box = $(useRot ? 'ocRot' : 'ocStay'); const say = [...box.querySelectorAll('[data-say]')].map((e) => e.getAttribute('data-say'));
           const L = useRot ? R.outlook(R.previewGrid(), true, true) : R.outlook(R.grid, false, false);
-          const us = R.units().map((x) => x.u); window.__snap = { us };
-          return { tipOpen: !document.getElementById('tip').hidden, tipT: document.getElementById('tipT').textContent, useRot, say, maybe: L.o.maybe || L.foeMaybe || !!R.enemy.party, foe0: R.enemy.hp, hp0: us.map((u) => u.hp), names: us.map((u) => u.name), turn: R.turn, ename: R.enemy.name, node: R.run && R.run.node, relics: (R.run && R.run.relics || []).join('+') }; }, useRot);
+          const us = R.units().map((x) => x.u); window.__snap = { us }; const chg = window.__rbChg ? window.__rbChg().charge : null;
+          return { chg, tipOpen: !document.getElementById('tip').hidden, tipT: document.getElementById('tipT').textContent, useRot, say, maybe: L.o.maybe || L.foeMaybe || !!R.enemy.party, foe0: R.enemy.hp, hp0: us.map((u) => u.hp), names: us.map((u) => u.name), turn: R.turn, ename: R.enemy.name, node: R.run && R.run.node, relics: (R.run && R.run.relics || []).join('+') }; }, useRot);
         await p.evaluate((rot) => document.getElementById(rot ? 'btnRotate' : 'btnStay').click(), snap.useRot);
         for (let i = 0; i < 600; i++) { const ph = await p.evaluate(() => window.__rb.phase); if (ph === 'choose' || ph === 'over') break; await p.waitForTimeout(30); }
         await p.waitForTimeout(80);
@@ -35,6 +35,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
         if (af.ph === 'choose' && af.turn === snap.turn) continue;   // 押せていない
         stat.turns++;
         if (snap.maybe) continue;
+        if (snap.chg != null) { const k = (snap.useRot ? 'rot' : 'stay') + snap.chg; stat.chg = stat.chg || {}; stat.chg[k] = (stat.chg[k] || 0) + 1; }
         stat.cmp++; if (snap.tipOpen) stat.withTip = (stat.withTip || 0) + 1;
         const won = af.ph === 'over';
         const where = (snap.tipOpen ? '［案内「' + snap.tipT + '」を開いたまま］' : '') + snap.ename + ' 地点' + (snap.node + 1) + ' T' + snap.turn + ' ' + (snap.useRot ? '回す' : '回さない') + (snap.relics ? ' [' + snap.relics + ']' : '');
