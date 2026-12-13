@@ -19,10 +19,10 @@ function run(label, policy, over) {
   S.on = false;
 }
 console.log('回数', N, '　溜め', JSON.stringify(CH), '　本編の気力', JSON.stringify(EXP.rot));
-run('本編・標準', SMART, {});
+run('気力（以前の本編）・標準', SMART, { charge: null });
 run('溜め・標準', SMART, { charge: CH });
 run('溜め・最大まで待つ', GREEDY, { charge: CH });
 run('溜め・最大ですぐ回す', EAGER, { charge: CH });
-run('本編・毎ターン回す', () => true, {});
+run('気力（以前の本編）・毎ターン回す', () => true, { charge: null });
 run('溜め・毎ターン回す', () => true, { charge: CH });
 run('溜め・回さない', () => false, { charge: CH });

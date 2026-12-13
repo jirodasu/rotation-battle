@@ -1,12 +1,12 @@
-// v5.10.53：溜めの試作（?charge・指示書 2026-12-13）
-//  1 ?charge の遠征の戦闘で、気力の表示・言葉がどこにも無い（画面の文字・読み上げの名前・遊び方）。回すボタンは毎ターン押せる
+// v5.10.53：溜めの試作（?charge・指示書 2026-12-13）。v5.10.54 で本番に（?charge なしで同じ。保存の分け方はやめた）
+//  1 遠征の戦闘で、気力の表示・言葉がどこにも無い（画面の文字・読み上げの名前・遊び方）。回すボタンは毎ターン押せる
 //  2 溜めは戦闘の始めで0。「回さない」で+1、最大3（4回目の「回さない」でも3のまま）。回すと0に戻る（全部使う）
 //  3 溜め 0・1・2・3 のそれぞれで回し、「回す」の予告の敵のHPと、実際の敵のHPが一致する。突入技の攻撃は 切り上げ(元×(1+0.5×溜め))
 //  4 予告の行：「回さない」は「溜め n→n+1」（最大なら「3 最大」）、「回す」は「突入+50×n%」（0なら「なし」）
-//  5 次の戦闘の始めで溜めは0。保存は本編と分かれている（この端末の保存の名前はすべて「chg:」付き。本編の名前は増えない）
+//  5 次の戦闘の始めで溜めは0。保存の名前は以前のまま（「chg:」は付かない。v5.10.54）
 //  6 320・375・390：溜めの目盛りは攻撃列の左の帯の中で、仲間の顔・赤い数字・剣の数字・回す/回さないのボタン・帯の「攻撃」の字と印に重ならない。
 //    陣立て→戦闘開始→判断の場面で盤面が動かない
-//  7 ?charge なしの本編は今までどおり（気力の●が出る・溜めの目盛りも予告の行も無い）。ページのエラーなし
+//  7 ?charge を付けても同じ（溜めの目盛りが出て、気力の●は出ない）。ページのエラーなし
 const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -31,7 +31,7 @@ const SNAP = () => { const o = {}; const an = document.getAnimations().map((a) =
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); } } catch (e) { /* */ } });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE + '?charge'); await toBattle(p);
+    await p.goto(BASE); await toBattle(p);
     await p.click('#btnStart'); await waitChoose(p);
     const kw = await p.evaluate(() => { const app = document.getElementById('app'); const txt = app.innerText + ' ' + [...document.querySelectorAll('[aria-label]')].filter((e) => e.offsetParent !== null).map((e) => e.getAttribute('aria-label')).join(' ') + ' ' + document.getElementById('help').innerText + document.getElementById('help').textContent; return { hit: /気力/.test(txt), at: (txt.match(/.{0,12}気力.{0,12}/) || [''])[0], rotOk: !document.getElementById('btnRotate').disabled }; });
     ok(!kw.hit && kw.rotOk, '1 気力の表示・言葉がどこにも無く、回すボタンは押せる ' + kw.at);
@@ -69,15 +69,15 @@ const SNAP = () => { const o = {}; const an = document.getAnimations().map((a) =
     await p.waitForTimeout(600); await p.click('#btnStart').catch(() => {}); await waitChoose(p);
     const nx = await p.evaluate(() => ({ c: window.__rbChg().charge, keys: Object.keys(localStorage) }));
     ok(nx.c === 0, '5 次の戦闘の始めは溜め0 ' + nx.c);
-    ok(nx.keys.length > 0 && nx.keys.every((k) => /^chg:/.test(k)), '5 保存の名前はすべて「chg:」付き（本編と分かれている） ' + JSON.stringify(nx.keys.slice(0, 6)));
-    ok(errs.length === 0, '7 ページのエラーなし（試作） ' + errs.slice(0, 2).join(' / '));
+    ok(nx.keys.length > 0 && nx.keys.every((k) => !/^chg:/.test(k)) && nx.keys.includes('rb-exp'), '5 保存の名前は以前のまま（「chg:」なし） ' + JSON.stringify(nx.keys.slice(0, 6)));
+    ok(errs.length === 0, '7 ページのエラーなし ' + errs.slice(0, 2).join(' / '));
     await ctx.close();
   }
   // ---- 6 3つの幅
   for (const [W, H] of [[320, 568], [375, 667], [390, 844]]) {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
     const p = await ctx.newPage();
-    await p.goto(BASE + '?charge'); await toBattle(p);
+    await p.goto(BASE); await toBattle(p);
     const a = await p.evaluate(SNAP);
     await p.click('#btnStart'); await waitChoose(p);
     await p.evaluate(() => document.getElementById('btnStay').click()); await waitChoose(p);
@@ -93,14 +93,14 @@ const SNAP = () => { const o = {}; const an = document.getAnimations().map((a) =
     ok(moved.length === 0, W + '×' + H + ' 6 陣立て→判断の場面で盤面が動かない ' + moved.slice(0, 3).map((k) => k + JSON.stringify(a[k]) + '→' + JSON.stringify(c[k])).join(' '));
     await ctx.close();
   }
-  // ---- 7 本編は今までどおり
+  // ---- 7 ?charge を付けても同じ
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE); await toBattle(p); await p.click('#btnStart'); await waitChoose(p);
-    const r = await p.evaluate(() => ({ chg: !!document.querySelector('#board .chg, .oc-chg'), hook: typeof window.__rbChg, pips: document.querySelectorAll('#rotMeter .pips i').length, prep: document.querySelector('#btnPrepRot .pr-free') && getComputedStyle(document.querySelector('#btnPrepRot .pr-free')).display }));
-    ok(!r.chg && r.hook === 'undefined' && r.pips >= 3 && r.prep !== 'none', '7 本編は今までどおり（気力の●あり・溜めの表示なし） ' + JSON.stringify(r));
-    ok(errs.length === 0, '7 ページのエラーなし（本編） ' + errs.slice(0, 2).join(' / '));
+    await p.goto(BASE + '?charge'); await toBattle(p); await p.click('#btnStart'); await waitChoose(p);
+    const r = await p.evaluate(() => ({ chg: !!document.querySelector('#board .chg') && !!document.querySelector('.oc-chg'), hook: typeof window.__rbChg, pips: document.querySelectorAll('#rotMeter .pips i').length, keys: Object.keys(localStorage).filter((k) => /^chg:/.test(k)).length }));
+    ok(r.chg && r.hook === 'function' && r.pips === 0 && r.keys === 0, '7 ?charge を付けても同じ（溜めあり・気力の●なし・保存の名前もそのまま） ' + JSON.stringify(r));
+    ok(errs.length === 0, '7 ページのエラーなし（?charge） ' + errs.slice(0, 2).join(' / '));
     await ctx.close();
   }
   await b.close();

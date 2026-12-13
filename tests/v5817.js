@@ -35,7 +35,8 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     ok(!(await p.evaluate(() => document.getElementById('rvGo').disabled)), '1 そのあとは札を選べる');
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 2 戦闘のヒント（v5.10.36：「気力」を見ていない人で、前に回したことがあれば、最初の選ぶ場面で「回すと●を2つ使う」が出る）
-  { const { ctx, p, errs } = await open(b, { unseen: ['gauge'] });
+  { const { ctx, p, errs } = await open(b, { unseen: ['gate'] });   // v5.10.55：遠征に気力のヒントがなくなったので、粘りつく大スライムの「ねばつく体」で確かめる
+    await p.evaluate(() => { const R = window.__rb; R.run.map[R.run.choices[0].rid] = { foe: 'gate', variant: null }; });
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
     await p.click('#btnStart');
     let tip = false; for (let i = 0; i < 80; i++) { tip = await p.evaluate(() => !document.getElementById('tip').hidden && window.__rb.phase === 'choose'); if (tip) break; await p.waitForTimeout(150); }

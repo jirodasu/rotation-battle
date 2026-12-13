@@ -17,16 +17,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.waitForTimeout(300); await p.click('#btnStart');
     for (let k = 0; k < 80; k++) { if (await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) break; await p.waitForTimeout(120); }
     const look = () => p.evaluate(() => { const b = document.getElementById('btnRotate'), s = getComputedStyle(b); return { dis: b.disabled, block: b.dataset.block || '', bg: s.backgroundImage.slice(0, 40), stayGold: document.getElementById('btnStay').classList.contains('only'), why: b.dataset.why || '', pips: document.querySelectorAll('#rotMeter .pips:not(.cb) i').length,   /* 気力の●だけ数える（v5.4.5 で回転コンボの◆が下の段に並んだ） */ meter: document.getElementById('rotMeter').textContent, chip: document.getElementById('chipTurn').textContent, label: b.getAttribute('aria-label') }; });
-    await p.evaluate(() => window.__rb.setGauge(3)); const a = await look();
-    await p.evaluate(() => window.__rb.setGauge(1)); const lo = await look();
-    ok(!a.dis && !a.block && !a.stayGold && a.meter === '' && a.pips === 3 && /●●●/.test(a.chip), '気力3：回せる・ボタンは●だけ（文字なし・v5.1.58） ' + JSON.stringify(a));
-    ok(lo.dis && lo.block === 'low' && !lo.stayGold && lo.bg !== a.bg && lo.meter === '' && /次のターンに回せる/.test(lo.why) && /回せない/.test(lo.label) && /●○○/.test(lo.chip), '気力1：回すは金のまま斜線、ボタンに文字は出さず理由は押したとき（v5.1.58）、維持は金色にしない(C9) ' + JSON.stringify(lo));
+    // v5.10.54：遠征から気力をなくした（溜め）。気力の●・「足りない」の止めは遠征に出ない。縛りの止めは残る
+    await p.evaluate(() => window.__rb.setGauge(0)); const a = await look();
+    ok(!a.dis && !a.block && !a.stayGold && a.pips === 0 && !/[●○]/.test(a.chip), '気力0でも回せる・気力の●は出さない（v5.10.54 溜め） ' + JSON.stringify(a));
+    await p.evaluate(() => { window.__rb.enemy.bound = true; window.__rb.render(); }); const bd = await look();
+    ok(bd.dis && bd.block === 'bind' && !bd.stayGold && /縛られている/.test(bd.why), '縛り：回すに「縛られている」' + JSON.stringify(bd));
     const r = await p.evaluate(() => { const x = document.getElementById('btnRotate').getBoundingClientRect(); return [x.left + x.width / 2, x.top + x.height / 2]; });
     if (mob) await p.touchscreen.tap(r[0], r[1]); else await p.mouse.click(r[0], r[1]);
-    await p.waitForTimeout(250); const deny = await p.evaluate(() => ({ tip: (document.getElementById('rotWhy') || {}).textContent || '', tipOn: !!document.querySelector('#rotWhy.on') && (() => { const d = document.getElementById('rotWhy'), r = d.getBoundingClientRect(), cs = getComputedStyle(d); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.top >= 0 && r.bottom <= innerHeight; })(), land: (document.getElementById('rotTip') || {}).textContent || '', shake: document.getElementById('btnRotate').classList.contains('deny'), flash: document.getElementById('chipTurn').classList.contains('rb-flash'), turn: window.__rb.turn }));
-    ok(deny.shake && deny.turn === 2 && deny.tipOn && /次のターンに回せる/.test(deny.tip) && /縦にしてください/.test(deny.land), '押せない回すを押すと、揺れて吹き出しで理由が画面に見える（ターンは進まない）。横持ちの案内（#rotTip）は書き換わらない（v5.10.1）' + JSON.stringify(deny));
-    await p.evaluate(() => { window.__rb.enemy.bound = true; window.__rb.setGauge(3); }); const bd = await look();
-    ok(bd.dis && bd.block === 'bind' && !bd.stayGold && /縛られている/.test(bd.why), '縛り：回すに「縛られている」' + JSON.stringify(bd));
+    await p.waitForTimeout(250); const deny = await p.evaluate(() => ({ tip: (document.getElementById('rotWhy') || {}).textContent || '', tipOn: !!document.querySelector('#rotWhy.on') && (() => { const d = document.getElementById('rotWhy'), r = d.getBoundingClientRect(), cs = getComputedStyle(d); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.top >= 0 && r.bottom <= innerHeight; })(), land: (document.getElementById('rotTip') || {}).textContent || '', shake: document.getElementById('btnRotate').classList.contains('deny'), turn: window.__rb.turn }));
+    ok(deny.shake && deny.turn === 2 && deny.tipOn && /縛られている/.test(deny.tip) && /縦にしてください/.test(deny.land), '押せない回す（縛り）を押すと、揺れて吹き出しで理由が画面に見える（ターンは進まない）。横持ちの案内（#rotTip）は書き換わらない（v5.10.1）' + JSON.stringify(deny));
     const hit = await p.evaluate(() => [...document.querySelectorAll('.icon-btn')].filter((e) => e.offsetParent).map((e) => { const s = getComputedStyle(e, '::after'); return Math.min(parseFloat(s.height), parseFloat(s.width)); }));
     ok(hit.length && hit.every((v) => v >= 38), '上の丸ボタンの押せる範囲が広い ' + JSON.stringify(hit));
     ok(!errs.length, 'ページのエラーなし ' + JSON.stringify(errs));

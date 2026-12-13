@@ -7,11 +7,11 @@
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const ALL = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, lamp: 1, stayed: 1, mid: 1, highhp: 1, gate: 1, doom: 1, rel: 1, einfo: 1 };
-async function toBattle(p, w, tips) {
+async function toBattle(p, w, tips, foe) {
   await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', JSON.stringify(t)); localStorage.setItem('rb-swapdemo', '1'); } catch (e) { /* */ } }, tips);
   await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(200); await p.click('#begin'); await p.waitForTimeout(700);
   for (let k = 0; k < 5 && await p.evaluate(() => !!document.querySelector('#runv .ph-wait')); k++) { await p.mouse.click(w / 2, 120); await p.waitForTimeout(300); }
-  const bi = await p.evaluate(() => window.__rb.run.choices.findIndex((x) => x.type === 'battle'));
+  const bi = await p.evaluate((f) => { const R = window.__rb, i = R.run.choices.findIndex((x) => x.type === 'battle'); if (f) R.run.map[R.run.choices[i].rid] = { foe: f, variant: null }; return i; }, foe || null);
   await p.click('#rvCards .rv-card[data-i="' + bi + '"]'); await p.click('#rvGo'); await p.waitForTimeout(900);
   await p.evaluate(() => { const R = window.__rb; R.enemy.hp = R.enemy.max = 9999; });
 }
@@ -21,10 +21,10 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
   // 3 ヒント札が回す・維持・盤・予告に重ならない
   for (const [w, h] of [[390, 844], [375, 667], [320, 568], [852, 393], [1024, 768], [1280, 720]]) {
     const tag = w + '×' + h;
-    const T = Object.assign({}, ALL); delete T.gauge;   // v5.10.36：「気力」を見ていない人で、前に回したことがある → 最初の選ぶ場面で「回すと●を2つ使う」のヒント
+    const T = Object.assign({}, ALL); delete T.gate;   // v5.10.55：遠征から気力をなくしたので、選ぶ場面で出るヒントは粘りつく大スライムの「ねばつく体」で確かめる（以前は気力のヒント）
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 800, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('rb-used', JSON.stringify({ rot: 1 })); } catch (e) { /* */ } });
-    await toBattle(p, w, T);
+    await toBattle(p, w, T, 'gate');
     await p.click('#btnStart');
     let shown = false;
     for (let i = 0; i < 200 && !shown; i++) { shown = await p.evaluate(() => !document.getElementById('tip').hidden); if (!shown) await p.waitForTimeout(80); }

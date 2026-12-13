@@ -1,7 +1,7 @@
 // v5.3.8 見通しの札（下）と、目のボタンを消す
 // 合格の基準（測る前に決めたもの）：
 //  1. 選ぶ場面：「回す」「維持」の札に、敵とHPの「いま→次」、いちばん危ない仲間とHPの「いま→次」の2行（v5.5.1）。数字は盤と同じ計算（仲間＝盤の赤い数字、敵＝剣の数字の合計）
-//  2. 回せないとき（気力不足）：回すの札は理由を出す。維持の札は見通しのまま
+//  2. 回せないとき（縛り。v5.10.54 までは気力不足）：回すの札は理由を出す。維持の札は見通しのまま
 //  3. 陣立て：「戦闘開始」の札に、いまの並びの見通し。「回す」「維持」は出ない
 //  4. 目のボタンは出ない。「回す」を長押しすると、回した後の並び（点線）が盤に出る
 //  5. どの画面でも2行（敵・仲間）。札は画面内に収まり、数字が … で切れない
@@ -38,7 +38,7 @@ const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r')].filter(
       const foeOk = m.foe && m.foe[1].includes(hp + '→' + Math.max(0, hp - e.dealt)); return !!(hurtOk && foeOk); };
     ok(chk(r.stay, r.es, r.hp), tag + ' 1 維持の札が盤と同じ計算 ' + JSON.stringify(r.stay) + ' / ' + JSON.stringify(r.es));
     ok(chk(r.rot, r.er, r.hp), tag + ' 1 回すの札が先読みと同じ計算 ' + JSON.stringify(r.rot) + ' / ' + JSON.stringify(r.er));
-    ok(r.stay.map((x) => x[0]).join() === 'foe,hurt' && r.rot.map((x) => x[0]).join() === 'foe,hurt', tag + ' 1・5 2行（敵・仲間）');
+    { const want = h > 700 ? 'foe,hurt,chg' : 'foe,hurt'; ok(r.stay.map((x) => x[0]).join() === want && r.rot.map((x) => x[0]).join() === want, tag + ' 1・5 敵・仲間の2行（高さ700pxより大きい画面は溜めの行も。v5.10.54）'); }
     ok(r.stay.concat(r.rot).every((x) => x[4]), tag + ' 5 数字が切れない ' + JSON.stringify(r.stay.concat(r.rot).map((x) => x[1])));
     // 5 いちばん長くなる形を必ず作って測る：2人が受けて（ほか1人）、仲間のHPは2桁、敵は3桁（v5.5.6：393・375幅の「回す」で切れていた）
     await p.evaluate(() => { const R = window.__rb, a = R.actOf(R.enemy); a.rule = 'all'; a.dmg = 6; a.pierce = true; R.grid.flat().filter(Boolean).forEach((u) => { u.hp = Math.min(u.max, 47); }); R.enemy.hp = 133; R.render(); });
@@ -56,10 +56,10 @@ const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r')].filter(
     // 5. 収まり
     const fit = await p.evaluate(() => { const d = document.getElementById('dock').getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect(); return { dock: Math.round(d.bottom), vh: innerHeight, over: Math.round(bd.bottom - d.top) }; });
     ok(fit.dock <= fit.vh + 1 && fit.over <= 2, tag + ' 5 札は画面内で、盤に重ならない ' + JSON.stringify(fit));
-    // 2. 気力不足
-    await p.evaluate(() => window.__rb.setGauge(0)); await p.waitForTimeout(200);
+    // 2. 回せないとき（v5.10.54 から遠征は気力なし。回せないのは縛りのとき）
+    await p.evaluate(() => { window.__rb.enemy.bound = true; window.__rb.render(); }); await p.waitForTimeout(200);
     const low = await p.evaluate((rs) => { const rows = eval(rs); return { rot: rows('ocRot'), stay: rows('ocStay'), dis: document.getElementById('btnRotate').disabled }; }, '(' + rows.toString() + ')');
-    ok(low.dis && low.rot.length === 1 && /回せ/.test(low.rot[0][1]) && low.stay.length >= 2, tag + ' 2 回せないときは理由。維持は見通しのまま ' + JSON.stringify(low.rot));
+    ok(low.dis && low.rot.length === 1 && /回せ|縛られている/.test(low.rot[0][1]) && low.stay.length >= 2, tag + ' 2 回せないときは理由。維持は見通しのまま ' + JSON.stringify(low.rot));
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

@@ -1,7 +1,7 @@
 // v5.10.26 表示の整理（Jiro さんの指示5つ）。戦闘の数値・ルール・セーブは変えない
 //  1 地図：上のアーチ・薔薇窓、下の地下水路・崩れた石・ろうそくを描かない（地の色と両側の柱・メダル・道は残る）
 //  2 地図の戦闘の札：「防」「速」を出さない（HP・報酬はそのまま）
-//  3 勝利の画面：上の小さな行（環廊・深さ・章・地点）を出さない。回復の一文は「最大HPの30%回復」だけ
+//  3 勝利の画面：上の小さな行（環廊・深さ・章・地点）を出さない。回復の一文は「最大HPの20%回復」だけ（v5.10.54 まで30%）
 //  4 前の出来事だけの段（ev-first）：章と深さの行を出さない。v5.10.27 から地図の段でも出さない
 //  5 戦闘の敵の札の素早さの絵は、敵の詳細の「素早さ」と同じ稲妻
 //  どれもページのエラーなし
@@ -33,7 +33,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
     win = await p.evaluate(() => { const v = document.getElementById('runv'); if (v.hidden || document.getElementById('rvTitle').textContent !== '勝利') return null; const s = document.getElementById('rvSmall');
       return { small: getComputedStyle(s).display, txt: s.textContent, heal: document.getElementById('rvHealNote').textContent }; });
   }
-  ok(!!win && win.small === 'none' && win.heal === '最大HPの30%回復', '3 勝利の画面：上の小さな行なし・回復の一文は「最大HPの30%回復」だけ ' + JSON.stringify(win));
+  ok(!!win && win.small === 'none' && win.heal === '最大HPの20%回復', '3 勝利の画面：上の小さな行なし・回復の一文は「最大HPの20%回復」だけ ' + JSON.stringify(win));
   // 4 前の出来事の段（v51019 と同じく段階表示ありで。勝つ → 報酬 → 地図の最初の段）
   process.env.RB_PHASE_HOLD = '1';
   { const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const q = await c2.newPage(); q.on('pageerror', (e) => errs.push(e.message));

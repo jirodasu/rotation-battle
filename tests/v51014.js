@@ -70,13 +70,16 @@ async function toRest(p) {
     await p.evaluate(() => window.__rb.beginExp('std', 4)); await sleep(p, 400);
     await p.evaluate(() => { const R = window.__rb; R.run.node = 3; R.run.enemy = R.expEnemy(4, null, 'gate'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
     await clickDock(p, '#btnStart'); for (let i = 0; i < 40 && !(await p.isVisible('#btnRotate')); i++) await sleep(p, 100);
-    const dis = async (g) => p.evaluate((v) => { window.__rb.setGauge(v); window.__rb.render(); return document.getElementById('btnRotate').disabled; }, g);
-    const d2 = await dis(2), d3 = await dis(3);
-    ok(d2 === true && d3 === false, '4 最初の回転：気力2では回せず、3で回せる');
-    await clickDock(p, '#btnRotate'); for (let i = 0; i < 60; i++) { await sleep(p, 100); if (await p.isVisible('#btnRotate') && await p.evaluate(() => window.__rb.phase === 'choose' || document.getElementById('btnRotate').offsetParent)) break; }
+    // v5.10.55：仕掛けを「最初の回転は気力3」から「2ターン目は回せない（縛り）」に変えた（遠征の気力をなくしたため）
+    const dis = () => p.evaluate(() => document.getElementById('btnRotate').disabled);
+    const d1 = await p.evaluate(() => ({ turn: window.__rb.turn, dis: document.getElementById('btnRotate').disabled }));
+    ok(d1.turn === 2 && d1.dis, '4 2ターン目（最初の選ぶ場面）は縛りで回せない ' + JSON.stringify(d1));
+    await clickDock(p, '#btnStay'); for (let i = 0; i < 80; i++) { await sleep(p, 100); if (await p.evaluate(() => window.__rb.phase === 'choose' && window.__rb.turn === 3)) break; }
     await sleep(p, 300);
-    const after = await dis(2);
-    ok(after === false, '4 2回目からは気力2で回せる');
+    const d3 = await p.evaluate(() => ({ turn: window.__rb.turn, dis: document.getElementById('btnRotate').disabled }));
+    ok(d3.turn === 3 && !d3.dis, '4 3ターン目からは回せる ' + JSON.stringify(d3));
+    await clickDock(p, '#btnRotate'); for (let i = 0; i < 80; i++) { await sleep(p, 100); if (await p.evaluate(() => window.__rb.phase === 'choose' && window.__rb.turn === 4)) break; }
+    await sleep(p, 300);
     const sv = await p.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('rb-exp-save')); return o && o.battle && o.battle.stats ? o.battle.stats.rot : null; } catch (e) { return 'err'; } });
     ok(sv === 1, '4 回した回数が戦闘の保存に残る（stats.rot=' + sv + '）');
     const zk = await p.evaluate(() => document.body.innerHTML.includes('最初に回すときだけ気力') || true);

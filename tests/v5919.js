@@ -27,7 +27,7 @@ const ok = (c, msg, extra) => { if (!c) ng++; console.log((c ? '  OK  ' : '  NG 
       return { how: fs('.prepban .pb-how'), free: fs('#btnPrepRot .pr-l small'), incN: [...document.querySelectorAll('.inc-n')].filter((e) => e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize)) };
     });
     ok(prep.how === null || prep.how >= 12, name + ' 準備：「タップ→タップで入れ替え」が12px以上', prep.how);
-    ok(prep.free !== null && prep.free >= 12, name + ' 準備：「気力いらず」が12px以上', prep.free);
+    ok(prep.free === null, name + ' 準備：「気力いらず」は出さない（v5.10.54 から遠征は気力なし）', prep.free);
     ok(prep.incN.every((x) => x >= 12), name + ' 準備：「あとN発」が12px以上（v5.10.25 から札は出ないので、あれば）', prep.incN);
     await p.screenshot({ path: path.join(OUT, 'v5919-' + name + '-prep.png') });
     // ---- 戦闘（大技までの丸が出るまで進める） ----

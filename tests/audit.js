@@ -148,17 +148,17 @@ async function open(b, w, h, kind, node) {
     ok(op.open && op.n === op.total && /テスト行5/.test(op.last), 'C8 履歴を押すと全履歴が開く（' + op.n + '/' + op.total + '行、最後 ' + op.last + '）');
     await p.keyboard.press('Escape'); await p.waitForTimeout(120);
     ok(await p.evaluate(() => document.getElementById('logSheet').hidden), 'C8 Escapeで閉じる');
-    // 気力不足の説明：ボタンは●だけ。理由は押したときの吹き出し1か所
-    await p.evaluate(() => { window.__rb.setGauge(0); });
+    // 回せない理由（v5.10.54 から遠征は気力なし。回せないのは縛り）：理由は押したときの吹き出し1か所
+    await p.evaluate(() => { window.__rb.enemy.bound = true; window.__rb.render(); });
     const g = await p.evaluate(() => ({ book: document.getElementById('book').innerText, btn: document.getElementById('btnRotate').innerText.replace(/\s+/g, ''), dis: document.getElementById('btnRotate').disabled, n0: window.__rb.log.length }));
     // v5.3.8 で仕様を変えた：回せないときは、回すの札に理由を1行だけ出す（見通しの札）。枠（記録）には出さない
     ok(g.dis && /^回す/.test(g.btn) && /回せる|縛/.test(g.btn) && !/気力|あと/.test(g.book), '気力不足：回すの札に理由が1行、枠には出ない（ボタン：' + g.btn + '）');
     const rr = await p.evaluate(() => { const x = document.getElementById('btnRotate').getBoundingClientRect(); return [x.left + x.width / 2, x.top + x.height / 2]; });
     await p.mouse.click(rr[0], rr[1]); await p.waitForTimeout(300);
     const tip = await p.evaluate(() => { const d = document.getElementById('rotWhy'); return d && d.classList.contains('on') ? d.textContent : ''; });
-    ok(/あと\dターンで回せる|次のターンに回せる/.test(tip), '押せない「回す」を押すと、吹き出しで理由（' + tip + '）');
+    ok(/縛られている/.test(tip), '押せない「回す」を押すと、吹き出しで理由（' + tip + '）');
     await p.evaluate(() => document.getElementById('btnRotate').click()); await p.waitForTimeout(100);
-    ok(await p.evaluate((n) => window.__rb.log.length === n, g.n0), 'C8 押せない「回す」を押しても、ログに気力不足の文は増えない');
+    ok(await p.evaluate((n) => window.__rb.log.length === n, g.n0), 'C8 押せない「回す」を押しても、ログに理由の文は増えない');
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   /* ---- C5・C9・C10 ---- */
@@ -200,12 +200,12 @@ async function open(b, w, h, kind, node) {
     // 回す・維持
     await p.click('#btnStart'); for (let i = 0; i < 400; i++) { if (await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) break; await p.waitForTimeout(50); }
     const bt1 = await p.evaluate(() => ({ r: document.getElementById('btnRotate').className, s: document.getElementById('btnStay').className }));
-    await p.evaluate(() => { window.__rb.setGauge(0); });
+    await p.evaluate(() => { window.__rb.enemy.bound = true; window.__rb.render(); });   // v5.10.54：回せないのは縛りのとき
     const bt2 = await p.evaluate(() => ({ r: document.getElementById('btnRotate').className, s: document.getElementById('btnStay').className, dis: document.getElementById('btnRotate').disabled }));
     ok(/primary/.test(bt1.r) && !/primary|only/.test(bt1.s) && /primary/.test(bt2.r) && !/primary|only/.test(bt2.s) && bt2.dis, 'C9 気力があってもなくても、回す＝主要（金）・維持＝副次。足りないときは「回す」が無効表示（' + bt2.r + ' / ' + bt2.s + '）');
-    const gl = await p.evaluate(() => { const b = document.getElementById('btnRotate'), s = getComputedStyle(b), chip = document.getElementById('chipTurn'), gz = chip.querySelector('.gz'); return { bg: s.backgroundImage, dis: b.disabled, why: b.dataset.why || '', chipTxt: chip.textContent, aria: chip.getAttribute('aria-label'), gzColor: getComputedStyle(gz.querySelector('b')).color, chipColor: s && getComputedStyle(chip).color }; });
-    ok(gl.dis && /repeating-linear-gradient/.test(gl.bg) && /rgb\(236, 211, 140\)/.test(gl.bg) && /あと|次/.test(gl.why), '気力不足の回す：金のまま（金の地＋斜線）、理由は押したときの吹き出しに用意（' + gl.why + '）');
-    ok(!/回すには/.test(gl.chipTxt + gl.aria) && gl.gzColor === gl.chipColor, 'ヘッダーには気力不足の説明も色の変化もない（' + gl.chipTxt + ' / ' + gl.aria + '）');
+    // v5.10.54：遠征は気力なし。ヘッダーに気力の目盛りも、回せない理由の文も出さない（縛りの理由は押したときの吹き出し）
+    const gl = await p.evaluate(() => { const b = document.getElementById('btnRotate'), chip = document.getElementById('chipTurn'); return { dis: b.disabled, why: b.dataset.why || '', gz: !!chip.querySelector('.gz'), chipTxt: chip.textContent, aria: chip.getAttribute('aria-label') }; });
+    ok(gl.dis && /縛られている/.test(gl.why) && !gl.gz && !/気力|回すには/.test(gl.chipTxt + gl.aria), '縛りの回す：理由は押したときの吹き出しに用意。ヘッダーに気力の目盛り・説明なし（' + gl.chipTxt + ' / ' + gl.why + '）');
     // 報酬：突入技の強化に名前が繰り返されない
     await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.run.members.forEach((m) => { m.atk = 99; }); });
     await p.click('#btnStay'); for (let i = 0; i < 80; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden)) break; await p.waitForTimeout(150); }

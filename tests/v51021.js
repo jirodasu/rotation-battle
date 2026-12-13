@@ -24,6 +24,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"]', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 });
     const turn = async (btn) => { await p.evaluate(() => { window.__mp = []; window.__rb.setGauge(9); }); await p.waitForTimeout(150); await p.click(btn); for (let k = 0; k < 80; k++) { await p.waitForTimeout(250); const ph = await p.evaluate(() => window.__rb.phase); if (ph === 'choose' || ph === 'over') break; } return p.evaluate(() => ({ mp: window.__mp.slice(), ph: window.__rb.phase, hp: window.__rb.enemy.hp })); };
+    await p.evaluate(() => { const R = window.__rb; R.enemy.hp = R.enemy.max = 999; R.render(); });   // v5.10.54：溜めで突入技が強くなり、確かめたいターンより前に倒してしまうので、敵のHPを増やす
     const log = [];
     log.push(await turn('#btnStay'));   // 突入なし
     for (let i = 0; i < 3; i++) { const st = await p.evaluate(() => window.__rb.phase); if (st !== 'choose') break; log.push(await turn('#btnRotate')); }

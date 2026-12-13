@@ -2,7 +2,7 @@
 // 合格の基準（測る前に決めたもの）：
 //  1 地図：深さ1〜3では新しい敵は出ない。深さ4では、章の最初の列（地点1・4・7）の戦闘がその章の新しい敵になり、ほかの戦闘にも候補として出る
 //  2 重石の番兵：押し潰しは前列でHPがいちばん多い仲間に当たる。同じHPなら左。予告の数字と実際の被ダメージが一致する
-//  3 重い扉の番人：回すのに気力3。気力2では回せず、3なら回せて、回すと気力が3減る。「回す」の●は3つが「要る」印
+//  3 粘りつく大スライム（v5.10.55 から）：1ターン目（戦闘開始）は陣立てで並べ替えられる・2ターン目（最初の選ぶ場面）は縛りで回せない・3ターン目からは回せる（以前は「最初の回転は気力3」）
 //  4 時告げの砂時計：5ターン目に「終の刻まで あと3ターン」、7ターン目に「あと1ターン」。8ターン目は「終の刻」（防無効）で、数えの表示は出ない
 //  5 ヒント：初めて会った戦闘の選ぶフェーズで（準備の案内と重ねずに）「元気な仲間ほど狙う」「重い扉」「終の刻が近い」がそれぞれ1回出る
 //  6 QA の foe=sentinel|gate|hourglass が効く。どれもページのエラーなし
@@ -60,14 +60,16 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   // 3 重い扉の番人
   { const { ctx, p, errs } = await open(b);
     await prep(p, 5, 'gate'); await p.click('#btnStart'); await waitChoose(p);
-    await p.evaluate(() => window.__rb.setGauge(2)); await p.waitForTimeout(100);
-    const s2 = await p.evaluate(() => ({ block: document.getElementById('btnRotate').dataset.block || '', need: document.querySelectorAll('#btnRotate .pips i.need').length }));
-    await p.evaluate(() => window.__rb.setGauge(3)); await p.waitForTimeout(100);
-    const s3 = await p.evaluate(() => ({ block: document.getElementById('btnRotate').dataset.block || '' }));
-    await p.click('#btnRotate'); await p.waitForTimeout(200);
-    const g = await p.evaluate(() => window.__rb.gauge);
-    ok(s2.block === 'low' && s2.need === 3 && !s3.block, '3 気力2では回せず、3なら回せる。●は3つが「要る」 ' + JSON.stringify([s2, s3]));
-    ok(g === 0, '3 回すと気力が3減る（3→' + g + '）');
+    // v5.10.55：仕掛けを「最初の回転は気力3」から「2ターン目は回せない（縛り）」に変えた（遠征の気力をなくしたため。Jiro さん承認 2026-12-13）
+    const st = () => p.evaluate(() => ({ turn: window.__rb.turn, block: document.getElementById('btnRotate').dataset.block || '', dis: document.getElementById('btnRotate').disabled, why: document.getElementById('btnRotate').dataset.why || '' }));
+    const s1 = await st();
+    await p.click('#btnStay'); await waitChoose(p); const s2 = await st();
+    await p.click('#btnStay'); await waitChoose(p); const s3 = await st();
+    const lg = await p.evaluate(() => window.__rb.log.join('\n'));
+    // 1ターン目は戦闘開始（陣立てで並べ替えて始める）。最初の選ぶ場面が2ターン目
+    ok(s1.turn === 2 && s1.block === 'bind' && s1.dis && /縛られている/.test(s1.why) && /ねばつく体。このターンは隊列を回せない/.test(lg), '3 2ターン目（最初の選ぶ場面）は縛りで回せない（記録にも出る） ' + JSON.stringify(s1));
+    ok(s2.turn === 3 && !s2.block && !s2.dis, '3 3ターン目からは回せる ' + JSON.stringify(s2));
+    ok(s3.turn === 4 && !s3.block && !s3.dis, '3 4ターン目も回せる ' + JSON.stringify(s3));
     ok(!errs.length, '3 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 4 時告げの砂時計
   { const { ctx, p, errs } = await open(b);

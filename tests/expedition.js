@@ -125,7 +125,7 @@ async function fight(p, seq) {
     await sleep(p, 50);
   }
   for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !document.getElementById('result').hidden || (!document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden'))) break; await sleep(p, 100); }   // 解決中はタイトルへ戻れない
-  ok(g.length >= 3 && g[0][0] === '●●●' && !g[0][1] && g[1][0] === '●●○' && !g[1][1] && g[2][0] === '●○○' && g[2][1], '気力：3→回して1→2→回して0→1では回せない ' + JSON.stringify(g));
+  ok(g.length >= 3 && g.every((x) => !x[1] && !/[●○]/.test(x[0])), '回して・回して・回して：毎ターン回せる（v5.10.54 遠征は溜め。以前は気力3→1→2→0→1で回せない）' + JSON.stringify(g));
   // 休むと章の主が強くなる
   const pen = await p.evaluate(() => { const R = window.__rb; const a = R.expEnemy(3, null, 0, 0), b = R.expEnemy(3, null, 0, 2); return [a.hp, b.hp, a.pattern.find((x) => x.dmg).dmg, b.pattern.find((x) => x.dmg).dmg]; });
   ok(pen[1] > pen[0] && pen[3] >= pen[2], '休むたびに章の主のHPと威力が上がる ' + JSON.stringify(pen));

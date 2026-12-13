@@ -16,7 +16,7 @@
 //         文字の読みやすさ：通常の見た目の3章の戦闘画面で、コントラスト4.5未満の文字が増えない（0件）
 //  更新3. 勝利パネルに「このあと…最大HPの30％（切り上げ）ぶん回復する」の一文。報酬パネルの名簿に、実際に増えた分の「+N」札
 //         （N＝回復後のHP−回復前のHP）と一文。満タンで増えなかった仲間には札を付けない。全員満タンなら「回復はなかった」の一文で札なし。
-//         回復の計算は変えない（回復後のHP＝min(最大HP, 回復前+切り上げ(最大HP×0.3))）。
+//         回復の計算は変えない（回復後のHP＝min(最大HP, 回復前+切り上げ(最大HP×0.3))）。v5.10.54 から 0.2（戦闘後の回復 30→20%）
 //  更新1. 戦闘の判断画面で「タイトルへ戻る」→ タイトルに着いたとき「戦闘の途中まで保存しました（ターンn）」が出て、数秒で消える。
 //         nは保存のターンと一致。戦闘の途中でない保存（地図など）・チュートリアルからは出ない。
 //         「続きから」で再開すると「中断したところから再開しました（ターンn）」が出る
@@ -112,15 +112,15 @@ async function toChoose(p) {
     await p.evaluate(() => { window.__rb.enemy.hp = 1; window.__rb.run.members.forEach((m) => { m.atk = 99; }); });
     await p.click('#btnStay'); for (let i = 0; i < 80; i++) { if (await vis(p, 'result')) break; await p.waitForTimeout(150); }
     const note = await p.evaluate(() => ({ t: document.getElementById('rHeal').textContent, hidden: document.getElementById('rHeal').hidden }));
-    ok(!note.hidden && /最大HPの30％（切り上げ）ぶん回復する/.test(note.t), mode + '：勝利パネルに回復の一文：「' + note.t + '」');
+    ok(!note.hidden && /最大HPの20％（切り上げ）ぶん回復する/.test(note.t), mode + '：勝利パネルに回復の一文：「' + note.t + '」');
     const hp0 = await p.evaluate((mode) => { const ms = window.__rb.run.members; ms.forEach((m, i) => { m.hp = mode === 'allfull' ? m.max : (i === 0 ? m.max : i === 1 ? 1 : Math.max(1, m.max - 5 - i)); }); return ms.map((m) => ({ uid: m.uid, name: m.name, hp: m.hp, max: m.max })); }, mode);
     await p.click('#next'); await p.waitForTimeout(700);
     const r = await p.evaluate(() => ({ note: document.getElementById('rvHealNote').hidden ? '' : document.getElementById('rvHealNote').textContent, chips: [...document.querySelectorAll('#rvRoster .rv-m')].map((e) => ({ name: e.querySelector('b').textContent, chip: e.querySelector('.rv-heal') ? e.querySelector('.rv-heal').textContent : '' })), now: window.__rb.run.members.map((m) => ({ name: m.name, hp: m.hp })) }));
-    const want = hp0.map((m) => ({ name: m.name, gain: Math.min(m.max, m.hp + Math.ceil(m.max * 0.3)) - m.hp, hp: Math.min(m.max, m.hp + Math.ceil(m.max * 0.3)) }));
-    ok(want.every((w) => r.now.find((x) => x.name === w.name).hp === w.hp), mode + '：回復の計算は変わらない（回復後のHP＝min(最大HP, 回復前+切り上げ(最大HP×0.3))） ' + JSON.stringify(want.map((w) => w.hp)));
+    const want = hp0.map((m) => ({ name: m.name, gain: Math.min(m.max, m.hp + Math.ceil(m.max * 0.2)) - m.hp, hp: Math.min(m.max, m.hp + Math.ceil(m.max * 0.2)) }));
+    ok(want.every((w) => r.now.find((x) => x.name === w.name).hp === w.hp), mode + '：回復の計算は変わらない（回復後のHP＝min(最大HP, 回復前+切り上げ(最大HP×0.2))） ' + JSON.stringify(want.map((w) => w.hp)));
     ok(want.every((w) => (r.chips.find((c) => c.name === w.name).chip) === (w.gain > 0 ? '+' + w.gain : '')), mode + '：「+N」札は実際に増えた分だけ（満タンの仲間には付かない） ' + JSON.stringify(r.chips.map((c) => c.chip)));
-    if (mode === 'allfull') ok(/^最大HPの30%回復$/.test(r.note) && r.chips.every((c) => !c.chip), '全員満タンなら札なし。一文は「最大HPの30%回復」だけ（v5.10.26）：「' + r.note + '」');
-    else ok(/^最大HPの30%回復$/.test(r.note) && r.chips.some((c) => c.chip), '報酬パネルに回復の一文「最大HPの30%回復」と札（v5.10.26）：「' + r.note + '」');
+    if (mode === 'allfull') ok(/^最大HPの20%回復$/.test(r.note) && r.chips.every((c) => !c.chip), '全員満タンなら札なし。一文は「最大HPの20%回復」だけ（v5.10.26）：「' + r.note + '」');
+    else ok(/^最大HPの20%回復$/.test(r.note) && r.chips.some((c) => c.chip), '報酬パネルに回復の一文「最大HPの20%回復」と札（v5.10.26）：「' + r.note + '」');
     ok(!p.__errs.length, mode + '：ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();
   }

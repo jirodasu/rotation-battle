@@ -4,7 +4,7 @@
 //  2 12 までは補助列・回復列が暗く（不透明度 0.3 未満）、13 まで「回す」は出ない。「戦闘開始」は出ない。1ターン目は予告（赤い数字・頭の上の記号）を出さない
 //  3 頭の上の記号の数字は、赤い数字（実際に受けるダメージ）と同じ。ためのターンは「…」
 //  4 光っている所を見出しが隠さない（390・320）。見るだけの見出しと帯は時間で消えず、タップで次へ（v5.10.37）。そのタップで下の部品は動かない
-//  5 本編：「気力」を見ていない人が初めて回したあとの選ぶ場面で「回すと●を2つ使う」。「気力」を見た人には新しいヒントは出ない
+//  5 本編：気力のヒントは出ない（v5.10.54 から遠征は溜め。以前は「気力」を見ていない人に「回すと●を2つ使う」）
 //  6 押せない「回す」は灰色（grayscale）。縛られたときは糸の絵（::after）。結果の予告（ボタンの数字）は v5.10.40 からいつも出す
 //  7 英語：新しい見出し・帯・ヒントに日本語が残らない
 //  8 ページのエラーなし
@@ -71,7 +71,7 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     ok(!errs.length, '8 タップの確かめ：ページのエラーなし ' + errs.join(' / '));
     await ctx.close(); }
   // 5・6 本編のヒント
-  for (const [label, tips, used, want] of [['気力を見ていない・回したことがある', { stars: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1, swap23: 1, cut21: 1 }, { rot: 1 }, '気力'], ['気力を見た人', { stars: 1, gauge: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1 }, { rot: 1, stay: 1 }, '']]) {
+  for (const [label, tips, used, want] of [['気力を見ていない・回したことがある', { stars: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1, swap23: 1, cut21: 1 }, { rot: 1 }, ''], ['気力を見た人', { stars: 1, gauge: 1, einfo: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, rel: 1 }, { rot: 1, stay: 1 }, '']]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(([t, u]) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-used', u); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-tut', '1'); } catch (e) { /* */ } }, [JSON.stringify(tips), JSON.stringify(used)]);
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
@@ -87,8 +87,8 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     const oc = await p.evaluate(() => { const o = document.querySelector('#btnStay .oc-b'); return o ? getComputedStyle(o).display : 'none'; });
     ok(oc !== 'none', '6 ' + label + '：結果の予告 出す（v5.10.40 からいつも出す）（' + oc + '）');
     if (!want) {   // 押せない「回す」の見た目
-      const look = await p.evaluate(async () => { const R = window.__rb; R.setGauge(0); await new Promise((r) => setTimeout(r, 50)); const b = document.getElementById('btnRotate'); const f1 = getComputedStyle(b).filter;
-        R.enemy.bound = true; R.render(); await new Promise((r) => setTimeout(r, 50)); const a = getComputedStyle(b, '::after'); return { dis: b.disabled, f1, blk: b.dataset.block, after: a.content, bg: a.backgroundImage.slice(0, 30) }; });
+      const look = await p.evaluate(async () => { const R = window.__rb; const b = document.getElementById('btnRotate');   // v5.10.54：遠征は気力なし（押せなくなるのは縛りだけ）
+        R.enemy.bound = true; R.render(); await new Promise((r) => setTimeout(r, 50)); const f1 = getComputedStyle(b).filter; const a = getComputedStyle(b, '::after'); return { dis: b.disabled, f1, blk: b.dataset.block, after: a.content, bg: a.backgroundImage.slice(0, 30) }; });
       ok(look.dis && /grayscale/.test(look.f1) && look.blk === 'bind' && look.after !== 'none' && /gradient/.test(look.bg), '6 押せない「回す」は灰色、縛りは糸の絵 ' + JSON.stringify(look));
     }
     ok(!errs.length, '8 ' + label + '：ページのエラーなし ' + errs.join(' / '));

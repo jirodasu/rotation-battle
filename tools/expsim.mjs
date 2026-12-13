@@ -141,6 +141,7 @@ export function battle(en, party, policy, o) {
     if (o.buddy) for (let c = 0; c < COLS; c++) if (!grid[0][c] && grid[2][c]) { grid[0][c] = grid[2][c]; grid[2][c] = null; }   // バディ：前が倒れたら、ターンの終わりに後ろの仲間が前に出る（ゲームと同じ）
     boosted.clear(); chg.clear();
     if (RT) gauge = Math.min(RT.cap, gauge + RT.gain);
+    if (e.bindTurn && turn + 1 === e.bindTurn) bound = true;   // 粘りつく大スライム（v5.10.55）：次のターン（2ターン目）は回せない
     const RC = RT ? (e.rotCost && !rots ? e.rotCost : RT.cost) : 0; const canRot = !bound && (!RT || gauge >= RC); bound = false;   // 粘りつく大スライム：最初に回すときだけ気力が増える（v5.10.14）
     const pair = !o.buddy || unitsOf(grid).length >= 2;
     if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy, charge, ccap: CG ? CG.cap : 0 })) {
@@ -283,15 +284,16 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     const en = BD ? Object.assign({}, en0, { hp: Math.round(en0.hp * BD.hp), pattern: en0.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.max(1, Math.round(a.dmg * BD.dmg)) }) : a)) }) : en0;
     const party = () => members.map((m) => Object.assign({}, m, { entry: Object.assign({}, m.entry) }));
     let res;
-    if (policy === 'plan') {
+    if (policy === 'plan' || policy === 'fast') {   // fast：10手の全通りから、勝てる手順のうちいちばん短いもの（同じ手数なら倒れる仲間が少ない方）
       let best = null, sc0 = -1e9;
       for (let mk = 0; mk < 1024; mk++) {
         const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
-        const sc = (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
+        const sc = policy === 'fast' ? (r.win ? 1e7 : 0) - r.turns * 1e5 - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0) : (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
         if (sc > sc0) { sc0 = sc; best = r; }
       }
       res = best;
     } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
+    if (strat.onBattle) strat.onBattle({ step, chief, base: enemyAt(step, fk, cfg, null, 0).name, name: en0.name, variant: vk, res });   // 調べもの用：1戦ごとの結果
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
     members = members.filter((m) => m.hp > 0);

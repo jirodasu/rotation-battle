@@ -6,7 +6,7 @@
 //  3 タイトル（狭い縦持ち 320・375・390）：チュートリアルの説明が切れない（2026-12-06：横持ちの確認は外した）
 //  4 地図（390×844）：目標の吹き出しが札に重ならない。「？」は札より手前で押せる（2026-12-06：横持ちは外した）
 //  5 タイトルの導線（項目7・8）：保存なしは「環廊へ」が金（主）、保存ありは「続きから」が金・「環廊へ」は暗い板。設定・物語を開いて閉じるとタイトルに戻り、ボタンが押せる
-//  6 戦闘前の「並びを回す」（項目10）：ボタンに「気力いらず」。回しても戦闘開始の気力は同じ
+//  6 戦闘前の「並びを回す」（項目10）：ボタンに「気力いらず」。回しても戦闘開始の気力は同じ（v5.10.54 から：「気力いらず」は出さず、回しても溜めは0のまま）
 //  7 空列の注意（項目13）：回すと攻撃列が空になる場面で、押す前に「受けるダメージは2倍」の吹き出し（最初の2回）と、読み上げのラベル
 //  8 札の数字（項目11）：赤い数字の説明のあと、剣の数字の説明が1回、1ターンに1つだけ（v5.10.25：「あと○発」の札と説明はやめた）出る
 //  9 どれもページのエラーなし。変えた画面を 320・375・390px で撮る（tests/out/v5822/）
@@ -36,7 +36,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     const { ctx, p } = await open(b, { q, seed: { 'rb-exp': JSON.stringify(W4) } });
     await p.evaluate((d) => { document.getElementById('runv').hidden = true; window.__rb.beginExp('std', d); }, depth); await p.waitForTimeout(300);
     const bad = [], stat = { battles: 0, turns: 0, cmp: 0, ko: 0 };
-    for (let n = 0; n < 9; n++) {
+    for (let n = 0; n < (cfg === '深さ4' ? 13 : 9); n++) {   // v5.10.54：溜めで戦闘が短くなり、深さ4は9戦では比べる回数が70に届かないので戦闘を増やす
       await p.evaluate((n) => { const R = window.__rb; R.run.map = R.expFill(); const ids = Object.keys(R.run.map).filter((id) => R.ROUTE.nodes[id] && R.run.map[id].foe != null && R.routeChoice(id).type === 'battle'); const id = ids[(n * 3) % ids.length]; const c = R.routeChoice(id);
         R.run.members.forEach((m) => { m.hp = m.max; }); R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, R.run.map[id].foe); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, n);
       stat.battles++; await p.waitForTimeout(200); await p.click('#btnStart').catch(() => {});
@@ -177,13 +177,13 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     const i = await p.evaluate(() => window.__rb.run.choices.findIndex((x) => x.type === 'battle'));
     await p.click('#rvCards .rv-card[data-i="' + i + '"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const bt = document.getElementById('btnPrepRot'), s = bt.querySelector('small'), rr = bt.getBoundingClientRect(); return { txt: s && s.textContent, vis: !!s && s.getBoundingClientRect().width > 0, inside: rr.right <= innerWidth && rr.bottom <= innerHeight, cut: s && s.scrollWidth > s.clientWidth + 1 }; });
-    ok(r.txt === '気力いらず' && r.vis && r.inside && !r.cut, '6 ' + w + '×' + h + ' 「並びを回す」に「気力いらず」' + JSON.stringify(r));
+    ok(!r.vis, '6 ' + w + '×' + h + ' 「並びを回す」に「気力いらず」は出さない（v5.10.54 から遠征は気力なし）' + JSON.stringify(r));
     await p.screenshot({ path: path.join(DIR, 'prep_' + w + 'x' + h + '.png') });
     if (w === 390) {
       await p.click('#btnPrepRot'); await p.waitForTimeout(700); await p.click('#btnPrepRot'); await p.waitForTimeout(700);
       await p.click('#btnStart'); await phaseIs(p, ['choose', 'over']);
-      const g = await p.evaluate(() => window.__rb.gauge);
-      ok(g === 3, '6 戦闘前に2回回しても、1ターン目のあとの気力は同じ（' + g + '／開始2＋1）');
+      const g = await p.evaluate(() => window.__rbChg().charge);
+      ok(g === 0, '6 戦闘前に2回回しても、溜めは増えも減りもしない（1ターン目のあと ' + g + '。v5.10.54 から気力の代わりに溜め）');
     }
     ok(!p.__errs.length, '6 ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
