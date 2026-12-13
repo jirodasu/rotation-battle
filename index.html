@@ -1151,7 +1151,8 @@ body.opd-on #btnSkip { display: none !important; }
   .board { gap: 3px 6px; padding-top: 0; padding-bottom: 4px; }
   .ctag { height: 20px; line-height: 20px; font-size: 12px; }
   .slot { padding-bottom: 7px; }
-  .tok { transform: scale(0.94); }
+  /* v5.10.52：ここにあった .tok { transform: scale(0.94) } を外した。陣立ての揺れや行動の動き（transform）が出るたびに 0.94 が外れ、仲間の大きさが
+     陣立て（1倍）と戦闘（0.94倍）で変わって見えていた。陣立てと同じ 1倍にそろえる（補助の円の位置も 1倍を前提に置いている） */
   .book { min-height: 0; padding-top: 6px; padding-bottom: 6px; margin-top: 2px; }
   .book p { font-size: 13px; }
   .dock { min-height: 58px; padding-top: 6px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
@@ -3353,7 +3354,7 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
 .runv .r-card.memo #rvCards { position: sticky; bottom: -26px; z-index: 3; margin-bottom: -26px; padding: 14px 0 26px; align-self: stretch;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--paper-2) 14px); }
 /* 3 ヒント：縦画面では下の欄（回す・維持）の上に重ねる（placeTip）。詰めた形は、欄の高さに収まるよう上下の余白を減らす */
-@media (max-aspect-ratio: 6/5) { .tip.tight { padding-top: 5px; padding-bottom: 5px; } .tip.tight b { font-size: 14px; line-height: 1.2; } .tip.tight p { line-height: 1.38; } }
+@media (max-aspect-ratio: 6/5) { .tip.tight { padding-top: 4px; padding-bottom: 4px; } .tip.tight b { font-size: 14px; line-height: 1.1; } .tip.tight p { line-height: 1.32; } }   /* v5.10.52：上下5→4px・行の高さを少し詰めた（61→約55px）。戦闘中に盤を止めて敵の舞台が低くなり、375×667 で詰めた案内が予告の札に2px重なった */
 /* 2 報酬（背の低い縦画面・320×568など）：4枚の札が1画面に収まるよう、上の部分と札を詰める */
 @media (max-height: 600px) and (max-aspect-ratio: 3/4) {
   .runv:not(.is-map):not(.is-squad) > .r-card:has(.rv-pick) { gap: 3px; padding-top: 8px; padding-bottom: 10px; }
@@ -3556,7 +3557,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.51</p>
+    <p class="c-ver" id="cVer">ver 5.10.52</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5609,7 +5610,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.51';
+  const APP_VERSION = '5.10.52';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7426,7 +7427,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     const cands = [{ top: tk.top - h - 4, left: null }, { top: innerWidth <= 360 ? 4 : 8, left: null }, { top: bk.bottom - h, left: null }, { top: st.top + 8, left: null }];   // ⓪予告の札のすぐ上（敵の絵の下の方）を先に試す   // ①上の帯と敵の絵の上（予告札のすぐ上）②下の行動順 ③敵の絵の上
     if (land) cands.push({ top: Math.max(8, bd.top), left: Math.max(8, Math.min(innerWidth - w - 8, bd.left + (bd.width - w) / 2)) });
     // 重なりの重み（v5.3.7）：盤・予告の札（回す/維持を決めるのに要る）を隠すのがいちばん悪い。敵の名前・HPは、ほかに場所が無いときだけ
-    const TOP0 = safeTop() + (innerHeight < 620 ? 2 : 8);   // 背の低い画面では上の余白を詰め、予告の札から離す（v5.3.7）。時計・ノッチの安全域より下に置く（v5.7.5：iPhone で時計に重なっていた）
+    const TOP0 = safeTop() + (innerHeight < 620 ? 2 : 8);   // 背の低い画面では上の余白を詰め、予告の札から離す（v5.3.7）。時計・ノッチの安全域より下に置く（v5.7.5：iPhone で時計に重なっていた）   // 背の低い画面では上の余白を詰め、予告の札から離す（v5.3.7）。時計・ノッチの安全域より下に置く（v5.7.5：iPhone で時計に重なっていた）
     const wt = [10, 10, 1, 1].concat(enemy && enemy.party ? [10] : []);
     // 見通しの札（v5.3.8）は、盤・予告より先に隠してよい（案内は「わかった」ですぐ閉じるため）。いちばん下を候補に足す
     let di = -1; { const dk = $('dock').getBoundingClientRect(); if (dk.height > 0) { di = avoid.length; avoid.push(dk); wt.push(1000); cands.unshift({ top: dk.top - h - 4, left: null }); } }   // v5.10.38：下の欄は何よりも隠さない（重み1000）   // v5.9.14：回す・維持（と見通しの札）は盤・予告と同じく隠さない（muse の実プレイ：わかったを押すまで判断できなかった）
@@ -8242,16 +8243,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     if (pr) st.setAttribute('aria-label', $('startLbl').textContent + '：' + ocSay($('ocStart'))); else st.removeAttribute('aria-label');
     requestAnimationFrame(() => { dockLock(); fitBoard(); setBleed(); placeTip(); });   // 念のためもう一度。盤の大きさを合わせ直したら、案内も置き直す（v5.4.8：先に置いた案内が、後から伸びた予告の札に重なっていた。v537 が時々落ちる原因）
   }
-  // 下の段の高さを、見通しの札がいちばん高いときに合わせて固定する（v5.3.8）。演出中（「演出を飛ばす」だけ）や
-  // 回せないターンで低くなると、盤の大きさが毎ターン揺れるため。画面の大きさが変わったら測り直す
-  let dockKey = '', dockMax = 0;
-  function dockLock() {
-    const d = $('dock'), key = innerWidth + 'x' + innerHeight;
-    if (key !== dockKey) { dockKey = key; dockMax = 0; d.style.minHeight = ''; }
-    if (phase !== 'choose') return;   // 選ぶ場面の札の高さに合わせる（陣立ての札とは行数が違うことがある）
-    const h = Math.ceil(d.getBoundingClientRect().height);
-    if (h > dockMax) { dockMax = h; d.style.minHeight = h + 'px'; }
-  }
+  // 下の段の高さの固定（v5.3.8）は、v5.10.52 で dockLock（fitBoard の前）に作り直した。以前は最初の「選ぶ場面」まで高さが分からず、
+  //   戦闘開始から最初の判断までのあいだに段が伸びて、盤が上に動いていた
   // 押せない「回す」を押したとき：ボタンを揺らし、理由（気力の札／縛り）を光らせる
   function rotDenied() {
     const b = $('btnRotate');
@@ -8304,7 +8297,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   }
   function coachSpot(d, r, w, h) {
     // 候補：①anchor の上 ②下 ③敵の絵の上（矢印なし）。重さ：剣・赤い数字・予告・下の欄は10、名前の札は1、敵の名前とHPは1
-    const hard = [...document.querySelectorAll('#board .tok .dm, #board .tok .inc, #ticket, #dock')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0);
+    const hard = [...document.querySelectorAll('#board .tok .dm, #board .tok .inc, #ticket, #dock')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0).map((q) => ({ left: q.left - 1, right: q.right + 1, top: q.top - 1, bottom: q.bottom + 1, width: q.width + 2 }));   // v5.10.52：1px の余白（盤の位置が小数のとき、ちょうど接して1px²重なっていた）
     const soft = [...document.querySelectorAll('#board .tok .nm, #stage .plate, #stage .ehp')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0);
     const sw = (c) => (c.k === 'up' && c.x !== x ? 0.5 : 0);   // 矢印が回す・維持の真上から少しずれるので、同じ重なりなら真上を選ぶ
     const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
@@ -8319,6 +8312,10 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       const v = hard.reduce((a, q) => a + ov(c, q) * 10, 0) + soft.reduce((a, q) => a + ov(c, q), 0) + (c.k === 'free' ? 1 : 0) + sw(c);
       if (v < bv) { bv = v; best = c; }
     }
+    // v5.10.52：選んだ場所が剣・赤い数字などに数px だけ接しているときは、その分だけ離す（盤の位置が小数のとき、ちょうど接して1px²重なっていた）
+    if (best) hard.forEach((q) => { if (Math.min(best.x + w, q.right) - Math.max(best.x, q.left) <= 0) return;
+      if (q.bottom > best.y && q.bottom - best.y <= 4) best = { ...best, y: Math.ceil(q.bottom) + 1 };
+      else if (best.y + h > q.top && best.y + h - q.top <= 4) best = { ...best, y: Math.floor(q.top - h) - 1 }; });
     return best;
   }
   // v5.10.19 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
@@ -9098,8 +9095,9 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const bookOnNow = () => !!tut || orderN() < ORDER_N;
   let bookOn = true;
   function toPrep(restore) {
+    unfreezeBoard();
     bookOn = bookOnNow();
-    dockMax = 0; $('dock').style.minHeight = '';   // 下の段の高さは戦闘ごとに測り直す（v5.3.8）
+    dockKey = ''; $('dock').style.minHeight = '';   // 下の段の高さは戦闘ごとに測り直す（v5.3.8。v5.10.52 から測るのは dockLock）
     if (restore && snapshot) {
       grid = emptyGrid();
       snapshot.forEach(({ u, r, c }) => { grid[r][c] = u; });
@@ -9250,6 +9248,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 
   function startBattle() {
     if (phase !== 'prep') return;
+    freezeBoard();   // v5.10.52：陣立ての盤の大きさと位置のまま戦う（陣立ての帯が消えても盤を動かさない）
     if (!tut && !opd) { try { localStorage.setItem('rb-order-n', String(orderN() + 1)); } catch (e) { /* 保存できない環境 */ } }
     actx(); SFX.go();
     snapshot = units().map((x) => ({ u: x.u, r: x.r, c: x.c }));
@@ -12949,7 +12948,42 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
     return [innerWidth, innerHeight, WIDE.matches, $('board').className, $('board').querySelectorAll('.slot').length, st.className, h(st.querySelector('.plate')), h(st.querySelector('.ehp')), h($('espd')), h($('ticket')), h($('party')), h($('book')), h($('dock')), h($('foeMore')), $('app').offsetParent === null].join('|'); };
   let fitRes = '';
   const fitNow = () => $('board').style.getPropertyValue('--cell') + '|' + $('app').classList.contains('fit');
+  // v5.10.52（指示書：開示で盤面を伸縮させない）：下のボタンの段の高さを、画面の大きさだけで決めて固定する。
+  //   段の中身（戦闘開始・演出を飛ばす・回す／回さない）が入れ替わるたびに段の高さが変わり、その分だけ敵の舞台と盤が上下に動いていた（390×844 で30px）。
+  //   いちばん高い組（回す・回さない＋予告、または 並びを回す・戦闘開始＋予告）を画面に出さずに組んで測り、その高さを段の最小の高さにする
+  let dockKey = '';
+  function dockLock() {
+    const d = $('dock'); if (!d || WIDE.matches || $('app').offsetParent === null || !grid || !enemy) return;
+    const key = innerWidth + 'x' + innerHeight + ':' + (document.documentElement.lang || '') + ':' + (tut ? 1 : 0); if (key === dockKey) return;
+    const kids = [...d.children], sv = kids.map((e) => e.hidden), os = $('ocStay'), orr = $('ocRot'), ost = $('ocStart'), so = [os.innerHTML, orr.innerHTML, ost.innerHTML], mh = d.style.minHeight;
+    let fake = ''; try { fake = outlookHTML(outlook(grid, true, false)); } catch (e) { return; }
+    d.style.minHeight = '0px'; let h = 0;
+    const meas = (ids) => { kids.forEach((e) => { e.hidden = !ids.includes(e.id); }); h = Math.max(h, d.getBoundingClientRect().height); };
+    if (!os.innerHTML) os.innerHTML = fake; if (!orr.innerHTML) orr.innerHTML = fake; if (!ost.innerHTML) ost.innerHTML = fake;
+    meas(['btnRotate', 'btnStay']); if (!tut) meas(['btnPrepRot', 'btnStart']);
+    kids.forEach((e, i) => { e.hidden = sv[i]; }); os.innerHTML = so[0]; orr.innerHTML = so[1]; ost.innerHTML = so[2];
+    if (h >= 60) { d.style.minHeight = Math.ceil(h) + 'px'; dockKey = key; } else d.style.minHeight = mh;
+  }
+  // v5.10.52（指示書：開示で盤面を伸縮させない）：戦闘開始の時点で、敵の舞台の高さと盤のマスの大きさを止める。
+  //   はじめの3戦は陣立ての帯（陣立て タップ→タップで入れ替え）が盤の下に出て、戦闘開始で帯が消えると舞台が伸び、盤が下へ動いて大きくなっていた
+  //   （390×844 で舞台 +88px・マス 107→113px）。止めた分、戦闘中は盤の下に帯の分の空きが残る。画面の大きさが変わったら止めるのをやめて合わせ直す
+  let frz = null;
+  function freezeBoard() {
+    if (WIDE.matches || $('app').offsetParent === null) return;
+    fitBoard();
+    const st = $('stage');
+    frz = { k: innerWidth + 'x' + innerHeight, h: Math.round(st.getBoundingClientRect().height), cell: $('board').style.getPropertyValue('--cell'), fit: $('app').classList.contains('fit') };
+    applyFrz();
+  }
+  function applyFrz() {
+    const st = $('stage'); st.style.flex = 'none'; st.style.height = frz.h + 'px'; st.style.minHeight = '0px'; st.style.maxHeight = 'none';
+    if (frz.cell) $('board').style.setProperty('--cell', frz.cell); else $('board').style.removeProperty('--cell');
+    $('app').classList.toggle('fit', frz.fit);
+  }
+  function unfreezeBoard() { frz = null; const st = $('stage'); ['flex', 'height', 'min-height', 'max-height'].forEach((k) => st.style.removeProperty(k)); }
   function fitBoard() {
+    dockLock();
+    if (frz) { if (frz.k === innerWidth + 'x' + innerHeight && !WIDE.matches) { applyFrz(); return; } unfreezeBoard(); fitKey = ''; }
     const sig = fitSig();
     if (sig === fitKey && fitNow() === fitRes && !(document.documentElement.scrollHeight > innerHeight + 1)) return;
     fitKey = sig; fitBoard0(); fitRes = fitNow();
