@@ -36,7 +36,7 @@ async function open(b, lang) {
     await ctx.close(); }
   { const { ctx, p, errs } = await open(b, 'en');
     const t = []; await tutWalk(p, 'end', async (p, s) => { t.push(s.text); });
-    ok(t.includes('Choose Hold to gain 1 Charge') && t.includes('Spending Charge powers up the entering ally's first strike'), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
+    ok(t.includes('Choose Hold to gain 1 Charge') && t.includes("Spending Charge powers up the entering ally's first strike"), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
     ok(!t.some((x) => /[ぁ-んァ-ン一-龥]/.test(x)), '3 英語版：日本語が残らない');
     ok(!errs.length, '3 エラーなし ' + errs.join(' / '));
     await ctx.close(); }
