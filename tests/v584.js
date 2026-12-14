@@ -13,8 +13,9 @@ const ROOT = path.join(__dirname, '..');
 (async () => {
   const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
   ok(man.name === '灯を継ぐ隊列 -LAST ROTATION-' && man.short_name === '灯を継ぐ隊列', '1 manifest の名前（' + man.name + '／' + man.short_name + '）');
-  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), imgs = ['bg_tall', 'bg_wide', 'btn_gold', 'btn_dark'];
-  ok(imgs.every((n) => sw.includes("'./img/" + n + ".webp'") && fs.existsSync(path.join(ROOT, 'img', n + '.webp'))), '5 sw.js が img/ の4枚を持ち、ファイルがある');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), imgs = ['bg_tall', 'bg_wide'];   // v5.10.56：タイトルのボタンの板（生成AI製の btn_gold・btn_dark）は空想曲線の部品（埋め込み）に替えたので、sw.js には持たない
+  ok(imgs.every((n) => sw.includes("'./img/" + n + ".webp'") && fs.existsSync(path.join(ROOT, 'img', n + '.webp'))), '5 sw.js が img/ の背景2枚を持ち、ファイルがある');
+  ok(!/btn_gold|btn_dark/.test(sw), '5 sw.js に生成AI製のボタンの板（btn_gold・btn_dark）がない（v5.10.56）');
   const b = await launch();
   for (const [w, h, skin] of [[390, 844, 'goth'], [320, 568, 'goth'], [844, 390, 'goth']]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
@@ -25,7 +26,8 @@ const ROOT = path.join(__dirname, '..');
       const cv = document.getElementById('cover'), bg = getComputedStyle(cv).backgroundImage;
       const m = bg.match(/url\("?([^")]+)"?\)/), url = m ? m[1] : '';
       const loaded = await new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = url; });
-      const btn = (id) => { const e = document.getElementById(id); return getComputedStyle(e).borderImageSource; };
+      const key = (v) => { const t = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return t.slice(60, 120); };
+      const btn = (id) => { const s = getComputedStyle(document.getElementById(id)).borderImageSource; return s.includes(key('--ku-btn2')) ? 'ku-btn2' : s.includes(key('--ku-btn')) ? 'ku-btn' : s; };
       const vis = [...document.querySelectorAll('.c-btns .btn, .c-title, .c-kicker')].filter((e) => e.offsetParent);
       const over = vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -1 || q.right > innerWidth + 1; }).map((e) => e.id || e.className);
       const orb = document.querySelector('.orbit').getBoundingClientRect();
@@ -35,13 +37,13 @@ const ROOT = path.join(__dirname, '..');
     const tag = w + '×' + h + '（' + r.skin + '）';
     ok(r.title === '灯を継ぐ隊列 -LAST ROTATION-' && r.apple === '灯を継ぐ隊列' && r.h2 === '灯を継ぐ隊列' && r.kick === '-LAST ROTATION-' && !r.old, tag + ' 1 新しい名前（' + r.title + '・' + r.h2 + r.kick + '）');
     ok(/img\/bg_title\.webp$/.test(r.url) && r.loaded === 1024, tag + ' 2 背景の絵が読み込めている（' + r.url.split('/').pop() + '・幅' + r.loaded + '）');
-    ok(/btn_gold\.webp/.test(r.begin) && /btn_dark\.webp/.test(r.set), tag + ' 3 環廊へは金の板、設定は革の板');
+    ok(r.begin === 'ku-btn2' && r.set === 'ku-btn', tag + ' 3 環廊へは明るい板、設定は暗い板（空想曲線 vol.23。v5.10.55 まで生成AI製の金・革の板） ' + r.begin.slice(0, 40) + ' / ' + r.set.slice(0, 40));
     ok(r.over.length === 0, tag + ' 4 ボタンと題字が横にはみ出さない ' + r.over.join(','));
     ok(r.orbBottom <= r.ih + 1, tag + ' 4 紋が画面の下に切れない（下端 ' + r.orbBottom + '／' + r.ih + '）');
     if (w === 390 && skin === 'goth') {
       await p.evaluate(() => { document.getElementById('cover').classList.add('has-save'); document.getElementById('resume').hidden = false; });
-      const sv = await p.evaluate(() => [getComputedStyle(document.getElementById('resume')).borderImageSource, getComputedStyle(document.getElementById('begin')).borderImageSource]);
-      ok(/btn_gold/.test(sv[0]) && /btn_dark/.test(sv[1]), tag + ' 3 続きからがあるときは、続きからが金・環廊へが革');
+      const sv = await p.evaluate(() => { const key = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim().slice(60, 120); const k = (id) => { const s = getComputedStyle(document.getElementById(id)).borderImageSource; return s.includes(key('--ku-btn2')) ? 'ku-btn2' : s.includes(key('--ku-btn')) ? 'ku-btn' : s.slice(0, 40); }; return [k('resume'), k('begin')]; });
+      ok(sv[0] === 'ku-btn2' && sv[1] === 'ku-btn', tag + ' 3 続きからがあるときは、続きからが明るい板・環廊へが暗い板 ' + sv.join(' / '));
       await p.click('#setBtn'); await p.waitForTimeout(500);
       const ver = await p.evaluate(() => document.getElementById('setVer').textContent);
       ok(/^灯を継ぐ隊列 -LAST ROTATION-　ver /.test(ver), tag + ' 1 設定の版表示（' + ver + '）');

@@ -151,7 +151,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
 
   /* ---- 5 タイトルの導線 ---- */
   { const { ctx, p } = await open(b, { seed: { 'rb-exp-save': null } });
-    const gold = (id) => p.evaluate((id) => getComputedStyle(document.getElementById(id)).borderImageSource.includes('btn_gold'), id);
+    const gold = (id) => p.evaluate((id) => getComputedStyle(document.getElementById(id)).borderImageSource.includes(getComputedStyle(document.documentElement).getPropertyValue('--ku-btn2').trim().slice(60, 120)), id);   // v5.10.56：金の板（生成AI製）→ 空想曲線の明るい板
     const s0 = { resume: await p.evaluate(() => !document.getElementById('resume').hidden), begin: await gold('begin') };
     ok(!s0.resume && s0.begin, '5 保存なし：「続きから」は出ず、「環廊へ」が金 ' + JSON.stringify(s0));
     await p.click('#setBtn'); await p.waitForTimeout(300); const so = await p.evaluate(() => !document.getElementById('settings').hidden);
