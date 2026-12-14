@@ -59,7 +59,7 @@ export function battle(en, party, policy, o) {
       if (o.buddy) back.filter((h) => h.heal > 0).forEach((h) => { for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (u) u.hp = Math.min(u.max, u.hp + h.heal); } });   // バディ（試作）：後ろの回復役は前の仲間も回復する
     }
     const ent = new Map();
-    unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.entered && u.entry) { let x = boosted.has(u) && boosted.get(u) !== 1 ? boostEntry(u.entry, boosted.get(u)) : u.entry; if (chg.has(u) && x.atk) x = Object.assign({}, x, { atk: Math.ceil(x.atk * (1 + CG.per * chg.get(u))) }); ent.set(u, x); if (CHSTAT.on) CHSTAT.entries++; } });
+    unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.entered && u.entry) { let x = boosted.has(u) && boosted.get(u) !== 1 ? boostEntry(u.entry, boosted.get(u)) : u.entry; if (chg.has(u) && x.atk && CG.mode !== 'first') x = Object.assign({}, x, { atk: Math.ceil(x.atk * (1 + CG.per * chg.get(u))) }); ent.set(u, x); if (CHSTAT.on) CHSTAT.entries++; } });
     ent.forEach((x) => { if (x.heal) for (let c = 0; c < COLS; c++) { const u = grid[0][c]; if (u) u.hp = Math.min(u.max, u.hp + x.heal); } });
     const actors = [{ kind: 'e', spd: e.spd }];
     unitsOf(grid).forEach(({ u, r, c }) => { if (r === 0 || (r === 1 && u.ranged > 0)) actors.push({ kind: 'p', u, r, c, spd: u.spd + ((ent.get(u) && ent.get(u).spd) || 0) }); });
@@ -132,7 +132,9 @@ export function battle(en, party, policy, o) {
         const dfn = e.layer && r === 0 && u.entered ? 0 : Math.max(0, e.def - RN('lens', 'def'));   // 重ね鎧の（v5.6.7）：入ったばかりの仲間は防御を無視
         if (e.variant) power += RN('fang', 'atk');   // 狩人の牙（v5.8.0）：亜種への攻撃は1回ごとに+
         const x1 = r === 0 && ent.get(u) && ent.get(u).hits ? (ent.get(u).atk || 0) + (rel.has('bell') ? RD.bell.entryAtk : 0) : 0;
-        let tot = 0; for (let i = 0; i < hitsN; i++) tot += Math.max(1, power + (i === 0 ? sup + x1 : 0) - dfn);
+        // 溜めの案（2026-12-14・試算だけ）：CG.mode==='first' のとき、回された仲間の最初の一撃（突入技の上がる分を含む）に倍率。order 'pre'＝補助を足す前にかける／'post'＝足したあと
+        const CM = CG && CG.mode === 'first' && r === 0 && chg.has(u) ? 1 + CG.per * chg.get(u) : 1;
+        let tot = 0; for (let i = 0; i < hitsN; i++) { const raw = i === 0 ? (CM === 1 ? power + sup + x1 : CG.order === 'post' ? Math.ceil((power + sup + x1) * CM) : Math.ceil((power + x1) * CM) + sup) : power; tot += Math.max(1, raw - dfn); }
         e.hpNow -= tot;
         if (e.hpNow <= 0) return { win: true, turns: turn, fallen, hp: hpMap() };
       }
