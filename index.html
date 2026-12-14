@@ -3572,7 +3572,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.54</p>
+    <p class="c-ver" id="cVer">ver 5.10.55</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4133,6 +4133,8 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
 "いちばん下の列では、HPが戻る": "Allies in the bottom row recover HP",
 "真ん中の列の仲間は、上の仲間を助ける": "Allies in the middle row help the ally above them",
 "上の列に入った瞬間に技が出る": "An ally uses a skill the moment they enter the top row",
+"「回さない」を選ぶと、溜めが1つたまる": "Choose Hold to gain 1 Charge",
+"溜めを使うと、突入技が強くなる": "Spending Charge powers up the Vanguard skill",
 "留守番": "Reserve",
 "ちからをためている": "Charging",
 "居続けると狙われる": "Staying gets you targeted",
@@ -5641,7 +5643,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.54';
+  const APP_VERSION = '5.10.55';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6683,13 +6685,13 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
   const entryFor0 = (u, entering) => (u && u.entry && entering && (lampOn() ? lampMul(lamp) > 1 : comboFull()) ? boostEntry(u.entry, lampOn() ? lampMul(lamp) : 0) : u && u.entry);
   // 溜め（試作）：回したら入る仲間の突入技に、いまの溜めを効かせる（予告と実際は同じ chargeEntry を通る）
   const entryFor = (u, entering) => { const e = entryFor0(u, entering); return e && entering && chargeOn() && charge > 0 ? chargeEntry(e, charge) : e; };
-  const chargeOn = () => CHARGEQ && EXPM();
+  const chargeOn = () => CHARGEQ && (EXPM() || !!tut);   // v5.10.55：チュートリアルも溜め（本編と教える内容をそろえる。2026-12-13 承認）
   function chargeEntry(e, n) {
     if (!n || !e || !e.atk) return e;   // ダメージのない突入技（守り・回復）は変わらない
     const o = Object.assign({}, e); o.atk = Math.ceil(e.atk * (1 + CHARGE.per * n)); o.charged = n; o.desc = entryDesc(o);
     return o;
   }
-  const gaugeOn = () => !!tut;   // v5.10.54：遠征の気力をなくした（溜め）。チュートリアルは気力のまま
+  const gaugeOn = () => false;   // v5.10.54：遠征の気力をなくした（溜め）。v5.10.55：チュートリアルも溜めにしたので、気力はどこにも出ない
   // 粘りつく大スライム（v5.9.0）：回すのに要る気力が増える。v5.10.14（Jiro さん承認・案B）：増えるのはその戦闘で最初に回すときだけ（2回目からはふだんどおり）。回した回数は stats.rot（戦闘の保存に入る）
   const rotCost = () => (enemy && enemy.rotCost && !(stats && stats.rot) ? enemy.rotCost : EXP.rot.cost);
   const gaugeOk = () => !gaugeOn() || gauge >= rotCost();
@@ -9720,6 +9722,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       await wait(RM ? 60 : 520);
       await mainBand('entry26', '上の列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } await bandShow('溜めを使うと、突入技が強くなる'); }   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
@@ -10125,6 +10128,7 @@ html.kuso .ebar i { background: var(--ku-hpf) 0 0 / 100% 100%; }
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
       document.body.classList.remove('tut-dark'); render();
       await tutSay('後ろの列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
+      await tutSay('「回さない」を選ぶと、溜めが1つたまる', () => bd().querySelector('.rail.r0 .chg'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
       tut.rotShown = true; render();
       tut.arrows = true;
       tutAsk('「回す」で隊列を回す。並びが1段ずつずれる', () => $('btnRotate'), 'btnRotate', 'top');

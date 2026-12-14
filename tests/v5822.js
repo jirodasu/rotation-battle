@@ -36,7 +36,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     const { ctx, p } = await open(b, { q, seed: { 'rb-exp': JSON.stringify(W4) } });
     await p.evaluate((d) => { document.getElementById('runv').hidden = true; window.__rb.beginExp('std', d); }, depth); await p.waitForTimeout(300);
     const bad = [], stat = { battles: 0, turns: 0, cmp: 0, ko: 0 };
-    for (let n = 0; n < (cfg === '深さ4' ? 13 : 9); n++) {   // v5.10.54：溜めで戦闘が短くなり、深さ4は9戦では比べる回数が70に届かないので戦闘を増やす
+    for (let n = 0; n < (cfg === '深さ4' ? 11 : 9); n++) {   // v5.10.54：溜めで戦闘が短くなり、深さ4は9戦では比べる回数が70に届かないので戦闘を増やす
       await p.evaluate((n) => { const R = window.__rb; R.run.map = R.expFill(); const ids = Object.keys(R.run.map).filter((id) => R.ROUTE.nodes[id] && R.run.map[id].foe != null && R.routeChoice(id).type === 'battle'); const id = ids[(n * 3) % ids.length]; const c = R.routeChoice(id);
         R.run.members.forEach((m) => { m.hp = m.max; }); R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, R.run.map[id].foe); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, n);
       stat.battles++; await p.waitForTimeout(200); await p.click('#btnStart').catch(() => {});

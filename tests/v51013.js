@@ -48,13 +48,14 @@ async function toBattle(p, depth) {
   // 3 ヒント：わかった は下半分、敵の名前・HP・予告・盤に重ならない
   for (const [w, h] of [[390, 844], [375, 667], [320, 568]]) {
     const { ctx, p } = await open(b, w, h, '{}');
-    await p.evaluate(() => localStorage.setItem('rb-used', JSON.stringify({ rot: 1 })));   // v5.10.36：最初の選ぶ場面で必ずヒント（回すと●を2つ使う）が出るように
     await toBattle(p, 1);
+    // v5.10.55：縛りで押せない「回す」は「押せる」の確かめから外す。遠征から気力のヒントがなくなったので、最初の選ぶ場面で必ずヒントが出るように、粘りつく大スライム（「ねばつく体」）にする（以前は rb-used の rot で「回すと●を2つ使う」）
+    await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1, null, 'gate'); R.toPrepForTest(); }); await sleep(p, 400);
     let shown = false; for (let i = 0; i < 20 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); }
     if (!shown) { await p.click('#btnStart'); for (let i = 0; i < 30 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); } }
     const r = await p.evaluate(() => { const g = (id) => { const e = document.getElementById(id) || document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
       const tip = g('tip'), ok = g('tipOk'), others = { ticket: g('ticket'), board: g('board'), rot: g('btnRotate'), stay: g('btnStay'), start: g('btnStart') };
-      const free = ['btnRotate', 'btnStay', 'btnStart'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden && e.offsetParent).every((e) => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && (e === h || e.contains(h)); });
+      const free = ['btnRotate', 'btnStay', 'btnStart'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden && e.offsetParent && !e.disabled).every((e) => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && (e === h || e.contains(h)); });
       const hit = (a, b2) => a && b2 && Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > 1 && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > 1;
       return { k: document.getElementById('tip').dataset.k, free, over: Object.keys(others).filter((k) => hit(tip, others[k])) }; });
     ok(shown && r.free, `3 ${w}×${h} ヒント（${r.k}）を出したまま、回す・維持（戦闘開始）が押せる`);
