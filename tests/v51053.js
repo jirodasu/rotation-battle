@@ -61,7 +61,7 @@ const SNAP = () => { const o = {}; const an = document.getAnimations().map((a) =
     const rots = seq.filter((x) => x.k === 'rot'), stays = seq.filter((x) => x.k === 'stay');
     ok(stays.every((x) => x.after === Math.min(3, x.before + 1)) && stays[stays.length - 1].after === 3 && rots.every((x) => x.after === 0), '2 「回さない」で+1・最大3、回すと0 ' + JSON.stringify(seq.map((x) => x.k === 'rot' ? 'R' + x.at + '→' + x.after : 'S' + x.before + '→' + x.after)));
     ok(rots.map((x) => x.at).join() === '0,1,2,3' && rots.every((x) => x.fc != null && x.fc === x.real), '3 溜め0〜3で回したときの予告と実際の敵のHPが一致 ' + JSON.stringify(rots.map((x) => ({ 溜め: x.at, 予告: x.fc, 実際: x.real, 突入: x.ents }))));
-    ok(rots.every((x) => x.rows[0] === (x.at >= 3 ? '3 最大' : x.at + '→' + (x.at + 1)) && x.rows[1] === (x.at ? '突入+' + 50 * x.at + '%' : 'なし')) && rots.filter((x) => x.at).every((x) => /溜め\d+を放った/.test(x.log)), '4 予告の行（回さない／回す）とログ ' + JSON.stringify(rots.map((x) => x.rows)));
+    ok(rots.every((x) => x.rows[0] === (x.at >= 3 ? '3 最大' : x.at + '→' + (x.at + 1)) && x.rows[1] === (x.at ? '一撃+' + 25 * x.at + '%' : 'なし')) && rots.filter((x) => x.at).every((x) => /溜め\d+を放った/.test(x.log)), '4 予告の行（回さない／回す）とログ ' + JSON.stringify(rots.map((x) => x.rows)));
     // 5 次の戦闘で0・保存の分離
     await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.render(); });
     await press('btnStay').catch(() => {});

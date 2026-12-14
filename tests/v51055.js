@@ -1,6 +1,6 @@
 // v5.10.55 チュートリアルを溜めに（2026-12-13 Jiro さん承認：気力の段を溜めの段に置き換える。流れの順番は変えない）
 //  1 チュートリアルの流れ：「後ろの列にも仲間がいる」のあとに「「回さない」を選ぶと、溜めが1つたまる」（溜め1）→「回す」。
-//    回したあと「上の列に入った瞬間に技が出る」→「溜めを使うと、突入技が強くなる」（溜めを1つ使った）。最後まで進める
+//    回したあと「上の列に入った瞬間に技が出る」→「溜めを使うと、入った仲間の一撃が強くなる」（溜めを1つ使った）。最後まで進める
 //  2 チュートリアルに気力の●は出ない（回すボタンの目盛り・ヘッダー）。攻撃列の左に溜めの目盛りが出る
 //  3 英語版でも同じ文が訳されて出る
 const { launch, testPage, tutWalk } = require('./_env');
@@ -25,7 +25,7 @@ async function open(b, lang) {
     });
     const t = steps.map((x) => x[0]);
     const iBack = t.indexOf('後ろの列にも仲間がいる'), iChg = t.indexOf('「回さない」を選ぶと、溜めが1つたまる'), iRot = t.findIndex((x) => /^「回す」で隊列を回す/.test(x));
-    const iEnt = t.indexOf('上の列に入った瞬間に技が出る'), iUse = t.indexOf('溜めを使うと、突入技が強くなる');
+    const iEnt = t.indexOf('上の列に入った瞬間に技が出る'), iUse = t.indexOf('溜めを使うと、入った仲間の一撃が強くなる');
     ok(iBack >= 0 && iChg === iBack + 1 && iRot === iChg + 1, '1 「後ろの列」→「溜めがたまる」→「回す」の順 ' + JSON.stringify(t.slice(iBack, iBack + 3)));
     ok(iChg >= 0 && steps[iChg][1].chg && steps[iChg][1].chg.charge === 1, '1 「溜めが1つたまる」のとき、溜めは1 ' + JSON.stringify(iChg >= 0 ? steps[iChg][1].chg : null));
     ok(iEnt > iRot && iUse === iEnt + 1 && steps[iUse][1].chg.chargeUsed === 1, '1 回したあと「入った瞬間に技」→「溜めを使い…強くなる」（溜めを1つ使った） ' + JSON.stringify(t.slice(iRot, iRot + 5)));
@@ -36,7 +36,7 @@ async function open(b, lang) {
     await ctx.close(); }
   { const { ctx, p, errs } = await open(b, 'en');
     const t = []; await tutWalk(p, 'end', async (p, s) => { t.push(s.text); });
-    ok(t.includes('Choose Hold to gain 1 Charge') && t.includes('Spending Charge powers up the Vanguard skill'), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
+    ok(t.includes('Choose Hold to gain 1 Charge') && t.includes('Spending Charge powers up the entering ally's first strike'), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
     ok(!t.some((x) => /[ぁ-んァ-ン一-龥]/.test(x)), '3 英語版：日本語が残らない');
     ok(!errs.length, '3 エラーなし ' + errs.join(' / '));
     await ctx.close(); }
