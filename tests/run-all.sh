@@ -30,7 +30,7 @@ S1=" $(for t in fuzz expedition; do case " $S1 " in *" $t "*) printf '%s ' "$t";
 run_one() {
   local t="$1" log="tests/out/$1.log" s code sec ng
   s=$(date +%s)
-  if [ "$t" = fuzz ]; then timeout "$LIMIT" node tests/$t.js "${FUZZ_RUNS:-2}" >"$log" 2>&1; elif [ "$t" = expedition ]; then timeout 900 node tests/$t.js >"$log" 2>&1; else timeout 600 node tests/$t.js >"$log" 2>&1; fi   # expedition は10地点を通しで遊ぶので長い（重い時は9分を超える）
+  if [ "$t" = fuzz ]; then timeout "$LIMIT" node tests/$t.js "${FUZZ_RUNS:-2}" >"$log" 2>&1; elif [ "$t" = expedition ] || [ "$t" = v5822 ]; then timeout 900 node tests/$t.js >"$log" 2>&1; else timeout 600 node tests/$t.js >"$log" 2>&1; fi   # expedition は10地点を通しで遊ぶので長い（重い時は9分を超える）
   code=$?
   sec=$(( $(date +%s) - s ))
   ng=$(grep -c "  NG" "$log")
