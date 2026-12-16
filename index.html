@@ -10058,7 +10058,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   //   ヒュージラット（ちからをためる・のしかかり30）のものをそのまま使う。本編の敵は変えない
   //   1ターン目 かみつき → 2ターン目 かみつき（戦士がHP半分を切る）→ 3ターン目 ため（大技の予告）→ 4ターン目 のしかかり → 以後 ひっかき
   //   HP は 100 → 70（2026-12-10 承認。「しのいだ」のあと2ターンほどで勝てる長さ）
-  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 70, spd: 4, pattern: [
+  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 71, spd: 4, pattern: [
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
