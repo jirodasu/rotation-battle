@@ -21,12 +21,13 @@ async function waitChoose(p) { for (let i = 0; i < 150; i++) { const s = await p
   await p.waitForTimeout(300); await p.click('#btnStart'); await waitChoose(p);
   const st = () => p.evaluate(() => { const R = window.__rb, id = (u) => u && u.uid;
     const dots = (u) => { const el = u && document.querySelector('#board .tok[data-id="' + u.uid + '"] .uchg'); return el ? el.querySelectorAll('s').length : 0; };
-    return { rows: R.grid.map((row) => row.map((u) => (u ? dots(u) : null))), front: R.grid[0].map(id), meter: !!document.querySelector('.rail .chg'), rot: (document.querySelector('#ocRot [data-k="chg"] b') || {}).textContent || null,
+    return { rows: R.grid.map((row) => row.map((u) => (u ? dots(u) : null))), front: R.grid[0].map(id), meter: !!document.querySelector('.rail .chg'), rot: (document.querySelector('#ocRot [data-k="chg"] b') || {}).textContent || null, stay: (document.querySelector('#ocStay [data-k="chg"] b') || {}).textContent || null,
       fc: (() => { const s = document.querySelector('#ocRot [data-k="foe"]'); const m = s && /から(\d+)/.exec(s.dataset.say); return m ? +m[1] : null; })(), hp: R.enemy.hp, combo: R.combo, torch: !!document.querySelector('#board .torch') }; });
   // 1
   await p.click('#btnStay'); await waitChoose(p); await p.click('#btnStay'); await waitChoose(p);
   const s1 = await st();
   ok(s1.rows[0].filter((x) => x != null).every((x) => x === 2) && s1.rows[1].concat(s1.rows[2]).filter((x) => x != null).every((x) => x === 0) && !s1.meter, '1 「回さない」2回：攻撃列の駒に点2つ、ほかの列は0・列の目盛りなし ' + JSON.stringify(s1.rows));
+  ok(s1.stay === '2→3', '1 「回さない」の札の溜めの行は「2→3」：' + s1.stay);
   const charged = s1.front.filter(Boolean);
   // 2
   ok(s1.rot === 'なし', '2 入る仲間に溜めがないとき、「回す」の札の溜めは「なし」：' + s1.rot);

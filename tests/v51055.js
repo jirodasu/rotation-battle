@@ -20,23 +20,23 @@ async function open(b, lang) {
     const steps = [], looks = [];
     await tutWalk(p, 'end', async (p, s) => {
       const c = await p.evaluate(() => { const R = window.__rb, m = document.getElementById('rotMeter'), chip = document.getElementById('chipTurn');
-        return { chg: window.__rbChg ? window.__rbChg() : null, pips: m ? m.querySelectorAll('i').length : 0, gz: chip ? !!chip.querySelector('.gz') : false, meter: !!document.querySelector('.rail.r0 .chg'), ph: R.phase }; });
+        return { chg: window.__rbChg ? window.__rbChg() : null, pips: m ? m.querySelectorAll('i').length : 0, gz: chip ? !!chip.querySelector('.gz') : false, meter: !!document.querySelector('#board .tok .uchg'), front: Math.max(0, ...R.grid[0].map((u) => (u && u.chg) || 0)), ph: R.phase }; });
       steps.push([s.text, c]); looks.push(c);
     });
     const t = steps.map((x) => x[0]);
-    const iBack = t.indexOf('後ろの列にも仲間がいる'), iChg = t.indexOf('「回さない」を選ぶと、溜めが1つたまる'), iRot = t.findIndex((x) => /^「回す」で隊列を回す/.test(x));
-    const iEnt = t.indexOf('上の列に入った瞬間に技が出る'), iUse = t.indexOf('溜めを使うと、入った仲間の一撃が強くなる');
+    const iBack = t.indexOf('後ろの列にも仲間がいる'), iChg = t.indexOf('「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる'), iRot = t.findIndex((x) => /^「回す」で隊列を回す/.test(x));
+    const iEnt = t.indexOf('上の列に入った瞬間に技が出る'), iUse = t.indexOf('溜めた仲間が戻ると、一撃が強くなる');
     ok(iBack >= 0 && iChg === iBack + 1 && iRot === iChg + 1, '1 「後ろの列」→「溜めがたまる」→「回す」の順 ' + JSON.stringify(t.slice(iBack, iBack + 3)));
-    ok(iChg >= 0 && steps[iChg][1].chg && steps[iChg][1].chg.charge === 1, '1 「溜めが1つたまる」のとき、溜めは1 ' + JSON.stringify(iChg >= 0 ? steps[iChg][1].chg : null));
-    ok(iEnt > iRot && iUse === iEnt + 1 && steps[iUse][1].chg.chargeUsed === 1, '1 回したあと「入った瞬間に技」→「溜めを使い…強くなる」（溜めを1つ使った） ' + JSON.stringify(t.slice(iRot, iRot + 5)));
+    ok(iChg >= 0 && steps[iChg][1].front === 1, '1 「溜めが1つたまる」のとき、攻撃列の仲間の溜めは1（v5.10.59：本人の溜め） ' + JSON.stringify(iChg >= 0 ? steps[iChg][1].front : null));
+    ok(iEnt > iRot && iUse > iRot && steps[iUse][1].chg.chargeUsed >= 1, '1 回したあと、溜めた仲間が攻撃列に戻って溜めを使ったときに「溜めた仲間が戻ると…」（v5.10.59） ' + JSON.stringify(t.slice(iRot, iRot + 5)));
     ok(!t.some((x) => /気力/.test(x)), '2 チュートリアルの文に「気力」が出ない');
     ok(looks.every((c) => !c.gz) && looks.filter((c) => c.ph === 'choose').every((c) => c.pips <= 3 && !c.gz), '2 気力の●（ヘッダー・回すボタン）は出ない');
-    ok(looks.some((c) => c.meter), '2 攻撃列の左に溜めの目盛りが出る');
+    ok(looks.some((c) => c.meter), '2 溜めた仲間の駒に溜めの点が出る（v5.10.59）');
     ok(!errs.length, '1・2 エラーなし ' + errs.join(' / '));
     await ctx.close(); }
   { const { ctx, p, errs } = await open(b, 'en');
     const t = []; await tutWalk(p, 'end', async (p, s) => { t.push(s.text); });
-    ok(t.includes('Choose Hold to gain 1 Charge') && t.includes("Spending Charge powers up the entering ally's first strike"), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
+    ok(t.includes('Choose Hold to give each ally in the Attack row 1 Charge') && t.includes('A charged ally hits harder on return'), '3 英語版：溜めの2つの文が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
     ok(!t.some((x) => /[ぁ-んァ-ン一-龥]/.test(x)), '3 英語版：日本語が残らない');
     ok(!errs.length, '3 エラーなし ' + errs.join(' / '));
     await ctx.close(); }

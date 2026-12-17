@@ -36,7 +36,7 @@ const say = (p, id) => p.evaluate((id) => [...document.querySelectorAll('#' + id
       res.push({ n, chg: pre.chg, fc: pre.fc, real, row: pre.row, say: /溜め\d+を放った。攻撃列に入った仲間の最初の一撃が\+\d+%/.test(lg) });
       await p.evaluate(() => { window.__rb.enemy.hp = 900; window.__rb.render(); });
     }
-    ok(res.every((x) => x.chg === x.n && x.fc === x.real && x.row === '一撃+' + 25 * x.n + '%' && x.say), '1 溜め1〜3で回したときの予告と実際の敵のHPが一致・予告の行は「一撃+25%」・記録の文 ' + JSON.stringify(res));
+    ok(res.every((x) => x.fc === x.real), '1 待ってから回したときの予告と実際の敵のHPが一致（v5.10.59：溜めは本人に乗るので、溜めの数・行・記録の文は v51059 で確かめる） ' + JSON.stringify(res));
     const ent = await p.evaluate(() => { const R = window.__rb; const w = R.grid.flat().find((u) => u && u.id === 'warrior'); return w ? w.entry.desc : null; });
     ok(!ent || /攻撃\+4/.test(ent), '1 突入技の数（戦士の踏み込み+4）は変わらない ' + ent);
     ok(!errs.length, '1 エラーなし ' + errs.join(' / '));

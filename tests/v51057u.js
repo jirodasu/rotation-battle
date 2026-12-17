@@ -61,7 +61,8 @@ async function cardBg(p, id) {
     ok(JSON.stringify(boxes0) === JSON.stringify(boxes1), 'C1 決断と演出で敵・盤面の位置と大きさが同じ ' + JSON.stringify([boxes0, boxes1]));
     await waitChoose(p);
     for (let k = 0; k < 2; k++) { await p.click('#btnStay'); await waitChoose(p); }
-    ok(await p.evaluate(() => window.__rbChg().charge === 3 && document.getElementById('btnRotate').classList.contains('chgmax')), 'A1 溜め3で回す札の枠が金（chgmax）');
+    const c3 = await p.evaluate(() => { const R = window.__rb; R.grid[1].forEach((u) => { if (u) u.chg = 3; }); R.render(); return document.getElementById('btnRotate').classList.contains('chgmax'); });   // v5.10.59：金の枠は、次に攻撃列へ入る仲間（補助列）の溜めが最大のとき
+    ok(c3, 'A1 入る仲間の溜め3で回す札の枠が金（chgmax）');
     await p.waitForTimeout(900);   // 札の数字が入り終わり、回せるようになった瞬間の光（glint）が消えてから測る
     const bgR3 = await cardBg(p, 'btnRotate');
     ok(Math.abs(lum(bgR3) - lum(bgS)) <= 0.05, 'A1 溜め3でも札全体は金で塗らない ' + JSON.stringify(bgR3));
