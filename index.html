@@ -5288,7 +5288,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+)が溜め(\d+)を使う、一撃\+(\d+)%$/, (m) => (/^\d+人$/.test(m[1]) ? m[1].replace('人', ' allies') : tr(m[1])) + ' use Charge ' + m[2] + ', strike +' + m[3] + '%');
     i18nRule(/^(\S+) 一撃\+(\d+)%$/, (m) => tr(m[1]) + ' strike +' + m[2] + '%');
     i18nAdd({ '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる': 'Choose Hold to give each ally in the Attack row 1 Charge',
-      '溜めた仲間が攻撃列に戻ると、最初の一撃が強くなる': 'When a charged ally comes back to the Attack row, their first strike gets stronger' });
+      '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return' });
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
     i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
     i18nRule(/^道の途中で渡された灯も、$/, () => 'The flames handed over along the way');
@@ -9794,7 +9794,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       await wait(RM ? 60 : 520);
       await mainBand('entry26', '上の列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
-    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } await bandShow('溜めた仲間が攻撃列に戻ると、最初の一撃が強くなる'); }   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } await bandShow('溜めた仲間が戻ると、一撃が強くなる'); }   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
