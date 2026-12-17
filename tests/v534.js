@@ -2,7 +2,7 @@
 // 合格の基準（測る前に決めたもの）：
 //  1. ホーム画面アプリ（standalone）で、画面の高さが端末より「ステータスバーくらい」短いとき、アプリの高さを端末の高さにする（下の黒い帯をなくす）
 //     ブラウザで開いたとき・差が大きいとき（iPadの分割など）・iPadの大きさでは触らない
-//  2. 陣立ての印は金の丸にしない（地の色なし）
+//  2. 陣立ての印は金の丸にしない（地の色なし）→ v5.10.58 から陣立ての帯そのものを出さない
 //  3. （v5.3.8 から「戦闘開始」の札の「受ける」で確かめる）陣立ての一言はいつも出る：「タップ→タップで入れ替え」と、攻撃が当たる仲間・受けるダメージ（倒れるなら警告）。
 //     当たる相手が毎回変わる攻撃は「運しだい」。予告に数字があるのに「攻撃が来ない」とは言わない
 //  4. 陣立ての「回す」は「並びを回す」（戦闘中の「回す」と名前を分ける）
@@ -42,11 +42,12 @@ async function toPrep(p) {
     const r = await p.evaluate(() => {
       const ico = document.querySelector('.prepban .pb-ico'), cs = ico && getComputedStyle(ico), sm = document.querySelector('#ocStart .oc-r[data-k="hurt"]'), R = (e) => e.getBoundingClientRect();
       const tk = document.querySelector('#ticket .t-dmg b'), tnum = tk ? /\d/.test(tk.textContent) : false;
-      return { bg: cs ? cs.backgroundImage + '|' + cs.backgroundColor : '', how: (document.querySelector('.prepban .pb-how') || {}).textContent, say: sm ? sm.dataset.say : '', tnum,
+      return { ban: !!document.querySelector('.prepban'), bg: cs ? cs.backgroundImage + '|' + cs.backgroundColor : '', how: (document.querySelector('.prepban .pb-how') || {}).textContent, say: sm ? sm.dataset.say : '', tnum,
         prot: document.getElementById('btnPrepRot').textContent.trim(), dock: R(document.getElementById('dock')).bottom, start: R(document.getElementById('btnStart')).bottom, vh: innerHeight };
     });
-    ok(/none\|rgba\(0, 0, 0, 0\)/.test(r.bg), w + '×' + h + ' 2 陣立ての印は金の丸ではない（' + r.bg + '）');
-    ok(r.how === 'タップ→タップで入れ替え' && r.say.length > 0, w + '×' + h + ' 3 一言：' + r.how + '／' + r.say);
+    // v5.10.58：陣立ての帯（印と「タップ→タップで入れ替え」）は出さない。入れ替え方は、はじめての仕掛けの説明（真ん中）で教える
+    ok(!r.ban, w + '×' + h + ' 2 陣立ての帯は出さない');
+    ok(r.say.length > 0, w + '×' + h + ' 3 受けるダメージの一言は「戦闘開始」の札に出る：' + r.say);
     ok(!(r.tnum && /攻撃が来ない/.test(r.say)), w + '×' + h + ' 3 予告に数字があるのに「攻撃が来ない」とは言わない');
     ok(r.prot.replace(/\s+/g, "") === "並びを回す気力いらず", w + '×' + h + ' 4 陣立ての回すは「' + r.prot + '」');
     ok(r.start <= r.vh + 1, w + '×' + h + ' 5 戦闘開始のボタンが画面内（' + Math.round(r.start) + ' / ' + r.vh + '）');

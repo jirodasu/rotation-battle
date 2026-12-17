@@ -27,7 +27,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
         const hit = (a, c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0;
         return { k: document.getElementById('tip').dataset.k, probe: !!probe, top: Math.round(t.top), bottom: Math.round(t.bottom), tk: hit(t, tk), bd: hit(t, bd), dock: hit(t, dk) };
       }, sat);
-      ok(r.probe && r.top >= sat + (h < 620 ? 2 : 8) && !r.tk && !r.bd, w + '×' + h + ' 安全域' + sat + 'px：案内の上端 ' + r.top + 'px・予告の札/盤に重ならない ' + JSON.stringify(r));
+      // v5.10.58：案内は画面の真ん中（後ろは暗くなり押せない）。盤に重なってよい。上端は安全域より下
+      ok(r.probe && r.top >= sat + (h < 620 ? 2 : 8) && Math.abs((r.top + r.bottom) / 2 - h / 2) <= 2, w + '×' + h + ' 安全域' + sat + 'px：案内の上端 ' + r.top + 'px・画面の真ん中 ' + JSON.stringify(r));
     }
     ok(!errs.length, w + '×' + h + ' ページのエラーなし ' + errs.join(' / '));
     await ctx.close();

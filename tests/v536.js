@@ -29,7 +29,7 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
     ok(top.chip === 'none' && top.chap === 'none' && /i/.test(top.i), tag + ' 1 地点・ターンと章は出ない。i は名前の横 ' + JSON.stringify(top));
     // 4 枠
     const bk = await vis(p, '#book');
-    ok(n ? !bk : bk, tag + ' 4 記録の枠は' + (n ? '出ない' : '出る（行動順）'));
+    ok(!bk, tag + ' 4 陣立てでも記録の枠（陣立ての帯）は出ない（v5.10.58：帯をなくした）');
     boardH[tag] = await p.evaluate(() => Math.round(document.getElementById('board').getBoundingClientRect().height));
     // 5 吹き出し（枠が無いとき）
     if (n) {
@@ -77,7 +77,7 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }
-  ok(boardH['393×759 4戦目以降'] > boardH['393×759 はじめ'] && boardH['320×568 4戦目以降'] >= boardH['320×568 はじめ'], '4 枠が消えると盤が広くなる ' + JSON.stringify(boardH));
+  ok(boardH['393×759 4戦目以降'] === boardH['393×759 はじめ'] && boardH['320×568 4戦目以降'] === boardH['320×568 はじめ'], '4 はじめの3戦も4戦目以降も、盤の大きさは同じ（v5.10.58：帯がないので） ' + JSON.stringify(boardH));
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();
