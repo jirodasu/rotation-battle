@@ -32,7 +32,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
   const b = await launch();
 
   /* ---- 1 予告と実際 ---- */
-  for (const [cfg, q, depth] of [['深さ3', '', 3], ['深さ4', '', 4], ['?deep4', '?deep4', 1], ['?lamp', '?lamp', 1]]) {
+  for (const [cfg, q, depth] of [['深さ3', '', 3], ['深さ4', '', 4]]) {   // v5.10.60：試作の ?deep4・?lamp は外した（本番では使わない。テストの時間を減らすため。2026-12-17 Jiro さん承認：案2）
     const { ctx, p } = await open(b, { q, seed: { 'rb-exp': JSON.stringify(W4) } });
     await p.evaluate((d) => { document.getElementById('runv').hidden = true; window.__rb.beginExp('std', d); }, depth); await p.waitForTimeout(300);
     const bad = [], stat = { battles: 0, turns: 0, cmp: 0, ko: 0 };
@@ -94,7 +94,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     ok(!p.__errs.length, '1b ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close(); }
 
   /* ---- 2 地図の札と戦闘のHP ---- */
-  for (const [cfg, q, depth] of [['深さ1', '', 1], ['深さ2', '', 2], ['深さ3', '', 3], ['深さ4', '', 4], ['?lamp', '?lamp', 1], ['?deep4', '?deep4', 1]]) {
+  for (const [cfg, q, depth] of [['深さ1', '', 1], ['深さ2', '', 2], ['深さ3', '', 3], ['深さ4', '', 4]]) {   // v5.10.60：試作の ?lamp・?deep4 は外した
     const { ctx, p } = await open(b, { q, seed: { 'rb-exp': JSON.stringify(W4) } });
     const r = await p.evaluate((d) => {
       const R = window.__rb, bad = []; let n = 0;

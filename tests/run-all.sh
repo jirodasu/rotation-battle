@@ -3,7 +3,7 @@
 #   1段目：速さ・動きの時間に関係しないテストを、JOBS 本ずつ並べて流す（既定は CPU の数）
 #   2段目：速さ・動きの時間を測るテスト（STAGE2）だけを、ほかに何も動いていない状態で1本ずつ流す。並べると揺れるため
 #   bash tests/run-all.sh          # 全部（fuzz も入る）
-#   NOFUZZ=1 bash tests/run-all.sh # fuzz を外す（既定は入る。FUZZ_RUNS=ラン数 既定2 / FUZZ_LIMIT=秒 既定900。打ち切りは不合格として数える）
+#   NOFUZZ=1 bash tests/run-all.sh # fuzz を外す（既定は入る。FUZZ_RUNS=ラン数 既定1（v5.10.60 で2→1。時間を減らすため） / FUZZ_LIMIT=秒 既定900。打ち切りは不合格として数える）
 #   JOBS=1 bash tests/run-all.sh   # 以前と同じく全部を1本ずつ
 # 結果のまとめ（2026-11-02）：
 #   tests/out/summary.md  … テストごとの時間・合否・落ちた行を1枚に（毎回上書き）。遅い順の上位も出す
@@ -30,7 +30,7 @@ S1=" $(for t in fuzz expedition; do case " $S1 " in *" $t "*) printf '%s ' "$t";
 run_one() {
   local t="$1" log="tests/out/$1.log" s code sec ng
   s=$(date +%s)
-  if [ "$t" = fuzz ]; then timeout "$LIMIT" node tests/$t.js "${FUZZ_RUNS:-2}" >"$log" 2>&1; elif [ "$t" = expedition ] || [ "$t" = v5822 ]; then timeout 900 node tests/$t.js >"$log" 2>&1; else timeout 600 node tests/$t.js >"$log" 2>&1; fi   # expedition は10地点を通しで遊ぶので長い（重い時は9分を超える）
+  if [ "$t" = fuzz ]; then timeout "$LIMIT" node tests/$t.js "${FUZZ_RUNS:-1}" >"$log" 2>&1; elif [ "$t" = expedition ] || [ "$t" = v5822 ]; then timeout 900 node tests/$t.js >"$log" 2>&1; else timeout 600 node tests/$t.js >"$log" 2>&1; fi   # expedition は10地点を通しで遊ぶので長い（重い時は9分を超える）
   code=$?
   sec=$(( $(date +%s) - s ))
   ng=$(grep -c "  NG" "$log")
@@ -47,6 +47,14 @@ done
 wait
 echo "-- 2段目（1本ずつ、ほかに何も動かさずに）:$S2"
 for t in $S2; do run_one "$t"; done
+# 3段目（v5.10.60・2026-12-17 Jiro さん承認：案2）：1段目・2段目で落ちたテストを、ほかに何も動かさずに1本ずつもう一度流す。
+#   2回目に合格したものは「流し直しで合格」として、まとめに必ず書く（1回目の記録は tests/out/<名前>.first.log と history.tsv に残る）。NORETRY=1 で流し直さない
+RETRY=""
+if [ -z "$NORETRY" ]; then
+  R3=""; for t in $S1 $S2; do f="tests/out/.row.$t"; [ -f "$f" ] || continue; IFS=$'\t' read -r _ _ code _ < "$f"; [ "$code" != 0 ] && R3="$R3 $t"; done
+  [ -n "$R3" ] && echo "-- 3段目（落ちたものを1本ずつ流し直す）:$R3"
+  for t in $R3; do cp "tests/out/$t.log" "tests/out/$t.first.log"; run_one "$t"; IFS=$'\t' read -r _ _ code _ < "tests/out/.row.$t"; [ "$code" = 0 ] && RETRY="$RETRY $t"; done
+fi
 fail=0; failed=""
 for t in $S1 $S2; do f="tests/out/.row.$t"; [ -f "$f" ] || continue; cat "$f" >> "$ROWS"; rm -f "$f"; IFS=$'\t' read -r _ _ code _ < <(cat "$ROWS" | tail -1); if [ "$code" != 0 ]; then fail=$((fail+1)); failed="$failed $t(exit=$code)"; fi; done
 TOTAL=$(( $(date +%s) - T0 ))
@@ -57,6 +65,7 @@ TOTAL=$(( $(date +%s) - T0 ))
   echo "- 開始：$START　所要：$((TOTAL / 60))分$((TOTAL % 60))秒"
   echo "- ブランチ：$BRANCH　コミット：$COMMIT　並べた本数：$JOBS（2段目：$S2 ）"
   if [ $fail -eq 0 ]; then echo "- 結果：**全て合格**（$(wc -l < "$ROWS")本）"; else echo "- 結果：**不合格 $fail 本**：$failed"; fi
+  [ -n "$RETRY" ] && echo "- 流し直しで合格（1回目は不合格。揺れの記録）：$RETRY"
   echo
   if [ $fail -ne 0 ]; then
     echo "## 落ちたテスト"
@@ -90,6 +99,6 @@ TOTAL=$(( $(date +%s) - T0 ))
 } > "$SUM"
 rm -f "$ROWS"
 echo
-if [ $fail -eq 0 ]; then echo "全て合格"; else echo "不合格 $fail 本:$failed"; fi
+if [ $fail -eq 0 ]; then echo "全て合格${RETRY:+（流し直しで合格：$RETRY）}"; else echo "不合格 $fail 本:$failed"; fi
 echo "まとめ：$SUM"
 exit $((fail>0))

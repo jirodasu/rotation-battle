@@ -1,5 +1,5 @@
 /* 灯を継ぐ隊列 -LAST ROTATION-（旧名：ローグライク・ローテーションバトル） — オフラインでも遊べるようにするためのサービスワーカー */
-const VERSION = 'rb-5.10.59';
+const VERSION = 'rb-5.10.60';
 const SHELL = ['./', './index.html', './frame.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png', './img/bg_title.webp', './img/bg_tall.webp', './img/bg_wide.webp', './img/ground.webp', './fonts/ShipporiMincho-700.woff', './fonts/ShipporiMincho-800.woff', './fonts/ZenKaku-500.woff', './fonts/ZenKaku-700.woff', './fonts/ZenKaku-900.woff', './snd/se_rotate.wav', './snd/se_stay.wav', './snd/se_atk_warrior.wav', './snd/se_atk_knight.wav', './snd/se_atk_samurai.wav', './snd/se_atk_witch.wav', './snd/se_atk_cleric.wav', './snd/se_atk_monk.wav', './snd/se_atk_archer.wav', './snd/se_entry_warrior.wav', './snd/se_entry_knight.wav', './snd/se_entry_samurai.wav', './snd/se_entry_witch.wav', './snd/se_entry_cleric.wav', './snd/se_entry_monk.wav', './snd/se_entry_archer.wav', './snd/se_hurt.wav', './snd/se_smash.wav', './snd/se_finish.wav', './snd/se_down.wav', './snd/se_guard.wav', './snd/se_foe_bite.wav', './snd/se_foe_club.wav', './snd/se_foe_horn.wav', './snd/se_foe_dragon.wav', './snd/bgm_battle.mp3', './snd/bgm_title.mp3', './snd/bgm_choice.mp3', './snd/bgm_boss.mp3', './snd/bgm_talk.mp3', './snd/bgm_ending.mp3'];
 
 self.addEventListener('install', (e) => {
@@ -20,6 +20,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   // 旧版（/classic/）はこのサービスワーカーでは扱わない（本体の保存済みページを旧版で上書きしないため）
   if (url.pathname.includes('/classic/')) return;
+  // 試作の置き場（/preview/。v5.10.60）も扱わない。試作のページを本体の保存済みページとして保存しないため
+  if (url.pathname.includes('/preview/')) return;
   // ページ本体は新しい版を優先し、オフラインなら保存済みの版を使う
   if (req.mode === 'navigate') {
     // v5.9.22：PC の入れ物（frame.html）は別に保存する。以前は、どのページも index.html として保存していた
