@@ -5943,53 +5943,53 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
      ・fetch ではなく XMLHttpRequest で読む（file:// で開いたテストでも、起動の設定しだいで読めるように）
      ・g は鳴らすときの音量。効果音の出口（bus.sfx）・BGMの出口（bus.bgm）の前に掛ける */
   const SND = {
-    rotate: { url: 'snd/se_rotate.wav', g: 2.26, shelf: -3 },   // v5.10.29：主役の操作なのに攻撃より約3dB小さく聞こえたので、約3dB上げる（1.6→2.26）   // v5.10.10：イヤホンで高音が耳につくので、4kHzより上を約3dB削る
-    stay: { url: 'snd/se_stay.wav', g: 1.1 },
+    rotate: { url: 'preview/snd/se_rotate.wav', g: 2.26, shelf: -3 },   // v5.10.29：主役の操作なのに攻撃より約3dB小さく聞こえたので、約3dB上げる（1.6→2.26）   // v5.10.10：イヤホンで高音が耳につくので、4kHzより上を約3dB削る
+    stay: { url: 'preview/snd/se_stay.wav', g: 1.1 },
     // v5.10.61 操作音7つ（2026-12-18 ElevenLabs・Jiro さん作）。頭と終わりの無音を詰め、3kHzから上を−4dB（紙の page は−9dB）、8kHzで切り、
     //   K特性の大きさを操作音は約−24dB（nope −22・swap −23）、戦闘開始 go と出発 start は戦闘の音と同じ約−20dB にそろえた。go・start は2案のうち立ち上がりの速い _02 を使った
-    tap: { url: 'snd/se_tap.wav', g: 1 },
-    page: { url: 'snd/se_page.wav', g: 1 },
-    pick: { url: 'snd/se_pick.wav', g: 1 },
-    swap: { url: 'snd/se_swap.wav', g: 1 },
-    nope: { url: 'snd/se_nope.wav', g: 1 },
-    go: { url: 'snd/se_go.wav', g: 1 },
-    start: { url: 'snd/se_start.wav', g: 1 },
+    tap: { url: 'preview/snd/se_tap.wav', g: 1 },
+    page: { url: 'preview/snd/se_page.wav', g: 1 },
+    pick: { url: 'preview/snd/se_pick.wav', g: 1 },
+    swap: { url: 'preview/snd/se_swap.wav', g: 1 },
+    nope: { url: 'preview/snd/se_nope.wav', g: 1 },
+    go: { url: 'preview/snd/se_go.wav', g: 1 },
+    start: { url: 'preview/snd/se_start.wav', g: 1 },
     // v5.10.23 仲間7人の通常攻撃（ElevenLabs）。頭の無音を詰め、0.3〜0.5秒で消えるよう切った。
     //   g は、効果音の出口（圧縮つき）を通したあとの聞こえる大きさ（耳の感度で重みづけ）が7人でそろうよう測って決めた。
     //   杖・弓は出だしが鋭く圧縮で小さくなりやすく、戦士は低音が多く小さく聞こえるので、その分を足している
     // v5.10.61（2026-12-17 Jiro さん承認）：耳に刺さる帯域が大きく鳴る5本（騎士・魔女・神官・弓の通常攻撃、サギリの突入技）は、4kHzから上を−4dB（shelf）
-    atk_warrior: { url: 'snd/se_atk_warrior.wav', g: 1 },
-    atk_knight: { url: 'snd/se_atk_knight.wav', g: 0.7, shelf: -4 },
-    atk_samurai: { url: 'snd/se_atk_samurai.wav', g: 0.85 },
-    atk_witch: { url: 'snd/se_atk_witch.wav', g: 1.9, shelf: -4 },
-    atk_cleric: { url: 'snd/se_atk_cleric.wav', g: 2.9, shelf: -4 },
-    atk_monk: { url: 'snd/se_atk_monk.wav', g: 2.9 },
-    atk_archer: { url: 'snd/se_atk_archer.wav', g: 2, shelf: -4 },
+    atk_warrior: { url: 'preview/snd/se_atk_warrior.wav', g: 1 },
+    atk_knight: { url: 'preview/snd/se_atk_knight.wav', g: 0.7, shelf: -4 },
+    atk_samurai: { url: 'preview/snd/se_atk_samurai.wav', g: 0.85 },
+    atk_witch: { url: 'preview/snd/se_atk_witch.wav', g: 1.9, shelf: -4 },
+    atk_cleric: { url: 'preview/snd/se_atk_cleric.wav', g: 2.9, shelf: -4 },
+    atk_monk: { url: 'preview/snd/se_atk_monk.wav', g: 2.9 },
+    atk_archer: { url: 'preview/snd/se_atk_archer.wav', g: 2, shelf: -4 },
     // v5.10.28 突入技7つ（ElevenLabs）。48kHz・モノラル・約-20 LUFS にそろえ、0.75秒前後に切った（神官は響きを残して0.88秒）。
     //   鳴らし始めは、動きの命中の瞬間に音のいちばん大きいところ（ENTRY_PEAK）が重なるようにずらす。アーチャーは1本ぶんの音を、放つたびに鳴らす（2本目は少し高く）
-    entry_warrior: { url: 'snd/se_entry_warrior.wav', g: 1.2 },
-    entry_knight: { url: 'snd/se_entry_knight.wav', g: 1.2 },
-    entry_samurai: { url: 'snd/se_entry_samurai.wav', g: 1.2, shelf: -4 },
-    entry_witch: { url: 'snd/se_entry_witch.wav', g: 1.2 },
-    entry_cleric: { url: 'snd/se_entry_cleric.wav', g: 1.2 },
-    entry_monk: { url: 'snd/se_entry_monk.wav', g: 1.2 },
-    entry_archer: { url: 'snd/se_entry_archer.wav', g: 1.2 },
+    entry_warrior: { url: 'preview/snd/se_entry_warrior.wav', g: 1.2 },
+    entry_knight: { url: 'preview/snd/se_entry_knight.wav', g: 1.2 },
+    entry_samurai: { url: 'preview/snd/se_entry_samurai.wav', g: 1.2, shelf: -4 },
+    entry_witch: { url: 'preview/snd/se_entry_witch.wav', g: 1.2 },
+    entry_cleric: { url: 'preview/snd/se_entry_cleric.wav', g: 1.2 },
+    entry_monk: { url: 'preview/snd/se_entry_monk.wav', g: 1.2 },
+    entry_archer: { url: 'preview/snd/se_entry_archer.wav', g: 1.2 },
     // v5.10.28 戦闘の手応えの9つ（ElevenLabs）。頭の無音を詰め、受けた・防いだ・敵の攻撃は約-20 LUFS、大技・とどめ・竜は約-18 LUFS
-    hurt: { url: 'snd/se_hurt.wav', g: 1 },
-    smash: { url: 'snd/se_smash.wav', g: 1 },
-    finish: { url: 'snd/se_finish.wav', g: 1 },
-    down: { url: 'snd/se_down.wav', g: 1 },
-    guard: { url: 'snd/se_guard.wav', g: 1 },
-    foe_bite: { url: 'snd/se_foe_bite.wav', g: 1 },
-    foe_club: { url: 'snd/se_foe_club.wav', g: 1 },
-    foe_horn: { url: 'snd/se_foe_horn.wav', g: 1 },
-    foe_dragon: { url: 'snd/se_foe_dragon.wav', g: 1 },
-    bgmBattle: { url: 'snd/bgm_battle.mp3', g: 0.58, ls: 11.08, le: 63.458844 },
-    bgmTitle: { url: 'snd/bgm_title.mp3', g: 0.91, ls: 8.78, le: 71.936531 },     // v5.10.16 タイトル・隊選び・結果。低音が多くスマホのスピーカーで小さく聞こえるので、戦闘より少し大きく。v5.10.48 0.72→0.91（スマホで戦闘より3.5dB小さかった）
-    bgmChoice: { url: 'snd/bgm_choice.mp3', g: 0.46, ls: 6.0, le: 51.002562 },    // v5.10.16 報酬・地図・入団・出来事（march）。考える画面なので戦闘の約8割
-    bgmBoss: { url: 'snd/bgm_boss.mp3', g: 0.92, ls: 11.0, le: 59.878435 },       // v5.10.18 最後の戦い。低音が多くスマホで小さく聞こえるので、通常戦闘より大きく。v5.10.48 0.73→0.92（スマホで通常戦闘より1.5dB小さかった）
-    bgmTalk: { url: 'snd/bgm_talk.mp3', g: 0.41, ls: 5.62, le: 45.69517 },       // v5.10.18 会話。文字を読む邪魔をしないよう、通常戦闘の約7割
-    bgmEnding: { url: 'snd/bgm_ending.mp3', g: 0.73 }    // v5.10.18 初めて踏破したときの結末。ループしない（終わったら無音）
+    hurt: { url: 'preview/snd/se_hurt.wav', g: 1 },
+    smash: { url: 'preview/snd/se_smash.wav', g: 1 },
+    finish: { url: 'preview/snd/se_finish.wav', g: 1 },
+    down: { url: 'preview/snd/se_down.wav', g: 1 },
+    guard: { url: 'preview/snd/se_guard.wav', g: 1 },
+    foe_bite: { url: 'preview/snd/se_foe_bite.wav', g: 1 },
+    foe_club: { url: 'preview/snd/se_foe_club.wav', g: 1 },
+    foe_horn: { url: 'preview/snd/se_foe_horn.wav', g: 1 },
+    foe_dragon: { url: 'preview/snd/se_foe_dragon.wav', g: 1 },
+    bgmBattle: { url: 'preview/snd/bgm_battle.mp3', g: 0.58, ls: 11.08, le: 63.458844 },
+    bgmTitle: { url: 'preview/snd/bgm_title.mp3', g: 0.91, ls: 8.78, le: 71.936531 },     // v5.10.16 タイトル・隊選び・結果。低音が多くスマホのスピーカーで小さく聞こえるので、戦闘より少し大きく。v5.10.48 0.72→0.91（スマホで戦闘より3.5dB小さかった）
+    bgmChoice: { url: 'preview/snd/bgm_choice.mp3', g: 0.46, ls: 6.0, le: 51.002562 },    // v5.10.16 報酬・地図・入団・出来事（march）。考える画面なので戦闘の約8割
+    bgmBoss: { url: 'preview/snd/bgm_boss.mp3', g: 0.92, ls: 11.0, le: 59.878435 },       // v5.10.18 最後の戦い。低音が多くスマホで小さく聞こえるので、通常戦闘より大きく。v5.10.48 0.73→0.92（スマホで通常戦闘より1.5dB小さかった）
+    bgmTalk: { url: 'preview/snd/bgm_talk.mp3', g: 0.41, ls: 5.62, le: 45.69517 },       // v5.10.18 会話。文字を読む邪魔をしないよう、通常戦闘の約7割
+    bgmEnding: { url: 'preview/snd/bgm_ending.mp3', g: 0.73 }    // v5.10.18 初めて踏破したときの結末。ループしない（終わったら無音）
   };
   const sndBuf = {};
   let sndLoading = false;
