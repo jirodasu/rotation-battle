@@ -87,6 +87,7 @@ export function battle(en, party, policy, o) {
           else {
             if (act.vsEntered && v.entered) d = Math.round(d * act.vsEntered);   // 実験用：入ったばかりの仲間に大きく当たる
             if (act.vsStayed && !v.entered && turn > 1) d = Math.round(d * act.vsStayed);   // 第4章の試作（影縫い）：前のターンも攻撃列にいた仲間に大きく当たる
+            if (o.solo && act.rule === 'all' && grid[0].filter(Boolean).length === 1) d = Math.round(d * o.solo);   // 案（2026-12-17）：攻撃列が1人だと「攻撃列の全員」が1人に集まる（×solo）
             const m = grid[1][col];
             if (!act.pierce && m && m.defReady && m.defSup > 0) { d -= m.defSup + RN('cloak', 'def'); m.defReady = false; }
             d -= (guardCol[col] || 0) + teamGuard;
@@ -146,7 +147,7 @@ export function battle(en, party, policy, o) {
     if (e.bindTurn && turn + 1 === e.bindTurn) bound = true;   // 粘りつく大スライム（v5.10.55）：次のターン（2ターン目）は回せない
     const RC = RT ? (e.rotCost && !rots ? e.rotCost : RT.cost) : 0; const canRot = !bound && (!RT || gauge >= RC); bound = false;   // 粘りつく大スライム：最初に回すときだけ気力が増える（v5.10.14）
     const pair = !o.buddy || unitsOf(grid).length >= 2;
-    if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy, charge, ccap: CG ? CG.cap : 0 })) {
+    if (canRot && pair && policy({ grid, turn, enemy: e, cols: COLS, lamp, lmax, buddy: !!o.buddy, charge: CG && CG.unit ? Math.max(0, ...grid[0].filter(Boolean).map((u) => u.chgS || 0)) : charge, ccap: CG ? CG.cap : 0 })) {
       const n = empty();
       if (o.buddy) for (let c = 0; c < COLS; c++) { n[0][c] = grid[2][c]; n[2][c] = grid[0][c]; }   // バディ：前と後ろの交代
       else for (let c = 0; c < COLS; c++) { n[0][c] = grid[1][c]; n[1][c] = grid[2][c]; n[2][c] = grid[0][c]; }
@@ -154,7 +155,8 @@ export function battle(en, party, policy, o) {
       grid = n; stay = 0; rots++; if (RT) gauge -= RC;
       unitsOf(grid).forEach(({ u, r }) => { u.atkReady = true; u.defReady = true; u.entered = r === 0; });
       // 満タンに「なった」回転で発動して0に戻る（ゲームと同じ。設計書の数値はこの読み方で再現する：発動0.92回／戦）
-      if (CG) unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && charge > 0) chg.set(u, charge); });
+      if (CG && CG.unit) unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && u.chgS > 0) { chg.set(u, u.chgS); u.chgS = 0; } });   // 溜め・本人（案 2026-12-17）：攻撃列で待った本人に溜まり、一周して攻撃列に戻ったときに使う
+      else if (CG) unitsOf(grid).forEach(({ u, r }) => { if (r === 0 && charge > 0) chg.set(u, charge); });
       if (CHSTAT.on) { CHSTAT.rotAt[charge]++; CHSTAT.rots++; if (streakN) CHSTAT.streak[streakN] = (CHSTAT.streak[streakN] || 0) + 1; }
       charge = 0; streakN = 0;
       if (CB) { combo++; if (combo >= CB.max) { unitsOf(grid).forEach(({ u, r }) => { if (r === 0) boosted.set(u, CB.mul); }); combo = 0; CSTAT.fires++; } }
@@ -164,7 +166,7 @@ export function battle(en, party, policy, o) {
         if (LSTAT.on) { LSTAT.n++; LSTAT.sum += lamp; if (lamp >= lmax) LSTAT.top++; }
         lamp = LP.after;
       }
-    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); if (CG) charge = Math.min(CG.cap, charge + 1); streakN++; if (CHSTAT.on) CHSTAT.stays++; }
+    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); if (CG && CG.unit) grid[0].forEach((u) => { if (u) u.chgS = Math.min(CG.cap, (u.chgS || 0) + 1); }); else if (CG) charge = Math.min(CG.cap, charge + 1); streakN++; if (CHSTAT.on) CHSTAT.stays++; }
   }
   return { win: false, turns: 40, fallen, hp: hpMap(), timeout: true };
 }
@@ -289,12 +291,12 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (policy === 'plan' || policy === 'fast') {   // fast：10手の全通りから、勝てる手順のうちいちばん短いもの（同じ手数なら倒れる仲間が少ない方）
       let best = null, sc0 = -1e9;
       for (let mk = 0; mk < 1024; mk++) {
-        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
+        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0 });
         const sc = policy === 'fast' ? (r.win ? 1e7 : 0) - r.turns * 1e5 - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0) : (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
         if (sc > sc0) { sc0 = sc; best = r; }
       }
       res = best;
-    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD });
+    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0 });
     if (strat.onBattle) strat.onBattle({ step, chief, base: enemyAt(step, fk, cfg, null, 0).name, name: en0.name, variant: vk, res });   // 調べもの用：1戦ごとの結果
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
