@@ -64,9 +64,9 @@ const url = testPage({ html: s, name: 't51029.html' });
   ok(r4.endFrom === 0, '3 結末の曲は毎回頭から');
   await E(() => Music.set('title'));
   // 4 1タップ1音
-  const r5 = await E(async () => { const L = window.__spy, w = (ms) => new Promise((r) => setTimeout(r, ms)); L.length = 0; SFX.page(); SFX.buff(); SFX.recruit(); await w(80); const a = L.slice(); L.length = 0; SFX.tap(); await w(80); return { a, b: L.slice() }; });
+  const r5 = await E(async () => { const L = window.__spy, w = (ms) => new Promise((r) => setTimeout(r, ms)); L.length = 0; SFX.page(); SFX.buff(); SFX.recruit(); await w(80); const a = L.slice(); L.length = 0; window.__rbSnd = []; SFX.tap(); await w(80); return { a, b: L.slice(), f: window.__rbSnd.slice() }; });
   ok(r5.a.join() === 'xylo:77,xylo:81,xylo:84,xylo:89,bell:93', '4 めくる＋強化＋入団が重なったら入団だけ ' + r5.a.join());
-  ok(r5.b.join() === 'wood:1900', '4 1つだけなら今までどおり鳴る ' + r5.b.join());
+  ok(r5.b.join() === 'wood:1900' || (r5.f.join() === 'tap' && !r5.b.length), '4 1つだけなら今までどおり鳴る（v5.10.61：録音の tap が読めていればそれ、読めていなければ合成音） ' + JSON.stringify([r5.b, r5.f]));
   // 5 音量・説明
   const save = await E(() => window.__snd29.render('(S) => S.save()', 1.2)), ch = await E(() => window.__snd29.render('(S) => S.charge()', 1.6));
   const rg = await E(() => window.__snd29.g('rotate'));
