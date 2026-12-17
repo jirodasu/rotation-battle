@@ -5288,7 +5288,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+)が溜め(\d+)を使う、一撃\+(\d+)%$/, (m) => (/^\d+人$/.test(m[1]) ? m[1].replace('人', ' allies') : tr(m[1])) + ' use Charge ' + m[2] + ', strike +' + m[3] + '%');
     i18nRule(/^(\S+) 一撃\+(\d+)%$/, (m) => tr(m[1]) + ' strike +' + m[2] + '%');
     i18nAdd({ '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる': 'Choose Hold to give each ally in the Attack row 1 Charge',
-      '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return' });
+      '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return', '攻撃列が空で、溜めはたまらない': 'Attack row is empty, no Charge' });
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
     i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
     i18nRule(/^道の途中で渡された灯も、$/, () => 'The flames handed over along the way');
@@ -8300,6 +8300,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (rot) { const L = grid[1].filter((u) => uChg(u)), n = Math.max(0, ...L.map(uChg)), who = L.length === 1 ? L[0].name : L.length + '人';
       return '<span class="oc-r oc-chg x" data-k="chg" data-say="' + (n ? who + 'が溜め' + n + 'を使う、一撃+' + pct(n) + '%' : '溜めなし') + '"><i>溜め</i><b class="' + (n ? 'up' : '') + '">' + (n ? (L.length === 1 ? L[0].name + ' ' : '') + '一撃+' + pct(n) + '%' : 'なし') + '</b></span>'; }
     const F = grid[0].filter((u) => u && u.hp > 0), n = Math.max(0, ...F.map(uChg)), full = F.length && F.every((u) => uChg(u) >= cap);
+    if (!F.length) return '<span class="oc-r oc-chg x" data-k="chg" data-say="攻撃列が空で、溜めはたまらない"><i>溜め</i><b class="max">なし</b></span>';   // v5.10.61：攻撃列が空のときは「0→1」と出さない（たまる仲間がいない）
     return '<span class="oc-r oc-chg x" data-k="chg" data-say="' + (full ? '溜め' + n + '、最大で増えない' : '溜め' + n + 'から' + Math.min(cap, n + 1)) + '"><i>溜め</i><b class="' + (full ? 'max' : 'up') + '">' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)) + '</b></span>';
   }
 
