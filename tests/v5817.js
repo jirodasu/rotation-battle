@@ -46,7 +46,11 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     const bx = await p.evaluate(() => { const r = document.getElementById('btnStay').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await p.touchscreen.tap(bx[0], bx[1]); await p.waitForTimeout(600);
     const t1 = await p.evaluate(() => ({ ph: window.__rb.phase, turn: window.__rb.turn, tip: !document.getElementById('tip').hidden, on: document.body.classList.contains('tip-on'), seen: JSON.parse(localStorage.getItem('rb-tips') || '{}') }));
-    ok(!t1.tip && !t1.on && (t1.ph !== 'choose' || t1.turn > t0.turn), '2 ヒントのあいだに「維持」を押すと、ヒントが閉じてターンが進む：' + JSON.stringify(t1).slice(0, 160));
+    // v5.10.58：説明は真ん中に出し、タップで閉じて戦闘画面に戻る（そのタップでは行動しない）。次に「維持」を押すとターンが進む
+    ok(!t1.tip && !t1.on && t1.ph === 'choose' && t1.turn === t0.turn, '2 ヒントのあいだに画面を押すと、ヒントが閉じて戦闘画面に戻る（ターンは進まない）：' + JSON.stringify(t1).slice(0, 160));
+    await p.touchscreen.tap(bx[0], bx[1]); await p.waitForTimeout(600);
+    const t2 = await p.evaluate(() => ({ ph: window.__rb.phase, turn: window.__rb.turn }));
+    ok(t2.ph !== 'choose' || t2.turn > t0.turn, '2 閉じたあと「維持」を押すとターンが進む：' + JSON.stringify(t2));
     ok(!errs.length, '2 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 3 遠征の終わり（初めての踏破：実績・開いたものの行がある）
   for (const [w, h] of [[390, 844], [320, 568]]) {

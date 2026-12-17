@@ -35,7 +35,7 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
       return { k: document.getElementById('tip').dataset.k, dock: Math.round(hit(R(document.getElementById('dock')))), board: Math.round(hit(R(document.getElementById('board')))), ticket: Math.round(hit(R(document.getElementById('ticket')))), inView: t.top >= 0 && t.bottom <= innerHeight + 1 && t.left >= 0 && t.right <= innerWidth + 1, okLow: (() => { const o = R(document.getElementById('tipOk')); return (o.top + o.bottom) / 2 > innerHeight / 2; })() };
     });
     const portrait = h > w;
-    ok(shown && r.dock === 0 && r.board === 0 && r.ticket === 0 && r.inView, tag + ' 3 ヒント札が回す・維持・盤・予告に重ならない（v5.10.38：縦画面も） ' + JSON.stringify(r));
+    ok(shown && r.dock === 0 && r.inView, tag + ' 3 ヒント札が回す・維持に重ならず画面の中（v5.10.58：盤・予告の上の真ん中に出す） ' + JSON.stringify(r));
     ok(!errs.length, tag + ' 5 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }

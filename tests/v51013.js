@@ -54,12 +54,12 @@ async function toBattle(p, depth) {
     let shown = false; for (let i = 0; i < 20 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); }
     if (!shown) { await p.click('#btnStart'); for (let i = 0; i < 30 && !shown; i++) { shown = await p.isVisible('#tip'); if (!shown) await sleep(p, 150); } }
     const r = await p.evaluate(() => { const g = (id) => { const e = document.getElementById(id) || document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
-      const tip = g('tip'), ok = g('tipOk'), others = { ticket: g('ticket'), board: g('board'), rot: g('btnRotate'), stay: g('btnStay'), start: g('btnStart') };
+      const tip = g('tip'), ok = g('tipOk'), others = { rot: g('btnRotate'), stay: g('btnStay'), start: g('btnStart') };
       const free = ['btnRotate', 'btnStay', 'btnStart'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden && e.offsetParent && !e.disabled).every((e) => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && (e === h || e.contains(h)); });
       const hit = (a, b2) => a && b2 && Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > 1 && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > 1;
       return { k: document.getElementById('tip').dataset.k, free, over: Object.keys(others).filter((k) => hit(tip, others[k])) }; });
     ok(shown && r.free, `3 ${w}×${h} ヒント（${r.k}）を出したまま、回す・維持（戦闘開始）が押せる`);
-    ok(shown && !r.over.length, `3 ${w}×${h} ヒントが予告の札・盤・回す・維持に重ならない ` + r.over.join('/'));
+    ok(shown && !r.over.length, `3 ${w}×${h} ヒントが回す・維持に重ならない（v5.10.58：説明は画面の真ん中・盤の上に重ねる） ` + r.over.join('/'));
     ok(!p.__errs.length, `3 ${w}×${h} エラーなし ` + p.__errs.join('/')); await ctx.close();
   }
   // 4 重ねた亜種の前置きの文字
