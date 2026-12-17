@@ -3618,7 +3618,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.60</p>
+    <p class="c-ver" id="cVer">ver 5.10.61</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5698,7 +5698,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.60';
+  const APP_VERSION = '5.10.61';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -5946,18 +5946,19 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     // v5.10.23 仲間7人の通常攻撃（ElevenLabs）。頭の無音を詰め、0.3〜0.5秒で消えるよう切った。
     //   g は、効果音の出口（圧縮つき）を通したあとの聞こえる大きさ（耳の感度で重みづけ）が7人でそろうよう測って決めた。
     //   杖・弓は出だしが鋭く圧縮で小さくなりやすく、戦士は低音が多く小さく聞こえるので、その分を足している
+    // v5.10.61（2026-12-17 Jiro さん承認）：耳に刺さる帯域が大きく鳴る5本（騎士・魔女・神官・弓の通常攻撃、サギリの突入技）は、4kHzから上を−4dB（shelf）
     atk_warrior: { url: 'snd/se_atk_warrior.wav', g: 1 },
-    atk_knight: { url: 'snd/se_atk_knight.wav', g: 0.7 },
+    atk_knight: { url: 'snd/se_atk_knight.wav', g: 0.7, shelf: -4 },
     atk_samurai: { url: 'snd/se_atk_samurai.wav', g: 0.85 },
-    atk_witch: { url: 'snd/se_atk_witch.wav', g: 1.9 },
-    atk_cleric: { url: 'snd/se_atk_cleric.wav', g: 2.9 },
+    atk_witch: { url: 'snd/se_atk_witch.wav', g: 1.9, shelf: -4 },
+    atk_cleric: { url: 'snd/se_atk_cleric.wav', g: 2.9, shelf: -4 },
     atk_monk: { url: 'snd/se_atk_monk.wav', g: 2.9 },
-    atk_archer: { url: 'snd/se_atk_archer.wav', g: 2 },
+    atk_archer: { url: 'snd/se_atk_archer.wav', g: 2, shelf: -4 },
     // v5.10.28 突入技7つ（ElevenLabs）。48kHz・モノラル・約-20 LUFS にそろえ、0.75秒前後に切った（神官は響きを残して0.88秒）。
     //   鳴らし始めは、動きの命中の瞬間に音のいちばん大きいところ（ENTRY_PEAK）が重なるようにずらす。アーチャーは1本ぶんの音を、放つたびに鳴らす（2本目は少し高く）
     entry_warrior: { url: 'snd/se_entry_warrior.wav', g: 1.2 },
     entry_knight: { url: 'snd/se_entry_knight.wav', g: 1.2 },
-    entry_samurai: { url: 'snd/se_entry_samurai.wav', g: 1.2 },
+    entry_samurai: { url: 'snd/se_entry_samurai.wav', g: 1.2, shelf: -4 },
     entry_witch: { url: 'snd/se_entry_witch.wav', g: 1.2 },
     entry_cleric: { url: 'snd/se_entry_cleric.wav', g: 1.2 },
     entry_monk: { url: 'snd/se_entry_monk.wav', g: 1.2 },
