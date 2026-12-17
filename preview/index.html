@@ -2531,6 +2531,13 @@ html[data-chg] .board .rail.r0 { position: relative; }
 .set-contact b { color: var(--ink); }
 .set-contact a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
 .set-open { min-height: 44px; font-size: 14px; }
+/* v5.10.62（2026-12-18 Jiro さんの依頼）：設定のいちばん下のデバッグ欄。「ai」で全ての深さ・隊・会話を開く */
+.set-dbg { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-a); display: grid; gap: 6px; }
+.set-dbg h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.set-dbg-row { display: flex; gap: 8px; }
+.set-dbg-row input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-a); background: rgba(0, 0, 0, 0.25); color: var(--ink); font: 500 16px/1 var(--sans); }
+.set-dbg-row .btn { min-height: 44px; font-size: 14px; }
+.set-dbg-note { margin: 0; min-height: 1.4em; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
 .h-foot { display: flex; gap: 10px; }
 .h-foot .btn.primary { flex: 1; }
 .c-btns #setBtn { min-height: 44px; font-size: 14px; padding: 0 22px; }
@@ -3620,7 +3627,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.61</p>
+    <p class="c-ver" id="cVer">ver 5.10.62</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3699,6 +3706,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       </dl>
       <p class="set-note">進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。</p>
       <p class="set-contact"><b>不具合・ご意見</b><a href="https://github.com/jirodasu/rotation-battle/issues" target="_blank" rel="noopener noreferrer">GitHub の Issues へ</a></p>
+    </div>
+    <div class="set-dbg">
+      <h3 class="disp">デバッグ</h3>
+      <div class="set-dbg-row"><input type="text" id="setDbg" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="コマンド" aria-label="デバッグのコマンド"><button class="btn" id="setDbgGo" type="button">実行</button></div>
+      <p class="set-dbg-note" id="setDbgNote" aria-live="polite"></p>
     </div>
     <div class="h-foot"><button class="btn primary big" id="setClose" type="button">閉じる</button></div>
   </div>
@@ -5290,7 +5302,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+)が溜め(\d+)を使う、一撃\+(\d+)%$/, (m) => (/^\d+人$/.test(m[1]) ? m[1].replace('人', ' allies') : tr(m[1])) + ' use Charge ' + m[2] + ', strike +' + m[3] + '%');
     i18nRule(/^(\S+) 一撃\+(\d+)%$/, (m) => tr(m[1]) + ' strike +' + m[2] + '%');
     i18nAdd({ '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる': 'Choose Hold to give each ally in the Attack row 1 Charge',
-      '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return' });
+      '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return', '攻撃列が空で、溜めはたまらない': 'Attack row is empty, no Charge', 'デバッグ': 'Debug', 'コマンド': 'Command', '実行': 'Run', 'デバッグのコマンド': 'Debug command', '全ての深さ・隊・会話を開いた': 'Opened all depths, squads and talks', '保存できなかった': 'Could not save', '知らないコマンド': 'Unknown command' });
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
     i18nRule(/^(.+)を選択中。入れ替え先をタップ$/, (m) => tr(m[1]) + ' selected. Tap where to move them');
     i18nRule(/^道の途中で渡された灯も、$/, () => 'The flames handed over along the way');
@@ -5700,7 +5712,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.61';
+  const APP_VERSION = '5.10.62';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -8302,6 +8314,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (rot) { const L = grid[1].filter((u) => uChg(u)), n = Math.max(0, ...L.map(uChg)), who = L.length === 1 ? L[0].name : L.length + '人';
       return '<span class="oc-r oc-chg x" data-k="chg" data-say="' + (n ? who + 'が溜め' + n + 'を使う、一撃+' + pct(n) + '%' : '溜めなし') + '"><i>溜め</i><b class="' + (n ? 'up' : '') + '">' + (n ? (L.length === 1 ? L[0].name + ' ' : '') + '一撃+' + pct(n) + '%' : 'なし') + '</b></span>'; }
     const F = grid[0].filter((u) => u && u.hp > 0), n = Math.max(0, ...F.map(uChg)), full = F.length && F.every((u) => uChg(u) >= cap);
+    if (!F.length) return '<span class="oc-r oc-chg x" data-k="chg" data-say="攻撃列が空で、溜めはたまらない"><i>溜め</i><b class="max">なし</b></span>';   // v5.10.61：攻撃列が空のときは「0→1」と出さない（たまる仲間がいない）
     return '<span class="oc-r oc-chg x" data-k="chg" data-say="' + (full ? '溜め' + n + '、最大で増えない' : '溜め' + n + 'から' + Math.min(cap, n + 1)) + '"><i>溜め</i><b class="' + (full ? 'max' : 'up') + '">' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)) + '</b></span>';
   }
 
@@ -10401,6 +10414,23 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   $('setBtn').addEventListener('click', () => { SFX.tap(); openSet(); });
   $('helpSet').addEventListener('click', () => { SFX.tap(); openSet(); });
   $('setClose').addEventListener('click', closeSet);
+  // デバッグ欄（v5.10.62）：「ai」＝全ての深さ（準備中を除く）・全ての隊・全ての会話を開いた状態にする（踏破の記録 rb-exp に書く）
+  function dbgRun() {
+    const inp = $('setDbg'), cmd = inp.value.trim().toLowerCase(), note = $('setDbgNote');
+    if (!cmd) return;
+    if (cmd === 'ai') {
+      const m = expMeta(), x = xmeta(m), ds = XDEPTH.filter((dp) => !dp.soon).map((dp) => dp.d);
+      XACH.forEach((a) => { x.ach[a.id] = 1; });
+      XSQ.forEach((q) => { if (q.id !== 'std') x.bought[q.id] = 1; ds.forEach((d) => { x.won[q.id + ':' + d] = Math.max(1, +x.won[q.id + ':' + d] || 0); }); });
+      xSave(m, x); m.clears = Math.max(1, +m.clears || 0); m.best = Math.max(EXP.nodes, +m.best || 0); m.runs = Math.max(1, +m.runs || 0);
+      const z = zkGet(m); TALKS.forEach((t) => { if (!(+z.talk[t.d] > 0)) z.talk[t.d] = 1; }); m.zk = z;
+      try { localStorage.setItem(EXP_META, JSON.stringify(m)); note.textContent = tr('全ての深さ・隊・会話を開いた'); SFX.go(); } catch (e) { note.textContent = tr('保存できなかった'); SFX.nope(); }
+    } else { note.textContent = tr('知らないコマンド'); SFX.nope(); }
+    inp.value = '';
+  }
+  $('setDbgGo').addEventListener('click', dbgRun);
+  $('setDbg').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); dbgRun(); } });
+  $('setDbg').addEventListener('input', () => { if ($('setDbg').value.trim().toLowerCase() === 'ai') dbgRun(); });
   $('settings').addEventListener('click', (ev) => { if (ev.target === $('settings')) closeSet(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('settings').hidden && $('rstConf').hidden) { ev.stopPropagation(); closeSet(); } }, true);
   $('setBgm').addEventListener('input', () => { SET.bgm = $('setBgm').value / 100; $('setBgmV').textContent = $('setBgm').value; applySet(); setSave(); });
@@ -13288,6 +13318,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 (() => { if (!/[?&]tune\b/.test(location.search)) return;
   const s = document.createElement('script'); s.src = 'tune.js?v=' + Date.now(); document.body.appendChild(s); })();
 </script>
-<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.10.61 · 12-18 00:20 · 操作音7つ＋高い音を削った5本</div>
+<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.10.62 · 12-18 01:40 · デバッグ欄（ai）＋操作音7つ</div>
 </body>
 </html>
