@@ -1,5 +1,5 @@
 // v5.10.6 空想曲線 vol.23 Dark の部品を本採用（フラグなしでいつも出る）
-//  1 html に kuso が付き、会話の窓・名前札・次への印・決断の札の枠・敵のHPの枠が素材。札は角を落とし、回すと維持の枠は別（金と青灰）
+//  1 html に kuso が付き、会話の窓・名前札・次への印・決断の札の枠・敵のHPの枠が素材。札は角を落とし、回すと維持の枠は同じ青灰（v5.10.57 から。金は溜め最大のときだけ）
 //  2 会話：枠の高さはページを送っても変わらない／名前札は話す人の側／文は2行まで／「とばす」の位置は main と同じ（320・375・390）
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const { execSync } = require('child_process');
 let ng = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) ng++; };
@@ -30,7 +30,8 @@ const META = { runs: 3, clears: 1, ach: { first: 1 }, won: { 'std:1': 1 }, zk: {
     ok(/data:image\/webp/.test(L.rotA) && /data:image\/webp/.test(L.stayA) && /data:image\/webp/.test(L.ebarB), '1 決断の札の枠・敵のHPの枠が素材');
     ok(/polygon/.test(L.rot) && /polygon/.test(L.stay), '1 札の角を落とす');
     const src = await p.evaluate(() => [getComputedStyle(document.getElementById('btnRotate'), '::after').borderImageSource.slice(0, 120), getComputedStyle(document.getElementById('btnStay'), '::after').borderImageSource.slice(0, 120)]);
-    ok(src[0] !== src[1], '1 回すと維持の枠は別（金と青灰）');
+    // v5.10.57（UI指示書v2 A1）：回す札は金で推さない。溜めが最大でないときは、回すと維持の枠は同じ青灰（金の枠は溜め最大のときだけ。v51057u が確かめる）
+    ok(src[0] === src[1], '1 溜めが最大でないとき、回すと維持の枠は同じ（青灰）');
     ok(!errs.length, '1 エラーなし ' + errs.join(' / '));
     await ctx.close();
   }

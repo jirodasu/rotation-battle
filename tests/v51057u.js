@@ -26,13 +26,13 @@ const toBattle = async (p, hp, vid) => {
   await p.click('#btnStart'); await waitChoose(p);
   return prep;
 };
-// 札の背景の明るさ：画面の画素から測る（枠の飾りを避けて、札の中の文字のない所）
+// 札の背景の明るさ：画面の画素から測る（枠の飾りを避けて、札の中の文字のない所。いちばん下の行の右側：溜めの行の文字は左に寄る）
 const lum = (rgb) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
 const cr = (a, b) => { const x = Math.max(a, b), y = Math.min(a, b); return (x + 0.05) / (y + 0.05); };
 const parse = (s) => (s.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
 async function cardBg(p, id) {
   const r = await p.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width, h: q.height }; }, id);
-  const buf = await p.screenshot({ clip: { x: r.x + r.w * 0.55, y: r.y + r.h - 22, width: 6, height: 6 } });
+  const buf = await p.screenshot({ clip: { x: r.x + r.w * 0.84, y: r.y + r.h - 22, width: 6, height: 6 } });
   return p.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; } const n = d.length / 4; return s.map((x) => Math.round(x / n)); }, buf.toString('base64'));
 }
 (async () => {
@@ -62,6 +62,7 @@ async function cardBg(p, id) {
     await waitChoose(p);
     for (let k = 0; k < 2; k++) { await p.click('#btnStay'); await waitChoose(p); }
     ok(await p.evaluate(() => window.__rbChg().charge === 3 && document.getElementById('btnRotate').classList.contains('chgmax')), 'A1 溜め3で回す札の枠が金（chgmax）');
+    await p.waitForTimeout(900);   // 札の数字が入り終わり、回せるようになった瞬間の光（glint）が消えてから測る
     const bgR3 = await cardBg(p, 'btnRotate');
     ok(Math.abs(lum(bgR3) - lum(bgS)) <= 0.05, 'A1 溜め3でも札全体は金で塗らない ' + JSON.stringify(bgR3));
     ok(!errs.length, 'エラーなし ' + errs.join(' / '));
