@@ -45,7 +45,7 @@ const ov = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b
     await p.evaluate(() => { const R = window.__rb; R.run.node = 3; localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1 })); R.setGauge(3); R.enemy.bound = false; R.render(); });
     await p.waitForTimeout(1600);   // 案内は、その場ですぐ出る（維持を押すと閉じて「見た」になる）
     const c2 = await p.evaluate(() => ({ pips: document.querySelectorAll('#rotMeter .pips.cb i').length, tip: document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent }));
-    ok(c2.pips === 3 && /一巡りの灯/.test(c2.tip), tag + ' 2 第2章では◆が出て、初めての案内が出る ' + JSON.stringify(c2));
+    ok(c2.pips === 0 && !/一巡りの灯/.test(c2.tip), tag + ' 2 v5.10.59：一巡りの灯はなくなったので、第2章でも◆と案内は出ない ' + JSON.stringify(c2));
     ok(!errs.length, tag + ' ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

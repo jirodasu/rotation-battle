@@ -27,7 +27,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   ok(pages[2].num === '七' && pages[2].go === '第2章へ' && !pages[0].go && !pages[1].go, '1 最後（七）だけ「第2章へ」 ' + JSON.stringify(pages.map((x) => x.num + ':' + x.go)));
   await p.click('#stGo'); await p.waitForTimeout(300);
   const a = await st(), seen = await p.evaluate(() => localStorage.getItem('rb-story2'));
-  ok(!a.open && a.hm && seen === '1', '2 閉じると一巡りの灯の説明が続き、rb-story2 が記録される ' + JSON.stringify({ open: a.open, hm: a.hm, seen }));
+  ok(!a.open && !a.hm && seen === '1', '2 閉じると rb-story2 が記録される（v5.10.59：一巡りの灯の説明はもう出ない） ' + JSON.stringify({ open: a.open, hm: a.hm, seen }));
   await p.evaluate(() => document.getElementById('hmGo').click()); await p.waitForTimeout(200);
   // 3：もう一度
   await p.evaluate(() => { const R = window.__rb; R.expShowMap([]); }); await p.waitForTimeout(300);

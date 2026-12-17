@@ -28,7 +28,7 @@ const toChoose = async (p) => { for (let k = 0; k < 400; k++) { if (await p.eval
   // 2
   for (let i = 0; i < 3; i++) { await p.evaluate(() => { const R = window.__rb; R.setGauge(3); R.enemy.bound = false; R.render(); }); await p.click('#btnRotate'); await toChoose(p); }
   const snd = await p.evaluate(() => window.__snd.join(','));
-  ok(snd === '1,2,3F', '2 回転コンボの音：1段目・2段目・発動 ' + snd);
+  ok(!/F/.test(snd), '2 v5.10.59：一巡りの灯はなくなったので、発動の音は鳴らない ' + snd);
   ok(!errs.length, '3 ページのエラーなし ' + errs.join('/'));
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
