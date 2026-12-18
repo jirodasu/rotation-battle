@@ -6082,7 +6082,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     // 継承：ベテランの低い鐘から、若手の高い鐘へ
     inherit() { if (!can()) return; duck(0.55, 1.2); const t = now(); INST.bell(t, 65, 0.18, bus.sfx, 0.7); INST.swish(t + 0.1, 0.7, 0.1, bus.sfx, 400, 6000); INST.bell(t + 0.62, 89, 0.18, bus.sfx, 0.7); INST.bell(t + 0.66, 77, 0.1, bus.sfx, 0.7); },
     swap(r1, r2) { if (!can()) return; if (playFile('swap', [1, 1.06, 1.12][r1] || 1)) return; const t = now(); INST.swish(t, 0.16, 0.1, bus.sfx, 700, 3600); INST.xylo(t + 0.02, MOTIF[r1] || 77, 0.26, bus.sfx, 0.2); INST.xylo(t + 0.1, MOTIF[r2] || 81, 0.3, bus.sfx, 0.25); INST.wood(t + 0.1, 1500, 0.18, bus.sfx); },
-    pick(r) { if (!can()) return; if (playFile('pick', [1, 1.06, 1.12][r] || 1)) return; const t = now(); INST.xylo(t, MOTIF[r] || 77, 0.32, bus.sfx, 0.15); INST.swish(t, 0.08, 0.05, bus.sfx, 1500, 4000); },
+    pick(r) { if (!can()) return; if (playFile('pick')) return;   /* v5.10.62：列ごとに高さを変えず、いつも同じ音（Jiro さん：統一したい） */ const t = now(); INST.xylo(t, MOTIF[r] || 77, 0.32, bus.sfx, 0.15); INST.swish(t, 0.08, 0.05, bus.sfx, 1500, 4000); },
     /* 冒頭の物語の音（v5.6.0）。聖堂の鐘と息のような風だけで、ページごとに場面を鳴らし分ける（新しい音源は足さない）。
        i：0 舞台／1 最初の灯（三つ上がる鐘）／2 降りていく者たち／3 獣（低い打撃と暗い鐘）／4 受け継ぐ（inherit）／5 修繕隊／6 灯を手に取れ */
     story(i) { if (!can()) return; const t = now();
@@ -7518,7 +7518,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     e1.style.opacity = e2.style.opacity = '';
     setTimeout(() => { if (demo && demo.alive) { e1.classList.add('dragging'); e2.classList.add('dragging'); } }, 2600 * 0.3);
     setTimeout(() => { e1.classList.remove('dragging'); e2.classList.remove('dragging'); }, 2600 * 0.9);
-    setTimeout(() => { if (demo && demo.alive) SFX.swap(r1, r2); }, 2600 * 0.72);
+    /* v5.10.62（2026-12-18 Jiro さん）：入れ替えのあとの音はなし。見本の入れ替えも鳴らさない */
     demo.t = setTimeout(() => { if (!demo || !demo.alive) return; demo.els.forEach((e) => e.remove()); demo.els = []; demo.n = (demo.n || 0) + 1; if (demo.n < 3) demo.t = setTimeout(demoRun, 2400); }, 2700);
   }
   // 初めて出会う仕掛けを、その場で一度だけ教える（本番モードのみ）
@@ -8042,10 +8042,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     ev.stopPropagation();
     if (t.dataset.bn === 'out') {
       if (!sel || units().length <= 1) return;
-      grid[sel.r][sel.c] = null; sel = null; SFX.swap(0, 2); render(); return;
+      grid[sel.r][sel.c] = null; sel = null; SFX.pick(); render(); return;   // v5.10.62：入れ替えの音はなし。タップの音（ピアノ）だけ
     }
     const m = run.members.find((x) => x.uid === t.dataset.bn); if (!m) return;
-    if (sel) { const r = sel.r, c = sel.c; grid[r][c] = m; sel = null; benchSel = null; SFX.swap(r, 2); render(); return; }
+    if (sel) { const r = sel.r, c = sel.c; grid[r][c] = m; sel = null; benchSel = null; SFX.pick(); render(); return; }
     benchSel = benchSel === m ? null : m; SFX.pick(2); render();
   });
   function renderBook() {
@@ -9305,8 +9305,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   function doSwap(r1, c1, r2, c2) {
     const t = grid[r2][c2];
     grid[r2][c2] = grid[r1][c1];
-    grid[r1][c1] = t;
-    SFX.swap(r1, r2);
+    grid[r1][c1] = t;   // v5.10.62：入れ替えたあとの音はなし（置くタップのピアノの音だけ）
     if (!swappedOnce) { swappedOnce = true; demoStop(true); }
   }
   /* --- ドラッグでも入れ替え（本番の編成タイムのみ） --- */
@@ -9365,7 +9364,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     inspect = null;
     if (benchSel) {
       if (!u && units().length >= RUN.sortie) { SFX.nope(); benchSel = null; render(); return; }
-      grid[r][c] = benchSel; benchSel = null; SFX.swap(2, r); render(); return;
+      grid[r][c] = benchSel; benchSel = null; render(); return;
     }
     if (!sel) {
       if (u) sel = { r, c };
@@ -13318,6 +13317,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 (() => { if (!/[?&]tune\b/.test(location.search)) return;
   const s = document.createElement('script'); s.src = 'tune.js?v=' + Date.now(); document.body.appendChild(s); })();
 </script>
-<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.10.62 · 12-18 01:40 · デバッグ欄（ai）＋操作音7つ</div>
+<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.10.62 · 12-18 12:07 · 入れ替えの音なし・ピアノの高さ統一</div>
 </body>
 </html>
