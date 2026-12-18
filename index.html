@@ -1684,7 +1684,6 @@ body { font-family: var(--sans); background: var(--vellum); font-feature-setting
 .beam::before { content: ""; position: absolute; left: 0; right: 0; top: -29px; bottom: 0; background: repeating-linear-gradient(135deg, var(--danger-a) 0 3px, transparent 3px 10px); animation: beamT 1.3s linear infinite; will-change: transform; }
 .beam:not(.on):not(.maybe)::before { animation: none; }
 @keyframes beamT { to { transform: translateY(28.3px); } }
-.strip .lamp, .lampf .lf { will-change: opacity; }
 @media (prefers-reduced-motion: reduce) { .beam::before { animation: none; } }
 .disc { box-shadow: 0 0 0 1.5px rgba(42, 28, 16, 0.55), 0 3px 4px -1px rgba(46, 28, 10, 0.35); }
 .ring .trk { stroke: rgba(42, 28, 16, 0.14); }
@@ -2296,19 +2295,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
 .rot-meter .pips i.on { background: currentColor; opacity: 1; }
 .rot-meter .pips i.need:not(.on) { opacity: 1; box-shadow: inset 0 0 0 1.5px currentColor; background: repeating-linear-gradient(135deg, transparent 0 2px, rgba(150, 44, 28, .35) 2px 3.5px); }
 .rot-meter .pips.cb { gap: 5px; }
-/* 一巡りの灯（v5.5.2）：目盛りは◆ではなく小さな炎。盤のランタンと同じ数だけ灯る */
-.rot-meter .pips.cb i { width: 9px; height: 12px; border-radius: 0; transform: none; box-shadow: none; background: currentColor; opacity: .3; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 .8c1.2 4 5.2 5.6 5.2 11a5.2 5.2 0 0 1-10.4 0c0-3 1.8-4.2 2.2-6.8 1 1 1.8 2.3 1.9 4 1.4-2.1 1.6-5 1.1-8.2Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 .8c1.2 4 5.2 5.6 5.2 11a5.2 5.2 0 0 1-10.4 0c0-3 1.8-4.2 2.2-6.8 1 1 1.8 2.3 1.9 4 1.4-2.1 1.6-5 1.1-8.2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.rot-meter .pips.cb i.on { opacity: 1; background: #c8521a; }
-.rot-meter .lmul { margin-left: 4px; font-size: 11px; font-weight: 700; line-height: 1; color: #6e2408; letter-spacing: 0; }   /* 灯の試作：回したときの突入技の倍率 */
-.rot-meter .pips.cb.full i, .rot-meter .pips.cb i.fire { background: #ff8a1f; opacity: 1; animation: hmPip 1.2s ease-in-out infinite; }
-@keyframes hmPip { 50% { background: #ffd36b; } }
-@keyframes cbGlow { 50% { box-shadow: 0 0 0 1.5px #5a3a06, 0 0 10px 3px rgba(255, 236, 160, .7); } }
-#btnRotate .cb-tag { display: none; }
 #btnRotate { position: relative; }
-#btnRotate.cbfull .cb-tag { display: inline-block; position: absolute; top: -9px; left: 10px; z-index: 2; white-space: nowrap; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); padding: 1px 5px 2px; border-radius: 6px; background: #3a2506; color: #fff3b8; font: 800 10.5px/1.2 var(--sans, sans-serif); vertical-align: middle; letter-spacing: .02em; }
-@media (prefers-reduced-motion: reduce) { .rot-meter .pips.cb i { animation: none !important; } }
-@media (max-width: 360px) { #btnRotate .cb-l { display: none; } }
-:root[lang="en"] #btnRotate .cb-l { margin-right: .3em; }   /* v5.10.38（A6）：英語は「Vanguard Skill」と「Boost」の間を空ける */
 .rot-meter small { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; opacity: .85; text-shadow: none; }
 /* 回せない（v5.1.57）：ボタンの色は変えない（回す＝いつも金）。無効は「斜線」と「理由の文言」だけで示す */
 #btnRotate:disabled { cursor: not-allowed; pointer-events: none;
@@ -2696,8 +2683,6 @@ html[data-text="lg"] .dm, html[data-text="lg"] .inc { font-size: 16px; height: 2
 /* 濃い地の上の小さな文字：コントラスト4.5以上に */
 .pierce { color: var(--on-danger); }
 .tok .ent { color: var(--on-danger); }
-.tok .ent.up { width: auto; min-width: 20px; padding: 0 4px; border-radius: 10px; background: #fff3b8; color: #3a2506; box-shadow: 0 0 0 1.5px #5a3a06, 0 0 8px rgba(255, 236, 160, .9); }
-.tok .ent.up b { font-size: 11px; margin-left: 1px; }
 .seal.d { background: radial-gradient(circle at 38% 32%, #d6e9fb, #8fbde9 72%); color: #0c1a2c; box-shadow: inset 0 0 0 1px #2b4f7a; }
 .r-conds li.ok i { color: #08130b; }
 .pk-extra b { color: var(--danger-strong); }
@@ -2879,59 +2864,7 @@ body:not(.boss-stage)[data-ch="2"] #runv.is-map .r-card { background-image: line
 .strip .cn svg { width: 100%; height: 100%; display: block; }
 .strip .cn.tl { left: 3px; top: 3px; } .strip .cn.tr { right: 3px; top: 3px; transform: scaleX(-1); }
 .strip .cn.bl { left: 3px; bottom: 3px; transform: scaleY(-1); } .strip .cn.br { right: 3px; bottom: 3px; transform: scale(-1, -1); }
-.strip .lamp { display: none; position: absolute; width: 18px; height: 31px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.75)); animation: lampFlick 3.2s ease-in-out infinite; }
-.strip .lamp svg { width: 100%; height: 100%; display: block; }
-.board.narrow .strip .lamp { display: block; }
-.strip .lamp.l { left: calc(var(--bleed, 0px) * 0.5 + 12px); top: 4px; } .strip .lamp.r { right: calc(var(--bleed, 0px) * 0.5 + 12px); bottom: 5px; animation-delay: -1.4s; }
-@keyframes lampFlick { 0%, 100% { opacity: 1; } 45% { opacity: 0.93; } 70% { opacity: 0.98; } }
-/* 提灯は1列に1つ（v5.3.7：盤の飾りが仲間と目立ち方を競っていたため） */
-.board.narrow .strip .lamp.r { display: none; }
-@media (prefers-reduced-motion: reduce) { .strip .lamp { animation: none; } }
-/* v5.10.62（2026-12-18 Jiro さん）：列のランタンは役目がない（一巡りの灯をなくした）ので出さない。列ごとのレリックの表示に置き換える予定 */
-.strip .lamp { display: none !important; }
-/* 一巡りの灯（v5.5.2）：第2章からは、ランタンが灯の巡りを数える。消えている＝まだ巡っていない列。回復列→補助列→攻撃列の順に灯る */
-.board[data-hm] .strip .lamp { filter: grayscale(0.85) brightness(0.5); animation: none; transition: filter 0.35s ease; }
-.board[data-hm="1"] .strip.r2 .lamp, .board[data-hm="2"] .strip.r2 .lamp, .board[data-hm="2"] .strip.r1 .lamp, .board[data-hm="3"] .strip .lamp { filter: drop-shadow(0 0 8px rgba(255, 190, 80, 0.95)) brightness(1.15); animation: lampFlick 3.2s ease-in-out infinite; }
-.board[data-hm].hm-next .strip.r0 .lamp { animation: hmNext 1.1s ease-in-out infinite; }
-@keyframes hmNext { 0%, 100% { filter: grayscale(0.85) brightness(0.5); } 50% { filter: grayscale(0) brightness(1.05) drop-shadow(0 0 6px rgba(255, 190, 80, 0.8)); } }
-.board.hm-flare .strip.r0 .lamp { animation: hmFlare 1.3s cubic-bezier(.2, .9, .3, 1) both; }
-@keyframes hmFlare { 0% { transform: scale(1); filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 190, 80, 1)); } 25% { transform: scale(1.6); filter: brightness(2) drop-shadow(0 0 22px rgba(255, 170, 60, 1)); } 100% { transform: scale(1); filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 190, 80, 0.95)); } }
-@media (prefers-reduced-motion: reduce) { .board[data-hm] .strip .lamp { animation: none !important; transition: none; } }
-/* 灯（試作 ?lamp）：攻撃列の提灯の場所に炎を置く。段が上がるほど大きく明るく、下の点で段を示す。ほかの列の提灯はただの飾り */
-.board[data-lp] .strip.r0 .lamp { display: none !important; }
-.strip .lampf { display: none; position: absolute; left: calc(var(--bleed, 0px) * 0.5 + 9px); top: 1px; width: 24px; z-index: 2; pointer-events: none; flex-direction: column; align-items: center; gap: 2px; }
-.board[data-lp] .strip.r0 .lampf { display: flex; }
-.lampf .lf { display: block; width: 18px; height: 23px; color: #ffae3d; transform-origin: 50% 90%; transform: scale(var(--ls, 1)); filter: drop-shadow(0 0 var(--lg, 4px) rgba(255, 170, 60, 0.95)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); transition: transform 0.3s cubic-bezier(.3, 1.6, .5, 1), filter 0.3s ease; animation: lampFlick 2.4s ease-in-out infinite; }
-.lampf .lf svg { width: 100%; height: 100%; display: block; }
-.lampf .ld { display: flex; gap: 2px; margin-top: -1px; }
-.lampf .ld i { width: 5px; height: 5px; border-radius: 50%; background: rgba(40, 14, 6, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 200, 120, 0.55); }
-.lampf .ld i.on { background: #ffb347; box-shadow: 0 0 4px rgba(255, 170, 60, 0.9); }
-.board[data-lp="0"] .lampf .lf { --ls: .55; --lg: 0px; opacity: .45; filter: grayscale(.8); }
-.board[data-lp="1"] .lampf .lf { --ls: .7; --lg: 3px; }
-.board[data-lp="2"] .lampf .lf { --ls: .95; --lg: 6px; }
-.board[data-lp="3"] .lampf .lf { --ls: 1.2; --lg: 10px; }
-.board[data-lp="4"] .lampf .lf { --ls: 1.4; --lg: 14px; color: #ffc65a; }
-.board.lp-max .lampf .lf { animation: lampMax 1.1s ease-in-out infinite; }
-@keyframes lampMax { 0%, 100% { filter: drop-shadow(0 0 var(--lg) rgba(255, 170, 60, 0.95)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); } 50% { filter: brightness(1.35) drop-shadow(0 0 calc(var(--lg) + 8px) rgba(255, 190, 80, 1)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); } }
 #tip .nw { white-space: nowrap; }
-.board[data-lp].hm-flare .strip.r0 .lampf .lf { animation: hmFlare 1.3s cubic-bezier(.2, .9, .3, 1) both; }   /* 3段以上の受け渡し：元の炎が一度燃え上がる */
-/* 受け渡しで飛ぶ炎 */
-.lampfly { position: fixed; left: 0; top: 0; width: 26px; height: 33px; margin: -16px 0 0 -13px; z-index: 60; pointer-events: none; color: #ffae3d; filter: drop-shadow(0 0 8px rgba(255, 170, 60, 1)); }
-.lampfly.big { color: #ffc65a; filter: drop-shadow(0 0 14px rgba(255, 190, 80, 1)) brightness(1.2); }
-.lampfly svg { width: 100%; height: 100%; display: block; }
-@media (prefers-reduced-motion: reduce) { .lampf .lf { animation: none !important; transition: none; } }
-/* 灯を掲げる仲間の印（炎）。円の左下 */
-.tok .torch { position: absolute; left: -3px; bottom: 14px; width: 18px; height: 22px; z-index: 3; color: #ffae3d; pointer-events: none; filter: drop-shadow(0 0 4px rgba(255, 170, 60, 0.9)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
-.tok .torch svg { width: 100%; height: 100%; display: block; }
-/* 第2章の扉：一巡りの灯 */
-.hm-card { text-align: center; }
-.hm-card .hm-lamps { display: flex; justify-content: center; gap: 18px; margin: 4px 0 10px; color: #ffae3d; }
-.hm-card .hm-lamps svg { width: 22px; height: 28px; filter: drop-shadow(0 0 6px rgba(255, 170, 60, 0.9)); }
-.hm-card .hm-lamps i:nth-child(2) svg { width: 28px; height: 36px; }
-.hm-card .hm-story { margin: 0 0 10px; font-size: 14px; line-height: 1.7; }
-.hm-card ul { margin: 0 auto 12px; padding: 0; list-style: none; text-align: left; max-width: 30em; font-size: 13px; line-height: 1.6; }
-.hm-card li { position: relative; padding-left: 1.2em; margin: 3px 0; }
-.hm-card li::before { content: "◆"; position: absolute; left: 0; color: #e3a23a; font-size: 10px; top: 0.35em; }
 .board .rail { transform: translateX(calc(-1 * var(--bleed, 0px) + 8px)); color: #f4ead6; }
 .board .rail em { color: #f4ead6; font-size: 14px; font-weight: 800; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.12); }
 .board .rail svg { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)); }
@@ -3557,7 +3490,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <linearGradient id="rbGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#d4a548"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
     <symbol id="rbCorner" viewBox="0 0 34 34"><path d="M3 31V9Q3 3 9 3H31" fill="none" stroke="#3a2a10" stroke-width="5" stroke-linecap="round"/><path d="M3 31V9Q3 3 9 3H31" fill="none" stroke="url(#rbGold)" stroke-width="3" stroke-linecap="round"/><path d="M9 23Q9 9 23 9" fill="none" stroke="url(#rbGold)" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="url(#rbGold)" stroke="#3a2a10" stroke-width=".8"/></symbol>
-    <symbol id="rbLamp" viewBox="0 0 30 52"><path d="M15 0V9" stroke="#2a2118" stroke-width="2"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#2a2118" stroke-width="1.6"/><path d="M7 14H23L21 18H9Z" fill="#4a3a28" stroke="#1d1610" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 18H21L23 40Q15 44 7 40Z" fill="#ffcf5a" stroke="#1d1610" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 21Q20 29 15 38Q10 29 15 21Z" fill="#fff4c4"/><path d="M12 18V41M18 18V41" stroke="#2a2118" stroke-width="1.3"/><path d="M6 40H24L22 46H8Z" fill="#4a3a28" stroke="#1d1610" stroke-width="1.4" stroke-linejoin="round"/></symbol>
     <filter id="rbSt0" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="5" seed="3" result="n"/><feDiffuseLighting in="n" lighting-color="#8c8c8c" surfaceScale="3.6" diffuseConstant="1.15"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting><feColorMatrix type="saturate" values="0"/></filter>
     <filter id="rbSt1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="5" seed="14" result="n"/><feDiffuseLighting in="n" lighting-color="#8c8c8c" surfaceScale="3.6" diffuseConstant="1.15"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting><feColorMatrix type="saturate" values="0"/></filter>
     <filter id="rbSt2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="5" seed="25" result="n"/><feDiffuseLighting in="n" lighting-color="#8c8c8c" surfaceScale="3.6" diffuseConstant="1.15"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting><feColorMatrix type="saturate" values="0"/></filter>
@@ -3576,7 +3508,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     <button class="btn skip" id="btnSkip" type="button" aria-label="この演出を飛ばして先へ進む" hidden><span class="sk-log" id="skLog" aria-hidden="true"></span><span class="sk-h">演出を飛ばす ▶▶</span></button>
     <button class="btn primary" id="btnRotate" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="rot-lbl">回す<i class="cb-tag"><span class="cb-l">突入技</span>強化</i></span><span class="rot-meter" id="rotMeter" aria-hidden="true"></span><span class="oc-b" id="ocRot"></span>
+      <span class="rot-lbl">回す</span><span class="rot-meter" id="rotMeter" aria-hidden="true"></span><span class="oc-b" id="ocRot"></span>
     </button>
     <button class="btn icon" id="btnPreview" type="button" aria-pressed="false" aria-label="回した後の配置を先読み" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
@@ -3627,7 +3559,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.62</p>
+    <p class="c-ver" id="cVer">ver 5.10.63</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3660,7 +3592,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <li><span class="ico r2"><svg viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z" fill="currentColor"/></svg></span><div><b>回復列</b>休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。</div></li>
       <li><span class="ico rr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>回す（ローテーション）</b>ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。</div></li>
       <li><span class="ico rr disp" style="font-size:14px">気</span><div><b>気力</b>回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。</div></li>
-      <li id="hCombo"><span class="ico rs disp" style="font-size:14px">◆</span><div><b>一巡りの灯</b>第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（回さないときは消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。</div></li>
       <li><span class="ico rd">!</span><div><b>赤く光る仲間</b>敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。</div></li>
       <li class="h-more"><button type="button" class="h-next" data-tier="2">もっと「くわしく」 →</button></li>
     </ul>
@@ -3760,20 +3691,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   <p class="st-tap" id="stTap" aria-hidden="true">タップで次へ</p>
 </div>
 
-<div class="result help settings confirm" id="hmIntro" role="dialog" aria-modal="true" aria-labelledby="hmTitle" hidden>
-  <div class="r-card h-card set-card hm-card">
-    <small class="disp" id="hmSmall">第2章　貝殻の書庫</small>
-    <h2 class="disp" id="hmTitle">一巡りの灯</h2>
-    <div class="hm-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p class="hm-story">書庫の古い記録に、灯の受け渡しの型が残っていた。<br>灯を掲げた二人が列を一巡りして戻るとき、灯は燃え上がる。</p>
-    <ul>
-      <li>灯を掲げるのは、戦闘開始のとき<b>攻撃列にいた2人</b>（炎の印）。</li>
-      <li>回すたびに灯は回復列・補助列と巡り、<b>列のランタンが1つ灯る</b>。回さないときは消えない。</li>
-      <li><b>3つ目が灯る回転</b>で2人が攻撃列に戻り、<b>突入技が2倍</b>になる。</li>
-    </ul>
-    <div class="h-foot"><button class="btn primary big" id="hmGo" type="button">灯を受け継ぐ</button></div>
-  </div>
-</div>
 <div class="chapter" id="chapter" hidden aria-hidden="true"><small class="disp" id="chSmall"></small><b class="disp" id="chName"></b></div>
 
 <div class="ending" id="ending" role="dialog" aria-label="エンディング" hidden>
@@ -5712,7 +5629,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.62';
+  const APP_VERSION = '5.10.63';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6141,8 +6058,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       INST.bell(t, m, fire ? 0.2 : 0.12, bus.sfx, 0.8);
       if (fire) { INST.bell(t + 0.012, m + 7, 0.12, bus.sfx, 0.8); INST.xylo(t + 0.05, m + 12, 0.22, bus.sfx, 0.4); }
     },
-    // 灯（試作）：維持で段が上がるときの鐘は combo(段) を使う（段ごとに半音上がる）。2段の受け渡しは、突入の瞬間に同じ鐘を一つだけ（5度と木琴は3段以上）
-    lampPass() { if (!can()) return; INST.bell(now(), 85, 0.16, bus.sfx, 0.8); },
     // 大技の着弾：低く重い一撃＋短い衝撃音（通常の被弾より長く、低い）
     smash() { if (!can()) return; duck(0.5, 0.5); if (playFile('smash')) return; const t = now(); INST.thud(t, 1, bus.sfx, 220); INST.thud(t + 0.03, 0.8, bus.sfx, 70); INST.snare(t, 0.22, bus.sfx); INST.pizz(t + 0.03, 40, 0.5, bus.sfx, 0.12); INST.swish(t, 0.2, 0.1, bus.sfx, 3000, 300); },
     // とどめ：重い一打のあと、鐘が明るく抜ける（終わりの合図）
@@ -6666,12 +6581,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 試作：遠征の回転レリック。30年モード・チュートリアルでは常に無効
   let stayN = 0;   // 続けて「維持」した回数（不動の構え）
   let gauge = 0;   // 気力（回すには EXP.rot.cost）。遠征とチュートリアルで使う
-  // 回転コンボ（v5.4.5）：遠征だけ（チュートリアルには無い）。combo＝いまの目盛り、comboFire＝このターンの突入技が強化されている
-  //   戦闘の途中保存に入れる（ユーザーの決定 2026-11-02：閉じて続きを遊んでも同じ結末になるように。前の版の保存は0として読む）
-  let combo = 0, comboFire = false;
-  // 灯（試作・?lamp のときだけ）：lamp＝いまの段、fireMul＝このターンの突入技の倍率（回した直後だけ）。数値は EXP.lampCfg
-  const LAMPQ = /[?&]lamp(=|&|$)/.test(location.search);
-  const DEEP4Q = /[?&]deep4(=|&|$)/.test(location.search);
   // 溜め（試作・?charge のときだけ）：気力をなくし、毎ターン回せる。「回さない」を選ぶたびに溜めが+1（最大 cap）。回すと溜めを全部使い、
   //   回されて攻撃列に入った仲間の最初の一撃が、溜め1につき per だけ増える（端数は切り上げ。v5.10.57。以前は突入技の上がる分）。戦闘の始めは0。数値はここだけ（指示書 2026-12-13）
   const CHARGEQ = true;   // v5.10.54：溜めを本番に（以前は ?charge の試作）。気力は遠征からなくなった
@@ -6683,19 +6592,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const pr = document.getElementById('btnPrepRot'); if (pr) pr.setAttribute('aria-label', '隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は何度でも回せる');
     document.querySelectorAll('.steps li').forEach((li) => { const b = li.querySelector('b'); if (b && b.textContent === '気力') li.innerHTML = '<span class="ico rr disp" style="font-size:14px">溜</span><div><b>溜め</b>毎ターン回せる。「回さない」を選ぶたびに、攻撃列の仲間に溜めが1つたまる（最大' + CHARGE.cap + '）。溜めた仲間が一周して攻撃列に戻ると、最初の一撃が溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%。</div>'; });
   });   // chargeUsed：このターンの回転で使った溜め（突入技に効かせる。ターンの始めで0）   // 第4章の試作（ステージ4設計書・手順2）。URL に ?deep4 を付けたときだけ
-  let lamp = 0, fireMul = 0, lampTurn = 0;   // lampTurn：このターンの攻撃に効く段（ターンの始まりで決める。途中で倒れて段が下がっても、このターンの攻撃は変わらない。予報・自動対戦と同じ）
-  const lampOn = () => LAMPQ && EXPM() && !!EXP.lampCfg;
-  const lampMax = () => EXP.lampCfg.max + (relOn('stance') ? 1 : 0);   // 灯芯（灯のときの不動の構え）で+1
-  const lampMul = (n) => { const m = EXP.lampCfg.mul; return m[Math.min(n, m.length - 1)] || 1; };
-  const lampAtk = (n) => (lampOn() ? n * EXP.lampCfg.atk : 0);
-  const comboOn = () => !CHARGE.unit && !LAMPQ && EXPM() && !tut && !!EXP.combo && !!run && expCh(Math.min(run.node + 1, EXP.nodes)) >= (EXP.combo.from || 0);   // 第2章から（v5.4.7）
-  // 次に回すと満タンになって発動する（目盛りが max-1）。設計書の数値（発動0.95回／戦）は、満タンに「なった」回転で発動する読み方で測られていた（tools/expsim.mjs で確かめた）
-  const comboFull = () => comboOn() && combo + 1 >= EXP.combo.max;
-  // 一巡りの灯（v5.5.2。中身は回転コンボと同じ）：灯を掲げるのは、戦闘開始のとき攻撃列にいた2人。回すたびに回復列→補助列と巡り、3回目で攻撃列に戻ると燃え上がる。
-  //   いま灯を持つ2人の列＝回した回数（combo）で決まる。先読み中は回した後の列
-  const hmRow = () => [0, 2, 1][(combo + (previewOn ? 1 : 0)) % EXP.combo.max];
-  const FLAME = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 .8c1.2 4 5.2 5.6 5.2 11a5.2 5.2 0 0 1-10.4 0c0-3 1.8-4.2 2.2-6.8 1 1 1.8 2.3 1.9 4 1.4-2.1 1.6-5 1.1-8.2Z" fill="currentColor"/><path d="M8 11.2c.9 1.4 2.3 2 2.3 3.8a2.3 2.3 0 0 1-4.6 0c0-1.3.9-2 1.2-3 .4.4.7.9.8 1.5.4-.7.5-1.4.3-2.3Z" fill="#fff4c9"/></svg>';
-  // 列のランタン：灯った数＝combo（先読み中は回した後）。満タン手前は攻撃列のランタンが脈打つ。第1章・チュートリアルは従来どおりの飾り（全部灯る）
   // 溜め（試作）の目盛り：攻撃列の左の帯（攻撃の字の下）に、数字と●×最大。ここだけに出す（同じ状態を2か所に出さない）
   function chargeMeter() {
     const r = $('board') && $('board').querySelector('.rail.r0'); if (!r) return;
@@ -6708,61 +6604,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     { r.classList.remove('chg-tight'); const em = r.querySelector(':scope > em'), sv = r.querySelector(':scope > svg'), a = m.getBoundingClientRect(), hit = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top) > 0; };
       if (hit(em)) r.classList.add('chg-tight'); m.style.bottom = hit(sv) ? 'auto' : ''; } m.setAttribute('aria-label', '溜め ' + charge + '／' + CHARGE.cap); m.title = '溜め：回さないと+1。回すと全部使い、入った仲間の最初の一撃が溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%';
   }
-  function hmLamps() {
-    const b = $('board'); if (!b) return;
-    chargeMeter();
-    if (lampOn() && enemy) {   // 灯：攻撃列の左上の炎の大きさと、その下の点で段を示す（先読み中は回した後の段）。ほかの列の提灯はただの飾り
-      const v = previewOn ? EXP.lampCfg.after : phase === 'prep' ? EXP.lampCfg.start : lamp, mx = lampMax();   // 準備中は前の戦闘の段が残っているので、開始段を見せる（v5.8.18）
-      b.removeAttribute('data-hm'); b.classList.remove('hm-next');
-      b.dataset.lp = String(v); b.classList.toggle('lp-max', !previewOn && v >= mx);
-      const ld = b.querySelector('.strip.r0 .lampf .ld');
-      if (ld) { let h = ''; for (let i = 0; i < mx; i++) h += '<i' + (i < v ? ' class="on"' : '') + '></i>'; if (ld.innerHTML !== h) ld.innerHTML = h; }
-      return;
-    }
-    b.removeAttribute('data-lp'); b.classList.remove('lp-max');
-    if (!comboOn() || !enemy) { b.removeAttribute('data-hm'); b.classList.remove('hm-next'); return; }
-    const lit = Math.min(EXP.combo.max, combo + (previewOn ? 1 : 0));
-    b.dataset.hm = String(lit);
-    b.classList.toggle('hm-next', !previewOn && comboFull());
-  }
-  // 灯の受け渡し（試作 ?lamp）：回した瞬間、攻撃列の炎が、攻撃列に入った仲間へ飛び移る。3段以上は炎を大きく。
-  //   回転の動き（420ms）の中に収める。動きを減らす設定・演出を飛ばす中は飛ばさない（段の点だけが変わる）
-  let lampPassFrom = null, lampPassN = 0;
-  function lampFlameRect() { const f = $('board') && $('board').querySelector('.strip.r0 .lampf .lf'); if (!f || RM || SKIP) return null; const r = f.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }
-  function lampFly(from, n) {
-    if (!from || RM || SKIP) return;
-    const big = n >= 3, d = 400 / SPD;
-    units().filter((x) => x.r === 0 && x.u.entered).forEach((x, i) => {
-      const slot = tokEl(0, x.c) && tokEl(0, x.c).parentElement; if (!slot) return;
-      const r = slot.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * 0.42;
-      const el = document.createElement('i'); el.className = 'lampfly' + (big ? ' big' : ''); el.innerHTML = FLAME; document.body.appendChild(el);
-      const mx = (from.x + tx) / 2, my = Math.min(from.y, ty) - 40, s0 = big ? 1.3 : 1, s1 = big ? 2.2 : 1.6;
-      const a = el.animate([
-        { transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(' + s0 + ')', opacity: 1 },
-        { transform: 'translate(' + mx + 'px,' + my + 'px) scale(' + (s0 * 1.1) + ')', opacity: 1, offset: 0.55 },
-        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + s1 + ')', opacity: 0 }
-      ], { duration: d, delay: (40 + i * 60) / SPD, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' });
-      const end = () => el.remove();
-      if (a) a.finished.then(end).catch(end); else end();
-      setTimeout(end, d + (240 + i * 60) / SPD);
-    });
-  }
-  function hmFlare() {
-    const b = $('board'); if (!b || RM) return;
-    b.classList.remove('hm-flare'); void b.offsetWidth; b.classList.add('hm-flare');
-    setTimeout(() => b.classList.remove('hm-flare'), 1400);
-  }
-  // 強化した突入技：数値効果を mul 倍（攻撃・軽減・回復・全体軽減）。速射は追加の攻撃回数を+1。居合の先行（速さ）は対象外。端数は四捨五入（tools/expsim.mjs の boostEntry と同じ）
-  function boostEntry(e, m) {
-    const o = Object.assign({}, e), mul = m || EXP.combo.mul;   // m：灯の倍率（無ければ回転コンボの倍率）
-    ['atk', 'guard', 'heal', 'teamGuard'].forEach((k) => { if (o[k]) o[k] = Math.round(o[k] * mul); });
-    if (o.hits && mul >= 2) o.hits += 1;   // 速射の追加は×2以上のときだけ（回転コンボは×2）
-    o.boosted = true; o.desc = entryDesc(o);
-    return o;
-  }
-  // 先読み（回したら）で使う突入技：この回転でコンボが発動するなら強化後の値
-  const entryFor0 = (u, entering) => (u && u.entry && entering && (lampOn() ? lampMul(lamp) > 1 : comboFull()) ? boostEntry(u.entry, lampOn() ? lampMul(lamp) : 0) : u && u.entry);
-  const entryFor = (u, entering) => entryFor0(u, entering);   // v5.10.57：溜めは突入技ではなく最初の一撃に効かせる（下の chgFirst）
+  function hmLamps() { chargeMeter(); }   // v5.10.63：一巡りの灯・灯（試作）の表示はなくした。溜めの目盛りだけ
+  const entryFor = (u) => u && u.entry;   // v5.10.57：溜めは突入技ではなく最初の一撃に効かせる（下の chgFirst）。v5.10.63：一巡りの灯の強化はなくした
   const chargeOn = () => CHARGEQ && (EXPM() || !!tut);   // v5.10.55：チュートリアルも溜め（本編と教える内容をそろえる。2026-12-13 承認）
   // 溜め（v5.10.57）：回されて攻撃列に入った仲間の、そのターンの最初の一撃。補助（sup）は倍率のあとに足す。予告（expDmg・内訳）と実際（playerAttack）は同じこれを通る
   // v5.10.59：本人の溜め。u.chg＝たまっている数（攻撃列で「回さない」で+1）、u.chgUse＝このターンに攻撃列へ入って使う数（ターンの始めで0）
@@ -6794,10 +6637,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     return r.name + 'を手に入れた。' + r.desc + '。' + extra;
   }
   const stanceAtk = (n) => (relOn('stance') ? Math.min(relD('stance').stayMax, n * relD('stance').stayAtk) : 0);
-  // 予告に使う「そのターンに効く」維持の回数と灯の段（v5.8.18）。準備（戦闘開始の前）は、前の戦闘の stayN・lamp が残っているので、
-  //   戦闘開始で決まる値（維持0回・灯の開始段）で数える。選ぶとき（choose）の盤は「維持すると」なので次の維持の分を足す。実際の解決（playerAttack）は変えない
+  // 予告に使う「そのターンに効く」維持の回数（v5.8.18）。準備（戦闘開始の前）は、前の戦闘の stayN が残っているので、
+  //   戦闘開始で決まる値（維持0回）で数える。選ぶとき（choose）の盤は「維持すると」なので次の維持の分を足す。実際の解決（playerAttack）は変えない
   const stayFc = () => (phase === 'prep' ? 0 : phase === 'choose' ? stayN + 1 : stayN);
-  const lampFc = () => (phase === 'prep' ? (lampOn() ? EXP.lampCfg.start : 0) : phase === 'choose' ? Math.min(lampMax(), lamp + EXP.lampCfg.gain) : lamp);
   /* レリックの見える化（v5.8.14・表示専用）：その攻撃・その被ダメに、どのレリックがいくつ効いたか。計算は今までどおり（ここは数えるだけ）
      relAtk：攻撃列の攻撃（研ぎ石・不動の構え）、突入のとき（勢いの鐘）、1発ごと（見抜きの眼鏡＝実際に減った防御、狩人の牙＝亜種へ） */
   const RSN = { whet: '研ぎ石', stance: '構え', bell: '鐘', lens: '眼鏡', fang: '牙', shield: '盾', veil: '衣', cloak: '外套', cup: '杯', incense: '香' };
@@ -6870,7 +6712,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   window.__rbJw = jwBounds;   // テスト用（語の途中で折れていないかを確かめる）
   // v5.10.17：第2章の「一巡りの灯」の説明も（指示書A1）
   // 設定の説明の小さい文も（記録リセットの説明が「同／じ」「遊／ぶ」で折れていた）
-  document.querySelectorAll('#help li > div, #help p, #hmIntro .hm-story, #hmIntro li, #settings .set-row small, #rcTitle, #ncTitle').forEach((el) => { if (el.querySelector('svg, button, input')) return; el.innerHTML = jaWrap(el.innerHTML); el.classList.add('jw'); });
+  document.querySelectorAll('#help li > div, #help p, #settings .set-row small, #rcTitle, #ncTitle').forEach((el) => { if (el.querySelector('svg, button, input')) return; el.innerHTML = jaWrap(el.innerHTML); el.classList.add('jw'); });
   const jwEsc = (t) => jaWrap(String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])));
   const say = (t) => { logLines.push(t); if (logLines.length > 60) logLines.shift(); skLogSet(t); };
   // v5.10.57（UI指示書v2 C1）：演出中の下の枠に、いま起きたことを1件だけ文字で残す（過去の分は積まない。読み上げは記録の画面が担うので aria-hidden）
@@ -6906,9 +6748,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       ck += '<path d="' + d + '"/>';
     }
     const cn = (c) => '<i class="cn ' + c + '"><svg viewBox="0 0 34 34"><use href="#rbCorner"/></svg></i>';
-    const lamp = (c) => '<i class="lamp ' + c + '"><svg viewBox="0 0 30 52"><use href="#rbLamp"/></svg></i>';
     return '<svg class="stone" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="110" filter="url(#rbSt' + r + ')"/>' +
-      '<g class="ck hi" transform="translate(.8 1.1)">' + ck + '</g><g class="ck">' + ck + '</g></svg>' + cn('tl') + cn('tr') + cn('bl') + cn('br') + lamp('l') + lamp('r') + (r === 0 ? '<i class="lampf" aria-hidden="true"><i class="lf">' + FLAME + '</i><b class="ld"></b></i>' : '');
+      '<g class="ck hi" transform="translate(.8 1.1)">' + ck + '</g><g class="ck">' + ck + '</g></svg>' + cn('tl') + cn('tr') + cn('bl') + cn('br');
   }
   // 盤の横幅を変える（作り直す。操作は盤への委譲なので付け直しは要らない）
   function setCols(n) {
@@ -6926,7 +6767,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     let ue1 = r === 0 && entering && R.entry && ue && ue.atk && ue.hits ? ue.atk : 0;   // 速射の強化（v5.9.4・案A）：攻撃+は1本目の矢だけ
     if (r === 0 && entering && R.entry && ue && ue.atk && !ue.hits) power += ue.atk;
     if (r === 0 && entering && R.entry && u.entry && relOn('bell')) { if (ue && ue.hits) ue1 += relD('bell').entryAtk; else power += relD('bell').entryAtk; }   // 勢いの鐘も、2本撃つ突入技では1本目の矢だけ（v5.9.9）
-    if (r === 0) power += stanceAtk(entering ? 0 : stayFc()) + relN('whet', 'atk') + lampAtk(entering ? EXP.lampCfg.after : lampFc());
+    if (r === 0) power += stanceAtk(entering ? 0 : stayFc()) + relN('whet', 'atk');
     const hitsN = (u.hits || 1) + ((r === 0 && entering && R.entry && ue && ue.hits) || 0);
     let sup = 0;
     if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady)) sup = m.atkSup; }
@@ -7055,9 +6896,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     let seals = '';
     // 補助列の「攻+7」「防-7」の札は出さない。誰から誰へ効くかは、盤の矢印（renderSupArrows）で見せる（v5.4.0）
     const R = RX();
-    const torch = comboOn() && (phase === 'prep' || phase === 'choose') && r === hmRow() ? '<i class="torch" title="一巡りの灯を掲げる">' + FLAME + '</i>' : '';
-    const up = lampOn() ? lampMul(lamp) > 1 : comboFull(), ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp' + (up ? ' up' : '') + '" title="突入技 ' + u.entry.name + (up ? (lampOn() ? '（灯で×' + lampMul(lamp) + '）' : '（一巡りの灯で強化）') : '') + '">突' + (up ? '<b>+</b>' : '') + '</i>' : '';
-    return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent + torch +
+    const ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp" title="突入技 ' + u.entry.name + '">突</i>' : '';
+    return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent +
       '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="val' + (p <= 35 ? ' low' : '') + '" cx="50" cy="50" r="47" stroke-dasharray="' + (p / 100 * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1) + '"/></svg>' + '<i class="hpb' + (p <= 35 ? ' low' : '') + '"><b style="width:' + p + '%"></b></i>' +
       (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= CHARGE.cap ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
   }
@@ -7182,7 +7022,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 同じ状態なら計算し直さない（描画のたびに incoming を数え直すと重い。v5.9.13）
   let fxMemo = { k: '', v: null };
   function fxList(plan) {
-    const mk = plan + '|' + phase + '|' + turn + '|' + gauge + '|' + combo + '|' + lamp + '|' + stayN + '|' + (run && run.relics ? run.relics.join() : '') + '|' + (enemy ? (enemy.party ? enemy.party.map((F) => F.hp + ':' + (F.defUp || 0)).join() : enemy.hp) + '|' + tgtId : '') + '|' + grid.map((row) => row.map((u) => (u ? u.uid + ':' + u.hp + ':' + u.max + ':' + (u.atkReady ? 1 : 0) + (u.defReady ? 1 : 0) + ':' + (u.entry ? 1 : 0) : '-')).join(',')).join('/');
+    const mk = plan + '|' + phase + '|' + turn + '|' + gauge + '|' + stayN + '|' + (run && run.relics ? run.relics.join() : '') + '|' + (enemy ? (enemy.party ? enemy.party.map((F) => F.hp + ':' + (F.defUp || 0)).join() : enemy.hp) + '|' + tgtId : '') + '|' + grid.map((row) => row.map((u) => (u ? u.uid + ':' + u.hp + ':' + u.max + ':' + (u.atkReady ? 1 : 0) + (u.defReady ? 1 : 0) + ':' + (u.entry ? 1 : 0) : '-')).join(',')).join('/');
     if (fxMemo.k === mk) return fxMemo.v;
     const v = fxListRaw(plan); fxMemo = { k: mk, v }; return v;
   }
@@ -7307,7 +7147,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     let ue1 = r === 0 && entering && R.entry && ue && ue.atk && ue.hits ? ue.atk : 0;
     if (r === 0 && entering && R.entry && ue && ue.atk && !ue.hits) power += ue.atk;
     if (r === 0 && entering && R.entry && u.entry && relOn('bell')) { if (ue && ue.hits) ue1 += relD('bell').entryAtk; else power += relD('bell').entryAtk; }
-    if (r === 0) power += stanceAtk(entering ? 0 : stayFc()) + relN('whet', 'atk') + lampAtk(entering ? EXP.lampCfg.after : lampFc());
+    if (r === 0) power += stanceAtk(entering ? 0 : stayFc()) + relN('whet', 'atk');
     const hitsN = (u.hits || 1) + ((r === 0 && entering && R.entry && ue && ue.hits) || 0);
     let sup = 0;
     if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady)) sup = m.atkSup; }
@@ -7524,8 +7364,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 初めて出会う仕掛けを、その場で一度だけ教える（本番モードのみ）
   const TIPS = {
     stars: () => ['★3を目指そう', '勝つ・' + ((enemy.allowFallen || 0) ? '倒れる仲間を' + enemy.allowFallen + '人以下に' : '誰も倒れない') + '・<em>' + enemy.par + 'ターン以内</em>で★がそろう。' + (EXPM() ? '倒れた仲間は戻らない。' : '★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。')],
-    combo: () => ['一巡りの灯', '回すたびに列の<em>ランタン</em>が1つ灯る。<em>3つ目が灯る回転</em>で、<em>炎の印</em>の2人が攻撃列に戻り、突入技が<em>2倍</em>。'],
-    lamp: () => ['灯', '<em>回さないと灯が育ち</em>、攻撃列の攻撃が上がる。<em>回すと灯が次の仲間へ渡り</em>、攻撃列に入った仲間の突入技が強まる（<span class="nw">2段×1.5</span>・<span class="nw">3段×2</span>）。渡したあとは1段から。'],
     gauge: () => ['気力', '回すには<em>気力' + EXP.rot.cost + '</em>が要る。気力は毎ターン' + EXP.rot.gain + 'たまる（最大' + EXP.rot.cap + '）。「回す」ボタンの●が気力。<em>いつ回すか</em>を考えよう。'],
     // v5.10.36 段階的開示（18〜27）：1つのヒントで教えるのは1つだけ。その出来事が初めて起きた瞬間に出す
     gauge18: () => ['気力', '回すと<em>●を' + (typeof rotCost === 'function' ? rotCost() : EXP.rot.cost) + 'つ</em>使う。'],
@@ -7626,7 +7464,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const used = usedSeen(), chooseNow = phase === 'choose';
     const cutNow = chooseNow && !!act.dmg && act.rule !== 'random' && (() => { const h = actHit(enemy, act); return !!h && h.hi != null && h.hi < act.dmg * (act.hits || 1); })();
     if (enemy.party && !seen.trinity) k = 'trinity';   // 3体の戦いは、まず攻撃対象の選び方
-    else if (lampOn() && chooseNow && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったその場で
     else if (enemy.bindTurn && !tut && phase === 'choose' && turn === enemy.bindTurn && !seen.gate) k = 'gate';   // ふつうの縛りのヒントより先に。v5.10.54：縛られたターン（最初の選ぶ場面）に1回だけ   // 溜めの試作（気力なし）では仕掛けが働かないので出さない   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
     else if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
     else if (chooseNow && used.rot && !seen.gauge18 && gaugeOn()) k = 'gauge18';   // 溜めの試作（気力なし）では出さない   // 18
@@ -7642,8 +7479,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の章の主（初めて）で、敵の i をもう一度教える
     else if (!EXPM() && battleIdx === 0 && ((phase === 'prep' && swappedOnce) || phase === 'choose') && !seen.stars) k = 'stars';   // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
     else if (run && phase === 'prep' && benchList().length && !seen.bench) k = 'bench';
-    else if (comboOn() && phase === 'choose' && !seen.combo) k = 'combo';
-    else if (lampOn() && phase === 'choose' && lamp >= 2 && !seen.lamp) k = 'lamp';   // 灯（試作）：初めて2段になったときに一度だけ   // 第2章で初めて出る（v5.4.7）
     else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
     else if (act.rule === 'mid' && !seen.mid) k = 'mid';
     else if ((act.rule === 'highhp' || (act.rule === 'charge' && (nextActOf(enemy) || {}).rule === 'highhp')) && phase === 'choose' && !seen.highhp) k = 'highhp';   // 準備では陣立ての案内と重なるので、選ぶフェーズで（ためのターンは次の大槌の狙いとして）
@@ -8227,22 +8062,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const sub = bound ? '縛られている' : low ? (wait <= 1 ? '次のターン回せる' : 'あと' + wait + 'ターン') : '気力' + cost + 'を使う';
     // ボタンには●だけを出す。回せない理由は、押したときの吹き出しで返す（v5.1.58：常に文字を並べない）
     b.dataset.why = bound ? '縛られている。このターンは「回さない」だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
-    // 回転コンボの目盛り（v5.4.5）：気力の下に◆×3。満タンは光る。「回す」の長押し（先読み）中は、回した後の目盛りを出す（満タンで回すと発動して0）
-    let ch = '', cSay = '';
-    if (lampOn() && on) {   // 灯の段（試作）：気力の下に段の数だけ灯る。最大段は光る。回したときの突入技の倍率を添える
-      const mx = lampMax(), m = lampMul(lamp), full = lamp >= mx;
-      for (let i = 0; i < mx; i++) ch += '<i class="' + (i < lamp ? 'on' : '') + (previewOn && m > 1 ? ' fire' : '') + '"></i>';
-      ch = '<span class="pips cb lp' + (full ? ' full' : '') + '" title="灯 ' + lamp + '段">' + ch + '</span>' + (m > 1 ? '<b class="lmul">突入×' + m + '</b>' : '');
-      cSay = '。灯' + lamp + '段' + (m > 1 ? '：回すと突入技が' + m + '倍' : '');
-    } else if (comboOn() && on) {
-      const mx = EXP.combo.max, full = comboFull(), cv = previewOn ? Math.min(mx, combo + 1) : combo, fire = previewOn && full;
-      for (let i = 0; i < mx; i++) ch += '<i class="' + (i < cv ? 'on' : '') + (fire ? ' fire' : '') + '"></i>';
-      ch = '<span class="pips cb' + (!previewOn && full ? ' full' : '') + (fire ? ' fire' : '') + '" title="一巡りの灯 ' + cv + '／' + mx + '">' + ch + '</span>';
-      cSay = full ? '。一巡りの灯：次に回すと灯が戻り、突入技が強化される' : '。一巡りの灯' + combo + '／' + mx;
-    }
-    setMeter(m, on ? (h ? '<span class="pips">' + h + '</span>' : '') + ch : '');
-    b.classList.toggle('cbfull', (lampOn() ? lamp >= lampMax() : comboFull()) && on && !bound && !low);
-    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : gaugeOn() ? '隊列を回す（気力' + cost + 'を使う。今' + g + '）' : '隊列を回す' + (chargeOn() && enterChg() ? '（溜め' + enterChg() + 'を使う。一撃+' + Math.round(CHARGE.per * enterChg() * 100) + '%）' : '')) + cSay);
+    setMeter(m, on ? (h ? '<span class="pips">' + h + '</span>' : '') : '');
+    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : gaugeOn() ? '隊列を回す（気力' + cost + 'を使う。今' + g + '）' : '隊列を回す' + (chargeOn() && enterChg() ? '（溜め' + enterChg() + 'を使う。一撃+' + Math.round(CHARGE.per * enterChg() * 100) + '%）' : '')));
   }
   /* 選ぶ前に結果を見せる（v5.3.0）：「回す」「維持」のボタンに、それぞれを選んだときにこのターン受けるダメージを出す。
      盤の赤い数字（-17）と同じ計算・同じ見た目。敵の予告（上）と盤を見比べなくても、押す場所で決められる。数値・計算は変えない */
@@ -8356,7 +8177,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 読み上げの文（aria-label）は、見えている予告の札から毎回作る（v5.10.57・指示書 A3：中身が変わらないとき早く抜けていて、練習の1ターン目（陣立てで「回さない」に結果を出す）では前の数字のままだった）
   function ocAria(ch, pr) {
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
-    if (ch) { sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot')) + (comboFull() && !rb.disabled ? '。一巡りの灯で突入技強化' : '') + (!rb.disabled && rotEmpties() ? '。回すと攻撃列が空になり、受けるダメージ2倍' : '')); }
+    if (ch) { sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot')) + (!rb.disabled && rotEmpties() ? '。回すと攻撃列が空になり、受けるダメージ2倍' : '')); }
     if (pr) st.setAttribute('aria-label', $('startLbl').textContent + '：' + ocSay($('ocStart'))); else st.removeAttribute('aria-label');
     if (pr && tut && tut.stayPrep && $('ocStay').innerHTML) sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay')));
   }
@@ -9430,7 +9251,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     savedN = 0;   // この戦闘の「しのいだ！」の回数（v5.7.3。保存しない：続きから再開すると数え直し）
     resetFlags();
     roster.forEach((u) => { u.entered = false; });   // 突入技は「回して攻撃列に入った」ときだけ
-    sel = null; inspect = null; turn = 1; stayN = 0; enemy.bound = false; gauge = gaugeOn() ? EXP.rot.start : 0; combo = 0; comboFire = false; lamp = lampOn() ? EXP.lampCfg.start : 0; fireMul = 0; charge = 0; chargeUsed = 0;
+    sel = null; inspect = null; turn = 1; stayN = 0; enemy.bound = false; gauge = gaugeOn() ? EXP.rot.start : 0; charge = 0; chargeUsed = 0;
     logLines = ['戦闘開始。'];
     battleSave('start');
     runTurn();
@@ -9489,7 +9310,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   async function playerAttack(u, r, c) {
     let power, sup = 0;
     if (r === 0) {
-      power = u.atk + stanceAtk(stayN) + relN('whet', 'atk') + lampAtk(lampTurn);
+      power = u.atk + stanceAtk(stayN) + relN('whet', 'atk');
       const m = grid[1][c];
       if (m && m.atkReady && m.atkSup > 0) { sup = m.atkSup; m.atkReady = false; }
     } else power = u.ranged;
@@ -9617,7 +9438,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       say(v.name + 'が倒れた…');
       SFX.down(); impactShake();
       if (stats) stats.fallen += 1;
-      if (lampOn() && row === 0 && lamp > 0) { lamp = Math.max(0, lamp - EXP.lampCfg.fall); say('灯が揺らいだ（' + lamp + '段）。'); }
       anim(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.2) rotate(-40deg)', opacity: 0 }], { duration: 300, fill: 'forwards' });
       await wait(320);
       grid[row][col] = null;
@@ -9741,7 +9561,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 
   let saveMark = null, saveN = 0;   // 回して救った仲間と、回す前の盤の人数（v5.7.0）
   async function runTurn() {
-    previewOn = false; hitSeq = 0; SKIP = false; lampTurn = lamp; { const e = document.getElementById('skLog'); if (e) e.textContent = ''; }
+    previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) e.textContent = ''; }
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });   // 飢えた：そのターンの技は、ターンの始まりのHPで決める（見込みと食い違わないように）
     phase = 'resolve';
     Music.set('resolve');
@@ -9767,7 +9587,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
     if (!tut && enemy.bindTurn === turn) { enemy.bound = true; try { SFX.charge(); } catch (e) { /* 音なし */ } popAt($('eart'), '縛り！', 'sub', -30, 0); say(enemy.name + 'のねばつく体。このターンは隊列を回せない。'); }   // 粘りつく大スライム（v5.10.55）：2ターン目だけ縛り
     units().forEach(({ u }) => { u.entered = false; });
-    entryNow = {}; comboFire = false; fireMul = 0; chargeUsed = 0; units().forEach(({ u }) => { u.chgUse = 0; });
+    entryNow = {}; chargeUsed = 0; units().forEach(({ u }) => { u.chgUse = 0; });
     order = []; orderIdx = -1;
     phase = 'choose'; SKIP = false;
     Music.set('choose');
@@ -9789,22 +9609,18 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const list = units().filter((x) => x.r === 0 && x.u.entered && x.u.entry);
     for (const x of list) {
       if (phase === 'over') return;
-      const en0 = comboFire ? boostEntry(x.u.entry, fireMul) : x.u.entry, en = en0, el = tokEl(0, x.c);   // 溜め（試作）は強化のあとに掛ける（予告の entryFor と同じ順）
+      const en = x.u.entry, el = tokEl(0, x.c);
       entryNow[x.u.uid] = en;
       SFX.entry(x.c); vib(14);
       flashBright(el.querySelector('.disc'));
-      popAt(el, '突入！' + en.name + (en.boosted ? '（強化）' : '') + (x.u.chgUse ? '（溜め' + x.u.chgUse + '）' : ''), 'sub ent', -34, 0);
-      if (x === list[0] && !en.boosted) {   // v5.10.47（面白さの分析 A）：その回で最初に突入した1人だけ、盤に金の光を走らせて、短く止める（60ms）。回すと技が出る、を手応えで覚える
+      popAt(el, '突入！' + en.name + (x.u.chgUse ? '（溜め' + x.u.chgUse + '）' : ''), 'sub ent', -34, 0);
+      if (x === list[0]) {   // v5.10.47（面白さの分析 A）：その回で最初に突入した1人だけ、盤に金の光を走らせて、短く止める（60ms）。回すと技が出る、を手応えで覚える
         const bd = $('board'); if (bd && !RM) anim(bd, [{ boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }, { boxShadow: 'inset 0 0 0 3px rgba(246, 200, 110, .85), 0 0 22px rgba(246, 200, 110, .45)' }, { boxShadow: 'inset 0 0 0 0 rgba(246, 200, 110, 0)' }], { duration: 300, easing: 'ease-out' });
         await hitStop(60);
       }
       { const em = entryAnim(x.u.id), sv = el && el.querySelector('.disc svg.mimu');   // 守り・回復系の突入技は、突入した瞬間に構え・祈りの動き（v5.10.21）
         if (em && em.kind === 'pose' && sv && !RM && !SKIP) { const A = MIMU.rigs.human[em.anim], d = Math.round(A.dur * 1000); SFX.entryHit(x.u.id, A.hit * d / SPD / 1000); mimuPlay(sv, em.anim, d); await wait(Math.round(A.hit * d)); entryPoseFx(em.fx, el); await wait(Math.round((1 - A.hit) * d * 0.6)); }
         else if (em && em.kind === 'pose') SFX.entryHit(x.u.id, 0); }   // 動きを減らす・飛ばすときは、頂点からすぐ鳴らす（v5.10.28）
-      if (en.boosted && x === list[0]) {
-        if (lampOn() && fireMul < 2) { try { SFX.lampPass(fireMul); } catch (e) { /* 音なし */ } }   // 灯2段（×1.5）：小さな鐘だけ。止めない
-        else { try { SFX.combo(EXP.combo.max, true); } catch (e) { /* 音なし */ } await hitStop(45); }   // 発動の瞬間：3段目の鐘と、2〜3コマの止め（v5.4.9。最初の1人のときだけ）。灯は3段以上
-      }   // 発動の瞬間：3段目の鐘と、2〜3コマの止め（v5.4.9。最初の1人のときだけ）
       say(x.u.name + 'の突入技「' + en.name + '」' + en.desc);
       if (en.heal) {
         units().filter((y) => y.r === 0).forEach((y) => {
@@ -9850,18 +9666,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + Math.round(CHARGE.per * u.chgUse * 100) + '%。')); }
     if (stats) stats.rot = (stats.rot || 0) + 1;   // v5.10.14：この戦闘で回した回数（粘りつく大スライムの気力）
     say('隊列を回した。補助が再び使える。');
-    // 回転コンボ（v5.4.5）：+1。満タンになったら、この回転で入った仲間の突入技を強化して0に戻す
-    if (comboOn()) {
-      combo += 1;
-      if (combo >= EXP.combo.max) { comboFire = true; combo = 0; hmFlare(); say('一巡りの灯！　灯を掲げた仲間が攻撃列に戻り、突入技が強まる。'); }
-      else try { SFX.combo(combo, false); } catch (e) { /* 音が出せなくても進行は止めない */ }   // 1段目・2段目（v5.4.9）
-    }
-    if (lampOn()) {   // 灯を渡す：いまの段の倍率で、攻撃列に入った仲間の突入技が強まる
-      const n = lamp, m = lampMul(n);
-      if (m > 1) { comboFire = true; fireMul = m; if (n >= 3) hmFlare(); lampPassFrom = lampFlameRect(); lampPassN = n; }
-      lamp = EXP.lampCfg.after;
-      say(m > 1 ? '灯を渡した（' + n + '段）。攻撃列に入った仲間の突入技が' + m + '倍になる。' : '灯を渡した。');
-    }
     if (relOn('incense')) {
       const hv = relD('incense').backHeal, got = [];
       units().filter((x) => x.r === 2).forEach((x) => { const g = Math.min(hv, x.u.max - x.u.hp); if (g > 0) { x.u.hp += g; got.push(x); } });
@@ -9872,8 +9676,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     SFX.rotate(); vib(18); boardPress(2);
     $('dock').style.visibility = 'hidden';
     renderBoard(); renderBook(); renderTicket();
-    if (lampOn()) hmLamps();   // 灯は渡した直後の段（1段）に戻す。炎が飛んでいくあいだに小さくなる
-    if (lampPassFrom) { lampFly(lampPassFrom, lampPassN); lampPassFrom = null; }
     const board = $('board');
     const ic = document.createElement('span');
     ic.className = 'spinicon'; ic.innerHTML = ICON.rot;
@@ -9959,7 +9761,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
-    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < CHARGE.cap) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false); } catch (e) { /* 音なし */ } } if (lampOn()) { const l0 = lamp; lamp = Math.min(lampMax(), lamp + EXP.lampCfg.gain); if (lamp > l0) try { SFX.combo(lamp, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (lampOn() ? '灯が' + lamp + '段に（攻撃列の攻撃+' + lampAtk(lamp) + '）' : relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < CHARGE.cap) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -10816,7 +10618,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     document.body.classList.remove('boss-stage'); Music.boss(false); Music.era(1);
     phase = 'title';
     inspect = null; sel = null;
-    $('foeSheet').hidden = true; $('foeBg').hidden = true; $('result').hidden = true; $('help').hidden = true; $('ending').hidden = true; $('hmIntro').hidden = true;   // 第2章の扉を開いたままタイトルへ戻っても残さない（v5.5.3）
+    $('foeSheet').hidden = true; $('foeBg').hidden = true; $('result').hidden = true; $('help').hidden = true; $('ending').hidden = true;   // 第2章の扉を開いたままタイトルへ戻っても残さない（v5.5.3）
     ['btnStart', 'btnRotate', 'btnStay', 'btnPreview'].forEach((id) => $(id).classList.remove('tut-off'));
     const cv = $('cover');
     cv.hidden = false; cv.classList.remove('out');
@@ -10964,12 +10766,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     deepFoes: [['sentinel'], ['gate'], ['hourglass']],   // 深さ4から各章の候補に加わる敵。章の最初の列の戦闘は、この中から選ぶ（案B）
     foes: [[0, 'binder'], [1, 'binder'], ['lizard', 'chorus']]
   };
-  // 第4章の試作（?deep4・手順2）：第4章の地図はまだ無いので、第3章の地点7〜9の戦闘を第4章の敵と倍率に置き換えて、技の手触りを試す（主の「灯を知らぬもの」は手順3で地点13に置く）
-  if (DEEP4Q) { EXP.foes[2] = ['shade', 'moth']; [6, 7, 8].forEach((i) => { EXP.hp[i] = EXP.deep4.hp[0]; EXP.dmg[i] = EXP.deep4.dmg[0]; }); }
-  // 灯の試作（?lamp）：不動の構えは灯に吸収されるので、「灯芯」（灯の最大段+1）に置き換える。id は保存のためそのまま
-  if (LAMPQ) Object.assign(EXP.relics.find((x) => x.id === 'stance'), { name: '灯芯', desc: '灯の最大段+1（4段で突入技×2.5）', stayAtk: 0, stayMax: 0, tag: ['灯の最大段+1'] });
-  // 灯（試作）：遊び方の「一巡りの灯」を灯の説明に差し替える
-  if (LAMPQ) { const li = document.getElementById('hCombo'); if (li) { li.querySelector('.ico').innerHTML = FLAME; li.querySelector('div').innerHTML = '<b>灯</b>攻撃列に宿る。回さなかったターンごとに1段育ち（最大3）、攻撃列の攻撃が段の数だけ上がる。回すと灯が次の仲間へ渡り、攻撃列に入った仲間の突入技が強まる（2段×1.5・3段×2）。渡したあとは1段から。攻撃列の仲間が倒れると1段下がる。'; } }
   EXP.trinity = { name: TRI.name, party: TRI.foes, par: TRI.par, allowFallen: TRI.allowFallen };   // 三位一体（定数は TRI）。tools/expsim.mjs が EXP を取り出すので、リテラルの外に置く
   const AGE_PH = [
     { max: 19, key: 'young', label: '若手', mul: 0.85, ent: 1 },
@@ -12140,7 +11936,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (run.triRedo) delete run.triRedo;   // v5.10.8：移した地点の戦闘が始まった
     const uid = (u) => (u ? u.uid : null), un = {};
     run.members.forEach((m) => { un[m.uid] = { hp: m.hp, atkReady: m.atkReady, defReady: m.defReady, entered: m.entered, chg: m.chg || 0 };   /* v5.10.59：本人の溜め */ });
-    bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo, lamp, stayN, charge,   /* v5.10.54：溜め */ tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
+    bsave = Object.assign({ at, commit: null, result: null, pend: run.pendId || null, turn, gauge, combo: 0, lamp: 0, stayN, charge,   /* v5.10.63：一巡りの灯・灯（試作）はなくした。保存の形はそのまま（0） */   /* v5.10.54：溜め */ tgtId, swapped: swappedOnce, edef: run.enemy, enemy: JSON.parse(JSON.stringify(enemy)), units: un,
       grid: grid.map((row) => row.map(uid)), snap: (snapshot || []).map((x) => ({ uid: x.u.uid, r: x.r, c: x.c })),
       stats: stats ? { dealt: stats.dealt, who: Object.keys(stats.who).reduce((o, k) => { o[k] = uid(stats.who[k]); return o; }, {}), taken: stats.taken, fallen: stats.fallen, rot: stats.rot || 0 } : null,
       log: (logLines || []).slice(-30) }, extra || {});
@@ -12155,8 +11951,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     toPrep(false);
     enemy = B.enemy;
     run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); } });   // 旧セーブのスタミナ（sta）は読み捨てる
-    turn = B.turn; gauge = B.gauge; combo = +B.combo || 0; charge = frontChg(); chargeUsed = 0;   /* v5.10.59：溜めは仲間ごと（units の chg）。前の版の列の溜めは読み捨てる */ lamp = B.lamp != null ? +B.lamp : lampOn() ? EXP.lampCfg.start : 0; stayN = B.stayN;   /* lamp は灯の試作（段階3）で足した。無い保存は始まりの段 */
-    tgtId = B.tgtId; swappedOnce = true;   // combo は v5.4.5 で足した（それより前の保存は0）
+    turn = B.turn; gauge = B.gauge; charge = frontChg(); chargeUsed = 0;   /* v5.10.59：溜めは仲間ごと（units の chg）。前の版の列の溜めは読み捨てる */ stayN = B.stayN;
+    tgtId = B.tgtId; swappedOnce = true;
     snapshot = B.snap.map((x) => ({ u: U(x.uid), r: x.r, c: x.c })).filter((x) => x.u);
     stats = B.stats ? { dealt: B.stats.dealt, who: Object.keys(B.stats.who).reduce((o, k) => { const u = U(B.stats.who[k]); if (u) o[k] = u; return o; }, {}), taken: B.stats.taken, fallen: B.stats.fallen, rot: +B.stats.rot || 0 } : null;   // rot：v5.10.14（古い保存には無い＝0）
     logLines = (B.log || []).concat(['（中断したところから再開した）']);
@@ -12246,9 +12042,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       zk: k === 'first' ? 'rat' : k === 'boss' ? 'dragon' : typeof k === 'number' ? (['rat', 'giant', 'oddnose'][k] || 'rat') : k,
       name: (v ? v.pre : '') + (k === 'binder' ? BINDER_NAME : base.name), chief, ch, variant: v ? vkey : null, vf: v ? v.f : base.f || null, art, def: base.def + ((v && v.def) || 0),
       eat: (v && v.eat) || null, starve: !!(v && v.starve), layer: !!(v && v.layer),
-      hp: Math.round(base.hp * EXP.hp[t] * kh * ((v && v.hp) || 1) * (run && run.ward && ch === 0 ? EXP.bless.ward : 1) * (lampOn() ? EXP.lampCfg.hpMul : 1)), boss: k === 'boss', restUp: nr,
+      hp: Math.round(base.hp * EXP.hp[t] * kh * ((v && v.hp) || 1) * (run && run.ward && ch === 0 ? EXP.bless.ward : 1)), boss: k === 'boss', restUp: nr,
       pattern: base.pattern.map((a) => {
-        const o = Object.assign({}, a, a.dmg ? { dmg: Math.round(a.dmg * EXP.dmg[t] * kd * ((v && v.dmg) || 1) * (lampOn() ? EXP.lampCfg.dmgMul : 1)) } : {});
+        const o = Object.assign({}, a, a.dmg ? { dmg: Math.round(a.dmg * EXP.dmg[t] * kd * ((v && v.dmg) || 1)) } : {});
         if (vs.includes('swarm') && o.dmg && (o.rule === 'job' || o.rule === 'lowhp')) Object.assign(o, { rule: 'random', hits: 2, dmg: Math.round(o.dmg * 0.6) });
         if (vs.includes('poison') && o.dmg) o.pierce = true;
         return o;
@@ -12286,23 +12082,12 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       d: vkeys(e.variant).map((k) => { const V = VARIANTS[k]; return (V.def && !V.layer ? '防御は亜種で+' + V.def + '。' : '') + '亜種「' + V.pre.replace(/の$/, '') + '」：' + V.desc.replace(/^防御\+\d+。/, '') + (V.layer ? '（防御+' + V.def + '）' : ''); }).join('') + (binds ? '「縛る」と、次のターンは隊列を回せない。' : '') + (chief ? (e.restUp ? '休んだぶん強くなっている（HP+' + Math.round(EXP.restPen.hp * e.restUp * 100) + '%）。' : '') + (last ? '最後の戦い。勝てば遠征を踏破。' : '勝てば報酬のあと第' + (e.ch + 2) + '章「' + chName(e.ch + 1) + '」へ（全員全快・欠けた仲間の代わりが合流）。') : '勝てば報酬を4つから1つ。'),
       k: [['HP', e.hp]].concat(chief ? [['', '章の主']] : last ? [] : [['報酬', '4択']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ。v5.10.26：防・速は地図の札に出さない（戦闘の札と詳細で見る）（v5.1.60）
   }
-  // 第2章の扉（v5.5.2）：一巡りの灯が始まる章に初めて着いたとき、一度だけ物語として知らせる
-  function hmIntro() {
-    if (!EXP.combo || LAMPQ || CHARGE.unit || tipSeen().hmIntro) return;   // v5.10.59：一巡りの灯はなし   // 灯（試作）は第1章から働くので、第2章の扉は出さない
-    if (expCh(Math.min(run.node + 1, EXP.nodes)) < (EXP.combo.from || 0)) return;
-    tipMark('hmIntro');
-    const ch = expCh(Math.min(run.node + 1, EXP.nodes));
-    $('hmSmall').textContent = '第' + (ch + 1) + '章　' + chName(ch);
-    $('hmIntro').querySelector('.hm-lamps').innerHTML = '<i>' + FLAME + '</i><i>' + FLAME + '</i><i>' + FLAME + '</i>';
-    $('hmIntro').hidden = false; try { SFX.combo(3, true); } catch (e) { /* 音が出せなくても進行は止めない */ }
-    setTimeout(() => { try { $('hmGo').focus(); } catch (e) { /* */ } }, 50);
-  }
   const firstMapDone = () => { try { return !!localStorage.getItem('rb-firstmap'); } catch (e) { return true; } };
   function expShowMap(events) {
     phase = 'map';
     // 初めての遠征の最初（v5.8.7）：地図の二択は出さず、物語のあとすぐ初戦へ。地図の見方（目標）は1戦勝ってから見せる
     if (run && run.node === 0 && firstRun() && !firstMapDone()) { const c0 = run.choices.find((c) => c.type === 'battle'); if (c0) { try { localStorage.setItem('rb-firstmap', '1'); } catch (e) { /* 保存できない環境 */ } run.skip0 = 1; expSave(); if (expEnter(c0) !== false) return; } }
-    if (!storyCont(hmIntro)) hmIntro();   // 第2章へ入るとき：物語の続き（初めてだけ）→ 一巡りの灯の説明
+    storyCont(() => {});   // 第2章へ入るとき：物語の続き（初めてだけ）。閉じる音は今までどおり「出発」（v5.10.63：一巡りの灯の説明はなくした）
     bsave = null;
     expSave();
     try { actTick(); const mm = expMeta(); mm.last = { node: run.node, at: Date.now() }; localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 記録できなくても進行は止めない */ }
@@ -13076,8 +12861,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   const closeNc = () => { clearTimeout(ncTimer); $('newConf').hidden = true; try { if (ncFrom && ncFrom.focus) ncFrom.focus(); } catch (e) { /* 戻せない */ } };
   $('ncNo').addEventListener('click', () => { SFX.tap(); closeNc(); });
-  $('hmGo').addEventListener('click', () => { $('hmIntro').hidden = true; });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('hmIntro').hidden) $('hmIntro').hidden = true; });
   $('ncGo').addEventListener('click', () => { if ($('ncGo').disabled) return; clearTimeout(ncTimer); $('newConf').hidden = true; expClearSave(); startExpFlow(); });
   $('newConf').addEventListener('click', (ev) => { if (ev.target === $('newConf')) closeNc(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('newConf').hidden) closeNc(); });

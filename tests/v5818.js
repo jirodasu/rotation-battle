@@ -1,7 +1,7 @@
 // v5.8.18 戦闘開始時の予告と、実際の1ターン目のずれ（表示だけ。実際の戦闘の解決・数値は変えない）
 // 合格の基準（測る前に決めたもの）：
 //  1 不動の構えあり。前の戦闘で維持した回数（stayN）が残っていても、戦闘開始前（準備）の盤の剣の数字の合計・敵パネルの与ダメ合計が、1ターン目の実際の与ダメージと一致する
-//  2 ?lamp。灯の段が開始段と違う値で残っていても（1戦目は0）、準備の予告が1ターン目の実際と一致する（灯の開始段を含む）
+//  2 （v5.10.63 でなくした：?lamp の試作）?lamp。灯の段が開始段と違う値で残っていても（1戦目は0）、準備の予告が1ターン目の実際と一致する（灯の開始段を含む）
 //  3 決断パネルの「維持すると」（盤の数字）と「回すと」（先読みの数字）が、それぞれ選んだあとの実際と一致する（不動の構え・灯とも）
 //  4 どれもページのエラーなし
 const { launch, testPage } = require('./_env');
@@ -31,7 +31,7 @@ const fcGhost = (p) => p.evaluate(() => { const R = window.__rb, g = R.previewGr
 const waitChoose = async (p) => { for (let i = 0; i < 300; i++) { const s = await p.evaluate(() => [window.__rb.phase, !document.getElementById('tip').hidden]); if (s[1]) await p.evaluate(() => document.getElementById('tipOk').click()); else if (s[0] === 'choose' || s[0] === 'over') return s[0]; await p.waitForTimeout(40); } return ''; };
 (async () => {
   const b = await launch();
-  for (const [name, q, relics, stale] of [['不動の構え（前の戦闘の維持2回が残る）', '', ['stance'], { stayN: 2 }], ['?lamp 1戦目（灯の段0のまま）', '?lamp', [], { lamp: 0 }], ['?lamp（前の戦闘の段3が残る）', '?lamp', [], { lamp: 3 }]]) {
+  for (const [name, q, relics, stale] of [['不動の構え（前の戦闘の維持2回が残る）', '', ['stance'], { stayN: 2 }]]) {   // v5.10.63：?lamp の2件はなくした（灯の試作を削った）
     for (const act of ['stay', 'rot']) {
       const { ctx, p, errs } = await open(b, q);
       await prep(p, relics, stale);

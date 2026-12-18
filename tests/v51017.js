@@ -39,13 +39,7 @@ async function open(b, w, h, tips, init) {
       const vis = await p.isVisible('#rcBody'), mw = await p.evaluate(MIDWORD, '#rcBody');
       ok(vis && !mw.length, `A1 ${w}px 記録リセットの確認文に語の途中の改行なし ` + mw.join(' '));
       await ctx.close(); }
-    // A1 「一巡りの灯」の説明
-    { const { ctx, p } = await open(b, w, h, TIPS);
-      await p.click('#cover').catch(() => {}); await sleep(p, 300);
-      await p.evaluate(() => { document.getElementById('hmIntro').hidden = false; }); await sleep(p, 300);
-      const mw = await p.evaluate(MIDWORD, '#hmIntro .hm-story, #hmIntro li');
-      ok(!mw.length, `A1 ${w}px 「一巡りの灯」の説明に語の途中の改行なし ` + mw.join(' '));
-      await ctx.close(); }
+    // A1 「一巡りの灯」の説明は v5.10.63 でなくした（画面から消した）
     // B1 新しい遠征の確認文（続きの記録があるときに「遠征へ」）
     { const { ctx, p } = await open(b, w, h, TIPS);
       await p.click('#cover').catch(() => {}); await sleep(p, 300);

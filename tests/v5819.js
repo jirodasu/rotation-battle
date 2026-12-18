@@ -1,6 +1,6 @@
-// v5.8.19 第4章の試作（?deep4・ステージ4設計書 手順2）：「居続けて×2」（影縫い）と「補助列の全員」（鱗粉）の決まり・予告・ヒント
+// v5.8.19 第4章の敵の決まり（v5.10.63：?deep4 はなくした。敵は expEnemy で直接置いて確かめる）。元は第4章の試作（?deep4・ステージ4設計書 手順2）：「居続けて×2」（影縫い）と「補助列の全員」（鱗粉）の決まり・予告・ヒント
 // 合格の基準（測る前に決めたもの）：
-//  1 ?deep4 なし：第3章の敵は今までどおり（大蜥蜴・亡霊）、倍率も変わらない
+//  1 ?deep4 はなくした（v5.10.63）：第3章の敵は今までどおり（大蜥蜴・亡霊）、倍率も変わらない
 //  2 影縫い：「維持」の予告では攻撃列の狙われる仲間に×2、「回す」の先読みでは×2なし。どちらも、選んだあとの実際の被ダメージと一致する。1ターン目（準備）は×2なし
 //  3 鱗粉：攻撃列がいても補助列の全員に当たり、予告の数字と実際の被ダメージが一致する。攻撃列の仲間には当たらない
 //  4 ヒント：初めて影縫いを予告されたとき「居続けると狙われる」、初めて鱗粉のとき「補助列を狙う技」が出る
@@ -25,15 +25,11 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   const b = await launch();
   { const { ctx, p, errs } = await open(b, '');
     const a = await p.evaluate(() => ({ f: window.__rb.EXP.foes[2].join(','), hp: window.__rb.EXP.hp[7], dmg: window.__rb.EXP.dmg[7] }));
-    ok(a.f === 'lizard,chorus' && a.hp === 0.42 && a.dmg === 0.7, '1 ?deep4 なしは今までどおり ' + JSON.stringify(a));
+    ok(a.f === 'lizard,chorus' && a.hp === 0.42 && a.dmg === 0.7, '1 第3章の敵と倍率は今までどおり（v5.10.63：?deep4 の試作はなくした） ' + JSON.stringify(a));
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  { const { ctx, p, errs } = await open(b, '?deep4');
-    const a = await p.evaluate(() => ({ f: window.__rb.EXP.foes[2].join(','), hp: window.__rb.EXP.hp[7] }));
-    ok(a.f === 'shade,moth' && a.hp === 0.506, '1 ?deep4 では第3章の戦闘が第4章の敵（試し） ' + JSON.stringify(a));
-    await ctx.close(); }
   // 2 影縫い（地点8の倍率）。1ターン目は「影縫い」、2ターン目は「影踏み」。どちらも居続けて×2
   for (const act of ['stay', 'rot']) {
-    const { ctx, p, errs } = await open(b, '?deep4');
+    const { ctx, p, errs } = await open(b, '');
     await prep(p, 'shade');
     const f0 = await fc(p, false), h0 = await hps(p);
     await p.click('#btnStart'); await waitChoose(p);
@@ -52,7 +48,7 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
     ok(!errs.length, '2 エラーなし ' + errs.join(' / ')); await ctx.close();
   }
   // 3 鱗粉（1ターン目）
-  { const { ctx, p, errs } = await open(b, '?deep4');
+  { const { ctx, p, errs } = await open(b, '');
     await prep(p, 'moth');
     const f0 = await fc(p, false), h0 = await hps(p);
     const desc = await p.evaluate(() => window.__rb.enemyCardHTML());
@@ -66,7 +62,7 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   // 4 ヒント
   for (const [foe, key, title] of [['shade', 'stayed', '居続けると狙われる'], ['moth', 'mid', '補助列を狙う技']]) {
     const t = Object.assign({}, ALL); delete t[key];
-    const { ctx, p, errs } = await open(b, '?deep4', t);
+    const { ctx, p, errs } = await open(b, '', t);
     await prep(p, foe);
     if (foe === 'shade') { await p.click('#btnStart'); }
     let seen = ''; for (let i = 0; i < 200; i++) { seen = await p.evaluate(() => (document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent)); if (seen) break; await p.waitForTimeout(40); }
