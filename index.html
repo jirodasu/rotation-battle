@@ -2887,6 +2887,8 @@ body:not(.boss-stage)[data-ch="2"] #runv.is-map .r-card { background-image: line
 /* 提灯は1列に1つ（v5.3.7：盤の飾りが仲間と目立ち方を競っていたため） */
 .board.narrow .strip .lamp.r { display: none; }
 @media (prefers-reduced-motion: reduce) { .strip .lamp { animation: none; } }
+/* v5.10.62（2026-12-18 Jiro さん）：列のランタンは役目がない（一巡りの灯をなくした）ので出さない。列ごとのレリックの表示に置き換える予定 */
+.strip .lamp { display: none !important; }
 /* 一巡りの灯（v5.5.2）：第2章からは、ランタンが灯の巡りを数える。消えている＝まだ巡っていない列。回復列→補助列→攻撃列の順に灯る */
 .board[data-hm] .strip .lamp { filter: grayscale(0.85) brightness(0.5); animation: none; transition: filter 0.35s ease; }
 .board[data-hm="1"] .strip.r2 .lamp, .board[data-hm="2"] .strip.r2 .lamp, .board[data-hm="2"] .strip.r1 .lamp, .board[data-hm="3"] .strip .lamp { filter: drop-shadow(0 0 8px rgba(255, 190, 80, 0.95)) brightness(1.15); animation: lampFlick 3.2s ease-in-out infinite; }

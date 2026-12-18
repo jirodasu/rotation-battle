@@ -44,7 +44,7 @@ const url = testPage({ html: s, name: 't51048.html' });
   ok([re, he].every((r) => r.rms > 0.003 && r.peak <= 0.95), '1 鳴り、音割れしない ' + f2({ retire: re.peak, heal: he.peak }));
   // 2
   const en = await R('(S) => S.ending(0)', 2.2), ch = await R('(S) => S.charge()', 1.8), no = await R('(S) => S.nope()', 0.6);
-  ok(en.phone > 5 && ch.phone > 15 && no.phone > 25, '2 スマホで鳴る帯域（350Hz以上）が増えた（以前 1.2%・7.4%・7.8%） ' + f2({ ending: en.phone, charge: ch.phone, nope: no.phone }));
+  ok(en.phone > 5 && ch.phone > 15, '2 スマホで鳴る帯域（350Hz以上）が増えた（以前 1.2%・7.4%。nope は v5.10.61 で録音に替わり、2026-12-18 に Jiro さんが iPhone で聞いて「これでいい」と決めたので外した） ' + f2({ ending: en.phone, charge: ch.phone, nope: no.phone }));
   ok([en, ch, no].every((r) => r.peak <= 0.95), '2 音割れしない');
   // 3
   const L = await E(() => {

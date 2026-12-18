@@ -4,7 +4,7 @@
 //  2. はじめての仕掛け：画面の真ん中に出る（v5.10.58。以前は盤・予告に重ならない所）。演出の数字が残っている間は出ない
 //  3. 縦の並びの呼び名：盤の上の札は「左・右」。あそびかた・仲間の詳細に「一の列」「同じ列」の言い方が残らない
 //  4. 仲間を選んだとき：仲間の詳細は盤に重ならない。「入れ替え先をタップ」は詳細の中に出る（盤の下を隠す吹き出しは出さない）
-//  5. 提灯は1列に1つ
+//  5. 提灯は出さない（v5.10.62）
 //  6. ページのエラーなし（393×852・320×568）
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -73,7 +73,7 @@ async function toPrep(p, n) {
       ok(/入れ替え先をタップ/.test(s.hint) && !s.bubble, tag + ' 4 「入れ替え先をタップ」は詳細の中に：' + s.hint);
       ok(!/同じ列/.test(s.sup), tag + ' 3 仲間の詳細に「同じ列」が残らない');
       const lamps = await p.evaluate(() => [...document.querySelectorAll('#board .strip')].map((st) => [...st.querySelectorAll('.lamp')].filter((l) => getComputedStyle(l).display !== 'none').length));
-      ok(lamps.length >= 3 && lamps.every((n) => n === 1), tag + ' 5 提灯は1列に1つ ' + JSON.stringify(lamps));
+      ok(lamps.length >= 3 && lamps.every((n) => n === 0), tag + ' 5 提灯は出さない（v5.10.62：一巡りの灯をなくし、ランタンは役目がない） ' + JSON.stringify(lamps));
       ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
       await ctx.close(); }
   }
