@@ -36,7 +36,7 @@ async function open(b, w, h) {
     ok(minHp > 0, '1 実演で仲間は誰も倒れない（いちばん低いHP ' + minHp + '）');
     ok(pr.filter((x) => x === 'btnRotate').length >= 2 && pr.includes('btnStay') && pr.includes('btnStart'), '1 押した見た目のあと自動で選ぶ（回す2回以上）' + JSON.stringify(pr));
     let first = ''; for (let i = 0; i < 40 && !first; i++) { first = await coach(p); if (!first) await sleep(p, 150); }
-    ok(first === '敵のHPを0にすれば勝ち', '1 練習の最初の文：' + first);
+    ok(first === '地の底の大聖堂「環廊」を、4人の仲間で下っていく', '1 練習の最初の文（v5.10.64：目的とクリアから始める）：' + first);
     const ls1 = await p.evaluate(() => ({ used: localStorage.getItem('rb-used'), on: localStorage.getItem('rb-order-n'), save: localStorage.getItem('rb-exp-save'), fast: localStorage.getItem('rb-fast'), zk: localStorage.getItem('rb-zk'), fastCls: document.body.classList.contains('fast') }));
     ok(ls1.used === ls0.used && ls1.on === ls0.on && ls1.save === ls0.save && ls1.fast === ls0.fast && ls1.zk === ls0.zk && !ls1.fastCls, '2 保存・使用記録・行動順の回数・図鑑・速さは変わらない ' + JSON.stringify(ls1));
     for (let i = 0; i < 30; i++) { const c = await coach(p); if (/回さない/.test(c)) break; await p.click('#coach').catch(() => {}); await sleep(p, 250); }

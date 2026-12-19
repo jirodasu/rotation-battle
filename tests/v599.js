@@ -17,7 +17,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
     const tag = w + '×' + h;
     const coach = [], bands = [], longText = [], noteSeen = []; let glow = null, arrows = null, lastT = '', bandCur = null, finished = false, shotA = false;
-    for (let i = 0; i < 700 && !finished; i++) {
+    for (let i = 0; i < 1400 && !finished; i++) {   // v5.10.64：画面が増え、敵のHPも 71→110 になって戦闘が長くなった（700 では 320 幅で結果の画面に届かなかった）
       const st = await p.evaluate(() => { const c = document.getElementById('coach'), bd = document.getElementById('tutBand'), sv = document.getElementById('tutArrows');
         const dm = document.querySelector('.slot[data-r="0"][data-c="1"] .dm');
         return { vis: !c.hidden, label: document.getElementById('coStep').textContent, t: document.getElementById('coTitle').textContent, x: document.getElementById('coText').textContent, nx: !document.getElementById('coNext').hidden,
@@ -29,7 +29,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
       else if (bandCur) { bandCur.gone = now; bandCur = null; }
       if (st.vis && st.t !== lastT) { lastT = st.t; if (st.label === '解説') noteSeen.push(st.t); else coach.push(st.t); if (st.x.length > 40) longText.push(st.t + ' ' + st.x.length + '字'); }
       if (false && st.vis && st.t === '戦闘開始' && glow === null) { await p.waitForTimeout(950); glow = await p.evaluate(() => { const dm = document.querySelector('.slot[data-r="0"][data-c="1"] .dm'); return document.body.classList.contains('tut-glow') && !!dm; }); }
-      if (st.vis && st.t === '「回す」で隊列を回す。並びが1段ずつずれる' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
+      if (st.vis && st.t === '「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
       if (st.band && !shotA) { shotA = true; await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_band.png') }); }
       // v5.10.36：光っているボタンだけを押す（帯は押さない。押さなくても消えることを確かめる）。結果の画面まで
       { const d = await p.evaluate(() => { const $ = (id) => document.getElementById(id), on = (id) => !$(id).hidden && !$(id).classList.contains('tut-off') && !$(id).disabled; return { res: !$('result').hidden, tip: !$('tip').hidden, s: on('btnStay'), r: on('btnRotate') }; });
@@ -40,7 +40,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
     }
     await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ glow: document.body.classList.contains('tut-glow'), arrows: getComputedStyle(document.getElementById('tutArrows')).display !== 'none', band: !document.getElementById('tutBand').hidden }));
-    ok(coach.length <= 11 && !noteSeen.length, tag + ' 1 解説 ' + coach.length + '画面（11以内）・途中の解説 ' + noteSeen.length + '回 ' + JSON.stringify(coach));
+    ok(coach.length <= 26 && !noteSeen.length, tag + ' 1 解説 ' + coach.length + '画面（26以内。v5.10.64・2026-12-19 承認の全31画面のうち見出しは約25。以前の上限は11）・途中の解説 ' + noteSeen.length + '回 ' + JSON.stringify(coach));
     ok(!longText.length, tag + ' 1 解説の本文は40字以内 ' + JSON.stringify(longText));
     const slow = bands.filter((x) => !x.gone || x.gone - x.t0 > 3200), big = bands.filter((x) => x.h > 60 || x.x.length > 40);
     ok(bands.length >= 3 && !slow.length && !big.length, tag + ' 2 帯 ' + bands.length + '本、押さずに消える ' + JSON.stringify(bands.map((x) => x.x + ' ' + (x.gone ? x.gone - x.t0 : '?') + 'ms h' + Math.round(x.h))));
