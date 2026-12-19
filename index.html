@@ -3559,7 +3559,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.63</p>
+    <p class="c-ver" id="cVer">ver 5.10.64</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5218,6 +5218,30 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+)が溜め(\d+)を放つ。最初の一撃が\+(\d+)%。$/, (m) => tr(m[1]) + ' releases Charge ' + m[2] + '. First strike +' + m[3] + '%.');
     i18nRule(/^(.+)が溜め(\d+)を使う、一撃\+(\d+)%$/, (m) => (/^\d+人$/.test(m[1]) ? m[1].replace('人', ' allies') : tr(m[1])) + ' use Charge ' + m[2] + ', strike +' + m[3] + '%');
     i18nRule(/^(\S+) 一撃\+(\d+)%$/, (m) => tr(m[1]) + ' strike +' + m[2] + '%');
+    // v5.10.64：キャラ紹介（名前と職業が入る文は、名前の置き換えより先に正規表現で受ける）
+    i18nRule(/^トワ（戦士）：HPがいちばん多い（(\d+)）。前に立って攻撃を受ける役$/, (m) => 'Towa (Warrior): the most HP (' + m[1] + '). Stands in front and takes the hits');
+    i18nRule(/^サギリ（サムライ）：攻撃力も素早さもいちばん高い。でもHPは少ない（(\d+)）$/, (m) => 'Sagiri (Samurai): the highest ATK and Speed, but little HP (' + m[1] + ')');
+    i18nRule(/^サギリが真ん中の列にいると、上にいるトワの攻撃が\+(\d+)（(\d+)→(\d+)）$/, (m) => 'With Sagiri in the middle row, Towa above gets ATK +' + m[1] + ' (' + m[2] + '→' + m[3] + ')');
+    i18nRule(/^カスガイ（騎士）：真ん中の列にいると、上にいる仲間が受けるダメージを(\d+)へらす$/, (m) => 'Kasugai (Knight): in the middle row, cuts the damage taken by the ally above by ' + m[1]);
+    i18nRule(/^オリ（神官）：いちばん下の列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す$/, () => 'Ori (Cleric): in the bottom row, recovers her own HP every turn and heals the other allies in that row');
+    i18nAdd({   // v5.10.64：チュートリアルの新しい文（A 目的とクリア・C キャラ紹介・D 溜め・E 溜め攻撃）
+      '地の底の大聖堂「環廊」を、4人の仲間で下っていく': 'With four companions, you descend the Ring Cloister, a great cathedral deep underground',
+      '目指すのは、いちばん深くに眠る「最初の灯」': 'Your goal is the First Flame, sleeping at the very bottom',
+      '道には10の地点がある。3つの章の終わりには、強い敵（章の主）がいる': 'The road has 10 stops. At the end of each of its 3 chapters waits a strong foe, the Chapter Boss',
+      '10番目の地点の章の主を倒せば、遠征クリア': 'Defeat the Chapter Boss at stop 10 to clear the Expedition',
+      '戦闘で4人とも倒れたら、遠征はそこで終わり': 'If all four fall in a battle, the Expedition ends there',
+      'この練習では、1回の戦闘の戦い方を覚える': 'In this tutorial, you learn how to fight one battle',
+      '敵のHPを0にすれば、この戦闘は勝ち': 'Bring the enemy\'s HP to 0 to win this battle',
+      '攻撃 #→#': 'ATK #→#',
+      '列ごとに役目が変わる。上は攻撃する、真ん中は助ける、下は休む': 'Each row has its own role: the top attacks, the middle supports, the bottom rests',
+      '「回さない」を選ぶと、上の列にいる仲間に溜めが1つたまる（駒の印が1つ増える）': 'Choose Hold to give each ally in the top row 1 Charge (one more mark on the piece)',
+      '溜めは#つまで。回しても消えない': 'Charge goes up to #. Rotating does not clear it',
+      '「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ': 'Rotate: everyone shifts one row. The top ally moves to the bottom',
+      '下の列では、HPが戻る': 'Allies in the bottom row recover HP',
+      '溜めを持った仲間が回って一周し、上の列に戻ってくると…': 'When a charged ally rotates all the way around and returns to the top row…',
+      '戻って最初の一撃が、溜め#つにつき+#%強くなる（溜め#つなら#倍）': 'their first hit after returning is +#2% stronger per Charge (#3 Charge = ×#4)',
+      '@の溜めは#つ。攻撃が#から#になる': '@ has # Charge. ATK goes from # to #'
+    });
     i18nAdd({ '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる': 'Choose Hold to give each ally in the Attack row 1 Charge',
       '溜めた仲間が戻ると、一撃が強くなる': 'A charged ally hits harder on return', '攻撃列が空で、溜めはたまらない': 'Attack row is empty, no Charge', 'デバッグ': 'Debug', 'コマンド': 'Command', '実行': 'Run', 'デバッグのコマンド': 'Debug command', '全ての深さ・隊・会話を開いた': 'Opened all depths, squads and talks', '保存できなかった': 'Could not save', '知らないコマンド': 'Unknown command' });
     i18nRule(/^(.+)の入れ替え先をタップ$/, (m) => 'Tap where to move ' + tr(m[1]));
@@ -5629,7 +5653,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.63';
+  const APP_VERSION = '5.10.64';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9303,7 +9327,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       }
     }
     if (!any) return;
-    await tutBand('heal', 'いちばん下の列では、HPが戻る');   // 14
+    await tutBand('heal', '下の列では、HPが戻る');   // 26
   }
 
 
@@ -9634,7 +9658,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       await wait(RM ? 60 : 520);
       await mainBand('entry26', '上の列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
-    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } await bandShow('溜めた仲間が戻ると、一撃が強くなる'); }   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + CHARGE.per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
@@ -9876,7 +9900,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   //   ヒュージラット（ちからをためる・のしかかり30）のものをそのまま使う。本編の敵は変えない
   //   1ターン目 かみつき → 2ターン目 かみつき（戦士がHP半分を切る）→ 3ターン目 ため（大技の予告）→ 4ターン目 のしかかり → 以後 ひっかき
   //   HP は 100 → 70（2026-12-10 承認。「しのいだ」のあと2ターンほどで勝てる長さ）
-  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 71, spd: 4, pattern: [
+  const TUT_ENEMY = Object.assign({}, ENEMIES[0], { hp: 110, spd: 4, pattern: [   // v5.10.64：71→110（2026-12-19 承認。溜めた戦士が一周して上に戻る場面まで戦闘を続ける）
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
@@ -10007,6 +10031,18 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     showCoach({ label: '', t: text, x: '', pos: pos || 'top', spot, next: false });
     tutRefresh();
   }
+  // v5.10.64（2026-12-19 承認）：チュートリアルの教える順 A〜E（全31画面）。A 目的とクリア
+  const TUT_GOAL = [
+    '地の底の大聖堂「環廊」を、4人の仲間で下っていく',
+    '目指すのは、いちばん深くに眠る「最初の灯」',
+    '道には10の地点がある。3つの章の終わりには、強い敵（章の主）がいる',
+    '10番目の地点の章の主を倒せば、遠征クリア',
+    '戦闘で4人とも倒れたら、遠征はそこで終わり',
+    'この練習では、1回の戦闘の戦い方を覚える'
+  ];
+  // 盤の上で、その職の仲間の駒（なければ null）
+  const tutTok = (id) => () => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const u = grid[r] && grid[r][c]; if (u && u.id === id && u.hp > 0) return tokEl(r, c); } return null; };
+  const tutJob = (id) => JOBS.find((j) => j.id === id);
   function tutAdvance() {
     if (!tut || tut.free) return;
     if (tut.expect && tut.expect.btn) { tut.expect = null; hideCoach(); tutRefresh(); }
@@ -10026,14 +10062,29 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
       document.body.classList.remove('tut-dark'); render();
       await tutSay('後ろの列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
-      await tutSay('「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
+      // C キャラ紹介（17〜22。v5.10.64）：その仲間だけを光らせる。数字は職業の値から
+      const W = tutJob('warrior'), Sm = tutJob('samurai'), K = tutJob('knight');
+      await tutSay('トワ（戦士）：HPがいちばん多い（' + W.hp + '）。前に立って攻撃を受ける役', tutTok('warrior'), 'bottom'); if (!T()) return;
+      await tutSay('サギリ（サムライ）：攻撃力も素早さもいちばん高い。でもHPは少ない（' + Sm.hp + '）', tutTok('samurai'), 'bottom'); if (!T()) return;
+      { const te = tutTok('warrior')(); if (te) popAt(te, '攻撃 ' + W.atk + '→' + (W.atk + Sm.atkSup), 'sub'); }   // 19 の演出：トワの攻撃の数字が上がるのを見せる
+      await tutSay('サギリが真ん中の列にいると、上にいるトワの攻撃が+' + Sm.atkSup + '（' + W.atk + '→' + (W.atk + Sm.atkSup) + '）', () => [tutTok('warrior')(), tutTok('samurai')()], 'bottom'); if (!T()) return;
+      await tutSay('カスガイ（騎士）：真ん中の列にいると、上にいる仲間が受けるダメージを' + K.defSup + 'へらす', tutTok('knight'), 'bottom'); if (!T()) return;
+      await tutSay('オリ（神官）：いちばん下の列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す', tutTok('cleric'), 'top'); if (!T()) return;
+      await tutSay('列ごとに役目が変わる。上は攻撃する、真ん中は助ける、下は休む', null, 'bottom')   /* 3列を光らせると、背の低い画面で見出しの置き場がない */; if (!T()) return;
+      // D 溜めと回す（23〜25）
+      await tutSay('「回さない」を選ぶと、上の列にいる仲間に溜めが1つたまる（駒の印が1つ増える）', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
+      await tutSay('溜めは' + CHARGE.cap + 'つまで。回しても消えない', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;
       tut.rotShown = true; render();
       tut.arrows = true;
-      tutAsk('「回す」で隊列を回す。並びが1段ずつずれる', () => $('btnRotate'), 'btnRotate', 'top');
+      tutAsk('「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ', () => $('btnRotate'), 'btnRotate', 'top');
       tut.arrows = true; placeSpot();
     } else if (s === 3) {   // 大技のターン：「維持」だけを光らせる（文は出さない）
       tut.expect = { btn: 'btnStay' }; tutRefresh();
-    } else {   // 16：あとは自由に
+    } else if (s === 4) {   // E 溜め攻撃の出し方（28・29。v5.10.64）。30 は溜めた仲間が上に戻った場面（entryPhase）で出す
+      await tutSay('溜めを持った仲間が回って一周し、上の列に戻ってくると…', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
+      await tutSay('戻って最初の一撃が、溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%強くなる（溜め2つなら2倍）', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
+      tutFree();
+    } else {   // 31：あとは自由に
       tutFree();
     }
   }
@@ -12416,6 +12467,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     tut = { i: 0, stage: 0, free: false, seen: {}, expect: null, spotFn: null, noteDone: null, rotShown: false, stayPrep: false };
     document.body.classList.add('tut-on', 'tut-dark', 'tut-nofc');
     roster = makeRoster();
+    roster.forEach((u) => { if (HOUSE[u.id]) u.name = HOUSE[u.id]; });   // v5.10.64：キャラ紹介（トワ・サギリ…）と盤の名前をそろえる（表示だけ。狙いの決まりは職業名 jname で照合）
     grid = tutGrid();
     battleIdx = 0;
     setCols(EXP.cols);
@@ -12427,7 +12479,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const me = tut;
     setTimeout(async () => {
       if (tut !== me) return;
-      await tutSay('敵のHPを0にすれば勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
+      // v5.10.64（2026-12-19 承認）：A 目的とクリア（1〜6）。光らせる所はなく、画面全体を暗くして文だけを出す
+      for (const t of TUT_GOAL) { await tutSay(t, null, 'bottom'); if (tut !== me) return; }
+      await tutSay('敵のHPを0にすれば、この戦闘は勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
       await tutSay('いちばん上の列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
       tut.stayPrep = true; render();
       tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');

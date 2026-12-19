@@ -10,8 +10,17 @@
 //  8 ページのエラーなし
 const { launch, testPage, tutWalk } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
-const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間が、敵を攻撃する', '「回さない」：並びはそのままで、1ターン進む', '敵も攻撃してくる', '敵の頭の上の記号は、次の行動', '記号の横の数字は、その攻撃のダメージを表す', '赤い数字が出た仲間が、そのダメージを受ける',
-  'HPが0になると、その仲間は倒れる', '次のターンに大技が来る', '後ろの列にも仲間がいる', '「回す」で隊列を回す。並びが1段ずつずれる', 'いちばん下の列では、HPが戻る'];
+const WANT = [   // v5.10.64（2026-12-19 承認）：A 目的とクリア → B 戦闘の基本 → C キャラ紹介 → D 溜めと回す → E 溜め攻撃
+  '地の底の大聖堂「環廊」を、4人の仲間で下っていく', '目指すのは、いちばん深くに眠る「最初の灯」', '道には10の地点がある。3つの章の終わりには、強い敵（章の主）がいる',
+  '10番目の地点の章の主を倒せば、遠征クリア', '戦闘で4人とも倒れたら、遠征はそこで終わり', 'この練習では、1回の戦闘の戦い方を覚える',
+  '敵のHPを0にすれば、この戦闘は勝ち', 'いちばん上の列の仲間が、敵を攻撃する', '「回さない」：並びはそのままで、1ターン進む', '敵も攻撃してくる',
+  '敵の頭の上の記号は、次の行動', '記号の横の数字は、その攻撃のダメージを表す', '赤い数字が出た仲間が、そのダメージを受ける',
+  'HPが0になると、その仲間は倒れる', '次のターンに大技が来る', '後ろの列にも仲間がいる',
+  'トワ（戦士）：HPがいちばん多い（48）。前に立って攻撃を受ける役', 'サギリ（サムライ）：攻撃力も素早さもいちばん高い。でもHPは少ない（26）',
+  'サギリが真ん中の列にいると、上にいるトワの攻撃が+5（11→16）', 'カスガイ（騎士）：真ん中の列にいると、上にいる仲間が受けるダメージを8へらす',
+  'オリ（神官）：いちばん下の列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す', '列ごとに役目が変わる。上は攻撃する、真ん中は助ける、下は休む',
+  '「回さない」を選ぶと、上の列にいる仲間に溜めが1つたまる（駒の印が1つ増える）', '溜めは3つまで。回しても消えない', '「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ',
+  '下の列では、HPが戻る', '溜めを持った仲間が回って一周し、上の列に戻ってくると…', '戻って最初の一撃が、溜め1つにつき+50%強くなる（溜め2つなら2倍）'];
 (async () => {
   const b = await launch();
   for (const [w, h] of [[390, 844], [320, 568]]) {
@@ -37,10 +46,10 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     const idx = WANT.map((t) => texts.indexOf(t));
     ok(idx.every((v, i) => v >= 0 && (i === 0 || v > idx[i - 1])), tag + ' 1 承認した順に1つずつ ' + JSON.stringify(texts.slice(0, 14)));
     const coach = probe.filter((x) => x.kind === 'coach');
-    ok(coach.length && coach.every((x) => !x.step && !x.x && !x.nx && x.text.length <= 40), tag + ' 1 見出しは1行だけ（本文・つぎへ なし・40字以内）');
+    ok(coach.length && coach.every((x) => !x.step && !x.x && !x.nx && x.text.length <= 48), tag + ' 1 見出しは1行だけ（本文・つぎへ なし・48字以内。v5.10.64 のキャラ紹介の文は承認済みで最長47字） ' + JSON.stringify(coach.filter((x) => x.step || x.x || x.nx || x.text.length > 48).map((x) => x.text)));
     const before12 = probe.filter((x) => WANT.indexOf(x.text) >= 0 && WANT.indexOf(x.text) < 9);
     ok(before12.length >= 8 && before12.every((x) => x.dark[0] < 0.3 && x.dark[1] < 0.3 && x.rotHidden && x.startHidden), tag + ' 2 12 までは後ろの列が暗く「回す」「戦闘開始」が出ない ' + JSON.stringify(before12.map((x) => x.dark.map((v) => v.toFixed(2)).join('/') + (x.rotHidden ? '' : ' 回す'))));
-    const p1 = probe.find((x) => x.text === WANT[0]), p8 = probe.find((x) => x.text === WANT[6]), p11 = probe.find((x) => x.text === WANT[8]), p13 = probe.find((x) => x.text === WANT[10]);
+    const p1 = probe.find((x) => x.text === WANT[6]), p8 = probe.find((x) => x.text === WANT[12]), p11 = probe.find((x) => x.text === WANT[14]), p13 = probe.find((x) => x.text === WANT[24]);   // v5.10.64：A（目的とクリア）6画面とキャラ紹介が入った分、番号がずれた
     ok(p1 && !p1.incOn && !p1.intent, tag + ' 2 1ターン目は予告を出さない ' + JSON.stringify(p1 && { inc: p1.incOn, intent: p1.intent }));
     ok(p8 && p8.incOn && p8.intent === p8.incN && !!p8.incN, tag + ' 3 頭の上の数字＝赤い数字 ' + JSON.stringify(p8 && { intent: p8.intent, inc: p8.incN }));
     ok(p11 && p11.intent === '…', tag + ' 3 ためのターンは「…」 ' + JSON.stringify(p11 && p11.intent));
@@ -59,13 +68,13 @@ const WANT = ['敵のHPを0にすれば勝ち', 'いちばん上の列の仲間�
     await p.touchscreen.tap(195, 420); await p.waitForTimeout(500);
     const a2 = await t();
     ok(a2.co === WANT[1] && a2.ph === 'prep', '4 タップで次の見出しへ（盤をタップしても並べ替えは始まらない） ' + JSON.stringify(a2));
-    await p.touchscreen.tap(195, 420); await p.waitForTimeout(500);
-    const a3 = await t();   // 「維持」で1ターン進む（押すまで待つ）
-    ok(a3.co === WANT[2] && !a3.tap, '4 操作を待つ見出しには▼を出さない ' + JSON.stringify(a3));
+    let a3 = await t();   // 「回さない」で1ターン進む（押すまで待つ）。v5.10.64：その前に見るだけの見出しが続く
+    for (let i = 0; i < 12 && a3.co !== WANT[8]; i++) { await p.touchscreen.tap(195, 420); await p.waitForTimeout(500); a3 = await t(); }
+    ok(a3.co === WANT[8] && !a3.tap, '4 操作を待つ見出しには▼を出さない ' + JSON.stringify(a3));
     await p.click('#btnStay'); let band = null;
     for (let i = 0; i < 120 && !band; i++) { const x = await t(); if (x.band) band = x; else await p.waitForTimeout(100); }
     await p.waitForTimeout(3500); const b1 = await t();
-    ok(band && band.band === WANT[3] && b1.band === WANT[3] && b1.bt, '4 帯も時間では消えず、タップ待ち ' + JSON.stringify({ band: band && band.band, after: b1.band }));
+    ok(band && band.band === WANT[9] && b1.band === WANT[9] && b1.bt, '4 帯も時間では消えず、タップ待ち ' + JSON.stringify({ band: band && band.band, after: b1.band }));
     await p.touchscreen.tap(195, 420); await p.waitForTimeout(800); const b2 = await t();
     ok(!b2.band, '4 帯はタップで消える ' + JSON.stringify(b2.band));
     ok(!errs.length, '8 タップの確かめ：ページのエラーなし ' + errs.join(' / '));
