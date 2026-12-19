@@ -1005,6 +1005,35 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
   animation: chap 1.9s cubic-bezier(.2, .8, .2, 1) forwards;
 }
 .chapter[hidden] { display: none; }
+.chapter small:empty { display: none; }
+.chapter.go { animation-duration: .9s; }   /* v5.10.64：紹介のあとの「戦闘開始」は0.9秒 */
+/* v5.10.64：戦闘前の敵の紹介（陣立ての前に1枚。タップで「戦闘開始」→ 陣立て） */
+#foeIntro { position: fixed; inset: 0; z-index: 70; display: flex; background: rgba(16, 12, 20, .64); padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); overflow-y: auto; cursor: pointer; }
+#foeIntro[hidden] { display: none; }
+#foeIntro.auto { pointer-events: none; }   /* オープニングの実演：タップは下の幕（飛ばす）へ通す */
+.fi-card { margin: auto; width: min(360px, 100%); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 14px 16px 10px; box-shadow: 0 6px 0 var(--paper-line), 0 18px 34px -12px var(--shadow); animation: fiIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fiIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.fi-ch { display: block; font-size: 12px; letter-spacing: .2em; color: var(--ink-soft); text-align: center; }
+.fi-head { display: flex; align-items: center; gap: 12px; margin: 8px 0 6px; }
+.fi-art { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--paper-line); }
+.fi-art svg, .fi-art img { width: 100%; height: 100%; }
+.fi-id { min-width: 0; }
+.fi-name { display: block; font-size: 22px; line-height: 1.2; }
+.fi-tag { display: inline-block; margin-top: 3px; font-size: 11px; padding: 1px 7px; border-radius: 8px; background: var(--danger); color: #fff; }
+.fi-st { display: flex; gap: 14px; font-size: 13px; color: var(--ink-soft); margin: 2px 0 8px; }
+.fi-st b { color: var(--ink); font-size: 15px; margin-left: 3px; }
+.fi-h { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 3px; }
+.fi-h small { margin-left: 6px; }
+.fi-pat { display: grid; gap: 3px; margin-bottom: 8px; }
+.fi-p { display: grid; grid-template-columns: 16px auto 1fr auto; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.35; }
+.fi-p .fi-n { font-style: normal; color: var(--ink-soft); font-size: 11px; text-align: right; }
+.fi-p small { color: var(--ink-soft); font-size: 11px; }
+.fi-p em { font-style: normal; color: var(--danger); font-weight: 700; }
+.fi-var { font-size: 12px; margin: 0 0 6px; line-height: 1.45; }
+.fi-var b { color: var(--danger); margin-right: 4px; }
+.fi-tip { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--paper-line); font-size: 14px; line-height: 1.55; }
+.fi-tip b { display: block; font-size: 11px; letter-spacing: .2em; color: var(--ink-soft); }
+.fi-go { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--ink-soft); letter-spacing: .1em; }
 /* v5.10.44（検証の指摘）：地点の帯を押すと、下の敵の詳細が開いていた（押した指が帯を通り抜けていた）。帯で受け止めて、帯だけを閉じる */
 #chapter { pointer-events: auto; cursor: pointer; }
 .chapter small { display: block; font-size: 14px; letter-spacing: 0.4em; color: var(--ink-soft); padding-left: 0.4em; }
@@ -3559,7 +3588,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.63</p>
+    <p class="c-ver" id="cVer">ver 5.10.64</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3691,6 +3720,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   <p class="st-tap" id="stTap" aria-hidden="true">タップで次へ</p>
 </div>
 
+<div id="foeIntro" role="dialog" aria-label="敵の紹介（タップで戦闘へ）" hidden></div>
 <div class="chapter" id="chapter" hidden aria-hidden="true"><small class="disp" id="chSmall"></small><b class="disp" id="chName"></b></div>
 
 <div class="ending" id="ending" role="dialog" aria-label="エンディング" hidden>
@@ -4025,6 +4055,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "陣立て": "Formation",
 "タップ→タップで入れ替え": "Tap → tap to swap",
 "この並びで戦闘開始": "Start Battle",
+"この並びで始める": "Begin with this order",
+"始める": "Begin",
+"まずは「この並びで始める」": "First, \"Begin with this order\"",
+"まずは「始める」": "First, \"Begin\"",
+"敵の紹介（タップで戦闘へ）": "Enemy intro (tap to begin)",
 "隊列を回す": "Rotate formation",
 "一": "1",
 "二": "2",
@@ -5629,7 +5664,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.63';
+  const APP_VERSION = '5.10.64';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -8245,7 +8280,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (tut || !EXPM() || !run || run.node !== 0 || !firstRun()) return;
     if (fgRun !== run) { fgRun = run; fgDone = {}; }
     if (phase !== 'prep' && fgDone.prep === 1) { fgDone.prep = 2; hideBubble('firstGuide'); }   // 戦闘が始まったら、隊列の案内は消す
-    if (phase === 'prep' && !fgDone.prep) { fgDone.prep = 1; const fgP = () => { const w = chapLeft(); if (w) { setTimeout(fgP, w + 150); return; } if (phase === 'prep' && $('tip').hidden) bubble('まずは「戦闘開始」', $('btnStart'), 4500, 'firstGuide'); }; setTimeout(fgP, 500); }   // 帯が消えてから（v5.9.6）
+    if (phase === 'prep' && !fgDone.prep) { fgDone.prep = 1; const fgP = () => { const w = chapLeft(); if (w) { setTimeout(fgP, w + 150); return; } if (phase === 'prep' && $('tip').hidden) bubble(innerWidth > 360 ? 'まずは「この並びで始める」' : 'まずは「始める」', $('btnStart'), 4500, 'firstGuide'); }; setTimeout(fgP, 500); }   // 帯が消えてから（v5.9.6）
     else if (phase === 'choose' && !fgDone.ch) {
       fgDone.ch = 1; hideBubble('firstGuide');
       // 気力などの説明（tip）が開いているあいだは出さず、閉じてから出す（説明は少し遅れて開くので、出す前にもう一度確かめる）
@@ -8420,7 +8455,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
-    $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで戦闘開始' : '戦闘開始';   // 狭い画面では折れないよう短く（v5.3.8）
+    $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで始める' : '始める';   // v5.10.64：「戦闘開始」は紹介のあとの文字で出すので、ボタンは「始める」   // 狭い画面では折れないよう短く（v5.3.8）
     $('btnRotate').hidden = phase !== 'choose' || (!!tut && !tut.rotShown);   // 13 まで「回す」は出さない
     $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk());
     renderRotBtn();
@@ -9866,10 +9901,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       if (battleIdx === ENEMIES.length - 1) { showEnding(); return; }
       battleIdx += 1;
       toPrep(true);
-      showChapter();
+      showFoeIntro(null, true);
       return;
     }
     toPrep(true);
+    showFoeIntro(null, false);
   });
   /* ============ チュートリアル ============ */
   // v5.10.36：行動の順番だけを「回す」を教える流れに合わせた（2026-12-10 承認）。数値は前のチュートリアル（かみつき14・ひっかき11）と
@@ -10094,10 +10130,73 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   window.addEventListener('resize', placeSpot);
   window.addEventListener('scroll', placeSpot, { passive: true });
 
+  const chapSmall = () => (run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章　' + chName(expCh(run.node + 1)) + '　地点' + (run.node + 1) : '騎士団 ' + run.year + '年目') : tut || opd ? '' : CHAP[battleIdx]);
+  // v5.10.64（2026-12-20 Jiro さん）：戦闘前の敵の紹介。陣立ての前に、敵の詳しい情報（数値・行動パターン・亜種）と攻略の一言を1枚で見せる。
+  //   タップで「戦闘開始」の文字を0.9秒出して陣立てへ。毎回の戦闘・チュートリアル・オープニングの実演でも出す（実演は自動で閉じる）。
+  //   攻略の一言は yomiyasu で推敲した文。敵は zk（図鑑の鍵）で引く（名前は見た目の設定で変わるため）
+  const FOE_TIP = {
+    rat: ['「ちからをためる」の次は大技が来る。ためたら回して、元気な仲間を前に出す。', 'After "Charge Up" comes a big attack. When it charges, rotate to bring healthy allies forward.'],
+    giant: ['動きが遅く、こちらが先に動ける。ためたあとの「ぶちかまし」はHPの低い仲間に来るので、弱った仲間を下げておく。', 'It is slow, so you act first. After charging, "Ram" hits the lowest-HP ally, so pull weakened allies back.'],
+    oddnose: ['防御無効の技が多い。ためたあとの「とっしん」に備えて、HPの多い仲間を前に出しておく。', 'Many of its moves pierce DEF. Before "Rush" lands after its charge, put high-HP allies in front.'],
+    dragon: ['「毒を吸いこむ」の次は、前列全員に防御無効の息吹が来る。吸いこんだら回して、元気な列を前に出す。', 'After "Inhale Poison", a DEF-piercing breath hits the whole front row. When it inhales, rotate a healthy row forward.'],
+    binder: ['「糸で縛る」の次のターンは回せない。縛られる前に並びを整えておく。', 'After "Thread Bind" you cannot rotate next turn. Set your order before it binds you.'],
+    lizard: ['「身払い」は回復列を狙うので、休ませる仲間のHPにも気を配る。ためたあとの「火の息」は防御無効。', '"Shake Off" hits the Heal row, so watch the HP of resting allies too. "Fire Breath" after its charge pierces DEF.'],
+    chorus: ['「呼び寄せ」は、回して入ったばかりの仲間に2倍で当たる。呼び寄せの番は回さずに受け、ためたあとに回して元気な仲間を前に出す。', '"Summon" deals double to allies who just rotated in. Hold on its turn, then rotate healthy allies forward after it charges.'],
+    shade: ['前のターンも攻撃列にいた仲間に2倍で当たる。毎ターン回して、同じ仲間を居続けさせない。', 'Deals double to allies who stayed in the Attack row from last turn. Rotate every turn so no one stays.'],
+    moth: ['「鱗粉」は補助列（真ん中）の全員に当たる。HPの少ない仲間を真ん中に置かない。', '"Scale Dust" hits everyone in the Support row (middle). Keep low-HP allies out of the middle.'],
+    lightless: ['居続けた仲間に2倍で当たり、真ん中にも技が届く。回し続けながら、補助列のHPにも気を配る。', "Deals double to allies who stay, and also reaches the middle. Keep rotating, and watch the Support row's HP."],
+    sentinel: ['前列でHPがいちばん多い仲間を狙う。大技「大槌」は、受ける仲間を選んで前に出す。', 'Targets the front-row ally with the most HP. For its big "Great Hammer", choose who takes it and put them in front.'],
+    gate: ['2ターン目は回せない。最初の並びで2ターンしのげるように整える。', 'You cannot rotate on turn 2. Set an order that can last two turns.'],
+    hourglass: ['8ターン目の「終の刻」は、前列全員への防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to the whole front row. Defeat it first, or prepare your HP to take it.'],
+    trinity: ['3体のうち、回復する「祈り手」から倒すと楽になる。', 'Of the three, defeat the healing "Supplicant" first.']
+  };
+  const foeKey = () => (enemy.zk ? enemy.zk : enemy.party ? 'trinity' : tut ? 'rat' : opd || enemy.boss ? 'dragon' : ['rat', 'giant', 'oddnose'][battleIdx] || null);
+  function foeIntroHTML() {
+    const e = enemy, k = foeKey(), tp = k && FOE_TIP[k], vs = e.variant ? vkeys(e.variant) : [];
+    const art = e.party ? '' : EART[e.art != null ? e.art : Math.min(battleIdx, EART.length - 1)] || '';
+    const dmg = (a) => (a.dmg ? a.dmg + (a.hits > 1 ? '×' + a.hits : '') : '—');
+    const pat = e.party
+      ? e.party.map((F, i) => '<span class="fi-p"><i class="fi-n">' + (i + 1) + '</i><b class="disp">' + F.name + '</b><small>' + F.pattern.map((a) => ruleShort(a)).join('') + '</small><em>' + dmg(F.pattern[0]) + '</em></span>').join('')
+      : e.pattern.map((a, i) => '<span class="fi-p"><i class="fi-n">' + (i + 1) + '</i><b class="disp">' + a.name + '</b><small>' + ruleShort(a) + '</small><em>' + dmg(a) + '</em></span>').join('');
+    return '<small class="fi-ch disp">' + chapSmall() + '</small>' +
+      '<span class="fi-head">' + (art ? '<span class="fi-art c-enemy"' + (e.vf ? ' style="filter:' + e.vf + '"' : '') + '>' + art + '</span>' : '') +
+      '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">章の主</span>' : '') + '</span></span>' +
+      '<span class="fi-st"><span>HP<b class="disp">' + e.max + '</b></span>' + (e.party ? '' : '<span>素早さ<b class="disp">' + e.spd + '</b></span><span>防御<b class="disp">' + e.def + '</b></span>') + '</span>' +
+      '<span class="fi-h">行動パターン<small>この順にくり返す</small></span><span class="fi-pat">' + pat + '</span>' +
+      vs.map((v) => '<p class="fi-var"><b>' + VARIANTS[v].pre + '</b>' + VARIANTS[v].desc + '</p>').join('') +
+      (tp ? '<p class="fi-tip" data-noi18n><b>' + (EN ? 'TIP' : '攻略') + '</b>' + tp[EN ? 1 : 0] + '</p>' : '') +
+      '<p class="fi-go" data-noi18n>' + (EN ? 'Tap to begin' : 'タップで戦闘へ') + '</p>';
+  }
+  let introOn = false, introCancel = null;
+  function showFoeIntro(then, band) {
+    if (introCancel) introCancel();
+    const done = () => { if (then) then(); };
+    if (window.__rbNoFoeIntro) { if (band) showChapter(); done(); return; }   // テスト：紹介を確かめるテストのほかは、前の流れ（帯）のまま
+    const o = $('foeIntro'), me = {};
+    o.innerHTML = '<div class="fi-card">' + foeIntroHTML() + '</div>';
+    o.classList.toggle('auto', !!opd); o.scrollTop = 0; o.hidden = false; introOn = true;
+    if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; $('tip').hidden = true; document.body.classList.remove('tip-on'); }
+    try { SFX.chapter(); } catch (e) { /* 音なし */ }
+    const off = () => { o.removeEventListener('click', onTap); o.hidden = true; introOn = false; introCancel = null; };
+    const close = () => { if (me.x) return; me.x = 1; off(); goBanner(); done(); };
+    const onTap = (ev) => { ev.preventDefault(); ev.stopPropagation(); setTimeout(close, 0); };   // 指を離したとき（click）に閉じる。続く click が盤に届かないように
+    o.addEventListener('click', onTap);
+    introCancel = () => { me.x = 1; off(); };
+    if (opd) { const od = opd; od.t.push(setTimeout(() => { if (opd === od) close(); }, 2000)); }   // 実演は自動で閉じる
+  }
+  function goBanner() {   // 「戦闘開始」の文字（地点の帯と同じ見た目・0.9秒）
+    const c = $('chapter');
+    $('chSmall').textContent = ''; $('chName').textContent = '戦闘開始';
+    c.classList.add('go'); c.hidden = false; chapEnd = Date.now() + 900; placeChapter();
+    try { SFX.go(); } catch (e) { /* 音なし */ }
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    clearTimeout(goBanner.t); goBanner.t = setTimeout(() => { c.hidden = true; c.classList.remove('go'); }, 900);
+  }
   function showChapter() {
     if (RM) return;
     const c = $('chapter');
-    $('chSmall').textContent = run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章　' + chName(expCh(run.node + 1)) + '　地点' + (run.node + 1) : '騎士団 ' + run.year + '年目') : CHAP[battleIdx];
+    c.classList.remove('go');
+    $('chSmall').textContent = chapSmall();
     $('chName').textContent = enemy.name;
     c.hidden = false; chapEnd = Date.now() + 1950;
     placeChapter();
@@ -10115,12 +10214,13 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     let h = c.offsetHeight; if (bd.top - h - 4 < top0) { c.classList.add('sm'); h = c.offsetHeight; }
     c.style.top = Math.round(Math.max(top0, bd.top - h - 4)) + 'px';
   }
+  $('foeIntro').addEventListener('pointerdown', (e) => e.stopPropagation());
   { const c = $('chapter');   // v5.10.44：地点の帯は押すと閉じる（下の敵へは通さない）。指を離したとき（click）に閉じる：触れた瞬間に消すと、続く click が下の敵に届いてしまう
     c.addEventListener('pointerdown', (e) => e.stopPropagation());
     c.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (c.hidden) return; setTimeout(() => { c.hidden = true; chapEnd = Date.now(); }, 0); }); }
   // 敵の名前の帯（章・地点）が出ている間は、ヒントや案内の吹き出しを重ねない（v5.9.6）。帯が消えてから出す
   let chapEnd = 0;
-  const chapLeft = () => ($('chapter').hidden ? 0 : Math.max(0, chapEnd - Date.now()));
+  const chapLeft = () => (introOn ? 500 : $('chapter').hidden ? 0 : Math.max(0, chapEnd - Date.now()));   // v5.10.64：敵の紹介が出ている間も、ヒントや吹き出しを待たせる
   // あそびかたは3段：はじめに（まずはこれだけ）・しくみ・くわしく。開くたびに前に見ていた段を出す（初回は「はじめに」）
   let helpTier = 0;
   const setHelpTier = (t, focus) => { helpTier = t; for (let i = 0; i < 3; i++) { const on = i === t; $('hTab' + i).setAttribute('aria-selected', on ? 'true' : 'false'); $('hTab' + i).tabIndex = on ? 0 : -1; $('hTier' + i).hidden = !on; }
@@ -10608,6 +10708,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     toastT = setTimeout(() => { t.classList.remove('on'); toastH = setTimeout(() => { t.hidden = true; }, RM ? 0 : 300); }, ms || 3200);
   }
   function goTitle() {
+    if (introCancel) introCancel();   // v5.10.64：敵の紹介を出したままタイトルへ戻さない
     if (qaOn) { qaExit(); return; }   // QAの途中でタイトルへ戻るときも、?qa を外して普通のタイトルへ
     dangerEdge(false); ['foeTip', 'tkTip', 'rotWhy', 'incTip', 'pvTip', 'holdTip'].forEach(hideBubble);
     // 戦闘の途中まで保存してあるなら、タイトルに着いたときにそれを知らせる（v5.1.48）
@@ -11557,9 +11658,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       grid = runGrid();
       benchSel = null;
       toPrep(false);
-      showChapter();
-      if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
-      else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
+      showFoeIntro(() => {   // v5.10.64：敵の紹介を閉じてから数える
+        if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
+        else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
+      }, true);
       return;
     }
     run.hist[run.node] = c.type;
@@ -12107,10 +12209,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       grid = runGrid();
       benchSel = null;
       toPrep(false);
-      showChapter();
-      // 最初の戦闘だけ、触らずに待つと入れ替えの見本を見せる（30年モードと同じ）
-      if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
-      else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
+      // 最初の戦闘だけ、触らずに待つと入れ替えの見本を見せる（30年モードと同じ）。v5.10.64：敵の紹介を閉じてから数える
+      showFoeIntro(() => {
+        if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
+        else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
+      }, true);
       return;
     }
     if (c.type === 'event') { run.hist[run.node] = 'event'; expEvent(c); return; }   // 出来事（v5.8.1）
@@ -12425,13 +12528,13 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     tutArtLock(); requestAnimationFrame(() => { fitBoard(); tutArtLock(); });   // v5.10.43：敵の絵の大きさを、練習のあいだ一定にする（最初の絵を出す前に決める。混んでいても最初の見出しに間に合うように）
     // 1〜3：勝ち方 → 攻撃するのは上の列 → 「維持」で1ターン進む（戦闘開始の代わりに「維持」を押す）
     const me = tut;
-    setTimeout(async () => {
+    showFoeIntro(() => setTimeout(async () => {   // v5.10.64：敵の紹介を閉じてから練習の説明へ
       if (tut !== me) return;
       await tutSay('敵のHPを0にすれば勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
       await tutSay('いちばん上の列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
       tut.stayPrep = true; render();
       tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');
-    }, RM ? 0 : 700);
+    }, RM ? 0 : 700), false);
   }
   /* ============ オープニングの実演（v5.10.40・2026-12-11 承認：約25秒・字幕なし・タップで飛ばせる・先の章の強い敵） ============
      チュートリアルの前に、4人の隊が毒竜と戦うところを自動で見せる。本物の戦闘の仕組みで動かし（動画ではない）、ボタンは押した見た目だけ出して自動で選ぶ。
@@ -12469,8 +12572,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     $('opdVeil').hidden = false; $('opdVeil').classList.remove('fade');
     opdLogo(true, true);   // v5.10.41：始めは題字を1.8秒止めて見せる（「これは見本」と分かってから戦闘が動く）
     const me = opd;
-    opd.t.push(setTimeout(() => { if (opd === me) opdLogo(false); }, 1800));
-    opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 2900));
+    opd.t.push(setTimeout(() => { if (opd !== me) return; opdLogo(false); showFoeIntro(() => { if (opd === me) opd.t.push(setTimeout(() => { if (opd !== me) return; opdPress($('btnStart'), () => startBattle()); }, 1100)); }, false); }, 1800));   // v5.10.64：題字のあと敵の紹介（2秒で自動で閉じる）→「戦闘開始」→ 始める
   }
   function opdLogo(on, now) {   // 題字の止め絵（タイトル画面の星・題字・副題・キャッチコピーを写す）
     const L = $('opdLogo'), v = $('opdVeil');
@@ -12916,7 +13018,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   if (expSaved()) { gated = false; $('cover').classList.remove('gate'); $('cover').classList.add('revealed'); }
   $('resume').addEventListener('click', () => { actx(); Music.warm(); resumeExp(); });
   $('beginTut').addEventListener('click', () => { if (window.__rbNoOpening) beginTutorial(); else beginOpening(); });
-  $('resultAlt').addEventListener('click', () => { SFX.tap(); if (tut) beginTutorial(); else toPrep(true); });
+  $('resultAlt').addEventListener('click', () => { SFX.tap(); if (tut) beginTutorial(); else { toPrep(true); showFoeIntro(null, false); } });
   tutSubSet();
   const QA_STEP = qaStep(location.search);
   if (QA_REQ && !QA_STEP) qaRelease();   // 地点の指定が正しくない ?qa は、保存を初めて読む coverProgress より前に元へ戻す（普通の起動）
