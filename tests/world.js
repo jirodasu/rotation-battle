@@ -37,7 +37,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.goto(testPage({ bandTap: true, name: 'world_tap.html' })); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300);
     await p.click('#beginTut'); await p.waitForTimeout(1300);   // v5.10.37：タップ待ちのページで開き、最初の見出しを読む
     const t = await p.evaluate(() => document.getElementById('coTitle').textContent);
-    ok(t === '敵のHPを0にすれば勝ち', 'チュートリアルの冒頭は勝ち方（v5.10.36 段階的開示。環廊の名前は表紙と冒頭の物語で出す） ' + t);
+    ok(t === '地の底の大聖堂「環廊」を、4人の仲間で下っていく', 'チュートリアルの冒頭は遊びの目的（v5.10.64・2026-12-19 承認：目的とクリアの6画面から始める） ' + t);
     await ctx.close();
   }
   await b.close();
