@@ -6,7 +6,7 @@
 //  4. 大技の着弾にかかる時間は、通常の被弾より長くても +0.3秒以内。とどめ演出は 0.9秒以内
 //  5. 大技の着弾で全面の白いフラッシュが1枚だけ出る（連打しない）。動きを減らす設定では出ない
 //  6. 1ターン全体の所要時間は、v5.1.50（main）の 1.10 倍以内（通常の敵・同じ時刻の種）
-const { launch, testPage, indexURL, ROOT } = require('./_env');
+const { launch, testPage, indexURL, ROOT } = require('./_env'); const { introTap } = require('./_env');
 const path = require('path');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS_ALL = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"stamina":1,"trinity":1,"bench":1,"combo":1,"hmIntro":1}';
@@ -22,7 +22,7 @@ async function page(b, url, rm) {
   return { ctx, p };
 }
 const turnMs = async (p, skipAt) => {
-  const t0 = Date.now(); await p.click('#btnStart');
+  await introTap(p); const t0 = Date.now(); await p.click('#btnStart');
   if (skipAt != null) { await p.waitForTimeout(skipAt); await p.click('#btnSkip'); }
   await p.waitForSelector('#btnRotate:not([hidden]), #result:not([hidden]), #runv:not([hidden])', { timeout: 60000 });
   return Date.now() - t0;
@@ -35,7 +35,7 @@ const turnMs = async (p, skipAt) => {
   { const { ctx, p } = await page(b, indexURL, false);
     const pre = await p.evaluate(() => !document.getElementById('btnSkip').hidden);
     ok(!pre, '準備の画面では「演出を飛ばす」は出ない');
-    const t0 = Date.now(); await p.click('#btnStart');
+    await introTap(p); const t0 = Date.now(); await p.click('#btnStart');
     await p.waitForTimeout(500);
     const info = await p.evaluate(() => { const k = document.getElementById('btnSkip'), r = k.getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(), d = getComputedStyle(document.getElementById('dock')).visibility; return { shown: !k.hidden, dock: d, overlap: !(r.bottom <= s.top || r.top >= s.bottom || r.right <= s.left || r.left >= s.right) }; });
     ok(info.shown && info.dock === 'visible', '自動進行中は「演出を飛ばす」が見える');

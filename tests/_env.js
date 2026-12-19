@@ -18,7 +18,8 @@ function testPage(opt) {
   s = s.replace('<head>', '<head><script>window.__rbLang = ' + JSON.stringify(process.env.RB_LANG || 'ja') + ';</script>');
   // 説明の文（見出し・帯）は v5.10.37 からタップで次へ進む。テストは 0.9 秒で自動で進める（opt.bandTap でタップ待ちのまま開く）
   if (!(opt && opt.bandTap)) s = s.replace('<head>', '<head><script>window.__rbBandAuto = true;</script>');
-  if (!(opt && opt.opening)) s = s.replace('<head>', '<head><script>window.__rbNoOpening = true;</script>');   // v5.10.40：オープニングの実演は、それを確かめるテストだけで動かす
+  if (!(opt && opt.opening)) s = s.replace('<head>', '<head><script>window.__rbNoOpening = true;</script>');
+  if (!(opt && opt.foeIntro)) s = s.replace('<head>', '<head><script>window.__rbNoFoeIntro = true;</script>');   // v5.10.65：戦闘前の敵の紹介は、それを確かめるテスト（v51065.js）だけで出す   // v5.10.40：オープニングの実演は、それを確かめるテストだけで動かす
   // 並べて流す（run-all の1段目）ときに、ほかのテストが書きかけのページを読まないよう、別名に書いてから置き換える（v5.5.6）。中身はどのテストでも同じ
   const p = path.join(OUT, opt && opt.name ? opt.name : process.env.RB_KEEP_WIN ? 'tk.html' : 't.html'), tmp = p + '.' + process.pid; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p);
   try { const tj = path.join(OUT, 'tune.js'), tt = tj + '.' + process.pid; fs.copyFileSync(path.join(ROOT, 'tune.js'), tt); fs.renameSync(tt, tj); } catch (e) { /* 調整モードの道具（v5.3.4）。無ければ読まない */ }
@@ -69,9 +70,14 @@ async function clickDock(p, sel) { for (let i = 0; i < 5; i++) { await closeTip(
 // v5.10.36 のチュートリアルを、光っているボタンだけを押して進める。出た見出し（coach）・帯・ヒントを順に集める
 //   until: 'free'（自由に遊べる所まで）・'end'（結果の画面まで）・見出しの文字列（その見出しが出たら止める）
 //   onStep: 見出しや帯が新しく出るたびに呼ぶ（p, {kind, text}）。自由になってからは、前列が危なければ回し、そうでなければ維持する
+// v5.10.65：戦闘前の敵の紹介が出ていたらタップで閉じ、「戦闘開始」の文字が消えるまで待つ（手を加えないページ indexURL で開くテスト用）
+async function introTap(p) {
+  if (await p.evaluate(() => { const o = document.getElementById('foeIntro'); return !!o && !o.hidden; })) { await p.click('#foeIntro'); await p.waitForTimeout(1100); }
+}
 async function tutWalk(p, until = 'free', onStep = null, max = 1200) {
   const seen = []; let last = '';
   for (let i = 0; i < max; i++) {
+    if (await p.evaluate(() => { const o = document.getElementById('foeIntro'); return !!o && !o.hidden && !o.classList.contains('auto'); })) { await p.click('#foeIntro').catch(() => {}); await p.waitForTimeout(300); continue; }   // v5.10.64：戦闘前の敵の紹介はタップで閉じる
     const st = await p.evaluate(() => {
       const $ = (id) => document.getElementById(id), off = (id) => $(id).hidden || $(id).classList.contains('tut-off');
       return { co: $('coach').hidden ? '' : $('coTitle').textContent, band: $('tutBand').hidden ? '' : $('tutBand').textContent, tip: $('tip').hidden ? '' : $('tipT').textContent,
@@ -97,4 +103,4 @@ async function tutWalk(p, until = 'free', onStep = null, max = 1200) {
   }
   return seen;
 }
-module.exports = { chromium, devices, launch, testPage, indexURL, OUT, ROOT, closeTip, clickDock, tutWalk };
+module.exports = { introTap, chromium, devices, launch, testPage, indexURL, OUT, ROOT, closeTip, clickDock, tutWalk };
