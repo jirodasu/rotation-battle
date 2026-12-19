@@ -6,11 +6,11 @@ const { launch, indexURL } = require('./_env');
   // v5.10.65：手を加えないページ（indexURL）では、チュートリアルの前にオープニングの実演（DEMO）が流れる。
   // 実演の長さしだいで「終了」が30秒以内に出ず止まっていたので、実演はタップで飛ばし、最初の見出しが出るまで待つ
   const skipDemo = async () => {
-    // 実演の中と、練習の最初には敵の紹介（v5.10.65）も出る。紹介が出ていればそれを、実演の幕が出ていればそれを押す
+    // 実演の中と、練習の最初には敵の紹介（v5.10.65）も出る。実演の幕が出ていれば幕を（実演を飛ばす）、なければ紹介を押す
     for (let i = 0; i < 40; i++) {
       const st = await p.evaluate(() => ({ fi: !document.getElementById('foeIntro').hidden, veil: !document.getElementById('opdVeil').hidden, q: !!document.getElementById('coQuit').offsetParent }));
       if (st.q && !st.fi && !st.veil) break;
-      if (st.fi) await p.click('#foeIntro'); else if (st.veil) await p.click('#opdVeil');
+      if (st.veil) await p.click('#opdVeil', { timeout: 5000 }).catch(() => {}); else if (st.fi) await p.click('#foeIntro', { timeout: 5000 }).catch(() => {});   // 実演の幕が上にあれば幕を先に（実演の紹介は幕の下で自動で閉じる）
       await p.waitForTimeout(500);
     }
     await p.waitForSelector('#coQuit', { state: 'visible', timeout: 15000 });
