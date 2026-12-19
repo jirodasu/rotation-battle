@@ -3588,7 +3588,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.65</p>
+    <p class="c-ver" id="cVer">ver 5.10.66</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5688,7 +5688,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.65';
+  const APP_VERSION = '5.10.66';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -10117,6 +10117,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     } else if (s === 3) {   // 大技のターン：「維持」だけを光らせる（文は出さない）
       tut.expect = { btn: 'btnStay' }; tutRefresh();
     } else if (s === 4) {   // E 溜め攻撃の出し方（28・29。v5.10.64）。30 は溜めた仲間が上に戻った場面（entryPhase）で出す
+      for (let i = 0; i < 30 && shakeRaf; i++) await sleep(50);   // v5.10.66：前のターンの大技で画面が揺れている間は待つ（揺れの最中に見出しを出すと、盤がずれて見えたまま読むことになる）
+      if (!T()) return;
       await tutSay('溜めを持った仲間が回って一周し、上の列に戻ってくると…', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
       await tutSay('戻って最初の一撃が、溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%強くなる（溜め2つなら2倍）', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
       tutFree();
@@ -13166,8 +13168,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   function setBleed() {
     const b = $('board'), g = b.firstElementChild; if (!g || b.offsetParent === null) return;
     b.style.setProperty('--bleed', '0px');
-    const br = (WIDE.matches ? b : $('stage')).getBoundingClientRect(), gr = g.getBoundingClientRect();   // 縦画面は上の敵のパネル（stage）と同じ幅、横画面は盤の幅にそろえる
-    b.style.setProperty('--bleed', Math.max(0, Math.round(gr.left - br.left)) + 'px');
+    // v5.10.66：位置は offsetLeft（動き＝transform・translate を含まない置き場）で測る。揺れや押した手応えの動きの最中に測ると、
+    //   その分だけ1pxずれた幅がそのまま残り、石のレーン（列）が 367→365px に縮んで見えていた（v51052）
+    const absL = (e) => { let x = 0; for (let n = e; n; n = n.offsetParent) x += n.offsetLeft + (n === e ? 0 : n.clientLeft); return x; };
+    const bl = absL(WIDE.matches ? b : $('stage')), gl = absL(g);   // 縦画面は上の敵のパネル（stage）と同じ幅、横画面は盤の幅にそろえる
+    b.style.setProperty('--bleed', Math.max(0, Math.round(gl - bl)) + 'px');
   }
   function layout() {
     fitBoard(); setBleed();

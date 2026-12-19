@@ -3,9 +3,21 @@ const { launch, indexURL } = require('./_env');
   const b = await launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // v5.10.65：手を加えないページ（indexURL）では、チュートリアルの前にオープニングの実演（DEMO）が流れる。
+  // 実演の長さしだいで「終了」が30秒以内に出ず止まっていたので、実演はタップで飛ばし、最初の見出しが出るまで待つ
+  const skipDemo = async () => {
+    // 実演の中と、練習の最初には敵の紹介（v5.10.65）も出る。紹介が出ていればそれを、実演の幕が出ていればそれを押す
+    for (let i = 0; i < 40; i++) {
+      const st = await p.evaluate(() => ({ fi: !document.getElementById('foeIntro').hidden, veil: !document.getElementById('opdVeil').hidden, q: !!document.getElementById('coQuit').offsetParent }));
+      if (st.q && !st.fi && !st.veil) break;
+      if (st.fi) await p.click('#foeIntro'); else if (st.veil) await p.click('#opdVeil');
+      await p.waitForTimeout(500);
+    }
+    await p.waitForSelector('#coQuit', { state: 'visible', timeout: 15000 });
+  };
   await p.goto(indexURL); await p.waitForTimeout(400);
   // tutorial -> quit -> title -> main -> home -> tutorial again
-  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1200);
+  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1200); await skipDemo();
   await p.click('#coQuit'); await p.waitForTimeout(600);   // v5.10.36：「つぎへ」は無い。最初の見出しから「終了」
   const t1 = await p.evaluate(() => !document.getElementById('cover').hidden && document.body.classList.contains('is-cover'));
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(900);
@@ -22,7 +34,7 @@ const { launch, indexURL } = require('./_env');
   for (let i = 0; i < 12; i++) { if (await p.evaluate(() => !document.getElementById('tip').hidden)) { await p.click('#tipOk'); await p.waitForTimeout(250); continue; } await p.waitForTimeout(150); }
   await p.click('#homeBtn'); await p.waitForTimeout(600);
   const t2 = await p.evaluate(() => !document.getElementById('cover').hidden);
-  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1200);
+  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1200); await skipDemo();
   const coach = await p.evaluate(() => document.getElementById('coTitle').textContent);
   console.log({ quitToTitle: t1, mainChip: chip, homeDisabledDuringResolve: disabledDuring, homeToTitle: t2, tutorialRestart: coach, errs });
   await b.close();
