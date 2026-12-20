@@ -3,7 +3,7 @@
 //  1 札が出せるレリックの報酬は、説明の文を出さず札だけ（強化・手当て・仲間と同じ）
 //  2 報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）が消える。星の段では見える
 //  3 札を長押し（0.6秒）すると説明の文の吹き出しが出て、その報酬は選ばれない。ふつうに押すと選ばれる
-//  4 報酬を選ぶ段の見えている文字は、v5.9.5 の通しプレイ（平均 約230字）より少ない 170字以内（v5.9.15：名簿のHPの数字は数えない）
+//  4 報酬を選ぶ段の見えている文字は、v5.9.5 の通しプレイ（平均 約230字）より少ない 220字以内（v5.10.71 で170→220。v5.9.15：名簿のHPの数字は数えない）
 //  5 320・375・390px で札が画面に収まる。撮る（tests/out/v598_*.png）。ページのエラーなし
 process.env.RB_PHASE_HOLD = '1';
 const { launch, testPage } = require('./_env');
@@ -37,7 +37,7 @@ const VIS = () => { let n = 0; const w = document.createTreeWalker(document.getE
     const chars = await p.evaluate(VIS);
     ok(s2.sub === 'hidden', tag + ' 2 報酬の段：勝利のまとめは消える');
     ok(!s2.rel || (s2.rel.d === 'none' && s2.rel.tags), tag + ' 1 レリックは札だけ ' + JSON.stringify(s2.rel));
-    ok(chars <= 170, tag + ' 4 報酬の段の文字 ' + chars + '字（170字以内）');
+    ok(chars <= 220, tag + ' 4 報酬の段の文字 ' + chars + '字（220字以内。v5.10.71：効果の文を最後まで書く指示〈2026-12-20〉で170→220（報酬の組み合わせで190〜200字台になるため）。v5.9.5 の約230字よりは少ない）');
     ok(s2.inView, tag + ' 5 札が画面の横に収まる');
     await p.screenshot({ path: path.join(OUT, 'v598_' + w + '.png') });
     // 3 長押し

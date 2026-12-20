@@ -24,7 +24,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.evaluate(() => { const r = window.__rb.run; r.relics.push('shield'); r.tend = 1; const m = r.members[1]; m.up = { atk: window.__rb.EXP.up.atk * 2 }; window.__rb.applyAge(m, false); r.node = 3; r.choices = window.__rb.routeChoices(); window.__rb.expShowMap([]); });
     await p.waitForTimeout(500);
     const m3 = await p.evaluate(() => ({ sub: document.getElementById('rvSub').textContent, up: [...document.querySelectorAll('#rvRoster .rv-up')].map((e) => e.textContent) }));
-    ok(/隊の育ち：レリック「[^」]+」・技の強化 2回・最大⁠HP⁠\+\d+/.test(m3.sub) && m3.up.join() === '技2', w + '×' + h + ' 2 育ちが地図と名簿に出る：' + m3.sub.replace(/⁠/g, '') + ' / ' + m3.up.join());
+    ok(/隊の育ち：レリック「[^」]+」・技の強化 2回・最大⁠HP⁠\+\d+/.test(m3.sub) && m3.up.join() === '強化2', w + '×' + h + ' 2 育ちが地図と名簿に出る（v5.10.71：名簿のバッジは「技2」→「強化2」）：' + m3.sub.replace(/⁠/g, '') + ' / ' + m3.up.join());
     const fitMap = await p.evaluate(() => { const c = document.querySelector('#runv .r-card'); return c.scrollHeight <= c.clientHeight + 2 || getComputedStyle(c).overflowY !== 'visible'; });
     ok(fitMap, w + '×' + h + ' 7 地図がはみ出さない（はみ出す分はカードの中でスクロール）');
     await p.evaluate(() => window.__rb.expReward([]));
