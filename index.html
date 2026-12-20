@@ -1029,10 +1029,31 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .fi-p .fi-n { font-style: normal; color: var(--ink-soft); font-size: 11px; text-align: right; }
 .fi-p small { color: var(--ink-soft); font-size: 11px; }
 .fi-p em { font-style: normal; color: var(--danger); font-weight: 700; }
+/* v5.10.67：敵の紹介（2026-12-20 承認の案）。後ろの陣立て（予告の数字）が透けないように暗くぼかす。行動は1行1技の札、大技は赤い枠と札、ためる→大技は線でつなぐ */
+#foeIntro { background: rgba(10, 8, 14, .9); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.fi-head { margin: 10px 0 14px; }
+.fi-head .fi-art { flex-basis: 72px; width: 72px; height: 72px; }
+.fi-id .fi-name { font-size: 24px; }
+.fi-id .fi-st { margin: 4px 0 0; }
+.fi-h { margin: 0 0 6px 2px; letter-spacing: .08em; }
+.fi-tl { gap: 6px; margin-bottom: 12px; }
+.fi-tl .fi-p { position: relative; grid-template-columns: 22px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 7px 12px 7px 8px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+.fi-tl .fi-n { grid-row: 1 / 3; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); font-size: 12px; text-align: center; }
+.fi-tl .fi-p b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+.fi-tl .fi-p small { grid-column: 2; font-size: 12px; line-height: 1.35; }
+.fi-tl .fi-p em { grid-column: 3; grid-row: 1 / 3; font-size: 20px; min-width: 28px; text-align: right; }
+.fi-tl .fi-p em.fi-dash { color: var(--ink-soft); font-size: 16px; }
+.fi-tl .fi-p s { text-decoration: none; font-size: 11px; font-weight: 700; color: #fff; background: #7e1d14; border-radius: 6px; padding: 1px 6px; letter-spacing: .1em; }
+.fi-tl .fi-big { background: rgba(160, 30, 30, .22); box-shadow: inset 0 0 0 1.5px rgba(214, 72, 52, .75); }
+.fi-tl .fi-big em { font-size: 24px; }
+.fi-tl .fi-chg { box-shadow: inset 0 0 0 1.5px rgba(214, 72, 52, .35); }
+.fi-tl .fi-chg::after { content: ""; position: absolute; left: 18px; top: calc(50% + 11px); width: 2px; height: calc(100% - 16px); background: rgba(214, 72, 52, .85); z-index: 1; }
+.fi-tip { font-size: 14px; line-height: 1.55; }
 .fi-var { font-size: 12px; margin: 0 0 6px; line-height: 1.45; }
 .fi-var b { color: var(--danger); margin-right: 4px; }
 .fi-tip { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--paper-line); font-size: 14px; line-height: 1.55; }
 .fi-tip b { display: block; font-size: 11px; letter-spacing: .2em; color: var(--ink-soft); }
+.fi-tip b { display: inline-block; margin-right: 8px; letter-spacing: .15em; }   /* v5.10.67：「攻略」は本文の頭に（1行で読める） */
 .fi-go { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--ink-soft); letter-spacing: .1em; }
 /* v5.10.44（検証の指摘）：地点の帯を押すと、下の敵の詳細が開いていた（押した指が帯を通り抜けていた）。帯で受け止めて、帯だけを閉じる */
 #chapter { pointer-events: auto; cursor: pointer; }
@@ -3588,7 +3609,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.66</p>
+    <p class="c-ver" id="cVer">ver 5.10.67</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3621,7 +3642,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <li><span class="ico r2"><svg viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5Z" fill="currentColor"/></svg></span><div><b>回復列</b>休んで自分のHPを回復する。神官・僧侶は、回復列のほかの仲間もまとめて回復（本人は含まない）。攻撃列で傷ついたら、回して休ませよう。</div></li>
       <li><span class="ico rr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>回す（ローテーション）</b>ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。</div></li>
       <li><span class="ico rr disp" style="font-size:14px">気</span><div><b>気力</b>回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。</div></li>
-      <li><span class="ico rd">!</span><div><b>赤く光る仲間</b>敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。</div></li>
+      <li><span class="ico rd">!</span><div><b>赤く光る仲間</b>敵が次に狙う仲間。敵は攻撃列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。</div></li>
       <li class="h-more"><button type="button" class="h-next" data-tier="2">もっと「くわしく」 →</button></li>
     </ul>
     <ul class="steps" id="hTier2" role="tabpanel" aria-labelledby="hTab2" hidden>
@@ -3898,7 +3919,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     '回す（ローテーション）': 'Rotate', 'ターンの終わりに選ぶ。攻撃列は回復列へ、補助列は攻撃列へ、回復列は補助列へ。補助も使えるように戻る。': 'Chosen at the end of a turn. Attack moves to Heal, Support to Attack, Heal to Support. Support becomes usable again.',
     '気': 'SP', '気力': 'Spirit', '回すには気力2が要る。気力は毎ターン1たまる（最大3）。いつ回すかを考えよう。': 'Rotating costs 2 Spirit. You gain 1 Spirit each turn (max 3). Think about when to rotate.',
     '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（回さないときは消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Heal and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
-    '赤く光る仲間': 'Allies glowing red', '敵が次に狙う仲間。敵は一番前の列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。': 'The enemy\'s next target. Enemies only target the frontmost row. If the Attack row is empty, the next row is targeted and takes double damage.',
+    '赤く光る仲間': 'Allies glowing red', '敵が次に狙う仲間。敵は攻撃列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。': 'The enemy\'s next target. Enemies only target the frontmost row. If the Attack row is empty, the next row is targeted and takes double damage.',
     'もっと「くわしく」 →': 'More details →', '突': 'V', '回して攻撃列に入った仲間は、そのターンだけ職業ごとの技を出す。「回す」を長押しした先読みで「突」が付いた仲間が対象。': 'An ally who rotates into the Attack row uses their class skill that turn. Long-press Rotate to preview; allies marked "V" will use it.',
     '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap the enemy to see the move after that too. Look two moves ahead to decide whether to rotate.',
     '溜': 'Chg', 'ちからをためる': 'Charging', 'そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。': 'It won\'t attack this turn. A Heavy Attack is coming next turn. Rotate now and put healthy allies up front.',
@@ -4106,8 +4127,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "使い切り": "single use",
 "回したら": "If you rotate",
 "このまま": "If you hold",
-"一番前の列の全員": "Entire front row",
-"一番前の列からランダム": "Random target in the front row",
+"攻撃列の全員": "Entire Attack row",
+"攻撃列からランダム": "Random target in the Attack row",
 "HPがいちばん低い仲間": "Lowest-HP ally",
 "HPがいちばん多い仲間（同じなら左）": "The ally with the most HP (left if tied)",
 "回復列の全員": "Entire Heal row",
@@ -4118,7 +4139,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "狙い　補助列の全員（攻撃列が空なので2倍）": "Target: everyone in the Support row (Attack row empty, so ×2)",
 "狙い　補助列（だれもいない）": "Target: Support row (empty)",
 "狙い　補助列の全員": "Target: everyone in the Support row",
-"狙い　一番前の列の全員": "Target: everyone in the front row",
+"狙い　攻撃列の全員": "Target: everyone in the Attack row",
 "★3を目指そう": "Aim for ★3",
 "倒れた仲間は戻らない。": "Fallen allies don't return.",
 "★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
@@ -4132,7 +4153,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "倒れた仲間": "Fallen allies",
 "敵の先の行動": "Upcoming moves",
 "敵のHPを0にすれば勝ち": "Bring the enemy's HP to 0 to win",
-"いちばん上の列の仲間が、敵を攻撃する": "Allies in the top row attack the enemy",
+"攻撃列の仲間が、敵を攻撃する": "Allies in the Attack row attack the enemy",
 "「回さない」：並びはそのままで、1ターン進む": "\"Hold\": keep the formation and move one turn forward",
 "敵も攻撃してくる": "The enemy attacks too",
 "敵の頭の上の記号は、次の行動": "The icon above the enemy is its next move",
@@ -4140,11 +4161,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "赤い数字が出た仲間が、そのダメージを受ける": "The ally with the red number takes that damage",
 "HPが0になると、その仲間は倒れる": "An ally falls when their HP hits 0",
 "次のターンに大技が来る": "A Heavy Attack comes next turn",
-"後ろの列にも仲間がいる": "You have allies in the rows behind, too",
+"補助列と回復列にも仲間がいる": "You have allies in the Support and Heal rows, too",
 "「回す」で隊列を回す。並びが1段ずつずれる": "\"Rotate\" turns the formation: everyone shifts one row",
-"いちばん下の列では、HPが戻る": "Allies in the bottom row recover HP",
-"真ん中の列の仲間は、上の仲間を助ける": "Allies in the middle row help the ally above them",
-"上の列に入った瞬間に技が出る": "An ally uses a skill the moment they enter the top row",
+"回復列では、HPが戻る": "Allies in the Heal row recover HP",
+"補助列の仲間は、攻撃列の仲間を助ける": "Allies in the Support row help the ally in the Attack row",
+"攻撃列に入った瞬間に技が出る": "An ally uses a skill the moment they enter the Attack row",
 "「回さない」を選ぶと、溜めが1つたまる": "Choose Hold to gain 1 Charge",
 "溜めを使うと、入った仲間の一撃が強くなる": "Spending Charge powers up the entering ally's first strike",
 "留守番": "Reserve",
@@ -4159,7 +4180,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "敵は3体。攻撃対象を選ぼう": "Three enemies. Choose your target",
 "肩代わり": "Cover",
 "大技": "Heavy Attack",
-"一番前の列のだれか": "Someone in the front row",
+"攻撃列のだれか": "Someone in the Attack row",
 "狙う：": "Targets: ",
 "全員": "All",
 "だれか": "One",
@@ -4508,15 +4529,15 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "第2章の主": "Chapter 2 Boss",
 "速い。3回の打撃と、防御を無視する大技を持つ。": "Fast. Has a triple strike and a Heavy Attack that ignores DEF.",
 "かつての第2章の三位一体": "Former Chapter 2 Trinity",
-"毎ターン、なぎはらいで一番前の列の全員を攻撃する。": "Every turn, Mow Down hits everyone in the front row.",
+"毎ターン、なぎはらいで攻撃列の全員を攻撃する。": "Every turn, Mow Down hits everyone in the Attack row.",
 "放っておくと、ほかの2体を癒す。": "Left alone, it heals the other two.",
 "いちばん弱った仲間を狙う。": "Targets the weakest ally.",
 "深さ4から・第2章": "Depth 4+ · Chapter 2",
 "第3章の戦闘": "Chapter 3 battle",
-"いちばん後ろの列（回復列）の全員を払う。": "Sweeps everyone in the back row (Heal row).",
+"回復列の全員を払う。": "Sweeps everyone in the Heal row.",
 "回して入ったばかりの仲間を狙う。": "Targets allies who just rotated in.",
 "深さ4から・第3章": "Depth 4+ · Chapter 3",
-"8ターン目に、一番前の列の全員へ防御を無視する大技「終の刻」。": "On turn 8, Final Hour: a Heavy Attack ignoring DEF on everyone in the front row.",
+"8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。": "On turn 8, Final Hour: a Heavy Attack ignoring DEF on everyone in the Attack row.",
 "第3章の主・最後の戦い": "Chapter 3 Boss · Final battle",
 "防御を無視する息吹の前に、元気な列を前へ出す。": "Before its DEF-piercing breath, move a healthy row to the front.",
 "HPがいちばん多い仲間": "The ally with the most HP",
@@ -4709,7 +4730,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "章の主 HP+#%": "Boss HP +#%",
 "ターン #（★は#ターン以内）": "Turn # (★ within # turns)",
 "防御（与ダメ-#）": "DEF (dmg dealt -#)",
-"@を狙う（前列にいなければHP最低）": "Targets the @ (lowest HP if not in front)",
+"@を狙う（攻撃列にいなければHP最低）": "Targets the @ (lowest HP if not in the Attack row)",
 "その次": "After that",
 "力をためる（次は大技）": "Charge Up (Heavy Attack next)",
 "#手先": "# moves ahead",
@@ -4764,8 +4785,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "技#": "Skill #",
 "地点#": "Stop #",
 "「#」へ": "\"#\"",
-"前列でHPが最も低い仲間": "Lowest-HP ally in front",
-"前列でHPが最も多い仲間（同じなら左）": "The front ally with the most HP (left if tied)",
+"攻撃列でHPが最も低い仲間": "Lowest-HP ally in the Attack row",
+"攻撃列でHPが最も多い仲間（同じなら左）": "The Attack-row ally with the most HP (left if tied)",
 "#ターンで": "in # turns",
 "受けるダメージ2倍": "×2 damage taken",
 "戦闘のあとまで保存しました": "Saved after the battle",
@@ -4847,9 +4868,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "全員のHPが最大HPの#%回復する。": "Everyone recovers #% of Max HP.",
 "全員 HP+#%": "All HP +#%",
 "息を整えて進んだ（全員HP+#%）。": "You caught your breath (all HP +#%).",
-"前列の全員に当たる": "Hits everyone in the front row",
+"攻撃列の全員に当たる": "Hits everyone in the Attack row",
 "軽減後（元#）": "After reduction (base #)",
-"前列からランダムに": "Random front-row targets",
+"攻撃列からランダムに": "Random Attack-row targets",
 "隊列を縛る（次のターンは回せない）": "Binds the formation (can't rotate next turn)",
 "倒れた者の灯を、@が継ぐ。": "@ takes up the flame of the fallen.",
 "ただし灯は熱く、全員のHPが最大HPの#%減る（#は残る）。": "But the flame is hot: everyone loses #% of Max HP (at least # remains).",
@@ -5000,10 +5021,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "@ #→": "@ #→",
 "。一巡りの灯で突入技強化。回すと攻撃列が空になり、受けるダメージ#倍": ". Circuit of Flame boosts Vanguard. Rotating empties the Attack row: damage taken ×#",
 "回す：敵": "Rotate: Foe",
-"一番前の列の全員。": "Entire front row.",
+"攻撃列の全員。": "Entire Attack row.",
 "終の刻まであと#ターン": "Final Hour in # turn(s)",
 "終の刻まで あと#ターン": "Final Hour in # turn(s)",
-"前列からランダムに#回": "Random front-row targets ×#",
+"攻撃列からランダムに#回": "Random Attack-row targets ×#",
 "同じ側の被ダメ-#": "Same side dmg -#",
 "攻撃列の被ダメ-#": "Attack row dmg -#",
 "@の攻撃（@ +#）": "@'s attack (@ +#)",
@@ -5060,10 +5081,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "@@@@の@。": "@@@@'s @.",
 "次のターンは隊列を回せない。": "You can't rotate the formation next turn.",
 "灯油で灯が太くなった（全員の最大HP+#）。": "The lamp oil fed the flame (everyone's Max HP +#).",
-"回復列（いちばん後ろ）の全員に当たる": "Hits everyone in the Heal row (back)",
+"回復列の全員に当たる": "Hits everyone in the Heal row",
 "倒れた者の灯：@": "The Fallen One's Flame: @",
 "@を手に入れた。回さなかったターンごとに、攻撃列の攻撃+#（最大+#。回すと消える）。": "Got @. Each Hold: Attack row ATK +# (max +#; resets when you rotate).",
-"前列でHPが最も低い仲間（回して入ったばかりなら×#）": "Lowest-HP ally in front (×# if just rotated in)",
+"攻撃列でHPが最も低い仲間（回して入ったばかりなら×#）": "Lowest-HP ally in the Attack row (×# if just rotated in)",
 "@ #／#": "Circuit of Flame #1/#2",
 "@に#ダメージ（攻撃列が空で#倍）": "@1 takes #1 damage (×2, Attack row empty)",
 "@の「@」が強くなる（#本目の攻撃+#）。最大HP+#。": "@1's \"@2\" grows stronger (first arrow ATK +#2). Max HP +#3.",
@@ -5097,7 +5118,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "でも、帰ってきた者はひとりもいない。こぼれた灯を食べたけものたちが、今も「十二の門」を守っている。": "But not one of them<br>ever came back.<br>Beasts that ate their spilled flames<br>still guard <em>the Twelve Gates</em>.",
 "それでも、灯は消えずに残った。門をひとつこえた灯が、次の門を照らしている。": "Even so, the flames did not go out.<br>A flame that passed one gate<br>now lights the way to the next.",
 "倒れた者の灯を拾って、次の者がかかげる。こわれた道をなおしながら、もっと深くへ。人は彼らを「修繕隊」と呼んだ。": "They pick up the flames of the fallen<br>and carry them on.<br>Mending broken paths<br>as they go deeper.<br>People call them <em>the Menders</em>.",
-"灯は、受け渡すもの。前に立つ者がかかげ、つかれたら後ろへ渡す。さあ、灯を手に取れ！": "A flame is meant to be <em>passed on</em>.<br>The one in front holds it high,<br>and hands it back when tired.<br>Now — take up the flame!",
+"灯は、受け渡すもの。前に立つ者がかかげ、つかれたら後ろへ渡す。さあ、灯を手に取れ！": "A flame is meant to be <em>passed on</em>.<br>The one in the Attack row holds it high,<br>and hands it back when tired.<br>Now — take up the flame!",
 "門をくぐり、環廊の底へ。そこに「最初の灯」はあった。": "Through the last gate,<br>to the bottom of the Cloister.<br>There it was: <em>the First Flame</em>.",
 "宝ではなかった。倒れた者たちが残した灯が、輪になって燃えていた。": "It was no treasure.<br>The flames left by the fallen<br>were burning together in a ring.",
 "――道の途中で渡された灯も、その輪の中にあった。": "—<br>The flames handed over along the way<br>were part of that ring too.",
@@ -5118,12 +5139,12 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "このターンは攻撃なし。次のターンに大技が来る。今のうちに回して、元気な仲間を前へ。": "No attack this turn. <em>A Heavy Attack comes next turn</em>. Rotate now and move healthy allies up front.",
 "この技は、前のターンも攻撃列にいた仲間に2倍で当たる。「回さない」と赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。": "This move hits <em>allies who were also in the Attack row last turn</em> for <em>double</em> damage. Holding doubles the red number. Rotate them out and it hits normally.",
 "章の主は技が多い。敵の名前の横のiを押すと、技の一覧とその次の行動が見られる。": "Chapter Bosses have many moves. Tap the <em>i</em> next to the enemy's name to see its move list and <em>the move after next</em>.",
-"この技は、前列でHPがいちばん多い仲間に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。": "This move hits <em>the front ally with the most HP</em> (left if tied). It's the opposite of usual, so keep a high-HP ally up front or rotate to choose who takes it.",
+"この技は、攻撃列でHPがいちばん多い仲間に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を攻撃列に残すか、回して受け手を選ぶ。": "This move hits <em>the Attack-row ally with the most HP</em> (left if tied). It's the opposite of usual, so keep a high-HP ally in the Attack row or rotate to choose who takes it.",
 "この戦いでは、2ターン目は隊列を回せない。並びは戦闘開始の前に整えておく。": "In this battle, <em>you can't rotate on turn 2</em>. Set up your formation before the battle starts.",
 "この敵と戦うとき、#ターン目は隊列を回せない（縛り）。": "When fighting this foe, you can't rotate on turn #1 (Bind).",
 "@のねばつく体。このターンは隊列を回せない。": "@'s sticky body. You can't rotate this turn.",
-"8ターン目に一番前の列の全員へ防御無効の大技「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。": "On turn 8, <em>a Pierce Heavy Attack hits everyone in the front row</em>: Final Hour. The forecast shows how many turns are left, so defeat it first or get your HP ready.",
-"補助列（真ん中）の全員に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を真ん中に置かないように。": "Hits <em>everyone in the Support row (middle)</em>. It reaches them even with the Attack row filled, and DEF Support doesn't apply. Don't leave low-HP allies in the middle.",
+"8ターン目に攻撃列の全員へ防御無効の大技「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。": "On turn 8, <em>a Pierce Heavy Attack hits everyone in the Attack row</em>: Final Hour. The forecast shows how many turns are left, so defeat it first or get your HP ready.",
+"補助列の全員に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を補助列に置かないように。": "Hits <em>everyone in the Support row</em>. It reaches them even with the Attack row filled, and DEF Support doesn't apply. Don't leave low-HP allies in the middle.",
 "防御補助では軽くできない。HPの多い仲間で受けよう。": "DEF Support <em>can't reduce it</em>. Take it with a high-HP ally.",
 "勝つ・誰も倒れない・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. Fallen allies don't return.",
 "勝つ・誰も倒れない・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
@@ -5145,14 +5166,14 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const hpPart = (p) => { const q = /^(.+?) HP (\d+)から(\d+)(.*)$/.exec(p); if (q) return (q[1] === '敵' ? 'Foe' : tr(q[1])) + ' HP ' + q[2] + '→' + q[3] + tr(q[4]); return tr(p); };
     const hpList = (x) => { const q = /^(.*?)(。.*)?$/.exec(x); return q[1].split('、').map(hpPart).join(', ') + (q[2] ? tr(q[2]) : ''); };
     i18nRule(/^([^：]+)：(.+ HP \d+から\d+.*)$/, (m) => tr(m[1]) + ': ' + hpList(m[2]));
-    // 狙い：「戦士（一）」「HP最低のサギリ（右）」「前列に騎士がいないため、HPが最も少ないツムギ」「一番前の列からランダム（3回）」
+    // 狙い：「戦士（一）」「HP最低のサギリ（右）」「攻撃列に騎士がいないため、HPが最も少ないツムギ」「攻撃列からランダム（3回）」
     const tgt = (x) => {
       let q = /^(.+?)。((?:終の刻まで|入ったばかりなら|居続けると).+)$/.exec(x); if (q) return tgt(q[1]) + '. ' + tr(q[2]);
       q = /^(.+?)（(.)）$/.exec(x); if (q && SIDE[q[2]]) return tgt(q[1]) + ' (' + SIDE[q[2]] + ')';
       q = /^HP最低の(.+)$/.exec(x); if (q) return 'lowest-HP ' + tr(q[1]);
       q = /^HP最多の(.+)$/.exec(x); if (q) return 'highest-HP ' + tr(q[1]);
-      q = /^前列に(.+?)がいないため、HPが最も少ない(.+)$/.exec(x); if (q) return 'no ' + tr(q[1]) + ' in front, so lowest-HP ' + tr(q[2]);
-      q = /^一番前の列からランダム（(\d+)回）$/.exec(x); if (q) return 'random front-row ally ×' + q[1];
+      q = /^攻撃列に(.+?)がいないため、HPが最も少ない(.+)$/.exec(x); if (q) return 'no ' + tr(q[1]) + ' in the Attack row, so lowest-HP ' + tr(q[2]);
+      q = /^攻撃列からランダム（(\d+)回）$/.exec(x); if (q) return 'random Attack-row ally ×' + q[1];
       return tr(x);
     };
     const aim = (k, x) => (k === '回さないと' ? 'If you hold: ' : 'Target: ') + tgt(x);
@@ -5254,11 +5275,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+)が溜め(\d+)を使う、一撃\+(\d+)%$/, (m) => (/^\d+人$/.test(m[1]) ? m[1].replace('人', ' allies') : tr(m[1])) + ' use Charge ' + m[2] + ', strike +' + m[3] + '%');
     i18nRule(/^(\S+) 一撃\+(\d+)%$/, (m) => tr(m[1]) + ' strike +' + m[2] + '%');
     // v5.10.64：キャラ紹介（名前と職業が入る文は、名前の置き換えより先に正規表現で受ける）
-    i18nRule(/^トワ（戦士）：HPがいちばん多い（(\d+)）。前に立って攻撃を受ける役$/, (m) => 'Towa (Warrior): the most HP (' + m[1] + '). Stands in front and takes the hits');
+    i18nRule(/^トワ（戦士）：HPがいちばん多い（(\d+)）。前に立って攻撃を受ける役$/, (m) => 'Towa (Warrior): the most HP (' + m[1] + '). Stands in the Attack row and takes the hits');
     i18nRule(/^サギリ（サムライ）：攻撃力も素早さもいちばん高い。でもHPは少ない（(\d+)）$/, (m) => 'Sagiri (Samurai): the highest ATK and Speed, but little HP (' + m[1] + ')');
-    i18nRule(/^サギリが真ん中の列にいると、上にいるトワの攻撃が\+(\d+)（(\d+)→(\d+)）$/, (m) => 'With Sagiri in the middle row, Towa above gets ATK +' + m[1] + ' (' + m[2] + '→' + m[3] + ')');
-    i18nRule(/^カスガイ（騎士）：真ん中の列にいると、上にいる仲間が受けるダメージを(\d+)へらす$/, (m) => 'Kasugai (Knight): in the middle row, cuts the damage taken by the ally above by ' + m[1]);
-    i18nRule(/^オリ（神官）：いちばん下の列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す$/, () => 'Ori (Cleric): in the bottom row, recovers her own HP every turn and heals the other allies in that row');
+    i18nRule(/^サギリが補助列にいると、攻撃列のトワの攻撃が\+(\d+)（(\d+)→(\d+)）$/, (m) => 'With Sagiri in the Support row, Towa in the Attack row gets ATK +' + m[1] + ' (' + m[2] + '→' + m[3] + ')');
+    i18nRule(/^カスガイ（騎士）：補助列にいると、攻撃列の仲間が受けるダメージを(\d+)へらす$/, (m) => 'Kasugai (Knight): in the Support row, cuts the damage taken by the ally in the Attack row by ' + m[1]);
+    i18nRule(/^オリ（神官）：回復列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す$/, () => 'Ori (Cleric): in the Heal row, recovers her own HP every turn and heals the other allies in that row');
     i18nAdd({   // v5.10.64：チュートリアルの新しい文（A 目的とクリア・C キャラ紹介・D 溜め・E 溜め攻撃）
       '地の底の大聖堂「環廊」を、4人の仲間で下っていく': 'With four companions, you descend the Ring Cloister, a great cathedral deep underground',
       '目指すのは、いちばん深くに眠る「最初の灯」': 'Your goal is the First Flame, sleeping at the very bottom',
@@ -5268,12 +5289,12 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       'この練習では、1回の戦闘の戦い方を覚える': 'In this tutorial, you learn how to fight one battle',
       '敵のHPを0にすれば、この戦闘は勝ち': 'Bring the enemy\'s HP to 0 to win this battle',
       '攻撃 #→#': 'ATK #→#',
-      '列ごとに役目が変わる。上は攻撃する、真ん中は助ける、下は休む': 'Each row has its own role: the top attacks, the middle supports, the bottom rests',
-      '「回さない」を選ぶと、上の列にいる仲間に溜めが1つたまる（駒の印が1つ増える）': 'Choose Hold to give each ally in the top row 1 Charge (one more mark on the piece)',
+      '列ごとに役目が変わる。攻撃列は攻撃する、補助列は助ける、回復列は休む': 'Each row has its own role: the Attack row attacks, the Support row supports, the Heal row rests',
+      '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる（駒の印が1つ増える）': 'Choose Hold to give each ally in the Attack row 1 Charge (one more mark on the piece)',
       '溜めは#つまで。回しても消えない': 'Charge goes up to #. Rotating does not clear it',
-      '「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ': 'Rotate: everyone shifts one row. The top ally moves to the bottom',
-      '下の列では、HPが戻る': 'Allies in the bottom row recover HP',
-      '溜めを持った仲間が回って一周し、上の列に戻ってくると…': 'When a charged ally rotates all the way around and returns to the top row…',
+      '「回す」：並びが1段ずつずれる。攻撃列の仲間は回復列へ': 'Rotate: everyone shifts one row. The Attack-row ally moves to the Heal row',
+      '回復列では、HPが戻る': 'Allies in the Heal row recover HP',
+      '溜めを持った仲間が回って一周し、攻撃列に戻ってくると…': 'When a charged ally rotates all the way around and returns to the Attack row…',
       '戻って最初の一撃が、溜め#つにつき+#%強くなる（溜め#つなら#倍）': 'their first hit after returning is +#2% stronger per Charge (#3 Charge = ×#4)',
       '@の溜めは#つ。攻撃が#から#になる': '@ has # Charge. ATK goes from # to #'
     });
@@ -5688,7 +5709,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.66';
+  const APP_VERSION = '5.10.67';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6862,7 +6883,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   function startHp(src, fr, entering, backHit) {
     const m = new Map(); units(src).forEach(({ u }) => m.set(u, u.hp));
     const add = (u, g) => m.set(u, Math.min(u.max, m.get(u) + Math.max(0, g)));
-    if (fr === 2 || backHit) {   // 回復列の回復は、敵が動く前（v5.6.6：尾払いで回復列が打たれるので、前列がいるときも数える）
+    if (fr === 2 || backHit) {   // 回復列の回復は、敵が動く前（v5.6.6：尾払いで回復列が打たれるので、攻撃列がいるときも数える）
       const back = units(src).filter((x) => x.r === 2);
       if (entering && relOn('incense')) back.forEach((x) => add(x.u, relD('incense').backHeal));
       if (phase === 'choose' || turn > 1) { back.forEach((x) => add(x.u, (x.u.rest || 0) + relN('cup', 'rest'))); const hs = back.filter((x) => x.u.heal > 0); back.forEach((x) => add(x.u, hs.reduce((a, h) => a + (h.u !== x.u ? h.u.heal : 0), 0))); }
@@ -7229,12 +7250,12 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   try { document.fonts && document.fonts.ready.then(supArrowsSoon); } catch (e) { /* 対象外 */ }
 
   /* ============ 敵の予告 ============ */
-  // 敵は「一番前の列」（通常は攻撃列）の仲間だけを狙う
+  // 敵は「攻撃列」（通常は攻撃列）の仲間だけを狙う
   function frontRow(g) { const G = g || grid; for (let r = 0; r < ROWS; r++) if (G[r].some(Boolean)) return r; return -1; }
   const nextActOf = (F) => F.pattern[turn % F.pattern.length];
   const nextAct = () => nextActOf(enemy);
   // 大技の狙い方（v5.6.4）：ためているターンから出す。だれに当たるかは、次のターンの並びで決まるので、決まり方を言う
-  const aimOf = (n) => (!n || !n.dmg ? '' : n.rule === 'all' ? '一番前の列の全員' : n.rule === 'random' ? '一番前の列からランダム' : n.rule === 'job' ? n.job + '（いなければHP最低）' : n.rule === 'lowhp' ? 'HPがいちばん低い仲間' + (n.vsEntered ? '（入ったばかりなら×' + n.vsEntered + '）' : '') + (n.vsStayed ? '（居続けると×' + n.vsStayed + '）' : '') : n.rule === 'highhp' ? 'HPがいちばん多い仲間（同じなら左）' : n.rule === 'back' ? '回復列の全員' : n.rule === 'mid' ? '補助列の全員' : '') + (n.dmg && n.vsStayed && n.rule !== 'lowhp' ? '（居続けると×' + n.vsStayed + '）' : '');
+  const aimOf = (n) => (!n || !n.dmg ? '' : n.rule === 'all' ? '攻撃列の全員' : n.rule === 'random' ? '攻撃列からランダム' : n.rule === 'job' ? n.job + '（いなければHP最低）' : n.rule === 'lowhp' ? 'HPがいちばん低い仲間' + (n.vsEntered ? '（入ったばかりなら×' + n.vsEntered + '）' : '') + (n.vsStayed ? '（居続けると×' + n.vsStayed + '）' : '') : n.rule === 'highhp' ? 'HPがいちばん多い仲間（同じなら左）' : n.rule === 'back' ? '回復列の全員' : n.rule === 'mid' ? '補助列の全員' : '') + (n.dmg && n.vsStayed && n.rule !== 'lowhp' ? '（居続けると×' + n.vsStayed + '）' : '');
   function targetInfo(act, g, F, hpOf) {   // hpOf：予測で、その時点のHP（祝福の回復・先の敵の攻撃のあと）で狙いを決める（v5.5.6）
     if (act.rule === 'bind') return { cols: [], desc: '縛られると、次のターンは隊列を回せない' };
     if (act.rule === 'charge') { const n = nextActOf(F || enemy); return { cols: [], desc: '次に ' + n.name + '（' + n.dmg + (n.hits > 1 ? '×' + n.hits : '') + '）' + (aimOf(n) ? '・狙い ' + aimOf(n) : '') }; }
@@ -7251,8 +7272,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const HP = (u) => (hpOf ? hpOf(u) : u.hp);
     const L = units(g).filter((x) => x.r === fr && (!hpOf || HP(x.u) > 0));
     if (!L.length) return { cols: [], desc: '' };
-    if (act.rule === 'all') return { cols: L.map((x) => x.c).sort(), desc: '狙い　一番前の列の全員' };
-    if (act.rule === 'random') return { cols: null, desc: '狙い　一番前の列からランダム（' + act.hits + '回）' };
+    if (act.rule === 'all') return { cols: L.map((x) => x.c).sort(), desc: '狙い　攻撃列の全員' };
+    if (act.rule === 'random') return { cols: null, desc: '狙い　攻撃列からランダム（' + act.hits + '回）' };
     if (act.rule === 'job') {
       const t = L.find((x) => (x.u.jname || x.u.name) === act.job);   // 本番の団員は個人名なので職業名で照合する
       if (t) return { cols: [t.c], desc: '狙い　' + act.job + '（' + colN(t.c) + '）' };
@@ -7262,7 +7283,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       return { cols: [h.c], desc: '狙い　HP最多の' + h.u.name + '（' + colN(h.c) + '）' };
     }
     const t = L.reduce((a, b) => (HP(b.u) < HP(a.u) ? b : a));
-    return { cols: [t.c], desc: (act.rule === 'job' ? '狙い　前列に' + act.job + 'がいないため、HPが最も少ない' + t.u.name : '狙い　HP最低の' + t.u.name + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
+    return { cols: [t.c], desc: (act.rule === 'job' ? '狙い　攻撃列に' + act.job + 'がいないため、HPが最も少ない' + t.u.name : '狙い　HP最低の' + t.u.name + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
   }
   // 時告げの砂時計（v5.9.0）：終の刻（doom）まであと何ターンか。3ターン前から数える（突然には来ない）。0＝数えない
   const doomIn = (F) => { if (!F || !F.pattern) return 0; const n = F.pattern.length, d = F.pattern.findIndex((a) => a.doom); if (d < 0) return 0; const k = (d - (((turn || 1) - 1) % n) + n) % n; return k >= 1 && k <= 3 ? k : 0; };
@@ -7437,10 +7458,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     charge: () => ['ちからをためている', 'このターンは攻撃なし。<em>次のターンに大技</em>が来る。今のうちに回して、元気な仲間を前へ。'],
     stayed: () => ['居続けると狙われる', 'この技は、<em>前のターンも攻撃列にいた仲間</em>に<em>2倍</em>で当たる。「回さない」と赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。'],
     einfo: () => ['敵の先の行動', '敵の名前の横の<em>i</em>で、この敵の<em>先の行動</em>が見られる。'],   // 22
-    highhp: () => ['元気な仲間ほど狙う', 'この技は、前列で<em>HPがいちばん多い仲間</em>に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を前に残すか、回して受け手を選ぶ。'],
+    highhp: () => ['元気な仲間ほど狙う', 'この技は、攻撃列で<em>HPがいちばん多い仲間</em>に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を攻撃列に残すか、回して受け手を選ぶ。'],
     gate: () => ['ねばつく体', 'この戦いでは、<em>2ターン目は隊列を回せない</em>。並びは戦闘開始の前に整えておく。'],
-    doom: () => ['終の刻が近い', '8ターン目に<em>一番前の列の全員へ防御無効の大技</em>「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。'],
-    mid: () => ['補助列を狙う技', '<em>補助列（真ん中）の全員</em>に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を真ん中に置かないように。'],
+    doom: () => ['終の刻が近い', '8ターン目に<em>攻撃列の全員へ防御無効の大技</em>「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。'],
+    mid: () => ['補助列を狙う技', '<em>補助列の全員</em>に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を補助列に置かないように。'],
     pierce: () => ['防無効の攻撃（防御補助を無視）', '防御補助では<em>軽くできない</em>。HPの多い仲間で受けよう。'],
     entry: () => ['突入技', '回して攻撃列に入った仲間は、そのターンだけ<em>職業の技</em>を出す。「回す」を長押しした先読みで「突」が付く。'],
     trinity: () => ['敵は3体。攻撃対象を選ぼう', '敵のパネルを<em>タップ</em>して、攻撃する敵を選ぶ。どれから倒すかで戦いが変わる。']   // v5.9.7：3体の技の説明はパネルと敵の詳細にある。ヒントは操作だけ（以前は約200字）
@@ -7590,7 +7611,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 敵のパネルを押したときの一言：いまの技と数字、狙う列（パネルからは技の名前を外したので、押した反応で返す。v5.1.59）
   function foeSay(F, a) {
     const tg = targetInfo(a, showGhost() ? previewGrid() : grid, F);
-    const to = a.rule === 'all' ? '一番前の列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : tg.cols && tg.cols.length ? colN(tg.cols[0]) + '側' : a.rule === 'random' ? '一番前の列のだれか' : '';
+    const to = a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : tg.cols && tg.cols.length ? colN(tg.cols[0]) + '側' : a.rule === 'random' ? '攻撃列のだれか' : '';
     const n = a.dmg ? a.dmg + (a.hits > 1 ? '×' + a.hits : '') : a.rule === 'mend' ? '+' + a.heal : '';
     return '狙う：' + F.name + '　' + a.name + (n ? ' ' + n : '') + (to ? ' → ' + to : '');
   }
@@ -7616,7 +7637,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       const brief = a.name;   // パネルの技名は、ログ・行動パターンと同じ名前（v5.1.41）
       const dl = live && !dead ? foeDealt(F) : 0, kill = dl >= F.hp && dl > 0;
       if (dead) return '<button type="button" class="fc dead" data-f="' + F.id + '" disabled aria-label="' + F.name + '（倒れた）"><b class="fc-nm disp">' + F.name + '</b><span class="fc-gone">倒れた</span></button>';   // 倒れた敵は、名前と「倒れた」だけに折りたたむ（v5.1.57）
-      const sel = F === tgt, tg = targetInfo(a, showGhost() ? previewGrid() : grid, F), tgt2 = a.rule === 'all' ? '一番前の列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : tg.cols && tg.cols.length ? colN(tg.cols[0]) + '側' : a.rule === 'random' ? '一番前の列からランダム' : '';
+      const sel = F === tgt, tg = targetInfo(a, showGhost() ? previewGrid() : grid, F), tgt2 = a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : tg.cols && tg.cols.length ? colN(tg.cols[0]) + '側' : a.rule === 'random' ? '攻撃列からランダム' : '';
       return '<button type="button" class="fc' + (sel ? ' sel' : '') + (half ? ' half' : '') + (F.charged ? ' charged' : '') + (F.hp / F.max <= 0.35 ? ' low' : '') + '" data-f="' + F.id + '" aria-pressed="' + sel + '" aria-label="' + F.name + ' HP' + F.hp + '/' + F.max + (sel ? '（攻撃対象）' : '（タップで攻撃対象にする）') + (tgt2 ? '　今ターン：' + a.name + '→' + tgt2 : '') + '">' +
         '<span class="fc-art">' + PARTY_ART[F.art] + '</span>' +
         '<b class="fc-nm disp">' + (sel ? '<i class="fc-aim" title="攻撃対象">◎</i>' : '') + F.name + '</b>' +
@@ -7746,7 +7767,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     dangerEdge(!!enemy.charged && !chg && (phase === 'prep' || phase === 'choose'));
     tipsCheck(act);
     const showBeam = phase === 'prep' || phase === 'choose';
-    // 赤い枠は、実際にダメージを受ける仲間（一番前の列のそのマス）だけに出す
+    // 赤い枠は、実際にダメージを受ける仲間（攻撃列のそのマス）だけに出す
     const bg = gh ? previewGrid() : grid, bfr = frontRow(bg);
     document.querySelectorAll('.beam').forEach((b) => {
       const c = +b.dataset.c, has = bfr >= 0 && !!bg[bfr][c];
@@ -7818,14 +7839,14 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   const FOE = { foe: true };
   function ruleShort(a) {
-    if (a.rule === 'job') return a.job + 'を狙う（前列にいなければHP最低）';
+    if (a.rule === 'job') return a.job + 'を狙う（攻撃列にいなければHP最低）';
     const st = a.vsStayed ? '（前のターンも攻撃列にいたら×' + a.vsStayed + '）' : '';   // 影縫い（第4章の試作）
-    if (a.rule === 'lowhp') return '前列でHPが最も低い仲間' + (a.vsEntered ? '（回して入ったばかりなら×' + a.vsEntered + '）' : '') + st + (a.pierce ? '・防無効' : '');
-    if (a.rule === 'highhp') return '前列でHPが最も多い仲間（同じなら左）' + (a.pierce ? '・防無効' : '');
-    if (a.rule === 'back') return '回復列（いちばん後ろ）の全員に当たる';
-    if (a.rule === 'mid') return '補助列（真ん中）の全員に当たる。防御補助は効かない';
-    if (a.rule === 'all') return '前列の全員に当たる' + st + (a.pierce ? '・防無効' : '');
-    if (a.rule === 'random') return '前列からランダムに' + a.hits + '回' + (a.pierce ? '・防無効' : '');
+    if (a.rule === 'lowhp') return '攻撃列でHPが最も低い仲間' + (a.vsEntered ? '（回して入ったばかりなら×' + a.vsEntered + '）' : '') + st + (a.pierce ? '・防無効' : '');
+    if (a.rule === 'highhp') return '攻撃列でHPが最も多い仲間（同じなら左）' + (a.pierce ? '・防無効' : '');
+    if (a.rule === 'back') return '回復列の全員に当たる';
+    if (a.rule === 'mid') return '補助列の全員に当たる。防御補助は効かない';
+    if (a.rule === 'all') return '攻撃列の全員に当たる' + st + (a.pierce ? '・防無効' : '');
+    if (a.rule === 'random') return '攻撃列からランダムに' + a.hits + '回' + (a.pierce ? '・防無効' : '');
     if (a.rule === 'charge') return '力をためる（次は大技）';
     if (a.rule === 'bind') return '隊列を縛る（次のターンは回せない）';
     return '';
@@ -7844,7 +7865,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     }).join('');
     return '<button type="button" class="ucard" id="cardClose" aria-label="閉じる">' +
       '<span class="uc-head"><span class="uc-id"><b class="uc-name disp">' + enemy.name + '</b><span class="uc-tags"><span class="uc-tag foe">敵</span><span class="uc-tag">' + chapLabel() + '</span></span></span><span class="uc-x">' + ICON.x + '</span></span>' +
-      '<span class="uc-role" style="display:block">3体は毎ターン同じ技だけ：像は一番前の列の全員に<b>' + foeById('statue').pattern[0].dmg + '</b>、祈り手は傷ついた敵を<b>' + foeById('priest').pattern[0].heal + '</b>回復、断罪者はHPのいちばん低い仲間に<b>' + foeById('judge').pattern[0].dmg + '</b>。パネルをタップすると攻撃対象を選べる。</span>' +
+      '<span class="uc-role" style="display:block">3体は毎ターン同じ技だけ：像は攻撃列の全員に<b>' + foeById('statue').pattern[0].dmg + '</b>、祈り手は傷ついた敵を<b>' + foeById('priest').pattern[0].heal + '</b>回復、断罪者はHPのいちばん低い仲間に<b>' + foeById('judge').pattern[0].dmg + '</b>。パネルをタップすると攻撃対象を選べる。</span>' +
       rows + '</button>';
   }
   const ruleShort2 = (a) => (a.rule === 'guard' ? '自分の防御が上がる（次のターンに働く）' : a.rule === 'mend' ? '鎮守の像のHPを回復' : a.rule === 'aid' ? '像か断罪者に防御を付ける（次のターンに働く）' : ruleShort(a));
@@ -9362,7 +9383,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       }
     }
     if (!any) return;
-    await tutBand('heal', '下の列では、HPが戻る');   // 26
+    await tutBand('heal', '回復列では、HPが戻る');   // 26
   }
 
 
@@ -9379,7 +9400,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       if (grid[1][c] && grid[1][c].id === 'witch' && !RM && !document.body.classList.contains('tut-dark')) await castHeal(tokEl(1, c), [tokEl(0, c)], 'witch', 'arc');   // v5.10.54：魔女ネムリは魔法の動きと紫の光の玉で（以前は「攻」の印）
       else await flySeal(tokEl(1, c), tokEl(0, c), '攻', 'atk');
       renderBoard();
-      await mainBand('sup17', '真ん中の列の仲間は、上の仲間を助ける');   // 17（本編で初めて）
+      await mainBand('sup17', '補助列の仲間は、攻撃列の仲間を助ける');   // 17（本編で初めて）
     }
     if (!sup && r === 0) {
       const m2 = grid[1][c];
@@ -9472,7 +9493,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       linkFlash(tokEl(1, col), tokEl(0, col), 'def');
       await flySeal(tokEl(1, col), tokEl(0, col), '防', 'def');
       const gm = grid[1][col];
-      await mainBand('sup17', '真ん中の列の仲間は、上の仲間を助ける');   // 17（本編で初めて）
+      await mainBand('sup17', '補助列の仲間は、攻撃列の仲間を助ける');   // 17（本編で初めて）
     }
     v.hp = Math.max(0, v.hp - d);
     if (stats) stats.taken += d;
@@ -9691,9 +9712,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       }
       renderBoard(); renderBook();
       await wait(RM ? 60 : 520);
-      await mainBand('entry26', '上の列に入った瞬間に技が出る');   // 26（本編で初めて）
+      await mainBand('entry26', '攻撃列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
-    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('上の列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + CHARGE.per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('攻撃列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + CHARGE.per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
@@ -10097,29 +10118,29 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     } else if (s === 2) {   // ため・後ろの列・回す（11〜13）
       await tutSay('次のターンに大技が来る', () => $('tutIntent'), 'bottom'); if (!T()) return;
       document.body.classList.remove('tut-dark'); render();
-      await tutSay('後ろの列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
+      await tutSay('補助列と回復列にも仲間がいる', tutRows(1, 2), 'top'); if (!T()) return;
       // C キャラ紹介（17〜22。v5.10.64）：その仲間だけを光らせる。数字は職業の値から
       const W = tutJob('warrior'), Sm = tutJob('samurai'), K = tutJob('knight');
       await tutSay('トワ（戦士）：HPがいちばん多い（' + W.hp + '）。前に立って攻撃を受ける役', tutTok('warrior'), 'bottom'); if (!T()) return;
       await tutSay('サギリ（サムライ）：攻撃力も素早さもいちばん高い。でもHPは少ない（' + Sm.hp + '）', tutTok('samurai'), 'bottom'); if (!T()) return;
       { const te = tutTok('warrior')(); if (te) popAt(te, '攻撃 ' + W.atk + '→' + (W.atk + Sm.atkSup), 'sub'); }   // 19 の演出：トワの攻撃の数字が上がるのを見せる
-      await tutSay('サギリが真ん中の列にいると、上にいるトワの攻撃が+' + Sm.atkSup + '（' + W.atk + '→' + (W.atk + Sm.atkSup) + '）', () => [tutTok('warrior')(), tutTok('samurai')()], 'bottom'); if (!T()) return;
-      await tutSay('カスガイ（騎士）：真ん中の列にいると、上にいる仲間が受けるダメージを' + K.defSup + 'へらす', tutTok('knight'), 'bottom'); if (!T()) return;
-      await tutSay('オリ（神官）：いちばん下の列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す', tutTok('cleric'), 'top'); if (!T()) return;
-      await tutSay('列ごとに役目が変わる。上は攻撃する、真ん中は助ける、下は休む', null, 'bottom')   /* 3列を光らせると、背の低い画面で見出しの置き場がない */; if (!T()) return;
+      await tutSay('サギリが補助列にいると、攻撃列のトワの攻撃が+' + Sm.atkSup + '（' + W.atk + '→' + (W.atk + Sm.atkSup) + '）', () => [tutTok('warrior')(), tutTok('samurai')()], 'bottom'); if (!T()) return;
+      await tutSay('カスガイ（騎士）：補助列にいると、攻撃列の仲間が受けるダメージを' + K.defSup + 'へらす', tutTok('knight'), 'bottom'); if (!T()) return;
+      await tutSay('オリ（神官）：回復列にいると、毎ターン自分のHPを戻し、同じ列のほかの仲間のHPも戻す', tutTok('cleric'), 'top'); if (!T()) return;
+      await tutSay('列ごとに役目が変わる。攻撃列は攻撃する、補助列は助ける、回復列は休む', null, 'bottom')   /* 3列を光らせると、背の低い画面で見出しの置き場がない */; if (!T()) return;
       // D 溜めと回す（23〜25）
-      await tutSay('「回さない」を選ぶと、上の列にいる仲間に溜めが1つたまる（駒の印が1つ増える）', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
+      await tutSay('「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる（駒の印が1つ増える）', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
       await tutSay('溜めは' + CHARGE.cap + 'つまで。回しても消えない', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;
       tut.rotShown = true; render();
       tut.arrows = true;
-      tutAsk('「回す」：並びが1段ずつずれる。上の仲間はいちばん下へ', () => $('btnRotate'), 'btnRotate', 'top');
+      tutAsk('「回す」：並びが1段ずつずれる。攻撃列の仲間は回復列へ', () => $('btnRotate'), 'btnRotate', 'top');
       tut.arrows = true; placeSpot();
     } else if (s === 3) {   // 大技のターン：「維持」だけを光らせる（文は出さない）
       tut.expect = { btn: 'btnStay' }; tutRefresh();
     } else if (s === 4) {   // E 溜め攻撃の出し方（28・29。v5.10.64）。30 は溜めた仲間が上に戻った場面（entryPhase）で出す
       for (let i = 0; i < 30 && shakeRaf; i++) await sleep(50);   // v5.10.66：前のターンの大技で画面が揺れている間は待つ（揺れの最中に見出しを出すと、盤がずれて見えたまま読むことになる）
       if (!T()) return;
-      await tutSay('溜めを持った仲間が回って一周し、上の列に戻ってくると…', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
+      await tutSay('溜めを持った仲間が回って一周し、攻撃列に戻ってくると…', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
       await tutSay('戻って最初の一撃が、溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%強くなる（溜め2つなら2倍）', () => tutTok('warrior')() || bd().querySelector('.strip.r2'), 'top'); if (!T()) return;
       tutFree();
     } else {   // 31：あとは自由に
@@ -10188,19 +10209,19 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   //   タップで「戦闘開始」の文字を0.9秒出して陣立てへ。毎回の戦闘・チュートリアル・オープニングの実演でも出す（実演は自動で閉じる）。
   //   攻略の一言は yomiyasu で推敲した文。敵は zk（図鑑の鍵）で引く（名前は見た目の設定で変わるため）
   const FOE_TIP = {
-    rat: ['「ちからをためる」の次は大技が来る。ためたら回して、元気な仲間を前に出す。', 'After "Charge Up" comes a big attack. When it charges, rotate to bring healthy allies forward.'],
+    rat: ['ためたら回して、元気な仲間を攻撃列に出す。', 'When it charges, rotate to bring healthy allies into the Attack row.'],   // v5.10.67：「ちからをためる」の次は大技、は紹介の札で見える
     giant: ['動きが遅く、こちらが先に動ける。ためたあとの「ぶちかまし」はHPの低い仲間に来るので、弱った仲間を下げておく。', 'It is slow, so you act first. After charging, "Ram" hits the lowest-HP ally, so pull weakened allies back.'],
-    oddnose: ['防御無効の技が多い。ためたあとの「とっしん」に備えて、HPの多い仲間を前に出しておく。', 'Many of its moves pierce DEF. Before "Rush" lands after its charge, put high-HP allies in front.'],
-    dragon: ['「毒を吸いこむ」の次は、前列全員に防御無効の息吹が来る。吸いこんだら回して、元気な列を前に出す。', 'After "Inhale Poison", a DEF-piercing breath hits the whole front row. When it inhales, rotate a healthy row forward.'],
+    oddnose: ['防御無効の技が多い。ためたあとの「とっしん」に備えて、HPの多い仲間を攻撃列に出しておく。', 'Many of its moves pierce DEF. Before "Rush" lands after its charge, put high-HP allies in the Attack row.'],
+    dragon: ['「毒を吸いこむ」の次は、攻撃列の全員に防御無効の息吹が来る。吸いこんだら回して、元気な仲間を攻撃列に出す。', 'After "Inhale Poison", a DEF-piercing breath hits everyone in the Attack row. When it inhales, rotate healthy allies into the Attack row.'],
     binder: ['「糸で縛る」の次のターンは回せない。縛られる前に並びを整えておく。', 'After "Thread Bind" you cannot rotate next turn. Set your order before it binds you.'],
     lizard: ['「身払い」は回復列を狙うので、休ませる仲間のHPにも気を配る。ためたあとの「火の息」は防御無効。', '"Shake Off" hits the Heal row, so watch the HP of resting allies too. "Fire Breath" after its charge pierces DEF.'],
-    chorus: ['「呼び寄せ」は、回して入ったばかりの仲間に2倍で当たる。呼び寄せの番は回さずに受け、ためたあとに回して元気な仲間を前に出す。', '"Summon" deals double to allies who just rotated in. Hold on its turn, then rotate healthy allies forward after it charges.'],
+    chorus: ['「呼び寄せ」は、回して入ったばかりの仲間に2倍で当たる。呼び寄せの番は回さずに受け、ためたあとに回して元気な仲間を攻撃列に出す。', '"Summon" deals double to allies who just rotated in. Hold on its turn, then rotate healthy allies into the Attack row after it charges.'],
     shade: ['前のターンも攻撃列にいた仲間に2倍で当たる。毎ターン回して、同じ仲間を居続けさせない。', 'Deals double to allies who stayed in the Attack row from last turn. Rotate every turn so no one stays.'],
-    moth: ['「鱗粉」は補助列（真ん中）の全員に当たる。HPの少ない仲間を真ん中に置かない。', '"Scale Dust" hits everyone in the Support row (middle). Keep low-HP allies out of the middle.'],
-    lightless: ['居続けた仲間に2倍で当たり、真ん中にも技が届く。回し続けながら、補助列のHPにも気を配る。', "Deals double to allies who stay, and also reaches the middle. Keep rotating, and watch the Support row's HP."],
-    sentinel: ['前列でHPがいちばん多い仲間を狙う。大技「大槌」は、受ける仲間を選んで前に出す。', 'Targets the front-row ally with the most HP. For its big "Great Hammer", choose who takes it and put them in front.'],
+    moth: ['「鱗粉」は補助列の全員に当たる。HPの少ない仲間を補助列に置かない。', '"Scale Dust" hits everyone in the Support row. Keep low-HP allies out of the Support row.'],
+    lightless: ['居続けた仲間に2倍で当たり、補助列にも技が届く。回し続けながら、補助列のHPにも気を配る。', "Deals double to allies who stay, and also reaches the Support row. Keep rotating, and watch the Support row's HP."],
+    sentinel: ['攻撃列でHPがいちばん多い仲間を狙う。大技「大槌」は、受ける仲間を選んで攻撃列に出す。', 'Targets the Attack-row ally with the most HP. For its big "Great Hammer", choose who takes it and put them in the Attack row.'],
     gate: ['2ターン目は回せない。最初の並びで2ターンしのげるように整える。', 'You cannot rotate on turn 2. Set an order that can last two turns.'],
-    hourglass: ['8ターン目の「終の刻」は、前列全員への防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to the whole front row. Defeat it first, or prepare your HP to take it.'],
+    hourglass: ['8ターン目の「終の刻」は、攻撃列の全員への防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to everyone in the Attack row. Defeat it first, or prepare your HP to take it.'],
     trinity: ['3体のうち、回復する「祈り手」から倒すと楽になる。', 'Of the three, defeat the healing "Supplicant" first.']
   };
   const foeKey = () => (enemy.zk ? enemy.zk : enemy.party ? 'trinity' : tut ? 'rat' : opd || enemy.boss ? 'dragon' : ['rat', 'giant', 'oddnose'][battleIdx] || null);
@@ -10210,12 +10231,16 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const dmg = (a) => (a.dmg ? a.dmg + (a.hits > 1 ? '×' + a.hits : '') : '—');
     const pat = e.party
       ? e.party.map((F, i) => '<span class="fi-p"><i class="fi-n">' + (i + 1) + '</i><b class="disp">' + F.name + '</b><small>' + F.pattern.map((a) => ruleShort(a)).join('') + '</small><em>' + dmg(F.pattern[0]) + '</em></span>').join('')
-      : e.pattern.map((a, i) => '<span class="fi-p"><i class="fi-n">' + (i + 1) + '</i><b class="disp">' + a.name + '</b><small>' + ruleShort(a) + '</small><em>' + dmg(a) + '</em></span>').join('');
+      : (() => {   // v5.10.67（2026-12-20 承認の案）：1行に1つの技。名前と説明を2段、ダメージは右に大きく。ためる→大技の2行は枠と線でつなぐ
+        const P = e.pattern, n = P.length, isBig = (j) => !!(P[j].big || (P[(j - 1 + n) % n].rule === 'charge' && P[j].dmg));
+        return P.map((a, i) => { const big = isBig(i), chg = a.rule === 'charge' && isBig((i + 1) % n) && i + 1 < n;
+          return '<span class="fi-p' + (big ? ' fi-big' : '') + (chg ? ' fi-chg' : '') + '"><i class="fi-n">' + (i + 1) + '</i><b>' + a.name + (big ? '<s>' + (EN ? 'BIG' : '大技') + '</s>' : '') + '</b><small>' + (a.rule === 'charge' ? (EN ? 'Big attack next turn' : '次のターンに大技が来る') : ruleShort(a)) + '</small><em class="disp' + (a.dmg ? '' : ' fi-dash') + '">' + dmg(a) + '</em></span>'; }).join('');
+      })();
     return '<small class="fi-ch disp">' + chapSmall() + '</small>' +
       '<span class="fi-head">' + (art ? '<span class="fi-art c-enemy"' + (e.vf ? ' style="filter:' + e.vf + '"' : '') + '>' + art + '</span>' : '') +
-      '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">章の主</span>' : '') + '</span></span>' +
-      '<span class="fi-st"><span>HP<b class="disp">' + e.max + '</b></span>' + (e.party ? '' : '<span>素早さ<b class="disp">' + e.spd + '</b></span><span>防御<b class="disp">' + e.def + '</b></span>') + '</span>' +
-      '<span class="fi-h">行動パターン<small>この順にくり返す</small></span><span class="fi-pat">' + pat + '</span>' +
+      '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">章の主</span>' : '') +
+      '<span class="fi-st"><span>HP<b class="disp">' + e.max + '</b></span>' + (e.party ? '' : '<span>素早さ<b class="disp">' + e.spd + '</b></span><span>防御<b class="disp">' + e.def + '</b></span>') + '</span></span></span>' +
+      '<span class="fi-h">この順にくり返す</span><span class="fi-pat' + (e.party ? '' : ' fi-tl') + '">' + pat + '</span>' +
       vs.map((v) => '<p class="fi-var"><b>' + VARIANTS[v].pre + '</b>' + VARIANTS[v].desc + '</p>').join('') +
       (tp ? '<p class="fi-tip" data-noi18n><b>' + (EN ? 'TIP' : '攻略') + '</b>' + tp[EN ? 1 : 0] + '</p>' : '') +
       '<p class="fi-go" data-noi18n>' + (EN ? 'Tap to begin' : 'タップで戦闘へ') + '</p>';
@@ -10862,7 +10887,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       { name: 'のしかかり', glyph: '圧', rule: 'lowhp', dmg: 28 },
       { name: 'ひっかき', glyph: '爪', rule: 'all', dmg: 9 }
     ] },
-    // 第3章「魔王の眠る祭壇」だけの敵（v5.6.6）：数値は自動対戦400回で、標準の踏破率が前と±3ポイント以内（45.8%→46.8%、第3章の突破 75.9%→77.6%）になるよう決めた。今までの敵が狙わなかった所を狙う。尾払い＝回復列（いちばん後ろ）の全員、呼び寄せ＝入ったばかりの仲間に2倍
+    // 第3章「魔王の眠る祭壇」だけの敵（v5.6.6）：数値は自動対戦400回で、標準の踏破率が前と±3ポイント以内（45.8%→46.8%、第3章の突破 75.9%→77.6%）になるよう決めた。今までの敵が狙わなかった所を狙う。尾払い＝回復列の全員、呼び寄せ＝入ったばかりの仲間に2倍
     lizard: { name: '火呑みの大ミミズ', art: 4, voice: 'horn', hp: 310, spd: 4, def: 2, par: 12, allowFallen: 1, pattern: [
       { name: '身払い', glyph: '身', rule: 'back', dmg: 15 },
       { name: 'かみつき', glyph: '牙', rule: 'lowhp', dmg: 21 },
@@ -12587,7 +12612,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       // v5.10.64（2026-12-19 承認）：A 目的とクリア（1〜6）。光らせる所はなく、画面全体を暗くして文だけを出す
       for (const t of TUT_GOAL) { await tutSay(t, null, 'bottom'); if (tut !== me) return; }
       await tutSay('敵のHPを0にすれば、この戦闘は勝ち', () => document.querySelector('.ehp'), 'bottom'); if (tut !== me) return;
-      await tutSay('いちばん上の列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
+      await tutSay('攻撃列の仲間が、敵を攻撃する', tutRows(0), 'bottom'); if (tut !== me) return;
       tut.stayPrep = true; render();
       tutAsk('「回さない」：並びはそのままで、1ターン進む', () => $('btnStay'), 'btnStay', 'top');
     }, RM ? 0 : 700), false);
@@ -12832,17 +12857,17 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・第1章', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
     { sec: '第2章　貝殻の書庫' },
     { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '第2章の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
-    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで一番前の列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
+    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで攻撃列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
     { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
     { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
     { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うとき、' + (EXP.gate.bindTurn || 2) + 'ターン目は隊列を回せない（縛り）。' },
     { sec: '第3章　' + EXP_CH[2] },
-    { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: 'いちばん後ろの列（回復列）の全員を払う。' },
+    { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: '回復列の全員を払う。' },
     { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '第3章の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
-    { k: 'hourglass', art: 'crow', def: () => EXP.hourglass, where: '深さ4から・第3章', gim: '8ターン目に、一番前の列の全員へ防御を無視する大技「終の刻」。' },
+    { k: 'hourglass', art: 'crow', def: () => EXP.hourglass, where: '深さ4から・第3章', gim: '8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。' },
     { k: 'dragon', art: 'demon', def: () => BOSS, where: '第3章の主・最後の戦い', gim: '防御を無視する息吹の前に、元気な列を前へ出す。' }];
-  const zkAim = (a) => ({ all: '一番前の列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復', job: '' })[a.rule] != null
-    ? (a.rule === 'job' ? a.job + 'を狙う' : ({ all: '一番前の列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復' })[a.rule]) : '';
+  const zkAim = (a) => ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復', job: '' })[a.rule] != null
+    ? (a.rule === 'job' ? a.job + 'を狙う' : ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復' })[a.rule]) : '';
   const zkFoeDef = (f) => (f.tri != null ? TRI.foes[f.tri] : f.def());
   const zkArt = (key, big) => (MIMU && MIMU.chars[key] ? mimuSVG(key, 240, 180, 120, 172, big ? 160 : 150, big ? 220 : 210, 'mimuOLe', '') : '');
   let zkTab = 0;

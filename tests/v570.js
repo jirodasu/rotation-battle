@@ -33,7 +33,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   ok(shown && peak > 0, '1 戦闘で数字が出て（最大 ' + peak + ' 個）、報酬の画面になった');
   ok(left === 0, '1 報酬の画面が出て0.4秒後、戦闘の数字は残っていない（' + left + ' 個）');
   ok(!errs.length, '3 ページのエラーなし ' + errs.join(' / '));
-  // 4・5：ヒュージラット（亜種なし）。2ターン目は「ためる」、3ターン目「のしかかり」（HPの低い前列に21）
+  // 4・5：ヒュージラット（亜種なし）。2ターン目は「ためる」、3ターン目「のしかかり」（HPの低い攻撃列に21）
   for (const [sturdy, want, tag] of [[true, true, '4 回した先で誰も倒れない → 出る'], [false, false, '5 回した先でネムリが倒れる → 出ない']]) {
     const q = await ctx.newPage(); const qe = []; q.on('pageerror', (e) => qe.push(e.message));
     await q.goto(testPage() + '?qa&ch=1&loc=1&foe=0&v=none'); await q.waitForTimeout(900);

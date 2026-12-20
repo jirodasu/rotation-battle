@@ -17,7 +17,7 @@ async function waitChoose(p) { for (let i = 0; i < 200; i++) { const s = await p
     const atFree = await p.evaluate(() => ({ ph: window.__rb.phase, foe: window.__rb.enemy.hp, max: window.__rb.enemy.max, turn: window.__rb.turn }));
     const rest = await tutWalk(p, 'end');
     const t = pre.concat(rest).map((x) => x.text);
-    const need = ['次のターンに大技が来る', '後ろの列にも仲間がいる', '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる', '「回す」で隊列を回す。並びが1段ずつずれる', 'いちばん下の列では、HPが戻る', '上の列に入った瞬間に技が出る'];
+    const need = ['次のターンに大技が来る', '補助列と回復列にも仲間がいる', '「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる', '「回す」で隊列を回す。並びが1段ずつずれる', '回復列では、HPが戻る', '攻撃列に入った瞬間に技が出る'];
     const miss = need.filter((x) => !t.includes(x));
     ok(!miss.length, '1 チュートリアルの説明が全部出た' + (miss.length ? '（出なかった：' + miss.join('／') + '）' : ''));
     ok(atFree.ph === 'choose' && atFree.foe > 0, '1 自由場面に入る前に敵が倒れていない（自由場面の始めで敵 HP ' + atFree.foe + '／' + atFree.max + '・' + atFree.turn + 'ターン目）');

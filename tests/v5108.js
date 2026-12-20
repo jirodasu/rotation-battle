@@ -102,10 +102,10 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     await p.click('#zukanBtn'); await p.waitForTimeout(300); await p.click('#zkT1'); await p.waitForTimeout(300);
     const i = await p.$$eval('#zkGrid .zk-card', (a) => { const c = a.find((x) => /鎮守の像/.test(x.textContent)); return c ? c.dataset.i : null; });
     await p.click('#zkGrid .zk-card[data-i="' + i + '"]'); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => { const d = document.getElementById('zkDetail'), t = d.innerText; const els = [...d.querySelectorAll('*')].filter((e) => /なぎはらいで一番前の列/.test(e.textContent) && !e.children.length);
+    const r = await p.evaluate(() => { const d = document.getElementById('zkDetail'), t = d.innerText; const els = [...d.querySelectorAll('*')].filter((e) => /なぎはらいで攻撃列/.test(e.textContent) && !e.children.length);
       const e = els[0], rr = e ? e.getBoundingClientRect() : null; return { t, fit: !!e && e.scrollWidth <= e.clientWidth + 1 && rr.right <= innerWidth && rr.left >= 0, old: /ほかの2体が受けるダメージ/.test(t) }; });
     await p.screenshot({ path: path.join(__dirname, 'out', 'v5108-zk-' + w + '.png') });
-    ok(/毎ターン、なぎはらいで一番前の列の全員を攻撃する。/.test(r.t) && !r.old && /かつての第2章の三位一体/.test(r.t) && r.fit, 'D ' + w + '幅：鎮守の像の説明が新しい文で、見切れない');
+    ok(/毎ターン、なぎはらいで攻撃列の全員を攻撃する。/.test(r.t) && !r.old && /かつての第2章の三位一体/.test(r.t) && r.fit, 'D ' + w + '幅：鎮守の像の説明が新しい文で、見切れない');
     ok(!p.__errs.length, 'D ' + w + ' エラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
   await b.close();

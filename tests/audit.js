@@ -102,7 +102,7 @@ async function open(b, w, h, kind, node) {
   }
   {
     const { ctx, p } = await open(b, 390, 844, 'trinity', 4);
-    // C3：複数の攻撃が同じ味方に当たるターンを探す（攻撃のある敵が2体以上いて、全員が前列の同じ味方に当たる）
+    // C3：複数の攻撃が同じ味方に当たるターンを探す（攻撃のある敵が2体以上いて、全員が攻撃列の同じ味方に当たる）
     const r = await p.evaluate(() => {
       const R = window.__rb; const out = { found: 0, bad: [], sample: '' };
       for (let tn = 1; tn <= 12; tn++) {

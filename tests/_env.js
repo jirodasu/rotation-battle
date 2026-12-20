@@ -69,7 +69,7 @@ async function closeTip(p) { for (let i = 0; i < 6; i++) { const on = await p.ev
 async function clickDock(p, sel) { for (let i = 0; i < 5; i++) { await closeTip(p); try { await p.click(sel, { timeout: 3000 }); return; } catch (e) { if (i === 4) throw e; } } }
 // v5.10.36 のチュートリアルを、光っているボタンだけを押して進める。出た見出し（coach）・帯・ヒントを順に集める
 //   until: 'free'（自由に遊べる所まで）・'end'（結果の画面まで）・見出しの文字列（その見出しが出たら止める）
-//   onStep: 見出しや帯が新しく出るたびに呼ぶ（p, {kind, text}）。自由になってからは、前列が危なければ回し、そうでなければ維持する
+//   onStep: 見出しや帯が新しく出るたびに呼ぶ（p, {kind, text}）。自由になってからは、攻撃列が危なければ回し、そうでなければ維持する
 // v5.10.65：戦闘前の敵の紹介が出ていたらタップで閉じ、「戦闘開始」の文字が消えるまで待つ（手を加えないページ indexURL で開くテスト用）
 async function introTap(p) {
   if (await p.evaluate(() => { const o = document.getElementById('foeIntro'); return !!o && !o.hidden; })) { await p.click('#foeIntro'); await p.waitForTimeout(1100); }

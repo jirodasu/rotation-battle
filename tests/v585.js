@@ -18,7 +18,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ['M-05 速攻の説明', '素早く攻撃力も高いが、打たれ弱い。', '速く重いが、脆い'],
   ];
   for (const [n, neu, old] of cases) ok(has(neu) && (!old || !has(old)), n);
-  ok(has("'狙い　前列に' + act.job + 'がいないため"), 'H-05 「狙い　」の先頭は残っている（回すと／維持だと の置き換えに必要）');
+  ok(has("'狙い　攻撃列に' + act.job + 'がいないため"), 'H-05 「狙い　」の先頭は残っている（回すと／維持だと の置き換えに必要）');
   { const m = src.match(/APP_VERSION = '(\d+)\.(\d+)\.(\d+)'/), v = m ? [+m[1], +m[2], +m[3]] : [0, 0, 0], ge = v[0] > 5 || (v[0] === 5 && (v[1] > 8 || (v[1] === 8 && v[2] >= 5)));   // v5.9.0 で小さい番号が0に戻っても通るように、数で比べる
     ok(ge && new RegExp('>ver ' + v.join('\\.') + '<').test(src), '版が 5.8.5 以降（' + v.join('.') + '）'); }
   const b = await launch(), ctx = await b.newContext({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });

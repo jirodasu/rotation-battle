@@ -59,7 +59,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
       if (g && (!got.length || got[got.length - 1].t !== g.t)) { got.push(g); await p.waitForTimeout(400); await p.mouse.click(5, 5); }
       await p.waitForTimeout(150);
     }
-    const g2 = got.slice(6); ok(got.length === 8 && got.slice(0, 6).every((g) => !g.spot) && g2[0].t === '敵のHPを0にすれば、この戦闘は勝ち' && g2.every((g) => g.spot && g.ov === 0) && g2[1].t === 'いちばん上の列の仲間が、敵を攻撃する', w + '×' + h + ' チュートリアル：勝ち方→上の列（光っている所を隠さない） ' + JSON.stringify(g2.map((g) => g.t + ' ' + Math.round(g.ov))));
+    const g2 = got.slice(6); ok(got.length === 8 && got.slice(0, 6).every((g) => !g.spot) && g2[0].t === '敵のHPを0にすれば、この戦闘は勝ち' && g2.every((g) => g.spot && g.ov === 0) && g2[1].t === '攻撃列の仲間が、敵を攻撃する', w + '×' + h + ' チュートリアル：勝ち方→上の列（光っている所を隠さない） ' + JSON.stringify(g2.map((g) => g.t + ' ' + Math.round(g.ov))));
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

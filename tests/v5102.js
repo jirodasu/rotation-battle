@@ -2,7 +2,7 @@
 // 合格の基準（測る前に決めたもの）：
 //  1 SW：同じオリジンに「本作の旧版 rb-5.10.0」と「別作品のダミー another-game-test」を作ってから SW を有効にすると、
 //    旧版だけ消え、今の版と別作品は残る。そのあとオフラインで読み直しても表紙（題字）が出る。ローカルの http サーバー（localhost の別ポート）で確かめる
-//  2 図鑑：粘りつく大スライムの技と、時告げの大鴉の技・説明に「一番前の列の全員」。「全員」だけの表記は無い。回復列・補助列の全員はそのまま
+//  2 図鑑：粘りつく大スライムの技と、時告げの大鴉の技・説明に「攻撃列の全員」。「全員」だけの表記は無い。回復列・補助列の全員はそのまま
 //  3 画面の振り分け（本番と同じ判定を動かす：__rbFrameTest）：タッチの 375×600 は frame.html に移らず幅 375 を使う。
 //    戦闘中に 375×600 → 667×375 → 375×600 と回すと、横で「縦にしてください」が出て縦で消える。ターン・HP・並びは変わらない。
 //    320×568・375×667・390×844 のタッチも移らない。PC（1280×800）は frame.html の中央の縦長の枠。frame.html をスマホで開くと本体へ戻る
@@ -60,9 +60,9 @@ const tips = () => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1
       const open = async (name) => { const i = await p.evaluate((n) => { const c = [...document.querySelectorAll('#zkGrid .zk-card')].find((x) => x.textContent.includes(n)); return c ? c.dataset.i : null; }, name); if (i == null) return null; await p.click('#zkGrid .zk-card[data-i="' + i + '"]'); await p.waitForTimeout(300); return p.evaluate(() => ({ sk: [...document.querySelectorAll('.zk-sk li')].map((x) => x.textContent), all: document.querySelector('.zk-detail').textContent })); };
       const sl = await open('粘りつく大スライム'); await p.click('#zkBack'); await p.waitForTimeout(200);
       const cr = await open('時告げの大鴉'); await p.click('#zkBack'); await p.waitForTimeout(200);
-      const bare = (L) => L.some((t) => /(^|[^のの列])全員/.test(t.replace(/一番前の列の全員|回復列の全員|補助列の全員/g, '')));
-      ok(!!sl && sl.sk.filter((t) => /一番前の列の全員/.test(t)).length >= 2 && !bare(sl.sk), w + ' 2 スライムの「ねばつき」「大のしかかり」は一番前の列の全員 ' + JSON.stringify(sl && sl.sk));
-      ok(!!cr && /終の刻[^]*一番前の列の全員|一番前の列の全員[^]*終の刻/.test(cr.all) && /8ターン目に、一番前の列の全員へ/.test(cr.all) && !bare(cr.sk), w + ' 2 大鴉の「終の刻」：技と説明の両方が一番前の列の全員');
+      const bare = (L) => L.some((t) => /(^|[^のの列])全員/.test(t.replace(/攻撃列の全員|回復列の全員|補助列の全員/g, '')));
+      ok(!!sl && sl.sk.filter((t) => /攻撃列の全員/.test(t)).length >= 2 && !bare(sl.sk), w + ' 2 スライムの「ねばつき」「大のしかかり」は攻撃列の全員 ' + JSON.stringify(sl && sl.sk));
+      ok(!!cr && /終の刻[^]*攻撃列の全員|攻撃列の全員[^]*終の刻/.test(cr.all) && /8ターン目に、攻撃列の全員へ/.test(cr.all) && !bare(cr.sk), w + ' 2 大鴉の「終の刻」：技と説明の両方が攻撃列の全員');
       const other = await p.evaluate(async () => { const out = []; const n = document.querySelectorAll('#zkGrid .zk-card:not(.unk)').length; for (let i = 0; i < n; i++) { document.querySelectorAll('#zkGrid .zk-card:not(.unk)')[i].click(); await new Promise((r) => setTimeout(r, 60)); out.push(...[...document.querySelectorAll('.zk-sk li')].map((x) => x.textContent)); document.getElementById('zkBack').click(); await new Promise((r) => setTimeout(r, 40)); } return out; });
       ok(other.some((t) => /回復列の全員/.test(t)) && !bare(other), w + ' 2 ほかの敵：回復列の全員などは残り、「全員」だけの表記は無い（技 ' + other.length + ' 個） ' + JSON.stringify(other.filter((t) => /全員/.test(t))));
       // 4 スクロール位置：第3章のいちばん下の敵を開いて戻る
