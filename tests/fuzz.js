@@ -65,6 +65,8 @@ const INVARIANTS = () => {
       node = st.node;
       const key = JSON.stringify(st);
       if (key === last) { if (++same > 60) { problems.push({ run: k, node: st.node, bad: ['進行が止まった: ' + key] }); break; } } else { same = 0; last = key; }
+      // v5.10.67：出発の画面（どの隊で下る？）の「戻る」（-1）はタイトルへ戻る作り。選んだらそのランは終わり（以前は扱いがなく「進行が止まった」になっていた。5.10.66 の main でも同じ）
+      if (st.cover && !st.rv && st.node === -1) { outcome = 'タイトルへ戻った'; break; }
       if (st.tip) { await p.click('#tipOk').catch(() => {}); continue; }
       if (st.en) { outcome = 'クリア'; break; }
       if (st.rv) {
