@@ -184,8 +184,9 @@ async function open(b, w, h, kind, node) {
     ok(bt.length > 0 && bt.every((x) => x[1].length === 0), 'C5 戦闘カードにピルがない（' + JSON.stringify(bt.map((x) => x[1])) + '）');
     ok(rest.every((x) => x[1].every((s) => !/いまの.*HP/.test(s))), 'C10 全快のとき休息カードに「いまのHP」のピルがない（' + JSON.stringify(rest.map((x) => x[1])) + '）');
     // v5.1.57：休息カードは、ピルを出さず、本文の一文にまとめる（傷ついているときも）
-    const rc = await p.evaluate(() => { const R = window.__rb; const sv = R.run.choices.slice(); R.run.members.forEach((m) => { m.hp = Math.max(1, Math.floor(m.max * 0.89)); }); R.run.choices = [{ type: 'rest', step: R.run.node + 1 }]; R.expShowMap(); const c = document.querySelector('#rvCards .rv-card'); const o = { tags: c.querySelectorAll('.rv-tags em').length, txt: c.textContent }; R.run.members.forEach((m) => { m.hp = m.max; }); R.expShowMap(); const c2 = document.querySelector('#rvCards .rv-card'); o.full = c2.textContent; R.run.choices = sv; R.expShowMap(); return o; });
-    ok(rc.tags === 0 && /いまの平均HP 8\d%/.test(rc.txt) && /戦闘はなく|戦闘も報酬もなく/.test(rc.txt) &&   /* v5.10.14：休息は着いたら全快か鍛えるを選ぶので「戦闘はなく」 */ !/いまの平均HP/.test(rc.full), '休息カード：ピル0個。傷ついているときは本文に「いまの平均HP」、全快のときは出さない（' + rc.txt.replace(/\s+/g, '') + '）');
+    // v5.10.73：休息は「倒れた仲間を呼び戻す」だけ。倒れた仲間がいれば本文に名前と「戦闘はなく」、いなければ「休めない」で押せない（以前は「いまの平均HP」を本文に出した）
+    const rc = await p.evaluate(() => { const R = window.__rb; const sv = R.run.choices.slice(); const a = R.run.members[R.run.members.length - 1]; a.fate = 'fallen'; R.run.gone.push(a); R.run.members = R.run.members.filter((m) => m !== a); R.run.choices = [{ type: 'rest', step: R.run.node + 1 }]; R.expShowMap(); const c = document.querySelector('#rvCards .rv-card'); const o = { tags: c.querySelectorAll('.rv-tags em').length, txt: c.textContent, name: a.name }; R.run.gone = R.run.gone.filter((m) => m !== a); delete a.fate; R.run.members.push(a); R.expShowMap(); const c2 = document.querySelector('#rvCards .rv-card'); o.full = c2.textContent; o.dis = c2.disabled; R.run.choices = sv; R.expShowMap(); return o; });
+    ok(rc.tags === 0 && rc.txt.includes('呼び戻す') && rc.txt.includes(rc.name) && /戦闘はなく/.test(rc.txt) && /休めない/.test(rc.full) && rc.dis, '休息カード：ピル0個。倒れた仲間がいれば本文に呼び戻す仲間の名前、いなければ「休めない」で押せない（' + rc.txt.replace(/\s+/g, '') + '／' + rc.full.replace(/\s+/g, '') + '）');
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
     // 味方の詳細：間接のない味方
     await p.click('#board .slot[data-r="0"][data-c="0"]'); await p.waitForTimeout(250);
@@ -335,7 +336,7 @@ async function open(b, w, h, kind, node) {
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(250); await p.click('#begin'); await p.waitForTimeout(800);
     // A 道カード：数字の1行がいつも見え、本文は選んだ札だけ
     const a0 = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((c) => { const k = c.querySelector('.rv-k'), d = c.querySelector('.rv-d'); return { k: k ? k.textContent : '', kv: !!k && k.getBoundingClientRect().height > 0, dv: d.getBoundingClientRect().height > 1 }; }));
-    ok(a0.length >= 2 && a0.every((x) => x.kv && /\d|全快/.test(x.k)) && a0.every((x) => !x.dv), 'A 道カード：数字の1行が見え、本文はまだ開いていない ' + JSON.stringify(a0));
+    ok(a0.length >= 2 && a0.every((x) => x.kv && /\d|全快|選べない/.test(x.k))   /* v5.10.73：倒れた仲間がいないときの休息は「選べない」 */ && a0.every((x) => !x.dv), 'A 道カード：数字の1行が見え、本文はまだ開いていない ' + JSON.stringify(a0));
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500);
     // v5.5.7：本文は「詳しく」で開く（HP・防・速は数字の札にあるので、本文には書かない）
     const shut = await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card.sel .rv-d'); return !!c && c.getBoundingClientRect().height <= 1; });

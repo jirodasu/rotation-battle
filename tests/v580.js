@@ -34,7 +34,8 @@ const OLD = ['shield', 'incense', 'bell', 'stance'], MID = ['whet', 'cup', 'cloa
     ok(ch.without[0] !== ch.without[1] && ch.withC[0] === ch.withC[1] && ch.withC[0] === ch.without[0], '4 古い地図：休んでも章の主はそのまま ' + JSON.stringify(ch));
     // 休息の札
     const rc = await p.evaluate(() => { const R = window.__rb; R.runShowMap ? 0 : 0; const i = R.run.choices.findIndex((x) => x.type !== 'battle'); return i; });
-    if (rc >= 0) { await p.evaluate(() => window.__rb.expShowMap && window.__rb.expShowMap()); await p.waitForTimeout(300);
+    // v5.10.73：休息は倒れた仲間がいるときだけ選べる（いないと札は「選べない」）。休息の札の中身を見るため、1人倒れた形にする
+    if (rc >= 0) { await p.evaluate(() => { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); window.__rb.expShowMap && window.__rb.expShowMap(); }); await p.waitForTimeout(300);
       const t = await p.evaluate((i) => { const c = document.querySelector('#rvCards .rv-card[data-i="' + i + '"]'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; }, rc);
       ok(/そのまま/.test(t) && !/HP\+5%/.test(t), '4 休息の札に「章の主 そのまま」 ' + t); }
     else ok(true, '4 （最初の分かれ道に休息がない地図。札の文は省略）');

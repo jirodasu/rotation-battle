@@ -10,6 +10,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.addInitScript(() => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"stamina":1,"combo":1,"hmIntro":1}'); localStorage.setItem('rb-swapdemo', '1'); } catch (e) {} });
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300);
     await p.click('#begin'); await p.waitForTimeout(600);
+    // v5.10.73：休息は倒れた仲間がいるときだけ選べる。休息の札も選べるよう、1人倒れた形にして地図を出し直す
+    await p.evaluate(() => { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); window.__rb.expShowMap([]); }); await p.waitForTimeout(300);
     // 地図：札の名前と進むボタンの名前
     const names = await p.evaluate(async () => { const out = []; const cards = [...document.querySelectorAll('#rvCards .rv-card')]; for (const c of cards) { c.click(); await new Promise((r) => setTimeout(r, 60)); out.push([c.querySelector('b').textContent.replace(/\s+/g, ' ').trim(), (document.getElementById('rvGo').getAttribute('aria-label') || document.getElementById('rvGo').textContent)]); } return out; });
     ok(names.every(([t, g]) => g.replace(/\s+/g, ' ').includes(t.replace(/^(戦闘|章の主|休息)\s*/, '$1 ').trim())), w + 'x' + h + ' 地図の札と「進む」の名前（読み上げ。v5.5.7 でボタンの字は「進む」だけ）が一致 ' + JSON.stringify(names));

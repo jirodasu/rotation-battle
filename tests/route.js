@@ -30,6 +30,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
   ok(JSON.stringify(t.fromA) === '[true,true,false,false]' && JSON.stringify(t.fromB) === '[false,true]', '2/5. 接続されていない地点へは進めない／分岐先で候補が変わる');
   ok(t.mA && t.mB && !t.again, '6. 合流地点へ複数の経路から進め、通った地点には戻れない');
 
+  // v5.10.73：休息は倒れた仲間がいるときだけ選べる。休息の地点も選べるよう、1人倒れた形にして地図を出し直す
+  await p.evaluate(() => { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); window.__rb.expShowMap([]); }); await p.waitForTimeout(300);
   // 3/4 選択→詳細→確定
   const st = await ev(() => ({ avail: document.querySelectorAll('#rvTrack .rt-n.avail:not(.mk)').length, here: document.querySelectorAll('#rvTrack .rt-n.here:not(.mk)').length, go: document.getElementById('rvGo').disabled, cards: document.querySelectorAll('#rvCards .rv-card').length, ids: window.__rb.run.choices.map((c) => c.rid), kinds: window.__rb.run.choices.map((c) => c.type) }));
   ok(st.avail === 2 && st.here === 1 && st.cards === 2 && st.kinds[0] === 'battle' && st.kinds[1] !== 'battle', '3. 現在地1・進める領地2（戦闘と休息系）が出る ' + JSON.stringify(st.ids));

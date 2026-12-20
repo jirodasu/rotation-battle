@@ -118,7 +118,7 @@ async function toChoose(p) {
     const r = await p.evaluate(() => ({ note: document.getElementById('rvHealNote').hidden ? '' : document.getElementById('rvHealNote').textContent, chips: [...document.querySelectorAll('#rvRoster .rv-m')].map((e) => ({ name: e.querySelector('b').textContent, chip: e.querySelector('.rv-heal') ? e.querySelector('.rv-heal').textContent : '' })), now: window.__rb.run.members.map((m) => ({ name: m.name, hp: m.hp })) }));
     const want = hp0.map((m) => ({ name: m.name, gain: Math.min(m.max, m.hp + Math.ceil(m.max * 0.2)) - m.hp, hp: Math.min(m.max, m.hp + Math.ceil(m.max * 0.2)) }));
     ok(want.every((w) => r.now.find((x) => x.name === w.name).hp === w.hp), mode + '：回復の計算は変わらない（回復後のHP＝min(最大HP, 回復前+切り上げ(最大HP×0.2))） ' + JSON.stringify(want.map((w) => w.hp)));
-    ok(want.every((w) => (r.chips.find((c) => c.name === w.name).chip) === (w.gain > 0 ? '+' + w.gain : '')), mode + '：「+N」札は実際に増えた分だけ（満タンの仲間には付かない） ' + JSON.stringify(r.chips.map((c) => c.chip)));
+    ok(want.every((w) => (r.chips.find((c) => c.name === w.name).chip) === (w.gain > 0 ? 'HP+' + w.gain : '')), mode + '：「HP+N」札（v5.10.71 で「+N」から変えた）は実際に増えた分だけ（満タンの仲間には付かない） ' + JSON.stringify(r.chips.map((c) => c.chip)));
     if (mode === 'allfull') ok(/^最大HPの20%回復$/.test(r.note) && r.chips.every((c) => !c.chip), '全員満タンなら札なし。一文は「最大HPの20%回復」だけ（v5.10.26）：「' + r.note + '」');
     else ok(/^最大HPの20%回復$/.test(r.note) && r.chips.some((c) => c.chip), '報酬パネルに回復の一文「最大HPの20%回復」と札（v5.10.26）：「' + r.note + '」');
     ok(!p.__errs.length, mode + '：ページのエラーなし ' + p.__errs.join(' / '));
