@@ -13,14 +13,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   // 4人そろっている：入れ替え
   for (let k = 0; k < 6; k++) {
     await p.evaluate(() => { const R = window.__rb; R.enemy || (window.__fakeEnemy = 1); document.getElementById('runv').hidden = true; R.run.enemy = R.expEnemy(1, null, 0); R.toPrepForTest(); R.expReward([]); }); await p.waitForTimeout(250);
-    const c = await cardsOf(); if (c.some((t) => /仲間の/.test(t))) { ok(c.some((t) => /仲間の入れ替え/.test(t)) && !c.some((t) => /補充/.test(t)), '4人のとき：「仲間の入れ替え」が出る ' + JSON.stringify(c)); break; }
+    const c = await cardsOf(); if (c.some((t) => /入れ替え|補充/.test(t))) { ok(c.some((t) => /入れ替え/.test(t)) && !c.some((t) => /補充/.test(t)), '4人のとき：「仲間の入れ替え」が出る ' + JSON.stringify(c)); break; }
   }
   // 1人欠けた（帰らなかった）
   const before = await p.evaluate(() => { const R = window.__rb, run = R.run, out = run.members.pop(); out.fate = 'fallen'; run.gone.push(out); return { n: run.members.length, gone: run.gone.length, out: out.uid, pos: [out.r, out.c] }; });
   await p.evaluate(() => window.__rb.expReward([])); await p.waitForTimeout(250);
   const c2 = await cardsOf();
-  ok(c2.some((t) => /仲間の補充/.test(t)) && !c2.some((t) => /入れ替え/.test(t)), '欠けたとき：「入れ替え」ではなく「仲間の補充」が出る ' + JSON.stringify(c2));
-  const i = c2.findIndex((t) => /仲間の補充/.test(t));
+  ok(c2.some((t) => /補充/.test(t)) && !c2.some((t) => /入れ替え/.test(t)), '欠けたとき：「入れ替え」ではなく「仲間の補充」が出る（v5.10.70：縦リストの名前は「補充　名前」） ' + JSON.stringify(c2));
+  const i = c2.findIndex((t) => /補充/.test(t));
   await p.click('#rvCards .rv-card[data-i="' + i + '"]'); await p.waitForTimeout(150);
   if (await p.$('#rvGo')) await p.click('#rvGo').catch(() => {});
   await p.waitForTimeout(500);

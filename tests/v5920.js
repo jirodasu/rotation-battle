@@ -38,7 +38,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   }
   const s = (k) => steps.find((x) => x.k === k) || {};
   [1, 2].forEach((k) => ok(/最大HP\+7/.test(s(k).card || '') && s(k).dm === 7 && s(k).dh === 7, '2 ' + k + '回目：札に「最大HP+7」・最大HP+' + s(k).dm + '・HP+' + s(k).dh));
-  [3, 4].forEach((k) => ok(s(k).card && !/最大HP\+/.test(s(k).card) && s(k).card.includes('強化 ' + k + '回目') && s(k).dm === 0 && s(k).dh === 0, '3 ' + k + '回目：札に最大HPなし・「強化 ' + k + '回目」・最大HP+' + s(k).dm + '・HP+' + s(k).dh + ' ' + (s(k).card || '').slice(0, 70)));
+  [3, 4].forEach((k) => ok(s(k).card && !/最大HP\+/.test(s(k).card) && /重ね$/.test(s(k).card) && s(k).dm === 0 && s(k).dh === 0, '3 ' + k + '回目：札に最大HPなし・「重ね」の印（v5.10.70）・最大HP+' + s(k).dm + '・HP+' + s(k).dh + ' ' + (s(k).card || '').slice(0, 70)));
   const gain = (x) => (x.e1 && x.e0 ? x.e1.map((v, j) => v - x.e0[j]).join(',') : '');
   ok(steps.length === 4 && gain(s(3)) === gain(s(1)) && gain(s(4)) === gain(s(1)) && gain(s(1)) !== '0,0,0,0', '4 3・4回目も突入技は1・2回目と同じだけ強くなる ' + steps.map(gain).join(' | '));
   ok(steps.length === 4 && /最大HP\+7/.test(s(1).log) && !/最大HP\+/.test(s(3).log) && !/最大HP\+/.test(s(4).log), '5 記録の文：1回目「' + (s(1).log || '').slice(0, 40) + '」／3回目「' + (s(3).log || '').slice(0, 40) + '」');

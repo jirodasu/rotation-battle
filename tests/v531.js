@@ -32,8 +32,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     const rw = await p.evaluate(() => ({ sub: document.getElementById('rvSub').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((e) => e.textContent) }));
     const up = rw.cards.find((t) => /突入技の強化/.test(t)), tend = rw.cards.findIndex((t) => /手当て/.test(t));
     ok(/この遠征のあいだ隊に残る/.test(rw.sub), w + '×' + h + ' 3 報酬の説明：' + rw.sub);
-    ok(/強化 \d+回目/.test(up || ''), w + '×' + h + ' 3 突入技の強化に回数：' + up);
-    ok(/合計\+\d+/.test(rw.cards[tend] || ''), w + '×' + h + ' 3 2回目の手当てに合計：' + rw.cards[tend]);
+    ok(/(新規|重ね)$/.test(up || ''), w + '×' + h + ' 3 突入技の強化に新規・重ねの印（v5.10.70：報酬の縦リストで「強化 N回目」の札は印1つにした）：' + up);
+    ok(/重ね$/.test(rw.cards[tend] || ''), w + '×' + h + ' 3 2回目の手当てに「重ね」の印（v5.10.70：「合計+N」の札は印1つにした）：' + rw.cards[tend]);
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
     const after = await p.evaluate(() => ({ tend: window.__rb.run.tend, sub: document.getElementById('rvSub').textContent }));
     ok(after.tend === 2 && /最大⁠HP⁠\+6|最大⁠HP⁠\+\d+/.test(after.sub), w + '×' + h + ' 4 手当てのあと：tend=' + after.tend + ' ' + after.sub.replace(/⁠/g, ''));

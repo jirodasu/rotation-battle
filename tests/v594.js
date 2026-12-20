@@ -54,7 +54,7 @@ const ARC = (up) => ({ name: '速射', hits: 1, atk: up || undefined });
   { const { ctx, p, errs } = await open(b);
     const r = await p.evaluate(() => { const R = window.__rb, m = R.run.members[0]; m.job = 'archer'; m.up = { atk: 7 }; R.applyAge(m, true); const desc = m.entry.desc; R.run.members.splice(1); R.run.relics = R.EXP.relics.map((x) => x.id); R.expReward([]); return { desc, cards: document.getElementById('rvCards').innerText }; });
     ok(/攻撃回数\+1、1本目の攻撃\+7/.test(r.desc), '3 説明：' + r.desc);
-    ok(/1本目の攻撃\+7/.test(r.cards), '3 報酬の札に「1本目の攻撃+7」 ' + JSON.stringify(r.cards.split('\n').filter((x) => /攻撃/.test(x))));
+    ok(/1本目の攻撃[^\n]*\+7/.test(r.cards), '3 報酬の札に「1本目の攻撃」と「+7」（v5.10.70：数字は右端の列） ' + JSON.stringify(r.cards.split('\n').filter((x) => /攻撃/.test(x))));
     ok(!errs.length, '3 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   await b.close(); console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();
