@@ -1053,7 +1053,8 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .fi-var b { color: var(--danger); margin-right: 4px; }
 .fi-tip { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--paper-line); font-size: 14px; line-height: 1.55; }
 .fi-tip b { display: block; font-size: 11px; letter-spacing: .2em; color: var(--ink-soft); }
-.fi-tip b { display: inline-block; margin-right: 8px; letter-spacing: .15em; }   /* v5.10.67：「攻略」は本文の頭に（1行で読める） */
+.fi-tip b { display: inline-block; margin-right: 8px; letter-spacing: .15em; }
+.fi-ph { word-break: keep-all; overflow-wrap: anywhere; }   /* v5.10.68：<wbr> の所だけで折り返す（1つの文節が1行より長いときだけ、その中で折る） */   /* v5.10.67：「攻略」は本文の頭に（1行で読める） */
 .fi-go { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--ink-soft); letter-spacing: .1em; }
 /* v5.10.44（検証の指摘）：地点の帯を押すと、下の敵の詳細が開いていた（押した指が帯を通り抜けていた）。帯で受け止めて、帯だけを閉じる */
 #chapter { pointer-events: auto; cursor: pointer; }
@@ -3609,7 +3610,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.67</p>
+    <p class="c-ver" id="cVer">ver 5.10.68</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4730,7 +4731,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "章の主 HP+#%": "Boss HP +#%",
 "ターン #（★は#ターン以内）": "Turn # (★ within # turns)",
 "防御（与ダメ-#）": "DEF (dmg dealt -#)",
-"@を狙う（攻撃列にいなければHP最低）": "Targets the @ (lowest HP if not in the Attack row)",
+"@を狙う（攻撃列にいなければ、HPが最も低い仲間）": "Targets the @ (lowest HP if not in the Attack row)",
 "その次": "After that",
 "力をためる（次は大技）": "Charge Up (Heavy Attack next)",
 "#手先": "# moves ahead",
@@ -5709,7 +5710,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.67';
+  const APP_VERSION = '5.10.68';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7839,7 +7840,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   const FOE = { foe: true };
   function ruleShort(a) {
-    if (a.rule === 'job') return a.job + 'を狙う（攻撃列にいなければHP最低）';
+    if (a.rule === 'job') return a.job + 'を狙う（攻撃列にいなければ、HPが最も低い仲間）';   // v5.10.68：ほかの行（攻撃列でHPが最も低い仲間）と言い方をそろえる
     const st = a.vsStayed ? '（前のターンも攻撃列にいたら×' + a.vsStayed + '）' : '';   // 影縫い（第4章の試作）
     if (a.rule === 'lowhp') return '攻撃列でHPが最も低い仲間' + (a.vsEntered ? '（回して入ったばかりなら×' + a.vsEntered + '）' : '') + st + (a.pierce ? '・防無効' : '');
     if (a.rule === 'highhp') return '攻撃列でHPが最も多い仲間（同じなら左）' + (a.pierce ? '・防無効' : '');
@@ -10218,13 +10219,17 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     chorus: ['「呼び寄せ」は、回して入ったばかりの仲間に2倍で当たる。呼び寄せの番は回さずに受け、ためたあとに回して元気な仲間を攻撃列に出す。', '"Summon" deals double to allies who just rotated in. Hold on its turn, then rotate healthy allies into the Attack row after it charges.'],
     shade: ['前のターンも攻撃列にいた仲間に2倍で当たる。毎ターン回して、同じ仲間を居続けさせない。', 'Deals double to allies who stayed in the Attack row from last turn. Rotate every turn so no one stays.'],
     moth: ['「鱗粉」は補助列の全員に当たる。HPの少ない仲間を補助列に置かない。', '"Scale Dust" hits everyone in the Support row. Keep low-HP allies out of the Support row.'],
-    lightless: ['居続けた仲間に2倍で当たり、補助列にも技が届く。回し続けながら、補助列のHPにも気を配る。', "Deals double to allies who stay, and also reaches the Support row. Keep rotating, and watch the Support row's HP."],
+    lightless: ['居続けた仲間に2倍で当たり、補助列にも技が届く。回し続けながら、補助列の仲間のHPにも気を配る。', "Deals double to allies who stay, and also reaches the Support row. Keep rotating, and watch the Support row's HP."],
     sentinel: ['攻撃列でHPがいちばん多い仲間を狙う。大技「大槌」は、受ける仲間を選んで攻撃列に出す。', 'Targets the Attack-row ally with the most HP. For its big "Great Hammer", choose who takes it and put them in the Attack row.'],
     gate: ['2ターン目は回せない。最初の並びで2ターンしのげるように整える。', 'You cannot rotate on turn 2. Set an order that can last two turns.'],
-    hourglass: ['8ターン目の「終の刻」は、攻撃列の全員への防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to everyone in the Attack row. Defeat it first, or prepare your HP to take it.'],
+    hourglass: ['8ターン目の「終の刻」は、攻撃列の全員に当たる防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to everyone in the Attack row. Defeat it first, or prepare your HP to take it.'],
     trinity: ['3体のうち、回復する「祈り手」から倒すと楽になる。', 'Of the three, defeat the healing "Supplicant" first.']
   };
   const foeKey = () => (enemy.zk ? enemy.zk : enemy.party ? 'trinity' : tut ? 'rat' : opd || enemy.boss ? 'dragon' : ['rat', 'giant', 'oddnose'][battleIdx] || null);
+  // v5.10.68：敵の紹介の文は、語の途中で折り返さない（「HP最／低」「攻撃列に出／す。」になっていた）。
+  //   日本語のときだけ、文節の切れ目らしい所（「、」「。」のあと、「「」「（」の前、助詞のあとで次が漢字・カタカナ・英数字のとき）に <wbr> を置き、
+  //   それ以外では折り返さない（word-break: keep-all）。英語は辞書の照合があるので触らない
+  const fiPh = (t) => EN || !t ? t : '<span class="fi-ph">' + t.replace(/([、。）」])(?=[^、。）」])/g, '$1<wbr>').replace(/(?=[「（])/g, '<wbr>').replace(/([はがをにでとものへやか])(?=[\u4e00-\u9fff\u30a0-\u30ffA-Za-z0-9「（])/g, '$1<wbr>') + '</span>';
   function foeIntroHTML() {
     const e = enemy, k = foeKey(), tp = k && FOE_TIP[k], vs = e.variant ? vkeys(e.variant) : [];
     const art = e.party ? '' : EART[e.art != null ? e.art : Math.min(battleIdx, EART.length - 1)] || '';
@@ -10234,15 +10239,15 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       : (() => {   // v5.10.67（2026-12-20 承認の案）：1行に1つの技。名前と説明を2段、ダメージは右に大きく。ためる→大技の2行は枠と線でつなぐ
         const P = e.pattern, n = P.length, isBig = (j) => !!(P[j].big || (P[(j - 1 + n) % n].rule === 'charge' && P[j].dmg));
         return P.map((a, i) => { const big = isBig(i), chg = a.rule === 'charge' && isBig((i + 1) % n) && i + 1 < n;
-          return '<span class="fi-p' + (big ? ' fi-big' : '') + (chg ? ' fi-chg' : '') + '"><i class="fi-n">' + (i + 1) + '</i><b>' + a.name + (big ? '<s>' + (EN ? 'BIG' : '大技') + '</s>' : '') + '</b><small>' + (a.rule === 'charge' ? (EN ? 'Big attack next turn' : '次のターンに大技が来る') : ruleShort(a)) + '</small><em class="disp' + (a.dmg ? '' : ' fi-dash') + '">' + dmg(a) + '</em></span>'; }).join('');
+          return '<span class="fi-p' + (big ? ' fi-big' : '') + (chg ? ' fi-chg' : '') + '"><i class="fi-n">' + (i + 1) + '</i><b>' + a.name + (big ? '<s>' + (EN ? 'BIG' : '大技') + '</s>' : '') + '</b><small>' + (a.rule === 'charge' ? (EN ? 'Big attack next turn' : '次のターンに大技が来る') : fiPh(ruleShort(a))) + '</small><em class="disp' + (a.dmg ? '' : ' fi-dash') + '">' + dmg(a) + '</em></span>'; }).join('');
       })();
     return '<small class="fi-ch disp">' + chapSmall() + '</small>' +
       '<span class="fi-head">' + (art ? '<span class="fi-art c-enemy"' + (e.vf ? ' style="filter:' + e.vf + '"' : '') + '>' + art + '</span>' : '') +
       '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">章の主</span>' : '') +
       '<span class="fi-st"><span>HP<b class="disp">' + e.max + '</b></span>' + (e.party ? '' : '<span>素早さ<b class="disp">' + e.spd + '</b></span><span>防御<b class="disp">' + e.def + '</b></span>') + '</span></span></span>' +
       '<span class="fi-h">この順にくり返す</span><span class="fi-pat' + (e.party ? '' : ' fi-tl') + '">' + pat + '</span>' +
-      vs.map((v) => '<p class="fi-var"><b>' + VARIANTS[v].pre + '</b>' + VARIANTS[v].desc + '</p>').join('') +
-      (tp ? '<p class="fi-tip" data-noi18n><b>' + (EN ? 'TIP' : '攻略') + '</b>' + tp[EN ? 1 : 0] + '</p>' : '') +
+      vs.map((v) => '<p class="fi-var"><b>' + VARIANTS[v].pre + '</b>' + fiPh(VARIANTS[v].desc) + '</p>').join('') +
+      (tp ? '<p class="fi-tip" data-noi18n><b>' + (EN ? 'TIP' : '攻略') + '</b>' + fiPh(tp[EN ? 1 : 0]) + '</p>' : '') +
       '<p class="fi-go" data-noi18n>' + (EN ? 'Tap to begin' : 'タップで戦闘へ') + '</p>';
   }
   let introOn = false, introCancel = null;
