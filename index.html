@@ -3610,7 +3610,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.68</p>
+    <p class="c-ver" id="cVer">ver 5.10.69</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4690,6 +4690,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "回転レリック　@": "Relic: @",
 "突入技の強化　@": "Vanguard Skill boost: @",
 "突入技を鍛える　@": "Train Vanguard Skill: @",
+"呼び戻す　@": "Call back: @",
+"最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。": "The ally who fell last returns. HP is half of max; Vanguard Skill upgrades are kept.",
+"@が、灯のそばに戻ってきた。": "@ came back to the flame.",
+"全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、章の主は少し強くなる。": "Fully heal, train a Vanguard Skill, or call back a fallen ally. Any choice makes the Chapter Boss a little stronger.",
 "@の「@」が強くなる（攻撃+#）。最大HP+#。": "@'s \"@\" grows stronger (ATK +#). Max HP +#.",
 "@の「@」が強くなる（攻撃+#）。最大HP+#。HPは回復しない。": "@'s \"@\" grows stronger (ATK +#). Max HP +#. HP doesn't recover.",
 "@の「@」が強くなる（1本目の攻撃+#）。最大HP+#。": "@'s \"@\" grows stronger (first arrow ATK +#). Max HP +#.",
@@ -5699,18 +5703,19 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   };
 
   /* ============ データ ============ */
+  // v5.10.69（2026-12-20 承認）：回復列で休んだときの自分の回復（rest）は全員6（以前は 戦士12・騎士10・僧侶10・サムライ8・アーチャー8・神官8・魔女7）。神官・僧侶の相方への回復（heal）は変えない
   const JOBS = [
-    { id: 'warrior', name: '戦士', cls: 'tank', hp: 48, spd: 3, atk: 11, ranged: 0, atkSup: 1, defSup: 2, heal: 0, rest: 12, hits: 1, entry: { name: '踏み込み', atk: 4, cap: 8, desc: 'このターン攻撃+4' } },
-    { id: 'knight', name: '騎士', cls: 'tank', hp: 36, spd: 4, atk: 8, ranged: 0, atkSup: 2, defSup: 8, heal: 0, rest: 10, hits: 1, entry: { name: '盾構え', guard: 6, desc: 'このターン同じ側の被ダメージ-6' } },
-    { id: 'samurai', name: 'サムライ', cls: 'atk', hp: 26, spd: 8, atk: 12, ranged: 0, atkSup: 5, defSup: 0, heal: 0, rest: 8, hits: 1, entry: { name: '居合', spd: 10, atk: 3, desc: 'このターン先に動き、攻撃+3' } },
-    { id: 'witch', name: '魔女', cls: 'sup', hp: 20, spd: 7, atk: 4, ranged: 0, atkSup: 7, defSup: 7, heal: 0, rest: 7, hits: 1, entry: { name: '雷撃', atk: 5, desc: 'このターン攻撃+5' } },
-    { id: 'cleric', name: '神官', cls: 'heal', hp: 24, spd: 3, atk: 3, ranged: 0, atkSup: 0, defSup: 5, heal: 5, rest: 8, hits: 1, entry: { name: '祝福', heal: 6, desc: '攻撃列の全員をHP+6（最大HPまで）' } },
-    { id: 'monk', name: '僧侶', cls: 'heal', hp: 32, spd: 4, atk: 7, ranged: 0, atkSup: 2, defSup: 2, heal: 6, rest: 10, hits: 1, entry: { name: '喝', teamGuard: 2, desc: 'このターン攻撃列の被ダメージ-2' } },
-    { id: 'archer', name: 'アーチャー', cls: 'atk', hp: 28, spd: 5, atk: 9, ranged: 8, atkSup: 2, defSup: 1, heal: 0, rest: 8, hits: 1, entry: { name: '速射', hits: 1, desc: 'このターン攻撃回数+1' } }
+    { id: 'warrior', name: '戦士', cls: 'tank', hp: 48, spd: 3, atk: 11, ranged: 0, atkSup: 1, defSup: 2, heal: 0, rest: 6, hits: 1, entry: { name: '踏み込み', atk: 4, cap: 8, desc: 'このターン攻撃+4' } },
+    { id: 'knight', name: '騎士', cls: 'tank', hp: 36, spd: 4, atk: 8, ranged: 0, atkSup: 2, defSup: 8, heal: 0, rest: 6, hits: 1, entry: { name: '盾構え', guard: 6, desc: 'このターン同じ側の被ダメージ-6' } },
+    { id: 'samurai', name: 'サムライ', cls: 'atk', hp: 26, spd: 8, atk: 12, ranged: 0, atkSup: 5, defSup: 0, heal: 0, rest: 6, hits: 1, entry: { name: '居合', spd: 10, atk: 3, desc: 'このターン先に動き、攻撃+3' } },
+    { id: 'witch', name: '魔女', cls: 'sup', hp: 20, spd: 7, atk: 4, ranged: 0, atkSup: 7, defSup: 7, heal: 0, rest: 6, hits: 1, entry: { name: '雷撃', atk: 5, desc: 'このターン攻撃+5' } },
+    { id: 'cleric', name: '神官', cls: 'heal', hp: 24, spd: 3, atk: 3, ranged: 0, atkSup: 0, defSup: 5, heal: 5, rest: 6, hits: 1, entry: { name: '祝福', heal: 6, desc: '攻撃列の全員をHP+6（最大HPまで）' } },
+    { id: 'monk', name: '僧侶', cls: 'heal', hp: 32, spd: 4, atk: 7, ranged: 0, atkSup: 2, defSup: 2, heal: 6, rest: 6, hits: 1, entry: { name: '喝', teamGuard: 2, desc: 'このターン攻撃列の被ダメージ-2' } },
+    { id: 'archer', name: 'アーチャー', cls: 'atk', hp: 28, spd: 5, atk: 9, ranged: 8, atkSup: 2, defSup: 1, heal: 0, rest: 6, hits: 1, entry: { name: '速射', hits: 1, desc: 'このターン攻撃回数+1' } }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.68';
+  const APP_VERSION = '5.10.69';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -10857,7 +10862,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     swap: true, swapBonus: { ups: 1, hp: 0 }, upHp: 7, upHpN: 2, pairRate: { 3: 0.35, 4: 0.5, 5: 0.5 },   // pairRate：亜種を2つ重ねる戦闘の割合（v5.8.21。深さ3の敵のHP・技の底上げ deepMul はやめた。自動対戦400回で深さ3の標準の踏破率 約41%）
         // v5.9.20：強化の最大HP+upHp は1人につき最初の upHpN 回だけ（入れ替えで来た仲間の「強化済み」も1回に数える）。重ねたとき攻め役が盾役より硬くなるのを防ぐ（Jiro さん承認・A案。tools/expsim.mjs 400回で踏破率の差は1ポイント前後）
         // v5.6.2：報酬の差を縮める（突入技の強化 30.5%→46.8%・入れ替え 50.0%→42.5%。tools/expsim.mjs 400回）。強化した仲間の最大HP+upHp、入れ替えの仲間の最大HP+はなし
-      refill: true, refillBonus: false, refillMax: 0.7,   // refill：仲間が欠けているときは「入れ替え」ではなく「補充」（誰も抜けずに空きマスへ加わる）。補充の仲間は見習い：強化なし・最大HPは7割
+      recall: 0.5, refill: true, refillBonus: false, refillMax: 0.7,   // refill：仲間が欠けているときは「入れ替え」ではなく「補充」（誰も抜けずに空きマスへ加わる）。補充の仲間は見習い：強化なし・最大HPは7割
       // 報酬「仲間の入れ替え」：いまの隊にいない職業の仲間と1人入れ替える。新しい仲間は突入技の強化1回（v5.6.2 から最大HP+はなし）
     // 気力：回すには cost が要り、毎ターン gain たまる（考えずに毎ターン回すだけでは勝てないように）
     rot: { start: 2, gain: 1, cost: 2, cap: 3 },   // 気力（v5.10.54 からはチュートリアルだけ。遠征は溜め）
@@ -12310,6 +12315,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const pen = chart ? '章の主 そのまま' : '章の主 HP+' + Math.round(EXP.restPen.hp * nr * 100) + '%';
     const after = () => (chart ? '古い地図のおかげで、章の主には気づかれていない。' : '章の主の気配が強まった（HP+' + Math.round(EXP.restPen.hp * run.chRests * 100) + '%）。');
     const count = () => { run.hist[run.node] = 'rest'; run.rests = (run.rests || 0) + 1; run.chRests = (run.chRests || 0) + 1; };
+    // v5.10.69（2026-12-20 承認）：倒れた仲間がいて空きマスがあれば、最後に倒れた1人を呼び戻せる（最大HPの EXP.recall 倍・切り上げ。強化と最大HPはそのまま）。
+    //   倒れた仲間は run.gone（保存される）に fate: 'fallen' で残っている。呼び戻したら run.gone から外す。置く場所は runGrid と同じく回復列→補助列→攻撃列の空き
+    const gi = EXP.recall && run.members.length < EXP.party.length ? run.gone.map((x) => x.fate).lastIndexOf('fallen') : -1, back = gi >= 0 ? run.gone[gi] : null, backHp = back ? Math.ceil(back.max * EXP.recall) : 0;
     const cards = [
       { ico: ICON.heart, t: '全快する', d: '全員のHPが全快する' + (hpAvg() >= 100 ? '（いまも全快）' : '（いまの平均HP ' + hpAvg() + '%）') + '。', hideD: true,
         tags: [{ k: 'st', t: hpAvg() >= 100 ? '全員 全快のまま' : '全員 ' + hpAvg() + '%→全快' }, { k: 'st', t: pen }],
@@ -12317,9 +12325,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       { ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技を鍛える　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : '') + 'HPは回復しない。', hideD: true,
         tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: pen }]),
         act: () => { count(); const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return '灯のそばで、' + m.name + 'が「' + m.entry.name + '」を鍛えた（' + d + (uh ? '・最大HP+' + uh : '') + '）。' + after(); } }
-    ];
-    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: '全快するか、1人の突入技を鍛えるか。どちらを選んでも、章の主は少し強くなる。', cards,
-      on: (i) => { const msg = cards[Math.max(0, Math.min(1, i))].act(); run.events.push('地点' + c.step + '　' + msg.replace(/。.*$/, '')); expAdvance([msg]); } });
+    ].concat(back ? [{ ico: '<span class="uc-disc c-' + back.cls + '">' + face(back) + '</span>', t: '呼び戻す　' + back.name, d: '最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。', hideD: true,
+        tags: [{ k: 'st', t: 'HP ' + backHp + '/' + back.max }, { k: 'st', t: pen }],
+        act: () => { count(); run.gone.splice(gi, 1); delete back.fate; delete back.lastWord; back.hp = backHp; back.r = null; back.c = null; back.chg = 0; run.members.push(back); roster = run.members; SFX.recruit(); return back.name + 'が、灯のそばに戻ってきた。' + after(); } }] : []);
+    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: back ? '全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、章の主は少し強くなる。' : '全快するか、1人の突入技を鍛えるか。どちらを選んでも、章の主は少し強くなる。', cards,
+      on: (i) => { const msg = cards[Math.max(0, Math.min(cards.length - 1, i))].act(); run.events.push('地点' + c.step + '　' + msg.replace(/。.*$/, '')); expAdvance([msg]); } });
   }
   let lastHeal = null;
   function expAfterBattle(win) {

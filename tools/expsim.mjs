@@ -244,7 +244,8 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   const BD = over.buddy && over.buddy.pair ? over.buddy : null;   // バディ（試作・2026-12-12 承認）：{ pair:[前の職業, 後ろの職業], hp, dmg（敵の倍率）, train:{ atk, hp }（鍛錬の報酬） }
   const form = BD ? [[BD.pair[0], 0, 0], [BD.pair[1], 2, 0]] : cfg.size === 5 ? cfg.party5 : cfg.party, cols = BD ? 1 : cfg.size === 5 ? 3 : cfg.cols;
   let members = form.map(([j, r, c], i) => member(j, r, c, 'm' + i, cfg));
-  const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0;
+  const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0, recalls = 0;
+  const lost = [];   // v5.10.69：倒れた仲間（倒れた順）。休息で最後に倒れた1人を呼び戻せる（cfg.recall：戻るときの最大HPの割合）
   const giveReward = (step) => {
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
       const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
@@ -272,8 +273,17 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   };
   for (let step = 1; step <= cfg.nodes; step++) {
     const ch = chapterOf(step, cfg), chief = cfg.chiefs.includes(step);
-    const type = chief ? 'battle' : (strat.node ? strat.node(['battle', 'rest'], step, R) : pick(['battle', 'rest']));
+    const type = chief ? 'battle' : (strat.node ? strat.node(['battle', 'rest'], step, R, { members, party: cfg.party.length, lost: lost.length }) : pick(['battle', 'rest']));
     if (type === 'rest') { rests++;
+      // v5.10.69：呼び戻し（ゲームと同じ）：倒れた仲間がいて空きマスがあれば、最後に倒れた1人を最大HPの cfg.recall 倍（切り上げ）で、回復列→補助列→攻撃列の順の空きへ。
+      //   標準の選び方は、呼び戻せるときは呼び戻す（strat.restPick で変えられる）
+      const canRecall = cfg.recall && lost.length && members.length < cfg.party.length;
+      if (canRecall && (!strat.restPick || strat.restPick({ members, lost }) === 'recall')) {
+        const m = lost.pop(), used = new Set(members.map((x) => x.r + ',' + x.c)); let pos = null;
+        for (const r of [2, 1, 0]) for (let c = 0; c < cols; c++) if (!pos && !used.has(r + ',' + c)) pos = [r, c];
+        m.r = pos[0]; m.c = pos[1]; m.hp = Math.ceil(m.max * cfg.recall); members.push(m); recalls++;
+        continue;
+      }
       // v5.10.14：休息で「全快」か「突入技を鍛える」（ゲームと同じく強化の回数がいちばん少ない仲間）。標準の選び方は、HPの平均が cfg.restUp（既定0.7）以上なら鍛える
       const av = members.reduce((a, m) => a + m.hp / m.max, 0) / members.length, ru = cfg.restUp == null ? 0.7 : cfg.restUp;
       if (ru && av >= ru) { const m = members.reduce((a, b) => ((b.ups || 0) < (a.ups || 0) ? b : a)); upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }
@@ -300,8 +310,9 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (strat.onBattle) strat.onBattle({ step, chief, base: enemyAt(step, fk, cfg, null, 0).name, name: en0.name, variant: vk, res });   // 調べもの用：1戦ごとの結果
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
+    members.filter((m) => m.hp <= 0).forEach((m) => lost.push(m));
     members = members.filter((m) => m.hp > 0);
-    if (!res.win || !members.length) return { clear: false, reached: step, fallen, battles, relics };
+    if (!res.win || !members.length) return { clear: false, reached: step, fallen, battles, relics, rests, recalls };
     members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * cfg.afterHeal)); });
     if (!last) {
       giveReward(step);
@@ -337,7 +348,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     }
     return { clear: true, reached: cfg.nodes, fallen, battles, relics, ch4: { win: true, reached: cfg.nodes + 3 } };
   }
-  return { clear: true, reached: cfg.nodes, fallen, battles, relics };
+  return { clear: true, reached: cfg.nodes, fallen, battles, relics, rests, recalls };
 }
 
 export function report(n = 200, over = {}) {
