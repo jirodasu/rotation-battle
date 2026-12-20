@@ -25,7 +25,9 @@ const TIPS = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stam
     const g0 = await chev('#rvGo');
     ok(go0.dis && go0.t === '札か地図をタップして道を選ぶ' && !go0.over && !g0[0].on, tag + ' 1 選ぶ前のボタン「' + go0.t + '」はみ出し ' + go0.over + '・› ' + g0[0].on);
     const cards = await chev('#rvCards > .rv-card:not([disabled])');
-    ok(cards.length >= 2 && cards.every((x) => x.on && x.gap >= 0), tag + ' 2 押せる札に「›」・文字と重ならない ' + JSON.stringify(cards));
+    // v5.10.73：最初の地図では倒れた仲間がいないので、休息の札は押せない（›なし）。押せる札は戦闘の1枚以上
+    const offC = await chev('#rvCards > .rv-card[disabled]');
+    ok(cards.length >= 1 && cards.every((x) => x.on && x.gap >= 0) && offC.every((x) => !x.on), tag + ' 2 押せる札に「›」・文字と重ならない。押せない札には出ない ' + JSON.stringify({ cards, off: offC.length }));
     await p.click('#rvCards > .rv-card[data-i="0"]'); await p.waitForTimeout(200);
     const g1 = await chev('#rvGo');
     ok(g1[0].on, tag + ' 2 道を選ぶと「進む」に「›」');
