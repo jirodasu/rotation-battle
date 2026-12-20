@@ -249,7 +249,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   const giveReward = (step) => {
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
       const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
-      let t = strat.reward ? strat.reward(tags) : pick(tags); if (!tags.includes(t)) t = pick(tags);
+      let t = strat.reward ? strat.reward(tags, { members }) : pick(tags); if (!tags.includes(t)) t = pick(tags);
       // 入れ替え候補：いまの隊にいない職業から（全職業がいれば全体から）
       const have = new Set(members.map((m) => m.job)), pool = JOBS.filter((j) => !have.has(j.id)), job = (pool.length ? pick(pool) : pick(JOBS)).id;
       if (t === 'train') { const pw = (m) => m.hp * (m.atk + (m.heal || 0) * 2 + 4), m = members.reduce((a, b) => (pw(b) < pw(a) ? b : a)); m.atk += BD.train.atk; m.max += BD.train.hp; m.hp += BD.train.hp; return; }   // 鍛錬：1人の攻撃と最大HPを上げる
@@ -269,16 +269,19 @@ export function playRun(seed, policy, strat = {}, over = {}) {
         if (cfg.swapKeep) { for (let k = 0; k < (out.ups || 0); k++) upgrade(nm, cfg.up); nm.ups = out.ups || 0; nm.max += (out.max - JOBS.find((j) => j.id === out.job).hp) ; nm.hp = nm.max; }   // 去る仲間の強化（突入技・最大HP）を引き継ぐ
       } else if (t === 'relic') { const r = pick(free); relics.push(r.id); if (r.hp) members.forEach((m) => { m.max += r.hp; m.hp += r.hp; }); }   // 灯の石：手に入れたとき全員の最大HP+
       else if (t === 'up') { const m = pick(members); upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }   // upHpN：最大HPが増えるのは1人につき最初の upHpN 回だけ（ゲームの EXP.upHpN と同じ。v5.9.20）   // upHp：強化した仲間の最大HPも増やす（ゲームの EXP.upHp と同じ。v5.6.2）
+      else if (cfg.healFull === false) members.forEach((m) => { m.max += cfg.healMax || 0; });   // v5.10.73「鍛錬」：全快なし、最大HPだけ+healMax（いまのHPは増えない。ゲームと同じ）
       else members.forEach((m) => { m.max += cfg.healMax || 0; m.hp = m.max; });   // 手当て：全快（＋最大HP）
   };
   for (let step = 1; step <= cfg.nodes; step++) {
     const ch = chapterOf(step, cfg), chief = cfg.chiefs.includes(step);
     const type = chief ? 'battle' : (strat.node ? strat.node(['battle', 'rest'], step, R, { members, party: cfg.party.length, lost: lost.length }) : pick(['battle', 'rest']));
-    if (type === 'rest') { rests++;
+    // v5.10.73：休息は呼び戻すだけ（cfg.restRecallOnly）。呼び戻せないときは休息を選べないので、戦闘へ進む（ゲームでは地図の休息が灰色）
+    const noRest = type === 'rest' && cfg.restRecallOnly && !(cfg.recall && lost.length && members.length < cfg.party.length);
+    if (type === 'rest' && !noRest) { rests++;
       // v5.10.69：呼び戻し（ゲームと同じ）：倒れた仲間がいて空きマスがあれば、最後に倒れた1人を最大HPの cfg.recall 倍（切り上げ）で、回復列→補助列→攻撃列の順の空きへ。
       //   標準の選び方は、呼び戻せるときは呼び戻す（strat.restPick で変えられる）
       const canRecall = cfg.recall && lost.length && members.length < cfg.party.length;
-      if (canRecall && (!strat.restPick || strat.restPick({ members, lost }) === 'recall')) {
+      if (canRecall && (cfg.restRecallOnly || !strat.restPick || strat.restPick({ members, lost }) === 'recall')) {
         const m = lost.pop(), used = new Set(members.map((x) => x.r + ',' + x.c)); let pos = null;
         for (const r of [2, 1, 0]) for (let c = 0; c < cols; c++) if (!pos && !used.has(r + ',' + c)) pos = [r, c];
         m.r = pos[0]; m.c = pos[1]; m.hp = Math.ceil(m.max * cfg.recall); members.push(m); recalls++;

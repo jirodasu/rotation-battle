@@ -1,6 +1,6 @@
 // v5.10.69：回復列の自分の回復は全員6／休息で倒れた仲間を呼び戻す（指示書 2026-12-20）
 //  1 JOBS の rest は全員6（神官・僧侶の相方への回復 heal は 5・6 のまま）
-//  2 倒れた仲間がいて空きマスがあるとき、休息に3つ目の札「呼び戻す　名前」（HP 半分/最大）が出る。いなければ・空きがなければ出ない
+//  2 倒れた仲間がいて空きマスがあるとき、休息に札（v5.10.73 から、この1枚だけ。以前は3つ目の札）「呼び戻す　名前」（HP 半分/最大）が出る。いなければ・空きがなければ出ない
 //  3 呼び戻すと最大HPの50%（切り上げ）で戻り、強化（突入技・最大HP）はそのまま。倒れた記録（run.gone）から消え、休息1回で1人だけ（最後に倒れた人）
 //  4 置く場所は回復列→補助列→攻撃列の順の空き。章の主は休息と同じく強くなる（休んだ回数+1）
 //  5 保存して読み直しても、倒れた仲間を呼び戻せる。チュートリアルでは遠征（休息）がない。ページのエラーなし
@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   await p.evaluate(() => window.__rb.expRestT({ step: 2 })); await p.waitForTimeout(500);
   cs = await cards(); const rc = cs.find((c) => /呼び戻す/.test(c.t));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-  ok(cs.filter((c) => +c.i >= 0).length === 3 && rc && rc.t.includes('呼び戻す ' + pre.cName) && rc.t.includes('HP ' + Math.ceil(pre.cMax / 2) + '/' + pre.cMax), '2 倒れた仲間がいて空きがあれば3枚目「呼び戻す　' + pre.cName + '」（HP ' + Math.ceil(pre.cMax / 2) + '/' + pre.cMax + '） ' + (rc ? rc.t.slice(0, 40) : 'なし'));
+  ok(cs.filter((c) => +c.i >= 0).length === 1 && rc && rc.t.includes('呼び戻す ' + pre.cName) && rc.t.includes('HP ' + Math.ceil(pre.cMax / 2) + '/' + pre.cMax), '2 倒れた仲間がいて空きがあれば「呼び戻す　' + pre.cName + '」（HP ' + Math.ceil(pre.cMax / 2) + '/' + pre.cMax + '） ' + (rc ? rc.t.slice(0, 40) : 'なし'));
   await p.evaluate((i) => { document.querySelector('#rvCards .rv-card[data-i="' + i + '"]').click(); const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width) g.click(); }, rc ? rc.i : '2'); await p.waitForTimeout(700);
   const post = await p.evaluate((pre) => { const R = window.__rb.run, m = R.members.find((x) => x.name === pre.cName); return { found: !!m, hp: m && m.hp, max: m && m.max, entry: m && JSON.stringify(m.entry), bonus: m && JSON.stringify(m.bonus), fate: m && m.fate, n: R.members.length, goneF: R.gone.filter((x) => x.fate === 'fallen').map((x) => x.name), rests: R.chRests || 0 }; }, pre);
   ok(post.found && post.hp === Math.ceil(pre.cMax / 2) && post.max === pre.cMax && post.entry === pre.cEntry && post.bonus === pre.cBonus && !post.fate, '3 最大HPの50%（切り上げ）で戻り、強化・最大HPはそのまま ' + JSON.stringify({ hp: post.hp, max: post.max }));

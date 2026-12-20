@@ -1,6 +1,6 @@
 // v5.10.14 段階1（バランスの見直し・Jiro さん承認）。
 // 合格の基準（作る前に決めたもの）：
-//  1 休息：地図で休息へ進むと「灯のそばで休む」の画面が出て、札は「全快する」「突入技を鍛える」の2枚。選ぶまでは何も変わらない
+//  1 休息：地図で休息へ進むと「灯のそばで休む」の画面が出る。v5.10.73 から札は「呼び戻す」の1枚（以前は「全快する」「突入技を鍛える」の2枚）。選ぶまでは何も変わらない
 //    （休んだ回数・HP・強化）。「全快する」→ 全員のHPが最大、章の休息回数+1。「突入技を鍛える」→ 強化の回数がいちばん少ない仲間の突入技が強くなり、
 //    HPは回復しない（最大HPの増えた分だけ増える）、章の休息回数+1。どちらのあとも次の地図が出る
 //  2 休むたびの章の主の強化は HP+10%・威力+5%（EXP.restPen）。地図の休息の札にも「HP+10%」
@@ -23,7 +23,7 @@ async function toRest(p) {
   await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 500);
   for (let i = 0; i < 4 && /祝福/.test(await p.textContent('#rvTitle')); i++) { await p.click('#rvCards .rv-card:not([disabled])'); await sleep(p, 400); }
   // 傷を付けておく（全快が分かるように）
-  await p.evaluate(() => { window.__rb.run.relics = []; window.__rb.run.members.forEach((m, i) => { m.hp = Math.max(1, m.max - 5 - i); }); window.__rb.expShowMap([]); }); await sleep(p, 300);   // 祝福で古い地図を取ると主が強くならないので、レリックは外す
+  await p.evaluate(() => { window.__rb.run.relics = []; window.__rb.run.members.forEach((m, i) => { m.hp = Math.max(1, m.max - 5 - i); }); { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); } window.__rb.expShowMap([]); });   // v5.10.73：休息は倒れた仲間がいるときだけ選べるので、1人倒れた形にする await sleep(p, 300);   // 祝福で古い地図を取ると主が強くならないので、レリックは外す
   const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, '')));
   const i = cards.findIndex((t) => /休息/.test(t));
   await p.click(`#rvCards .rv-card >> nth=${i}`); await sleep(p, 250);
@@ -34,26 +34,19 @@ async function toRest(p) {
 (async () => {
   const b = await launch();
   // 1・2 休息
-  for (const pickUp of [false, true]) {
-    const { ctx, p } = await open(b, META);
+  // v5.10.73（2026-12-21 承認）：休息は「呼び戻す」の1枚だけ（v5.10.14〜v5.10.72 は「全快する」「突入技を鍛える」（＋呼び戻す）から選んだ）
+  { const { ctx, p } = await open(b, META);
     const mapCard = await toRest(p);
-    if (!pickUp) ok(/HP\+10%/.test(mapCard) && /全快／鍛える|全快|鍛える/.test(mapCard), '2 地図の休息の札に「選ぶ 全快／鍛える」「章の主 HP+10%」 ' + mapCard.slice(0, 80));
+    ok(/HP\+10%/.test(mapCard) && /呼び戻す/.test(mapCard), '2 地図の休息の札に「呼び戻す」「章の主 HP+10%」 ' + mapCard.slice(0, 80));
     const t = await p.textContent('#rvTitle'), cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, '')));
-    ok(/灯のそばで休む/.test(t) && cards.length === 2 && /全快する/.test(cards[0]) && /突入技を鍛える/.test(cards[1]), '1 休息の画面と2枚の札 ' + t + ' ' + cards.map((c) => c.slice(0, 16)).join(' / '));
+    ok(/灯のそばで休む/.test(t) && cards.length === 1 && /呼び戻す/.test(cards[0]), '1 休息の画面と1枚の札 ' + t + ' ' + cards.map((c) => c.slice(0, 16)).join(' / '));
     const s0 = await snap(p);
     ok(s0.rests === 0 && s0.ch === 0, '1 選ぶまでは休んだ回数が変わらない');
-    const who = await p.evaluate(() => { const ms = window.__rb.run.members, n = (m) => Object.keys(m.up || {}).length; return ms.reduce((a, b2) => (n(b2) < n(a) ? b2 : a)).name; });
-    await p.click(`#rvCards .rv-card >> nth=${pickUp ? 1 : 0}`); await sleep(p, 500);
+    await p.click('#rvCards .rv-card >> nth=0'); await sleep(p, 500);
     const s1 = await snap(p), t1 = await p.textContent('#rvTitle');
-    ok(s1.ch === 1 && s1.rests === 1 && s1.node === s0.node + 1 && /どちらへ|章の主/.test(t1), (pickUp ? '1 鍛える' : '1 全快') + 'のあと、章の休息回数+1・次の地図 ' + t1);
-    if (!pickUp) ok(s1.hp.every((h, i) => h === s1.max[i]), '1 全快する → 全員のHPが最大 ' + s1.hp.join(','));
-    else {
-      const changed = s1.ups.map((u, i) => u !== s0.ups[i]), k = changed.indexOf(true);
-      ok(changed.filter(Boolean).length === 1, '1 鍛える → 1人だけ突入技が強くなる（' + (k >= 0 ? (await p.evaluate((j) => window.__rb.run.members[j].name, k)) : 'なし') + '、選ばれるはずは ' + who + '）');
-      ok(s1.hp.every((h, i) => h - s0.hp[i] === s1.max[i] - s0.max[i]), '1 鍛える → HPは回復しない（増えたのは最大HPの増えた分だけ） ' + s0.hp.join(',') + ' → ' + s1.hp.join(','));
-    }
+    ok(s1.ch === 1 && s1.rests === 1 && s1.node === s0.node + 1 && /どちらへ|章の主/.test(t1) && s1.hp.length === s0.hp.length + 1, '1 呼び戻したあと、章の休息回数+1・仲間+1・次の地図 ' + t1);
     const pen = await p.evaluate(() => { const R = window.__rb, e0 = R.expEnemy(3, null, null, 0), e1 = R.expEnemy(3, null, null, 1); return { h: e1.hp / e0.hp, d: (e1.pattern.find((a) => a.dmg) || {}).dmg / (e0.pattern.find((a) => a.dmg) || {}).dmg }; });
-    if (!pickUp) ok(Math.abs(pen.h - 1.1) < 0.02 && pen.d >= 1.0, '2 休み1回で章の主のHP×' + pen.h.toFixed(3) + '・威力×' + pen.d.toFixed(3));
+    ok(Math.abs(pen.h - 1.1) < 0.02 && pen.d >= 1.0, '2 休み1回で章の主のHP×' + pen.h.toFixed(3) + '・威力×' + pen.d.toFixed(3));
     ok(!p.__errs.length, '1 エラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   // 3 休息の画面で開き直す

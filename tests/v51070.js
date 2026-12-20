@@ -36,7 +36,7 @@ const ROWS = () => [...document.querySelectorAll('#rvCards .rv-card.rw')].map((c
     if (W === 390) {
       // 二重タップ：手当てを2回続けて押しても1回だけ
       const t0 = await p.evaluate(() => +window.__rb.run.tend || 0);
-      const i = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /手当て/.test(c.textContent)));
+      const i = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /鍛錬/.test(c.textContent)));
       await p.evaluate((i) => { const c = document.querySelector('#rvCards .rv-card[data-i="' + i + '"]'); c.click(); c.click(); }, i); await p.waitForTimeout(800);
       const t1 = await p.evaluate(() => +window.__rb.run.tend || 0);
       ok(i >= 0 && t1 === t0 + 1, '5 続けて2回押しても報酬は1回だけ（手当ての回数 ' + t0 + '→' + t1 + '）');

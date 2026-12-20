@@ -47,7 +47,7 @@ async function toBattle(p) {
       await p.click('#rvCards [data-i="-1"]'); await p.waitForTimeout(400);
       ok(await p.evaluate(() => document.getElementById('rvTitle').textContent === '勝利' && !document.getElementById('rvStars').hidden), w + '×' + h + ' 3 入れ替えをやめても「勝利」のまま');
     }
-    const tend = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /手当て/.test(c.textContent)));
+    const tend = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /鍛錬/.test(c.textContent)));
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
     ok(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && document.getElementById('rvTitle').textContent !== '勝利' && document.getElementById('rvStars').hidden), w + '×' + h + ' 3 地図へ進むと「勝利」と★は消える');
     // 4. 最後の戦い：勝利パネル

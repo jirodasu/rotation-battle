@@ -75,7 +75,7 @@ async function fight(p, seq) {
   await nextIf(p); await sleep(p, 500);
   const after = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => (c.querySelector('.gemc') ? '回転レリック　' : '') + c.querySelector('.rv-txt b').textContent) }));   // v5.10.70：縦リストでは名前からレリックの区分を外し、宝石のアイコンで示す
   if (/勝利/.test(r1)) {
-    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /手当て/.test(t)) && after.cards.some((t) => /入れ替え/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・手当て・仲間の入れ替え。v5.10.70：縦リストの名前は「入れ替え　名前」）' + JSON.stringify(after.cards));
+    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /鍛錬/.test(t)) && after.cards.some((t) => /入れ替え/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・手当て・仲間の入れ替え。v5.10.70：縦リストの名前は「入れ替え　名前」）' + JSON.stringify(after.cards));
     // 仲間の入れ替え：「やめる」で報酬に戻れる。選ぶと、隊にいなかった職業の仲間が同じマスに入り、去った仲間は「離隊」
     const before = await p.evaluate(() => window.__rb.run.members.map((m) => ({ uid: m.uid, job: m.job, r: m.r, c: m.c })));
     await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 500);
@@ -141,7 +141,9 @@ async function fight(p, seq) {
       if (/NaN|undefined/.test(st.txt)) { bad = (st.txt.match(/.{0,20}(NaN|undefined).{0,20}/) || [''])[0]; break; }
       if (st.rv && /踏破|最初の灯|ここまで|途絶えた/.test(st.title)) { end = st.title; break; }
       if (st.rv) {
-        await p.click('#rvCards .rv-card[data-i="' + Math.floor(Math.random() * st.n) + '"]').catch(() => {});
+        // v5.10.73：押せない札（倒れた仲間がいないときの休息）は選ばない。押せない札を押すと、押せるようになるまで待ってしまう
+        const en = await p.$$eval('#rvCards .rv-card[data-i]:not([disabled])', (cs) => cs.map((c) => c.dataset.i).filter((x) => +x >= 0));
+        if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]').catch(() => {});
         if (await p.evaluate(() => !!document.getElementById('rvGo'))) await p.click('#rvGo').catch(() => {});
         await sleep(p, 300); continue;
       }

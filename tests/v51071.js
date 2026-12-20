@@ -53,7 +53,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
       const after = JSON.stringify((await p.evaluate(SNAP)).rows.map((r) => r.rect));
       await p.screenshot({ path: require('path').join(__dirname, 'out', 'v51071_320_info.png') });
       ok(st.bub && st.n === 4 && st.vis && t0 === t1 && before === after, '3 i を押すと説明が出て、報酬は選ばれない・行は動かない ' + JSON.stringify(st));
-      const t2 = await p.evaluate(() => +window.__rb.run.tend || 0), hi = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /手当て/.test(c.textContent)));
+      const t2 = await p.evaluate(() => +window.__rb.run.tend || 0), hi = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /鍛錬/.test(c.textContent)));
       await p.evaluate((i) => { const c = document.querySelector('#rvCards .rv-card[data-i="' + i + '"]'); c.click(); c.click(); }, hi); await p.waitForTimeout(800);
       const t3 = await p.evaluate(() => +window.__rb.run.tend || 0);
       ok(hi >= 0 && t3 === t2 + 1, '3 続けて2回押しても報酬は1回（手当て ' + t2 + '→' + t3 + '）');

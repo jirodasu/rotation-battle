@@ -56,13 +56,16 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
     const m2 = await p.evaluate(() => getComputedStyle(document.querySelector('#rvCards .rv-card.sel .rv-d')).display !== 'none');
     ok(m1.d && m1.t === '閉じる' && !m2, tag + ' 4 「詳しく」で本文が開き、「閉じる」で閉じる');
     // 地図の地点をタップ → 札が替わる → 進む
+    // v5.10.73：休息は倒れた仲間がいるときだけ選べる（いないと灰色）。地点のタップを試すため、1人倒れた形にして地図を出し直す
+    await p.evaluate(() => { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); window.__rb.expShowMap([]); }); await p.waitForTimeout(300);
+    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(150);
     const other = await p.evaluate(() => { const R = window.__rb; return R.run.choices.findIndex((x, i) => i !== 0); });
     const box = await p.evaluate((i) => { const e = document.querySelector('#rvTrack .mk[data-pick="' + i + '"] .seal'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, other);
     if (box) await p.mouse.click(box.x, box.y); await p.waitForTimeout(200);
     const sw = await p.evaluate((i) => ({ sel: (document.querySelector('#rvCards .rv-card.sel') || {}).dataset ? document.querySelector('#rvCards .rv-card.sel').dataset.i : null, type: window.__rb.run.choices[i].type }), other);
     ok(box && sw.sel === String(other), tag + ' 5 地図の地点をタップすると、選んだ札が替わる ' + JSON.stringify(sw));
     await p.click('#rvGo'); await p.waitForTimeout(1000);
-    // v5.10.14：休息は着いたら「全快する／突入技を鍛える」を選ぶ（全快を選ぶ）
+    // v5.10.14：休息は着いたら札を選ぶ（v5.10.73 からは「呼び戻す」の1枚）
     if (await p.evaluate(() => /灯のそばで休む/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden)) { await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(800); }
     const after = await p.evaluate(() => ({ runv: !document.getElementById('runv').hidden, phase: window.__rb.phase, node: window.__rb.run.node, title: document.getElementById('rvTitle').textContent }));
     ok(sw.type === 'battle' ? (!after.runv && after.phase === 'prep') : after.node === 1, tag + ' 5 「進む」でその地点へ ' + JSON.stringify(after));
