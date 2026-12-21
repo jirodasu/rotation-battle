@@ -40,7 +40,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
 const toastOn = (p) => p.evaluate(() => { const t = document.getElementById('toast'); return !t.hidden && t.classList.contains('on') ? t.textContent : ''; });
 async function toChoose(p) {
   await p.click('#begin'); await p.waitForTimeout(400);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1200);
   await p.click('#btnStart');
   for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) break; await p.waitForTimeout(100); }
 }

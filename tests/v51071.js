@@ -9,7 +9,7 @@ const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const toWin = async (p, W) => {
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
-  for (let i = 0; i < 8 && !(await p.evaluate(() => window.__rb.phase === 'prep' || window.__rb.phase === 'choose')); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width) g.click(); }); await p.waitForTimeout(800); }
+  for (let i = 0; i < 8 && !(await p.evaluate(() => window.__rb.phase === 'prep' || window.__rb.phase === 'choose')); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width) g.click(); }); await p.waitForTimeout(800); }
   await p.evaluate(() => { const R = window.__rb.run; R.members[0].hp = 10; R.members[1].up = { atk: window.__rb.EXP.up.atk * 2 }; });   // 戦闘のあとの回復と、強化2回のバッジを出す
   for (let k = 0; k < 40; k++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.querySelectorAll('#rvCards .rv-card.rw').length === 4)) break;
     await p.evaluate(() => { const E = window.__rb.enemy; if (E) E.hp = 1; if (!document.getElementById('tip').hidden) document.getElementById('tipOk').click(); const s = document.getElementById('btnStart'); if (s && !s.hidden) s.click(); else { const r = document.getElementById('btnStay'); if (r && !r.hidden && !r.disabled) r.click(); } }); await p.waitForTimeout(700); }

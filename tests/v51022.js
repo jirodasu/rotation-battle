@@ -27,7 +27,7 @@ const WANT = 'towa-entry:0.8/0.65 kasugai-guard:0.7/0.3571 ori-bless:0.9/0.4444 
         return { hold: Math.abs(ang(h - 2) - ang(h - 3)), d1: Math.abs(ang(h - 1) - ang(h - 2)), d2: Math.abs(ang(h) - ang(h - 1)), fps }; });
       ok(sw.hold < 5 && sw.d2 > sw.d1 && sw.d2 > 40, '2 トワ：溜めて止まり、振り下ろしは後半ほど速い ' + JSON.stringify(sw));
     }
-    await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"]', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 });
     const turn = async (btn) => { await p.evaluate(() => { window.__mp = []; window.__fx = []; window.__rb.setGauge(9); }); await p.waitForTimeout(150); await p.click(btn); for (let k = 0; k < 80; k++) { await p.waitForTimeout(250); const ph = await p.evaluate(() => window.__rb.phase); if (ph === 'choose' || ph === 'over') break; } return p.evaluate(() => ({ mp: window.__mp.slice(), fx: window.__fx.slice(), ph: window.__rb.phase })); };
     const log = [];

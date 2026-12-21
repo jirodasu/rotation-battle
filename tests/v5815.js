@@ -18,7 +18,7 @@ async function open(b, meta, w, h) {
 }
 const end = (p, sq, d, clear, node) => p.evaluate(([sq, d, clear, node]) => { const R = window.__rb; if (sq) { document.getElementById('runv').hidden = true; R.beginExp(sq, d); } if (node != null) R.run.node = node; R.expEnd(clear, []); }, [sq, d, clear, node]);
 const view = (p) => p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); return { t: c.querySelector('b').textContent, d: c.querySelector('.rv-d').textContent, ev: document.getElementById('rvEvents').innerText.replace(/\s+/g, ' '), n: document.querySelectorAll('#rvCards .rv-card').length }; });
-const go = async (p) => { await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(700); return p.evaluate(() => [window.__rb.run.sq, window.__rb.run.depth]); };
+const go = async (p) => { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(700); return p.evaluate(() => [window.__rb.run.sq, window.__rb.run.depth]); };
 (async () => {
   const b = await launch();
   { const { ctx, p, errs } = await open(b, null);

@@ -3163,6 +3163,25 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 #rvCards .rv-card.rw .rw-mk { margin-top: 1px; font-style: normal; font-family: var(--sans, inherit); font-weight: 700; font-size: 12px; line-height: 1; padding: 1px 4px 2px; border-radius: 6px; color: var(--ink-soft); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
 .rv-pick small { color: var(--ink-soft) !important; }   /* v5.10.71：注記は警告の色にしない */
 .rv-m .rv-up { left: -4px; right: auto; font-size: 11px; }   /* v5.10.71：「強化N」は左上、「HP+N」は右上（重ねない） */
+/* v5.10.74 勝利まとめ→報酬選択（指示書 2026-12-21）。2枚とも枠の高さを同じにして、開いても枠が動かないようにする */
+.runv.wf > .r-card { height: min(calc(100dvh - max(16px, var(--sat, 0px)) - max(16px, var(--sab, 0px))), 680px); }
+.rv-win { width: 100%; }
+.rv-win .ws { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.ws-r { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 52px; padding: 6px 10px 6px 6px; border-radius: 12px; background: rgba(255, 255, 255, .045); box-sizing: border-box; }
+.ws-r > .uc-disc { width: 36px !important; height: 36px !important; border-radius: 50%; }
+.ws-l { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.ws-nm { font: 700 15px/1.25 var(--serif); color: var(--ink); white-space: nowrap; }
+.ws-up { padding: 1px 5px; border-radius: 8px; border: 1px solid currentColor; color: var(--ink-soft); font: 700 12px/1.2 var(--sans); font-style: normal; white-space: nowrap; }   /* 強化は名前の右。金色は使わない（金色は「報酬を選ぶ」だけ） */
+.ws-hp { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-ft { font: 600 13px/1.2 var(--sans); color: var(--ink-soft); }
+.ws-ft b { color: var(--ink); font-weight: 700; }
+.ws-ft small { font: 600 12px/1.2 var(--sans); letter-spacing: 0; color: var(--ink-soft); margin-left: 1px; }   /* 最大HP。警告の色にしない */
+.ws-g { font: 800 15px/1.15 var(--sans); color: #9bd8b3; }   /* 回復はHPの行（右下） */
+.ws-g.z { color: var(--ink-soft); font-weight: 600; }
+.ws-dead { margin: 8px 2px 0; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.rv-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 4px; font-size: 17px; }
+.rv-pick-n { margin-bottom: 0; }
+.runv.wf #rvCards:has(> .rv-cta:only-child) { margin-top: auto; }
 .rv-card.hd { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 長押しで説明（v5.9.8）。文字選びのメニューを出さない */
 .rv-tags .tg-st { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 3px 8px 4px; }
 
@@ -3300,6 +3319,8 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
 .zk-back { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #e4d3a8; font: 700 14px var(--sans); cursor: pointer; }
 .zk-big { position: relative; height: min(240px, 32vh); margin: 4px 0 6px; background: radial-gradient(ellipse 45% 50% at 50% 60%, rgba(216,182,96,.14), transparent 70%); }
 .zk-big svg { width: 100%; height: 100%; display: block; }
+.zk-big:not(.unk) svg { animation: cbIdleW 2.4s ease-in-out infinite; transform-origin: 50% 96%; }   /* v5.10.74：戦闘中と同じ、体全体の上下の揺れ（部品の呼吸はそのまま） */
+@media (prefers-reduced-motion: reduce) { .zk-big:not(.unk) svg { animation: none; } }
 .zk-big small { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: #8f846d; }
 .zk-name { font-size: 22px; letter-spacing: .08em; color: #f2deae; }
 .zk-sub { margin: 2px 0 10px; font-size: 13px; color: #b3a68b; }
@@ -3624,7 +3645,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.73</p>
+    <p class="c-ver" id="cVer">ver 5.10.74</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3798,6 +3819,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
         <div class="rv-track" id="rvTrack" hidden></div>
         <p class="rv-next" id="rvNext" hidden></p>
         <div class="rv-roster" id="rvRoster"></div>
+        <div class="rv-win" id="rvWin" hidden></div>
         <p class="rv-heal-note" id="rvHealNote" hidden></p>
       </div>
       <div class="rv-right">
@@ -4736,6 +4758,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "空き#人分": "# open",
 "最大HPの#%回復": "Heal #% of Max HP",
 "（遠征のあいだ隊に残る・長押しで説明）": "(stays for this expedition · long-press for info)",
+"（遠征のあいだ隊に残る・iで説明）": "(stays for this expedition · long-press for info)",
+"（遠征のあいだ隊に残る）": "(stays for this expedition)",
+"強化#": "Boost #",
 "強化 #回目": "Boost #",
 "強化 #回": "Boost ×#",
 "全員のHPが全快し、最大HP+#。": "Everyone fully heals and gains Max HP +#.",
@@ -5497,7 +5522,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (!svg || !MIMU || RM || !svg.animate) return 0;
     const C = MIMU.chars[svg.dataset.mimu]; if (!C) return 0;
     const R = MIMU.rigs[C.rig], nm = name === 'atk' ? C.atk : name, A = R[nm] || R.idle; if (!A) return 0;
-    const loop = nm === 'idle', dur = ms || Math.max(A.dur * 1000, loop ? 900 : 0);
+    const zk = !!svg.closest('.zk-big');   // v5.10.74：図鑑の大きな絵だけ尺を詰める（素材の dur は変えない）
+    const loop = nm === 'idle', dur = ms || (zk ? (loop ? 700 : 460) : Math.max(A.dur * 1000, loop ? 900 : 0));
     // 重さの対策（v5.10 試作）：盤と敵の絵は、部品ごとの待機の動きをしない（約90本のアニメが毎こま見た目を計算し直していた）。息づかいは包む枠の揺れ（cbIdleW・bobW）が受け持つ。
     //   大きく見せる画面（会話・図鑑。data-idle を付ける）だけ部品ごとに動かす
     if (loop && !svg.closest('[data-idle]')) { (svg.__ma || []).forEach((x) => { try { x.cancel(); } catch (e) { /* 終わっている */ } }); svg.__ma = []; return 0; }
@@ -5518,7 +5544,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     });
     if (loop) { const t0 = Math.random() * dur; list.forEach((a) => { try { a.currentTime = t0; } catch (e) { /* 対象外 */ } }); }
     svg.__ma = list;
-    if (!loop) setTimeout(() => { if (svg.__ma === list && svg.isConnected) mimuPlay(svg, 'idle'); }, dur / Math.max(1, SPD) + 30);
+    // v5.10.74：速さの設定（2倍速）で割るのは戦闘中だけ。戦闘中は動きそのものも2倍速になる（Element.animate の包み）。図鑑などでは動きが等速なので、割ると途中で待機に戻って切れていた
+    if (!loop) setTimeout(() => { if (svg.__ma === list && svg.isConnected) mimuPlay(svg, 'idle'); }, dur / (phase === 'resolve' || phase === 'choose' ? Math.max(1, SPD) : 1) + 30);
     return dur;
   }
   // 画面に入った MiMU の絵は、待ちの動きを始める
@@ -5732,7 +5759,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.73';
+  const APP_VERSION = '5.10.74';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -9931,8 +9958,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       confetti();
       // 勝利と報酬を1枚に（v5.3.3）：遠征の途中の勝利は、勝利パネルを出さずに報酬の画面へ。★と「いちばん活躍」は報酬の画面の上に出す
       if (!tut && run && EXPM() && !last && !window.__rbKeepWinPanel && !qaOn) {   // QAでは報酬へ進まず、勝利パネルで止める   // __rbKeepWinPanel：テストの一部だけが使う（以前の勝利パネル）
-        let mv = null; Object.keys(stats.dealt).forEach((id) => { if (!mv || stats.dealt[id] > stats.dealt[mv]) mv = id; });
-        expWin = { stars: gotStars, sub: turn + 'ターンで撃破' + (savedN ? '・しのいだ' + savedN + '回' : '') + (mv && stats.who[mv] ? '・いちばん活躍 ' + stats.who[mv].name : '') + '。' };
+        // v5.10.74（指示書 2026-12-21）：勝利のあとは毎回「勝利まとめ（回復量だけ）」→「報酬選択」の2枚。★・条件・いちばん活躍は出さない（★の計算と保存は残す）
+        expWin = { shown: false };
         setTimeout(() => { if (phase !== 'over' || lastResult !== 'win' || !$('result').hidden || !$('runv').hidden) return; const ev = expAfterBattle(true); talkGate(() => expReward(ev)); }, RM ? 0 : 650);
         return;
       }
@@ -11445,6 +11472,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     $('rvTitle').textContent = o.title;
     { const sx = $('rvStars'); sx.hidden = o.stars == null; sx.innerHTML = o.stars == null ? '' : [0, 1, 2].map((i) => '<i class="' + (i < o.stars ? 'on' : '') + '" style="animation-delay:' + (0.2 + i * 0.15) + 's">' + STAR + '</i>').join(''); if (o.stars != null) sx.setAttribute('aria-label', '★' + o.stars + ' / 3'); }
     $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone'); $('rvHealNote').classList.remove('ph-gone', 'ph-hide');   // v5.10.17：文節で折る
+    { const w = $('rvWin'); w.hidden = !o.win; w.innerHTML = o.win || ''; }   // v5.10.74：勝利まとめの行
     $('rvRoster').innerHTML = o.noRoster ? '' : (o.roster || (run ? run.members : [])).map((m) => portrait(m, m.fate ? ' gone f-' + m.fate : '', o.heal && o.heal.gain[m.uid] > 0 ? '<i class="rv-heal" aria-label="HP+' + o.heal.gain[m.uid] + '回復">HP+' + o.heal.gain[m.uid] + '</i>' : '')).join('');
     // B（v5.1.60）：回復は文章ではなく、HP棒が伸びて「+N」が浮かぶ反応で返す（棒の伸びは、増えた仲間だけ）
     if (o.heal && o.heal.from) { const ms = (o.roster || (run ? run.members : [])); [...$('rvRoster').querySelectorAll('.rv-m')].forEach((el, i) => { const m = ms[i], bar = el.querySelector('.hpb i'); if (!m || !bar || !(o.heal.gain[m.uid] > 0)) return; el.classList.add('healed'); bar.style.setProperty('--from', Math.max(0, Math.round(o.heal.from[m.uid] / m.max * 100)) + '%'); countHeal(el.querySelector('.rv-heal'), o.heal.gain[m.uid]); }); }
@@ -11457,10 +11485,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const nx = o.map ? nextHTML() : ''; $('rvNext').hidden = !nx; $('rvNext').innerHTML = nx;
     $('rvEvents').innerHTML = o.body || eventsHTML(o.events || [], o.openLog); $('rvEvents').classList.remove('ph-gone');
     // v5.10.17：地図の札の説明は文節で折る（休息の札の「全快する」／か」のように助詞が行頭に来ていた）。報酬の札は高さが変わると1画面に収まらなくなるので、今はそのまま
-    $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick">報酬を1つ選ぶ<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + '。' + c.row.line + '。' + (c.row.lab || '') + (c.row.num || '') + (c.row.mark ? '。' + c.row.mark : '')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r"><span class="rw-lab">' + (c.row.lab || '') + '</span><b class="rw-num disp">' + (c.row.num || '') + '</b>' + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span></button>').join('') +
+    $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick' + (o.pickNote ? ' rv-pick-n' : '') + '">' + (o.pickNote ? '' : '報酬を1つ選ぶ') + '<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + '。' + c.row.line + '。' + (c.row.lab || '') + (c.row.num || '') + (c.row.mark ? '。' + c.row.mark : '')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r"><span class="rw-lab">' + (c.row.lab || '') + '</span><b class="rw-num disp">' + (c.row.num || '') + '</b>' + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span></button>').join('') +
       (o.aux ? '<div class="rv-btnrow">' : '') + (o.skip ? '<button type="button" class="btn rv-skip" data-i="-1">' + o.skip + '</button>' : '') + (o.aux ? '<button type="button" class="btn rv-skip rv-aux" data-i="-2">' + o.aux + '</button></div>' : '') +
       (o.map && EXPM() ? '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
-      (o.map ? '<button type="button" class="btn primary rv-go" id="rvGo" data-go="1"></button>' : '');
+      (o.map ? '<button type="button" class="btn primary rv-go" id="rvGo" data-go="1"></button>' : '') +
+      (o.cta ? '<button type="button" class="btn primary rv-cta" data-i="-1">' + o.cta + '</button>' : '');   // v5.10.74：勝利まとめの「報酬を選ぶ」
     if (o.map) routeRefresh();
     $('rvCards').__on = o.on;
     const v = $('runv');
@@ -11468,7 +11497,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       v.classList.toggle('show-goal', A && !!o.goal); $('rvHelp').hidden = !A || !o.sub; $('rvHelp').setAttribute('aria-expanded', String(A && !!o.goal)); }
     v.hidden = false; v.classList.toggle('is-map', !!o.map); v.classList.toggle('is-squad', !!o.squad); v.classList.toggle('is-legacy', !!o.legacy); v.classList.toggle('is-clear', !!o.clear); v.classList.toggle('many', !o.map && !o.squad && !o.legacy && o.cards.length >= 4);
     v.style.setProperty('--rr', (o.roster || (run ? run.members : [])).length > 7 ? 1 : 0);  // 団員が8人以上だと名簿が2行になる。地図の高さを決める計算に使う
-    const card = v.querySelector('.r-card'); card.classList.toggle('memo', !!o.openLog); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    v.classList.toggle('wf', !!o.flow);   // v5.10.74：勝利まとめ→報酬選択の2枚は、枠の大きさを同じにする（開いても枠が動かない）
+    const card = v.querySelector('.r-card'); card.classList.toggle('memo', !!o.openLog); if (!o.still) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }   // 2枚目は枠を出し直さない
     card.scrollTop = 0;
     { // 段階的開示（v5.8.16 回復→報酬、v5.8.17 初めての地図の目標→道、遠征の終わりの行→次の行動）。1画面で同時に判断させるのは1つだけ
       const pfree = !!window.__rbPhaseFree;   // テスト用（段を分けずに全部出す）
@@ -12457,7 +12487,22 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   function expRewardShow(pre, cards) {
     if (!EN) cards.forEach((c) => { c.row = rwRow(c); });
-    rvShow({ small: expWin ? '' : expSmall(), title: expWin ? '勝利' : '報酬を1つ選ぶ', stars: expWin ? expWin.stars : null, pick: !!expWin, sub: expWin ? expWin.sub : enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
+    if (expWin && !expWin.shown) { expWinShow(pre, cards); return; }
+    // 2枚目「報酬選択」（v5.10.74）：報酬の4つだけ。勝利・仲間・回復の札は1枚目で読んだので出さない
+    if (expWin) { rvShow({ small: '', title: '報酬を1つ選ぶ', pick: true, pickNote: true, flow: true, still: true, sub: '', noRoster: true, events: [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } }); return; }
+    rvShow({ small: expSmall(), title: '報酬を1つ選ぶ', stars: null, pick: false, sub: enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
+  }
+  // 1枚目「勝利まとめ」（v5.10.74 指示書 2026-12-21）：仲間ごとに「顔・名前（強化N）」と「HP 前→後・回復+N」だけ。倒れた仲間は下に一言。押すのは「報酬を選ぶ」だけ
+  function expWinShow(pre, cards) {
+    const h = lastHeal || { gain: {}, from: {}, pct: Math.round(EXP.afterHeal * 100) };
+    const rows = run.members.map((m) => {
+      const g = h.gain[m.uid] || 0, f = h.from && h.from[m.uid] != null ? h.from[m.uid] : m.hp, u = upsOf(m);
+      return '<li class="ws-r" aria-label="' + m.name + (u ? '・突入技の強化' + u + '回' : '') + '。HP' + f + 'から' + m.hp + '、回復' + g + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' +
+        '<span class="ws-l"><b class="ws-nm">' + m.name + '</b>' + (u ? '<i class="ws-up">強化' + u + '</i>' : '') + '</span>' +
+        '<span class="ws-hp"><span class="ws-ft">HP <b>' + f + '</b>→<b>' + m.hp + '</b><small>/' + m.max + '</small></span><b class="ws-g' + (g ? '' : ' z') + '">回復+' + g + '</b></span></li>';
+    }).join('');
+    const dead = (pre || []).map((e) => '<p class="ws-dead">' + e + '</p>').join('');
+    rvShow({ small: '', title: '勝利', sub: '最大HPの' + h.pct + '%回復', flow: true, noRoster: true, win: '<ul class="ws">' + rows + '</ul>' + dead, events: [], cards: [], cta: '報酬を選ぶ', on: () => { expWin.shown = true; expRewardShow(pre, cards); } });
   }
   // 誰と入れ替えるか。「やめる」で報酬の選び直し
   function expSwapPick(pre, cards, nm) {
@@ -12999,7 +13044,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     }
     d.innerHTML = h; d.hidden = false; $('zkGrid').hidden = true; $('zkCount').hidden = true; d.scrollTop = 0;
     $('zkBack').addEventListener('click', () => { SFX.tap(); zkList(true); });
-    const big = $('zkBig'); if (big && !big.classList.contains('unk')) big.addEventListener('click', () => { mimuPlay(big.querySelector('svg.mimu'), 'atk'); });
+    const big = $('zkBig'); if (big && !big.classList.contains('unk')) big.addEventListener('click', () => { mimuPlay(big.querySelector('svg.mimu'), 'atk', 460); });   // v5.10.74：図鑑の攻撃は 460ms（素材は 0.6〜1.0秒）
   }
 
   /* ===== 会話パート（v5.10 試作・2026-11-26 承認）：深さごとに1つ。その深さ・その隊で、ある敵をある倒し方で倒すと開き、勝ったあと報酬の前に1回だけ出る。

@@ -10,7 +10,7 @@ async function battle(b, fast) {
   await p.addInitScript((f) => { try { localStorage.setItem('rb-fast', f ? '1' : '0'); localStorage.setItem('rb-tips', JSON.stringify({ sup17: 1, entry26: 1 }));   /* v5.10.36：初めての帯（読む時間は速さで変えない）は測る対象から外す */ } catch (e) { /* */ } }, fast);
   await p.goto(indexURL); await p.waitForTimeout(400);
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
   const st = await p.evaluate(() => ({ pressed: document.getElementById('spdBtn').getAttribute('aria-pressed'), cls: document.body.classList.contains('fast') }));
   // 戦闘そのものの時間を、ページの中で測る：ターンの処理が始まって（resolve）から、次に選べる（choose）・決着（over）まで（v5.5.6）。
   //   以前は「押してからボタンが出るまで」をテストの外から測っていて、押す・待つの手間（約1秒、速さに関係ない）が混ざり、62〜65% と基準のすぐ下で揺れていた。
@@ -38,7 +38,7 @@ async function battle(b, fast) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
   await p.goto(indexURL); await p.waitForTimeout(400);
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
   if (await p.evaluate(() => !document.getElementById('tip').hidden)) await p.click('#tipOk');   // 案内は上の帯の上に出る（v5.2.2）。閉じてから押す
   await p.click('#spdBtn');
   const on = await p.evaluate(() => ({ a: document.getElementById('spdBtn').getAttribute('aria-pressed'), s: localStorage.getItem('rb-fast') }));

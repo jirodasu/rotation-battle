@@ -44,7 +44,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
       const R = window.__rb, ch = R.run.choices.find((x) => x.type === 'battle');
       return { dShown: getComputedStyle(d).display !== 'none', k, dText: d.textContent, more: !!document.getElementById('rvMore') }; });
     // 札を1つ選んでから
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(150);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(150);
     const c2 = await p.evaluate(() => { const sel = document.querySelector('#rvCards .rv-card.sel'), d = sel.querySelector('.rv-d'), hp = (sel.querySelector('.rv-k em') || {}).textContent;
       const vis = window.__vis(); return { dShown: getComputedStyle(d).display !== 'none', hp, count: hp ? vis.split(hp).length - 1 : -1, go: document.getElementById('rvGo').textContent, aria: document.getElementById('rvGo').getAttribute('aria-label') }; });
     ok(!c2.dShown, tag + ' 4 選んだ札でも本文は隠れている');
@@ -58,7 +58,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
     // 地図の地点をタップ → 札が替わる → 進む
     // v5.10.73：休息は倒れた仲間がいるときだけ選べる（いないと灰色）。地点のタップを試すため、1人倒れた形にして地図を出し直す
     await p.evaluate(() => { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); window.__rb.expShowMap([]); }); await p.waitForTimeout(300);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(150);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(150);
     const other = await p.evaluate(() => { const R = window.__rb; return R.run.choices.findIndex((x, i) => i !== 0); });
     const box = await p.evaluate((i) => { const e = document.querySelector('#rvTrack .mk[data-pick="' + i + '"] .seal'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, other);
     if (box) await p.mouse.click(box.x, box.y); await p.waitForTimeout(200);
@@ -66,7 +66,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
     ok(box && sw.sel === String(other), tag + ' 5 地図の地点をタップすると、選んだ札が替わる ' + JSON.stringify(sw));
     await p.click('#rvGo'); await p.waitForTimeout(1000);
     // v5.10.14：休息は着いたら札を選ぶ（v5.10.73 からは「呼び戻す」の1枚）
-    if (await p.evaluate(() => /灯のそばで休む/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden)) { await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(800); }
+    if (await p.evaluate(() => /灯のそばで休む/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden)) { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(800); }
     const after = await p.evaluate(() => ({ runv: !document.getElementById('runv').hidden, phase: window.__rb.phase, node: window.__rb.run.node, title: document.getElementById('rvTitle').textContent }));
     ok(sw.type === 'battle' ? (!after.runv && after.phase === 'prep') : after.node === 1, tag + ' 5 「進む」でその地点へ ' + JSON.stringify(after));
     // 次の地図：目標は閉じている（休息を選んだときだけ、すぐ次の地図が出る）
@@ -82,7 +82,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
   // 7 危なさの印の強さ（盤に印を置いて、効いている見た目を読む）
   { const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1300);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1300);
     const k = await p.evaluate(() => { const t = document.querySelector('#board .tok') || document.getElementById('board'); const a = document.createElement('i'); a.className = 'inc ko'; a.textContent = '倒-9'; const n = document.createElement('small'); n.className = 'inc-n n1'; n.textContent = 'あと2発'; t.appendChild(a); t.appendChild(n);
       const ca = getComputedStyle(a), cn = getComputedStyle(n), lum = (c) => { const m = c.match(/\d+/g).map(Number); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
       return { koDur: parseFloat(ca.animationDuration), n1Dur: parseFloat(cn.animationDuration), koLum: lum(ca.backgroundColor), n1Lum: lum(cn.backgroundColor), fs: parseFloat(cn.fontSize) }; });

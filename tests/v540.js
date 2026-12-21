@@ -19,7 +19,7 @@ const arrows = () => [...document.querySelectorAll('#supAr .sa')].map((g) => { c
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('rb-order-n', '5'); localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1, combo: 1, hmIntro: 1 })); } catch (e) { /* */ } });
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
-    await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
+    await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
     // 1
     const s1 = await p.evaluate(() => ({ seals: document.querySelectorAll('#board .tok .seal').length, aria: [...document.querySelectorAll('#board .slot[data-r="1"]')].map((e) => e.getAttribute('aria-label')).join('/') }));
     ok(s1.seals === 0 && /攻撃補助\+\d+/.test(s1.aria) && /防御補助-\d+/.test(s1.aria), tag + ' 1 札は出ず、読み上げに数字が残る ' + s1.aria);

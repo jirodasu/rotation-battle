@@ -20,7 +20,7 @@ async function toWin(b, rm, w, h) {
   await p.click('#begin'); await p.waitForTimeout(700);
   await p.touchscreen.tap(195, 120); await p.waitForTimeout(300);   // v5.8.17：初めての地図は目標の吹き出しのあと、タップで道の札が出る
   const m0 = await st(p);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1300);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1300);
   await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.run.members.forEach((m) => { m.atk = 99; m.hp = Math.max(1, m.max - 10); }); });
   await p.click('#btnStart');
   for (let i = 0; i < 150; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('rvTitle').textContent === '勝利')) break; await p.waitForTimeout(50); }
@@ -39,7 +39,7 @@ async function toWin(b, rm, w, h) {
     await p.touchscreen.tap(195, 40); await p.waitForTimeout(400); const c = await st(p);
     ok(c.vis === 'visible', '2 タップで札が見える：' + c.vis);
     ok(c.rosterY === a.rosterY, '4 名簿の位置は動かない：' + a.rosterY + '→' + c.rosterY);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(600);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(600);
     ok(await p.evaluate(() => document.getElementById('runv').hidden || document.getElementById('rvTitle').textContent !== '勝利'), '2 押して選べる');
     ok(!errs.length, '6 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   { const { ctx, p, errs } = await toWin(b, false, 320, 568);

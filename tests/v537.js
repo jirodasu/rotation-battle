@@ -13,7 +13,7 @@ async function toPrep(p, n) {
   await p.addInitScript((n) => { try { localStorage.setItem('rb-order-n', String(n)); } catch (e) { /* */ } }, n);
   await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
   await p.click('#begin'); await p.waitForTimeout(700);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1500);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1500);
 }
 (async () => {
   const b = await launch();

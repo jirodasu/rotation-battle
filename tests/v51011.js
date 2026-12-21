@@ -24,8 +24,8 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); } catch (e) { /* */ } }, TIPS);
     await p.goto(url); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(300);
     await p.click('#begin'); await p.waitForTimeout(600);
-    for (let k = 0; k < 6 && !(await p.isVisible('#rvCards .rv-card[data-i="0"]')); k++) { await p.mouse.click(w / 2, 30); await p.waitForTimeout(400); }
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    for (let k = 0; k < 6 && !(await p.isVisible('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta')); k++) { await p.mouse.click(w / 2, 30); await p.waitForTimeout(400); }
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 }); await p.waitForTimeout(400);
     // 地点1：神官オリが倒れた状態で勝つ（ほかの1人は傷ついていて、勝利後の回復の演出も出る）
     await p.evaluate(() => { const R = window.__rb; const m = R.run.members.find((x) => /オリ/.test(x.name)); m.hp = 0; const t = R.run.members.find((x) => x !== m); t.hp = Math.ceil(t.max / 3); R.finishForTest('win'); });
@@ -38,9 +38,9 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     ok(r.top - r.roster >= 0 && r.top - r.roster <= 40, '1 [' + tag + '] 名簿のすぐ下に出る（名簿の下端' + r.roster + '→行' + r.top + '）');
     ok(!r.cardsShown, '1 [' + tag + '] 最初の段では報酬の札はまだ出ない（場所も取らない）');
     await p.mouse.click(w / 2, 30); await p.waitForTimeout(700);
-    const shown = await p.isVisible('#rvCards .rv-card[data-i="0"]');
+    const shown = await p.isVisible('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta');
     ok(shown, '1 [' + tag + '] タップで報酬の札が出る');
-    if (shown) { await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(1500); }
+    if (shown) { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(1500); }
     const map = await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('runv').classList.contains('is-map'));
     ok(map, '1 [' + tag + '] 報酬を選ぶと地図へ進む');
     ok(!errs.length, '1 [' + tag + '] ページのエラーなし ' + errs.join('/'));

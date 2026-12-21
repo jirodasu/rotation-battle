@@ -81,7 +81,7 @@ async function toRest(p) {
   // 5 深さを選ぶ画面
   { const { ctx, p } = await open(b, META);
     await p.click('#begin'); await sleep(p, 500);
-    await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await sleep(p, 500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await sleep(p, 500);
     const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, ' ')));
     const d4 = cards.find((c) => /深さ4/.test(c)) || '', d1 = cards.find((c) => /深さ1/.test(c)) || '';
     ok(/亜種は必ず/.test(d4) && /＋重ねた亜種 50%/.test(d4) && /＋新しい敵3体/.test(d4) && !/35%/.test(d4), '5 深さ4の札に積み上がった決まり ' + d4.slice(0, 120));

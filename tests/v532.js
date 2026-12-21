@@ -27,7 +27,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ok(!m.star, w + '×' + h + ' 2 遠征の地図に★がない');
     ok(m.chips.length === 3 && m.chips.every((x) => x < 24), w + '×' + h + ' 3 章の札は1行 ' + JSON.stringify(m.chips));
     ok(m.picks.length >= 1 && m.picks.every(([a, c]) => a >= 44 && c >= 44), w + '×' + h + ' 4 進める地点の押せる範囲 ' + JSON.stringify(m.picks));
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200);
     if (await p.evaluate(() => !!document.getElementById('rvGo') && !document.getElementById('runv').hidden)) await p.click('#rvGo');
     await p.waitForTimeout(1300);
     const fs = await p.evaluate(() => {

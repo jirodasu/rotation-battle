@@ -12,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   const url = testPage({ name: 't51069.html' });
   await p.goto(url); await p.waitForTimeout(400);
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
-  for (let i = 0; i < 6 && !(await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g) g.click(); }); await p.waitForTimeout(800); }
+  for (let i = 0; i < 6 && !(await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g) g.click(); }); await p.waitForTimeout(800); }
   const rest = await p.evaluate(() => [...document.scripts].map((s) => s.textContent).join('').match(/\{ id: '(\w+)', name: '[^']+', cls[^\n]*?heal: (\d+), rest: (\d+)/g));
   const rs = (rest || []).map((x) => x.match(/id: '(\w+)'.*heal: (\d+), rest: (\d+)/).slice(1));
   ok(rs.length === 7 && rs.every((x) => x[2] === '6') && rs.find((x) => x[0] === 'cleric')[1] === '5' && rs.find((x) => x[0] === 'monk')[1] === '6', '1 回復列の自分の回復は全員6、相方への回復は神官5・僧侶6 ' + JSON.stringify(rs));

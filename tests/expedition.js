@@ -84,7 +84,7 @@ async function fight(p, seq) {
     const back = await p.evaluate(() => document.getElementById('rvTitle').textContent);
     ok(/誰と入れ替える/.test(pickT.t) && pickT.n === before.length && /勝利|報酬/.test(back), '入れ替えは相手を選べ、「やめる」で報酬に戻れる ' + JSON.stringify([pickT, back]));
     await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 500);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await sleep(p, 600);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await sleep(p, 600);
     const sw = await p.evaluate(() => { const run = window.__rb.run; return { members: run.members.map((m) => ({ uid: m.uid, job: m.job, r: m.r, c: m.c, hp: m.hp, max: m.max, up: m.up || null })), left: run.gone.filter((m) => m.fate === 'left').map((m) => m.uid), node: run.node }; });
     const nm = sw.members[0], ok1 = !before.some((b) => b.job === nm.job) && nm.r === before[0].r && nm.c === before[0].c && sw.left[0] === before[0].uid && nm.hp === nm.max && !!nm.up && sw.node === 1;
     ok(ok1, '入れ替えると、隊にいなかった職業の仲間（強化済み・全快）が同じマスに入り、去った仲間は離隊 ' + JSON.stringify(nm));
@@ -156,7 +156,7 @@ async function fight(p, seq) {
   async function goTo(step) {   // 地点 step の手前まで道を進めた状態にする
     await p.evaluate((step) => { const R = window.__rb, run = R.run; let cur = 'start'; const path = []; for (let i = 1; i < step; i++) { cur = R.ROUTE.nodes[cur].next[0]; path.push(cur); } run.path = path; run.node = step - 1; run.choices = R.routeChoices(); R.expShowMap([]); }, step);
     await sleep(p, 400);
-    await p.click('#rvCards .rv-card[data-i="0"]'); if (await p.evaluate(() => !!document.getElementById('rvGo') && !document.getElementById('runv').hidden)) await p.click('#rvGo'); await sleep(p, 700);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (await p.evaluate(() => !!document.getElementById('rvGo') && !document.getElementById('runv').hidden)) await p.click('#rvGo'); await sleep(p, 700);
     await p.evaluate(() => { window.__rb.enemy.hp = 1; });
     await fight(p, [false]);
     const w = await p.evaluate(() => document.getElementById('rTitle').textContent);
@@ -167,7 +167,7 @@ async function fight(p, seq) {
   if (await p.evaluate(() => document.getElementById('cover').classList.contains('gate'))) { await p.click('#cover'); await sleep(p, 200); }
   await p.click('#begin'); await sleep(p, 500);
   // 踏破の記録があると出発の準備（隊→深さ）が先に出る（v5.2.0）。標準の隊・深さ1を選ぶ
-  for (let k = 0; k < 2 && await p.evaluate(() => /どの(隊|深さ)/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden); k++) { await p.click('#rvCards .rv-card[data-i="0"]'); await sleep(p, 500); }
+  for (let k = 0; k < 2 && await p.evaluate(() => /どの(隊|深さ)/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden); k++) { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await sleep(p, 500); }
   await p.evaluate(() => { const run = window.__rb.run; run.members.pop(); run.members[0].hp = 5; run.chRests = 2; });
   const w3 = await goTo(3);
   const rw3 = await p.evaluate(() => document.getElementById('rvTitle').textContent);

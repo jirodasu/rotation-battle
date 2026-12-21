@@ -18,7 +18,7 @@ async function page(b, url, rm) {
     window.__vib = []; navigator.vibrate = (x) => { window.__vib.push(x); return true; }; }, TIPS_ALL);
   await p.goto(url); await p.waitForTimeout(300);
   await p.click('#cover'); await p.waitForTimeout(250); await p.click('#begin'); await p.waitForTimeout(500);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1300);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1300);
   return { ctx, p };
 }
 const turnMs = async (p, skipAt) => {

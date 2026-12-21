@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   await p.addInitScript(() => { window.__rbPhaseFree = true; });
   await p.goto(testPage({ name: 't51073.html' })); await p.waitForTimeout(400);
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
-  for (let i = 0; i < 6 && !(await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g) g.click(); }); await p.waitForTimeout(600); }
+  for (let i = 0; i < 6 && !(await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g) g.click(); }); await p.waitForTimeout(600); }
   // 1・2 報酬
   const pre = await p.evaluate(() => { const R = window.__rb.run; R.members.forEach((m) => { m.hp = Math.max(1, m.max - 10); }); window.__rb.expReward([]); return { hp: R.members.map((m) => m.hp), max: R.members.map((m) => m.max), tend: +R.tend || 0 }; });
   await p.waitForTimeout(500);

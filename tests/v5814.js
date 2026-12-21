@@ -17,7 +17,7 @@ async function open(b, rel, w) {
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(testPage()); await p.waitForTimeout(500); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#begin'); await p.waitForTimeout(1000);
   await p.click('#rvCards .rv-card[data-i="1"]'); await p.waitForTimeout(1200);
-  for (let i = 0; i < 4; i++) { if (await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))) break; await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width > 0) g.click(); else { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); if (c) c.click(); } }); await p.waitForTimeout(900); }
+  for (let i = 0; i < 4; i++) { if (await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))) break; await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width > 0) g.click(); else { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); } }); await p.waitForTimeout(900); }
   await p.evaluate((rel) => { const R = window.__rb; const ids = Object.keys(R.run.map).filter((id) => R.run.map[id].foe && R.routeChoice(id).type === 'battle'); const c = R.routeChoice(ids[0]); R.run.node = c.step - 1; R.run.relics = rel; R.run.enemy = R.expEnemy(9, null, 1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, rel);
   await p.waitForTimeout(500); await clickDock(p, '#btnStart').catch(() => {});
   return { ctx, p, errs };

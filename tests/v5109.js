@@ -45,7 +45,7 @@ const url = testPage({ html: s, name: 't5109.html' });
     // 戦闘へ（1・3）
     await p.click('#begin'); await p.waitForTimeout(900);
     const march = await p.evaluate(() => window.__M.debug());
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1800);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1800);
     const prep = await p.evaluate(() => window.__M.debug());
     if (files) {
       ok(!files || march.group === 'ftitle' || march.group === 'fchoice', '3 [' + tag + '] 戦闘の前（隊選び）は録音したタイトル・報酬の曲（v5.10.16） ' + march.state + '/' + march.group);

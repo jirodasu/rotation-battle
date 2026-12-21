@@ -18,7 +18,7 @@ const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r')].filter(
     await p.addInitScript(() => { try { localStorage.setItem('rb-order-n', '5'); localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1, combo: 1, hmIntro: 1 })); } catch (e) { /* */ } });
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
     await p.click('#begin'); await p.waitForTimeout(700);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1400);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1400);
     // 3. 陣立て
     const pr = await p.evaluate((rs) => { const rows = eval(rs); return { start: rows('ocStart'), rot: !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('btnRotate')).display !== 'none', stay: !document.getElementById('btnStay').hidden }; }, '(' + rows.toString() + ')');
     ok(pr.start.length >= 2 && pr.start.some((r) => r[0] === 'hurt') && pr.start.some((r) => r[0] === 'foe') && !pr.rot && !pr.stay, tag + ' 3 陣立ての戦闘開始に見通し ' + JSON.stringify(pr.start));

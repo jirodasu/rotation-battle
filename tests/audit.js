@@ -187,7 +187,7 @@ async function open(b, w, h, kind, node) {
     // v5.10.73：休息は「倒れた仲間を呼び戻す」だけ。倒れた仲間がいれば本文に名前と「戦闘はなく」、いなければ「休めない」で押せない（以前は「いまの平均HP」を本文に出した）
     const rc = await p.evaluate(() => { const R = window.__rb; const sv = R.run.choices.slice(); const a = R.run.members[R.run.members.length - 1]; a.fate = 'fallen'; R.run.gone.push(a); R.run.members = R.run.members.filter((m) => m !== a); R.run.choices = [{ type: 'rest', step: R.run.node + 1 }]; R.expShowMap(); const c = document.querySelector('#rvCards .rv-card'); const o = { tags: c.querySelectorAll('.rv-tags em').length, txt: c.textContent, name: a.name }; R.run.gone = R.run.gone.filter((m) => m !== a); delete a.fate; R.run.members.push(a); R.expShowMap(); const c2 = document.querySelector('#rvCards .rv-card'); o.full = c2.textContent; o.dis = c2.disabled; R.run.choices = sv; R.expShowMap(); return o; });
     ok(rc.tags === 0 && rc.txt.includes('呼び戻す') && rc.txt.includes(rc.name) && /戦闘はなく/.test(rc.txt) && /休めない/.test(rc.full) && rc.dis, '休息カード：ピル0個。倒れた仲間がいれば本文に呼び戻す仲間の名前、いなければ「休めない」で押せない（' + rc.txt.replace(/\s+/g, '') + '／' + rc.full.replace(/\s+/g, '') + '）');
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1200);
     // 味方の詳細：間接のない味方
     await p.click('#board .slot[data-r="0"][data-c="0"]'); await p.waitForTimeout(250);
     const pk = await p.evaluate(() => document.getElementById('peek').textContent);
@@ -226,7 +226,7 @@ async function open(b, w, h, kind, node) {
     await p.clock.setFixedTime(new Date('2026-11-10T10:00:00'));
     await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); } catch (e) { /* */ } }, TIPS_ALL);
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(250); await p.click('#begin'); await p.waitForTimeout(600);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1200);
     await p.evaluate(() => window.__rb.goTitle()); await p.waitForTimeout(600);
     await p.click('#begin'); await p.waitForTimeout(500);
     const nc = await p.evaluate(() => ({ open: !document.getElementById('newConf').hidden, go: document.getElementById('ncGo').className, no: document.getElementById('ncNo').className, focus: document.activeElement && document.activeElement.id }));
@@ -240,7 +240,7 @@ async function open(b, w, h, kind, node) {
     await p.clock.setFixedTime(new Date('2026-11-10T10:00:00'));
     await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); } catch (e) { /* */ } }, TIPS_ALL);
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(250); await p.click('#begin'); await p.waitForTimeout(600);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     const L = await p.evaluate(() => {
       const bd = document.getElementById('board'), br = bd.getBoundingClientRect();
       const st = [...bd.querySelectorAll('.strip')].map((s) => { const r = s.getBoundingClientRect(); return { l: r.left, r: r.right, lamps: [...s.querySelectorAll('.lamp')].filter((x) => getComputedStyle(x).display !== 'none').length, cn: s.querySelectorAll('.cn').length, ck: s.querySelectorAll('.ck path').length }; });
@@ -337,7 +337,7 @@ async function open(b, w, h, kind, node) {
     // A 道カード：数字の1行がいつも見え、本文は選んだ札だけ
     const a0 = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((c) => { const k = c.querySelector('.rv-k'), d = c.querySelector('.rv-d'); return { k: k ? k.textContent : '', kv: !!k && k.getBoundingClientRect().height > 0, dv: d.getBoundingClientRect().height > 1 }; }));
     ok(a0.length >= 2 && a0.every((x) => x.kv && /\d|全快|選べない/.test(x.k))   /* v5.10.73：倒れた仲間がいないときの休息は「選べない」 */ && a0.every((x) => !x.dv), 'A 道カード：数字の1行が見え、本文はまだ開いていない ' + JSON.stringify(a0));
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(500);
     // v5.5.7：本文は「詳しく」で開く（HP・防・速は数字の札にあるので、本文には書かない）
     const shut = await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card.sel .rv-d'); return !!c && c.getBoundingClientRect().height <= 1; });
     if (await p.evaluate(() => !!document.getElementById('rvMore'))) { await p.click('#rvMore'); await p.waitForTimeout(400); }

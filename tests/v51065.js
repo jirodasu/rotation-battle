@@ -12,7 +12,7 @@ const sleep = (p, ms) => p.waitForTimeout(ms);
 const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 });
 const intro = (p) => p.evaluate(() => { const o = document.getElementById('foeIntro'); return { on: !o.hidden, auto: o.classList.contains('auto'), name: (o.querySelector('.fi-name') || {}).textContent || '', pat: o.querySelectorAll('.fi-p').length, st: (o.querySelector('.fi-st') || {}).textContent || '', tip: (o.querySelector('.fi-tip') || {}).textContent || '', txt: o.textContent }; });
 async function toBattle(p) {
-  await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"]', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo');
+  await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo');
   for (let i = 0; i < 60; i++) { await sleep(p, 150); if ((await intro(p)).on) break; }
 }
 (async () => {

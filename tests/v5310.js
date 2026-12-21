@@ -14,7 +14,7 @@ const topId = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript((m) => { try { localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1, combo: 1, hmIntro: 1 })); if (m) localStorage.setItem('rb-exp', JSON.stringify(m)); } catch (e) { /* */ } }, init && init !== 'save' ? init : null);
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
-    if (init === 'save') { await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1200); await p.evaluate(() => window.__rb.goTitle()); await p.waitForTimeout(400); }
+    if (init === 'save') { await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1200); await p.evaluate(() => window.__rb.goTitle()); await p.waitForTimeout(400); }
     await p.click('#beginTut'); await p.waitForTimeout(1200);
     await p.evaluate(() => window.__rb.finishForTest('win')); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => !document.getElementById('result').hidden && document.getElementById('next').textContent === '環廊へ'), name + '：完了の画面に「環廊へ」');
@@ -27,7 +27,7 @@ const topId = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s
     if (!init) ok(!st.res && st.runv && /進む/.test(st.t), name + '：地図へ進む ' + JSON.stringify(st));
     else {
       ok(!st.res && st.runv && (init === 'save' ? /どの隊|進む/ : /どの隊/).test(st.t), name + '：完了の画面が閉じ、出発の準備が出る ' + JSON.stringify(st));
-      ok(await topId(p, '#rvCards .rv-card[data-i="0"]') !== 'result' && await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"]').getBoundingClientRect(), e = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !!(e && e.closest('#runv')); }), name + '：隊の札が一番手前で押せる');
+      ok(await topId(p, '#rvCards .rv-card[data-i="0"], #rvCards .rv-cta') !== 'result' && await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').getBoundingClientRect(), e = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !!(e && e.closest('#runv')); }), name + '：隊の札が一番手前で押せる');
     }
     ok(!errs.length, name + '：ページのエラーなし ' + errs.join('/'));
     await ctx.close();

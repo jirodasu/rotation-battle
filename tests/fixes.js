@@ -24,7 +24,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
 const appHidden = (p) => p.evaluate(() => { const a = getComputedStyle(document.querySelector('.app')); return a.visibility === 'hidden' || +a.opacity === 0; });
 async function toChoose(p) {
   await p.click('#begin'); await p.waitForTimeout(400);
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1200);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1200);
   await p.click('#btnStart');
   for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) break; await p.waitForTimeout(100); }
 }
@@ -105,7 +105,7 @@ async function winNow(p) {
     ok(isMap && await appHidden(p), sk.name + '：地図の間、背面の旧敵名・HPは読めない（地図 ' + isMap + '）');
     if (isMap) {
       // 地図から次の戦闘へ。背面は最新の敵・HP
-      await p.click('#rvCards .rv-card[data-i="0"]'); const card = await p.evaluate(() => document.querySelector('#rvCards .rv-card[data-i="0"]').innerText.replace(/\s+/g, ' ')); await p.click('#rvGo'); await p.waitForTimeout(1200);
+      await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); const card = await p.evaluate(() => document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').innerText.replace(/\s+/g, ' ')); await p.click('#rvGo'); await p.waitForTimeout(1200);
       const now = await p.evaluate(() => ({ name: document.getElementById('ename').textContent, hp: document.getElementById('ehpn').textContent, members: window.__rb.run.members.map((m) => m.name + ' ' + m.hp), appVisible: getComputedStyle(document.querySelector('.app')).visibility !== 'hidden' }));
       ok(now.appVisible && card.includes(now.name) && now.hp === String(await p.evaluate(() => window.__rb.enemy.hp)), sk.name + '：戦闘に入ると背面は最新の敵・HP（' + now.name + ' ' + now.hp + '）で、カードと一致');
     }

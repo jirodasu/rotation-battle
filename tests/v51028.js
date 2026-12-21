@@ -60,7 +60,7 @@ const NEW = IDS.concat('archer').map((i) => 'entry_' + i).concat(HIT, FOES.map((
     // 6 実際の戦闘：回して突入させる
     await p.evaluate(() => { window.__rbSnd = []; });
     await p.click('#begin'); await p.waitForTimeout(900);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden]), #result:not([hidden]), #runv:not([hidden])', { timeout: 60000 });
     for (let k = 0; k < 8; k++) {
       const st = await p.evaluate(() => { const r = document.getElementById('btnRotate'), s = document.getElementById('btnStay'); return { rot: r && !r.hidden && !r.disabled, stay: s && !s.hidden && !s.disabled }; });

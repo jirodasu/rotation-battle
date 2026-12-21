@@ -31,7 +31,7 @@ const ov = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('rb-order-n', '0'); } catch (e) { /* */ } });
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
-    await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#begin'); await p.waitForTimeout(700); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1500);
     const st = await p.evaluate(() => { const d = document.createElement('div'); d.id = 'stampOk'; d.innerHTML = '<b class="disp">しのいだ</b><small>誰も倒れなかった</small>'; document.getElementById('stage').appendChild(d); const cs = getComputedStyle(d); return { color: cs.color, border: cs.borderTopColor }; });
     const gold = (c) => { const m = c.match(/\d+/g).map(Number); return m[0] > m[2] + 40 && m[1] > m[2] + 20; };
     ok(!gold(st.color) && !gold(st.border), '2 「しのいだ」の判は金色を使わない ' + JSON.stringify(st));

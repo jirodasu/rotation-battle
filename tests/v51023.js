@@ -50,7 +50,7 @@ const IDS = ['warrior', 'knight', 'samurai', 'witch', 'cleric', 'monk', 'archer'
     }
     // 4 実際の戦闘を少し進める
     await p.click('#begin'); await p.waitForTimeout(900);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden]), #result:not([hidden]), #runv:not([hidden])', { timeout: 60000 });
     for (let k = 0; k < 4; k++) { const can = await p.evaluate(() => { const s = document.getElementById('btnStay'); return s && !s.hidden && !s.disabled; }); if (can) await clickDock(p, '#btnStay'); await p.waitForTimeout(1500); }
     ok(!errs.length, '4 [' + tag + '] 戦闘で攻撃してもページのエラーなし ' + JSON.stringify(errs));

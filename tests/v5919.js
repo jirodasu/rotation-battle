@@ -20,7 +20,7 @@ const ok = (c, msg, extra) => { if (!c) ng++; console.log((c ? '  OK  ' : '  NG 
     await p.goto(url); await p.waitForTimeout(600);
     await p.click('#cover'); await p.waitForTimeout(700);
     await p.click('#begin'); await p.waitForTimeout(900);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(2600); await closeTip();
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(2600); await closeTip();
     // ---- 準備 ----
     const prep = await p.evaluate(() => {
       const fs = (sel) => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return null; return parseFloat(getComputedStyle(e).fontSize); };

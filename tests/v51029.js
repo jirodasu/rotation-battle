@@ -75,7 +75,7 @@ const url = testPage({ html: s, name: 't51029.html' });
   ok(/突入技/.test(txt) && /攻撃/.test(txt), '5 設定の音の説明が今の音源に合っている ' + txt.slice(0, 30));
   // 6 実際の戦闘で勝つまで
   await p.click('#begin'); await p.waitForTimeout(900);
-  await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1500);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1500);
   await p.click('#btnStart');
   let won = false;
   for (let k = 0; k < 40 && !won; k++) {

@@ -45,7 +45,7 @@ const watch = async (p, ms) => {
     const ready = await p.evaluate(() => { const R = window.__rb, st = R.EXP.chiefs[0]; for (let n = 0; n < 40 && R.run.node < st - 1; n++) { const c = R.run.choices[0]; R.run.pendId = R.routeNodeId(c); R.runAdvance ? 0 : 0; R.run.node++; R.routePick && R.routePick(c); R.run.choices = R.routeChoices(); } R.expShowMap([]); return { node: R.run.node, chief: R.expIsChief(R.run.node + 1), n: R.run.choices.length }; });
     if (!ready.chief) { ok(false, '2 章の主の手前まで進められない ' + JSON.stringify(ready)); await ctx.close(); continue; }
     await p.waitForTimeout(500);
-    await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.click('#rvGo').catch(() => {});
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {});
     const rows = await watch(p, 4500);
     const both = rows.filter((r) => r.ch && r.tip).length, last = rows.map((r) => r.ch).lastIndexOf(true), tipAt = rows.findIndex((r) => r.tipT === '敵の先の行動');
     if (!rm) {

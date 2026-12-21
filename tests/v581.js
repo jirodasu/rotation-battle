@@ -35,13 +35,13 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     await p.evaluate(() => window.__rb.expEvent({ type: 'event', ev: 'shrine', step: 2 })); await p.waitForTimeout(300);
     const v = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => c.innerText.replace(/\s+/g, ' ')) }));
     ok(v.title === '道端の祠' && v.cards.length === 2 && /祈る/.test(v.cards[0]) && /先を急ぐ/.test(v.cards[1]), '3 祠の画面：2枚 ' + v.cards.map((x) => x.slice(0, 12)).join('｜'));
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(500);
     const post = await p.evaluate(() => { const R = window.__rb; return { rel: R.run.relics.length, cr: R.run.chRests || 0, node: R.run.node, map: document.getElementById('runv').classList.contains('is-map') }; });
     ok(post.rel === pre.rel + 1 && post.cr === pre.cr + 2 && post.node === pre.node + 1 && post.map, '3 祈る：レリック+1・主の気配+2・次の地図 ' + JSON.stringify({ pre, post }));
     // 4 灯
     const e0 = await p.evaluate(() => { const R = window.__rb; R.run.node = 0; R.run.members.forEach((m) => { m.hp = m.max; }); return R.run.members.map((m) => ({ hp: m.hp, max: m.max, up: JSON.stringify(m.up || {}) })); });
     await p.evaluate(() => window.__rb.expEvent({ type: 'event', ev: 'ember', step: 3 })); await p.waitForTimeout(300);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(500);
     const e1 = await p.evaluate(() => window.__rb.run.members.map((m) => ({ hp: m.hp, max: m.max, up: JSON.stringify(m.up || {}) })));
     const upN = e1.filter((x, i) => x.up !== e0[i].up).length;
     ok(upN === 1 && e1.every((x, i) => x.hp === Math.max(1, e0[i].hp - Math.ceil(e0[i].max * 0.2))), '4 灯を拾う：1人が強化・全員HP-20% ' + JSON.stringify(e0.map((x) => x.hp)) + '→' + JSON.stringify(e1.map((x) => x.hp)));

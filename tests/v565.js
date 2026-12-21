@@ -20,7 +20,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   await p.goto(testPage()); await p.evaluate(() => window.__popMo.observe(document.getElementById('fx'), { childList: true })); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.__rb.beginExp('std', 1); }); await p.waitForTimeout(500);
   // 1 ためのターン：ためる技が来るまで敵の並びをずらして予告を見る
-  await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1000);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1000);
   const aim = await p.evaluate(() => { const R = window.__rb; const e = R.expEnemy(3, null, 0); const i = e.pattern.findIndex((a) => a.rule === 'charge'); if (i < 0) return { none: true }; e.pattern = e.pattern.slice(i).concat(e.pattern.slice(0, i)); R.run.enemy = e; document.getElementById('runv').hidden = true; R.toPrepForTest(); return { txt: document.getElementById('ticket') ? document.getElementById('ticket').textContent : '' }; });
   await p.waitForTimeout(400);
   const tk = await p.evaluate(() => (document.getElementById('ticket') || {}).textContent || '');
@@ -43,7 +43,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   ok(!rotDeny || /気力/.test(rotDeny), '4 回せない理由に「気力」：' + (rotDeny || '（気力不足のターンなし）'));
   // 5 倒れる念押し：その場で「倒れる」見込みを作って確かめる
   const w = await p.evaluate(async () => { const R = window.__rb; document.getElementById('result').hidden = true; document.getElementById('runv').hidden = true; R.beginExp('std', 1); return true; });
-  await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900);
+  await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900);
   const k1 = await p.evaluate(async () => { const R = window.__rb; const b0 = document.getElementById('koWarn'); if (b0) b0.classList.remove('on'); const e = R.expEnemy(1, null, 0); e.pattern = [{ name: 'ひっかき', glyph: '爪', rule: 'all', dmg: 9 }]; R.run.enemy = e; R.toPrepForTest(); R.grid.flat().filter(Boolean).forEach((u) => { u.hp = 1; }); R.render();   /* このターンの敵の技が「縛り」だと倒れる見込みが出ないので、必ず攻撃する敵にする */ for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 100)); const b = document.getElementById('koWarn'); if (b && b.classList.contains('on')) return { on: true, t: b.textContent }; } const b = document.getElementById('koWarn'); return { on: false, t: b ? b.textContent : '', ko: !!document.querySelector('#ocStart b.ko'), start: !document.getElementById('btnStart').hidden }; });
   const k2 = await p.evaluate(async () => { const b = document.getElementById('koWarn'); if (b) b.classList.remove('on'); const R = window.__rb; R.toPrepForTest(); await new Promise((r) => setTimeout(r, 900)); return { on: !!(b && b.classList.contains('on')) }; });
   ok(k1.on && /戻らない/.test(k1.t) && !k2.on, '5 倒れる見込みで一度だけ念押し ' + JSON.stringify([k1, k2]));

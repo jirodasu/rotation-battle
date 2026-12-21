@@ -51,8 +51,8 @@ async function measure(p, need) {
     await p.click('#cover'); await p.waitForTimeout(700);
     await check('title', [['#begin', 'btn'], ['#beginTut', 'btn']]);
     await p.click('#begin'); await p.waitForTimeout(900);
-    await check('map', [['#rvCards .rv-card[data-i="0"]', 'btn'], ['#rvCards .rv-card[data-i="1"]', 'warn'], ['#rvGo', 'warn']]);
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(2600); await closeTip();
+    await check('map', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-card[data-i="1"]', 'warn'], ['#rvGo', 'warn']]);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(2600); await closeTip();
     await check('prep', [['#btnStart', 'btn'], ['#btnPrepRot', 'btn'], ['#ticket'], ['#board']]);
     await p.click('#stage'); await p.waitForTimeout(500);
     await check('foe-sheet', [['#foeSheet', 'warn']]);
@@ -72,13 +72,13 @@ async function measure(p, need) {
     await check('result', [['#next', 'btn']]);
     // 遠征（本番）：報酬・全滅・突破の画面
     await p.evaluate(() => { document.getElementById('result').hidden = true; window.__rb.expReward([]); }); await p.waitForTimeout(700);
-    await check('reward', [['#rvCards .rv-card[data-i="0"]', 'btn'], ['#rvCards .rv-card[data-i="3"]', 'warn']]);
+    await check('reward', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-card[data-i="3"]', 'warn']]);
     await p.click('#rvCards .rv-card[data-i="3"]'); await p.waitForTimeout(700);
-    await check('swap', [['#rvCards .rv-card[data-i="0"]', 'btn'], ['#rvCards .rv-skip', 'warn']]);
+    await check('swap', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'warn']]);
     await p.evaluate(() => { const R = window.__rb; R.run.events.push('地点2　テスト（戦士）が倒れた「あとは……頼んだ」'); R.expEnd(false, []); }); await p.waitForTimeout(700);
-    await check('defeat', [['#rvCards .rv-card[data-i="0"]', 'btn'], ['#rvCards .rv-skip', 'btn']]);
+    await check('defeat', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'btn']]);
     await p.evaluate(() => { window.__rb.expEnd(true, ['章の主を倒した。']); }); await p.waitForTimeout(700);
-    await check('ending', [['#rvCards .rv-card[data-i="0"]', 'btn'], ['#rvCards .rv-skip', 'btn']]);
+    await check('ending', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'btn']]);
     // あそびかた・チュートリアル
     const p2 = await ctx.newPage(); p2.on('pageerror', (e) => errs.push(e.message));
     await p2.goto(url); await p2.waitForTimeout(600); await p2.click('#cover'); await p2.waitForTimeout(400);

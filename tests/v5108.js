@@ -67,7 +67,7 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     const store = await dump(o.p); store['rb-exp-save'] = st; await o.ctx.close();
     const { ctx, p } = await open(NEW, store); const has = await resume(p); const s = await settle(p); const a = await p.evaluate(NOW);
     ok(has && s.rv && !s.prep && !s.choose && !s.cards.some((t) => /^(戦闘|章の主|出来事|休息)/.test(t)) && a.party, 'B 続きから → 報酬の画面（再戦・地図ではない） ' + JSON.stringify({ has, rv: s.rv, prep: s.prep, cards: s.cards }));
-    await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {});
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {});
     for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => window.__rb.phase); if (r === 'map') break;
       if (i % 10 === 9) { const t = await p.evaluate(ST); console.log('    B 待ち', r, JSON.stringify(t.cards)); if (t.rv && !t.cards.some((x) => /章の主|戦闘|出来事|休息/.test(x))) await p.click('#rvGo').catch(() => {}); }
       await p.waitForTimeout(200); }

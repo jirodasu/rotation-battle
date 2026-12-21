@@ -24,7 +24,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
         return { dur: A.dur, hit: A.hit, idle: H.idle.m['Body/Front hand/Front item'][5], charge: y(h - 1), at: y(h), high: Math.min(...ys), top: window.MIMU_ART.chars.witch.bb[1] }; });
       ok(m.dur === 0.82 && m.hit === 0.58 && m.charge < m.top + 0.1 && m.at < m.top && m.at - m.high < 0.08 && m.charge < m.idle - 1.2, '1 杖を帽子より上に掲げ、当たる瞬間がいちばん高い（長さ・命中は同じ） ' + JSON.stringify(m));
     }
-    await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"]', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(1500);
+    await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
     await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 });
     const log = [];
     for (let i = 0; i < 4; i++) {

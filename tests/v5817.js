@@ -31,13 +31,13 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     await p.touchscreen.tap(box[0], box[1]); await p.waitForTimeout(400);
     const c = await p.evaluate(() => ({ goal: document.getElementById('runv').classList.contains('show-goal'), cards: getComputedStyle(document.getElementById('rvCards')).visibility, sel: document.querySelectorAll('#rvCards .rv-card.sel').length, go: document.getElementById('rvGo').disabled }));
     ok(!c.goal && c.cards === 'visible' && c.sel === 0 && c.go, '1 タップで吹き出しが閉じて札が出る。札は選ばれていない：' + JSON.stringify(c));
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200);
     ok(!(await p.evaluate(() => document.getElementById('rvGo').disabled)), '1 そのあとは札を選べる');
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 2 戦闘のヒント（v5.10.36：「気力」を見ていない人で、前に回したことがあれば、最初の選ぶ場面で「回すと●を2つ使う」が出る）
   { const { ctx, p, errs } = await open(b, { unseen: ['gate'] });   // v5.10.55：遠征に気力のヒントがなくなったので、粘りつく大スライムの「ねばつく体」で確かめる
     await p.evaluate(() => { const R = window.__rb; R.run.map[R.run.choices[0].rid] = { foe: 'gate', variant: null }; });
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(2600);
     await p.click('#btnStart');
     let tip = false; for (let i = 0; i < 80; i++) { tip = await p.evaluate(() => !document.getElementById('tip').hidden && window.__rb.phase === 'choose'); if (tip) break; await p.waitForTimeout(150); }
     const t0 = await p.evaluate(() => ({ on: document.body.classList.contains('tip-on'), turn: window.__rb.turn }));
@@ -76,7 +76,7 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
   // 4 勝利の報酬
   for (const [w, h] of [[390, 844], [320, 568]]) {
     const { ctx, p, errs } = await open(b, { w, h });
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1400);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1400);
     await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.run.members.forEach((m) => { m.atk = 99; m.hp = Math.max(1, m.max - 10); }); });
     await p.click('#btnStart');
     for (let i = 0; i < 150; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('rvTitle').textContent === '勝利')) break; await p.waitForTimeout(50); }

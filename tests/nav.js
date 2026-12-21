@@ -20,7 +20,7 @@ const { launch, indexURL } = require('./_env');
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1200); await skipDemo();
   await p.click('#coQuit'); await p.waitForTimeout(600);   // v5.10.36：「つぎへ」は無い。最初の見出しから「終了」
   const t1 = await p.evaluate(() => !document.getElementById('cover').hidden && document.body.classList.contains('is-cover'));
-  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900); await p.click('#rvCards .rv-card[data-i="0"]'); await p.click('#rvGo'); await p.waitForTimeout(900);
+  await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(900);
   if (await p.evaluate(() => !document.getElementById('foeIntro').hidden)) { await p.click('#foeIntro'); await p.waitForTimeout(1100); }   // v5.10.64：戦闘前の敵の紹介をタップして陣立てへ
   const chip = await p.evaluate(() => document.getElementById('chipTurn').textContent);
   await p.click('#btnStart'); await p.waitForTimeout(300);

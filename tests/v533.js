@@ -13,7 +13,7 @@ async function toBattle(p) {
   await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
   await p.click('#begin'); await p.waitForTimeout(700);
   const go = await p.evaluate(() => { const g = document.getElementById('rvGo'), s = getComputedStyle(g); return { dis: g.disabled, bg: s.backgroundImage + s.backgroundColor, t: g.textContent, aria: g.getAttribute('aria-label') || '' }; });
-  await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200);
   const go2 = await p.evaluate(() => { const g = document.getElementById('rvGo'), s = getComputedStyle(g); return { dis: g.disabled, bg: s.backgroundImage + s.backgroundColor, t: g.textContent, aria: g.getAttribute('aria-label') || '' }; });
   await p.click('#rvGo'); await p.waitForTimeout(1300);
   return { go, go2 };
@@ -51,7 +51,7 @@ async function toBattle(p) {
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
     ok(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && document.getElementById('rvTitle').textContent !== '勝利' && document.getElementById('rvStars').hidden), w + '×' + h + ' 3 地図へ進むと「勝利」と★は消える');
     // 4. 最後の戦い：勝利パネル
-    await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1300);
+    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1300);
     await p.evaluate(() => { const R = window.__rb; R.run.node = R.EXP.nodes - 1; R.finishForTest('win'); });
     await p.waitForTimeout(1200);
     const fin = await p.evaluate(() => ({ res: !document.getElementById('result').hidden, t: document.getElementById('rTitle').textContent, nx: document.getElementById('next').textContent }));

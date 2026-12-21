@@ -42,7 +42,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
   const rej = await ev(() => { const R = window.__rb; return [R.runEnter({ type: 'battle', step: 2, rid: 's2-1' }), R.runEnter({ type: 'rest', step: 1, rid: 's1-1' }), R.runEnter({ type: 'battle', step: 1, rid: 'zzz' }), R.runEnter(null)]; });
   ok(rej.every((x) => x === false), '8. 接続していない地点・いまの選択肢にない指定・不正なIDは、進行処理が拒否する');
   ok(await ev(() => window.__rb.run.node === 0 && window.__rb.run.pendId == null), '8. 拒否しても状態は変わらない');
-  await p.click('#rvCards .rv-card[data-i="0"]');
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta');
   ok((await ev(() => document.querySelector('#rvCards .rv-card.sel').dataset.i)) === '0', '選び直せる');
   const firstId = await ev(() => window.__rb.run.choices[0].rid);
   await p.click('#rvGo'); await p.waitForTimeout(900);

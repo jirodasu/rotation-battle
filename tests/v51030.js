@@ -44,7 +44,7 @@ const url = 'file://' + path.join(OUT, 't51030.html'); fs.writeFileSync(path.joi
   // 3 戦闘
   await p.click('#begin'); await p.waitForTimeout(900);
   if (await E(() => !document.getElementById('newConf').hidden)) { await p.click('#ncGo'); await p.waitForTimeout(600); }
-  await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1300);
+  await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1300);
   const t3 = await jpIn(['#dock', '#board', '.top', '#stage .plate', '#ticket']);
   ok(!t3.length, '3 陣立ての画面に日本語が残らない ' + JSON.stringify(t3));
   await clickDock(p, '#btnStart'); await p.waitForTimeout(3500);
