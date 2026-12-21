@@ -15,6 +15,8 @@ const toWin = async (p, W, setup) => {
   await p.evaluate(setup);
   for (let k = 0; k < 40; k++) { if (await p.evaluate(() => !document.getElementById('runv').hidden)) break;
     await p.evaluate(() => { const E = window.__rb.enemy; if (E) E.hp = 1; if (!document.getElementById('tip').hidden) document.getElementById('tipOk').click(); const s = document.getElementById('btnStart'); if (s && !s.hidden) s.click(); else { const r = document.getElementById('btnStay'); if (r && !r.hidden) r.click(); } }); await p.waitForTimeout(400); }
+  // 会話が開く勝利（初めての敵など）では、会話の札を「あとで」で閉じてから勝利まとめが出る
+  for (let k = 0; k < 10 && await p.evaluate(() => document.getElementById('runv').hidden); k++) { await p.evaluate(() => { const l = document.getElementById('tcLater'); if (l && !document.getElementById('talkCard').hidden) l.click(); const s = document.getElementById('tkSkip'); if (s && s.offsetParent) s.click(); }); await p.waitForTimeout(500); }
   await p.waitForTimeout(1200);
 };
 const SNAP = () => { const B = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? [r.left, r.top, r.right, r.bottom] : null; }, over = (a, b) => a && b && a[0] < b[2] - 0.5 && b[0] < a[2] - 0.5 && a[1] < b[3] - 0.5 && b[1] < a[3] - 0.5;
@@ -70,13 +72,11 @@ const SETUP = () => { const R = window.__rb.run; R.members[0].hp = 10; R.members
     const i = await p.$eval('#zkGrid .zk-card:not(.unk)', (c) => c.dataset.i); await p.click('#zkGrid .zk-card[data-i="' + i + '"]'); await p.waitForTimeout(600);
     const idle = await p.evaluate(() => { const sv = document.querySelector('#zkBig svg.mimu'), a = sv.__ma && sv.__ma[0], cs = getComputedStyle(sv); return { d: a ? a.effect.getTiming().duration : null, it: a ? a.effect.getTiming().iterations : null, an: cs.animationName, ad: cs.animationDuration }; });
     ok(idle.d === 700 && idle.it === Infinity && idle.an === 'cbIdleW' && idle.ad === '2.4s', 'E 図鑑の待機 700ms・体全体の揺れ ' + JSON.stringify(idle));
-    await p.click('#zkBig'); await p.waitForTimeout(60);
-    const at = await p.evaluate(() => { const sv = document.querySelector('#zkBig svg.mimu'); window.__atk = sv.__ma; const a = sv.__ma[0]; return { d: a.effect.getTiming().duration, it: a.effect.getTiming().iterations, rate: a.playbackRate }; });
-    await p.waitForTimeout(330);   // 2倍速で割ると 260ms で待機に戻っていた
-    const mid = await p.evaluate(() => document.querySelector('#zkBig svg.mimu').__ma === window.__atk);
-    await p.waitForTimeout(400);
-    const end = await p.evaluate(() => { const sv = document.querySelector('#zkBig svg.mimu'), a = sv.__ma[0]; return { same: sv.__ma === window.__atk, d: a && a.effect.getTiming().duration, it: a && a.effect.getTiming().iterations }; });
-    ok(at.d === 460 && at.it === 1 && at.rate === 1 && mid && !end.same && end.d === 700 && end.it === Infinity, 'E 2倍速の設定でも図鑑の攻撃は切れない（460ms 等速→待機） ' + JSON.stringify({ at, mid, end }));
+    // 押してから待機に戻るまでの時間を、ページの中で測る（2倍速で割ると約260msで戻っていた）
+    await p.evaluate(() => { const sv = document.querySelector('#zkBig svg.mimu'); window.__z = { sv, m0: sv.__ma }; document.getElementById('zkBig').addEventListener('click', () => { const z = window.__z; setTimeout(() => { z.t0 = performance.now(); z.atk = z.sv.__ma; const a = z.atk[0]; z.at = { d: a.effect.getTiming().duration, it: a.effect.getTiming().iterations, rate: a.playbackRate }; const tick = () => { if (z.sv.__ma !== z.atk) { z.back = Math.round(performance.now() - z.t0); const b = z.sv.__ma[0]; z.end = { d: b && b.effect.getTiming().duration, it: b && b.effect.getTiming().iterations }; } else requestAnimationFrame(tick); }; tick(); }, 0); }); });
+    await p.click('#zkBig'); await p.waitForTimeout(1200);
+    const z = await p.evaluate(() => ({ at: window.__z.at, back: window.__z.back, end: window.__z.end }));
+    ok(z.at && z.at.d === 460 && z.at.it === 1 && z.at.rate === 1 && z.back >= 440 && z.back <= 700 && z.end.d === 700 && z.end.it === Infinity, 'E 2倍速の設定でも図鑑の攻撃は切れない（460ms 等速→' + z.back + 'ms で待機） ' + JSON.stringify(z));
     ok(title == null || title !== 700, 'E タイトルの絵の待機の長さは素材どおり（' + title + 'ms）');
     const fast = await p.evaluate(() => localStorage.getItem('rb-fast'));
     ok(fast === '1', 'E 2倍速の設定は残る（次の戦闘は2倍速）');

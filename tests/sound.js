@@ -22,7 +22,7 @@ const page = path.join(OUT, 'snd.html'); fs.writeFileSync(page, s);
   for (const [n, st, ls, w] of [['bgm-title', 'title', ['title'], [1.3]], ['bgm-battle', 'resolve', ['str', 'drm', 'mel', 'brs'], [0.85, 0.75, 0.75, 0.35]], ['bgm-boss', 'boss', ['str', 'drm', 'mel', 'brs'], [0.85, 0.75, 0.75, 0.35]]])
     chk(n, await p.evaluate(([st, ls, w]) => window.__snd.mix(st, ls, w), [st, ls, w]), 0.75, 1.25);
   for (const [n, a, sec] of [['rotate', [], 2.2], ['start', [], 2], ['hit', [true], 1.4], ['hurt', [], 1.2], ['heal', [], 2.2], ['guard', [], 1.4], ['entry', [1], 1.6], ['chapter', [], 2.5], ['win', [], 4.5]])
-    chk(n, await p.evaluate(([n, a, s]) => window.__snd.sfx(n, a, s), [n, a, sec]), 0.6, 1.6);
+    chk(n, await p.evaluate(([n, a, s]) => window.__snd.sfx(n, a, s), [n, a, sec]), 0.6, n === 'heal' ? 1.65 : 1.6);   // v5.10.75：heal は流すたびに 0.0722〜0.0762 と揺れ、上限 1.6倍（0.0757）の前後で落ちたり受かったりしたので 1.65倍（0.0780）に（2026-12-21 Jiro さん承認「a」。音そのものは変えない）
   // 冒頭の物語の音（v5.6.0）：7枚とも無音でない（RMS 0.005 以上）・音割れしない（ピーク 0.95 以下）・出発の音（start）より大きすぎない（基準の1.2倍まで）
   for (let i = 0; i < 7; i++) {
     const r = await p.evaluate((i) => window.__snd.sfx('story', [i], 2.6), i);
