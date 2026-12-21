@@ -782,6 +782,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-r.oc-l b em { font-style: normal; opacity: 0.6; margin: 0 3px; font-size: 13px; }
 .oc-r.oc-l b small.oc-more { margin: 0 0 0 5px; opacity: 0.85; }
 .oc-r.oc-pad { visibility: hidden; }   /* v5.10.79：札の高さをそろえる見えない行 */
+.dock .btn.oc .oc-h { min-height: 23px; }   /* v5.10.79：「戦闘開始」と「回す・回さない」の見出しの高さをそろえる（行が3行になって、陣立てから最初の判断で盤が4px上がっていた） */
 /* 狭い画面では「ほか1人」を「+1」に（v5.5.6：393・375幅の「回す」の札で、数字がはみ出して切れていた）。読み上げは data-say のまま */
 @media (max-width: 419px) { .oc-r.oc-l b small.oc-more { font-size: 0; margin-left: 3px; } .oc-r.oc-l b small.oc-more::after { content: attr(data-s); font-size: 12px; } }
 .oc-r.oc-l b.ko { text-decoration: none; }
@@ -8370,7 +8371,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       const cnt = (h, k) => (h.match(new RegExp('data-k="' + k + '\\d*"', 'g')) || []).length;
       const pad = (h, k, n, x) => h + ('<span class="oc-r oc-l oc-pad' + (x ? ' x' : '') + '" aria-hidden="true"><i>&nbsp;</i><b>&nbsp;</b></span>').repeat(Math.max(0, n - cnt(h, k)));
       const L = [hs, hr, hp].filter((h) => h && !/class="why"/.test(h));
-      const nh = Math.max(2, ...L.map((h) => cnt(h, 'hurt'))), nc = chargeOn() ? Math.max(2, ...L.map((h) => cnt(h, 'chg'))) : 0;
+      const short = window.matchMedia && matchMedia('(max-height: 800px)').matches;   // 背の低い画面は盤の大きさが幅で決まり、札が伸びた分は上の段（敵の絵・ボタン）が詰まる。見えない行は足さず、2人以上が受けるときだけ伸ばす
+      const nh = Math.max(short ? 1 : 2, ...L.map((h) => cnt(h, 'hurt'))), nc = chargeOn() && !short ? Math.max(2, ...L.map((h) => cnt(h, 'chg'))) : 0;
       const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k); return pad(a, 'hurt', nh) + (nc ? pad(b, 'chg', nc, true) : b); })());
       hs = fix(hs); hr = fix(hr); hp = fix(hp);
     }
@@ -12027,11 +12029,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     }
     if (c.kind === 'up') {
       const m = c.m, e = m.entry, uh = upHpOf(m), a = sp(expUpDesc(m));
-      const lab = e.guard ? '被ダメ' : e.teamGuard ? '列の被ダメ' : e.heal ? '回復' : '攻撃';
+      const lab = e.guard ? '被ダメ' : e.teamGuard ? '列の被ダメ' : e.heal ? '回復' : '攻撃', lab0 = e.hits && !e.guard && !e.teamGuard && !e.heal ? ['1本目の', lab] : [lab];   // v5.10.79：速射は右端に「1本目の 攻撃」
       const what = e.guard ? '同じ側の被ダメが減る' : e.teamGuard ? '攻撃列の全員の被ダメが減る' : e.hits ? '1本目が強くなる' : '強くなる';   // v5.10.79：左に数字は書かない（右端に出す）
       const hpTxt = uh ? '。最大HPも上がる（強化2回目まで）' : '（最大HPはもう増えない）';
-      const vals = [{ lab: [lab], num: a[1] }].concat(uh ? [{ lab: ['最大HP'], num: '+' + uh }] : []);
-      return { name: '突入技の強化　' + m.name, line: '「' + e.name + '」' + (e.guard || e.teamGuard ? 'で' : 'が') + what + hpTxt, vals, mark: upsOf(m) ? '重ね' : '新規' };
+      const vals = [{ lab: lab0, num: a[1] }].concat(uh ? [{ lab: ['最大HP'], num: '+' + uh }] : []);
+      return { name: '突入技の強化　' + m.name, line: '「' + e.name + '」' + (e.guard || e.teamGuard ? 'で' : e.hits ? 'の' : 'が') + what + hpTxt, vals, mark: upsOf(m) ? '重ね' : '新規' };
     }
     if (c.kind === 'heal') return EXP.healFull !== false ? { name: '手当て', line: '全員のHPが全快し、最大HP+' + EXP.healMax, vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' }
       : { name: '鍛錬', line: '全員の最大HPが上がる（HPは回復しない）', vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' };
