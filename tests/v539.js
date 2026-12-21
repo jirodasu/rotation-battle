@@ -9,7 +9,7 @@
 //  7. 下の帯（わかった）の下に本文がはみ出さない。ページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
-const OLD = ['攻撃列', '補助列', '回復列', '回す（ローテーション）', '敵をタップ', '赤い数字', '赤く光る仲間', '遠征', '溜め', '突入技', '予兆', 'ちからをためる', '防無効（防御補助を無視）', '★の条件'];
+const OLD = ['攻撃列', '補助列', '回復列', '回す（ローテーション）', '敵をタップ', '赤い数字', '赤く光る仲間', '遠征', '溜め', '突入技', '予兆', 'ちからをためる', '防無効（防御補助を無視）'];   // v5.10.76：「★の条件」は★ごと削除した
 (async () => {
   const b = await launch();
   for (const [w, h] of [[393, 852], [320, 568], [852, 393]]) {
@@ -37,7 +37,7 @@ const OLD = ['攻撃列', '補助列', '回復列', '回す（ローテーショ
     await p.click('#hTab1'); await p.waitForTimeout(200); const s1 = await st();
     ok(s1.n === 1 && s1.id === 'hTier1' && ['攻撃列', '補助列', '回復列', '回す（ローテーション）', '溜め'].every((k) => s1.items.includes(k)), tag + ' 3 しくみ ' + JSON.stringify(s1.items));
     await p.click('#hTab2'); await p.waitForTimeout(200); const s2 = await st();
-    ok(s2.n === 1 && s2.id === 'hTier2' && ['突入技', '★の条件', '遠征'].every((k) => s2.items.includes(k)), tag + ' 3 くわしく ' + JSON.stringify(s2.items));
+    ok(s2.n === 1 && s2.id === 'hTier2' && ['突入技', '遠征'].every((k) => s2.items.includes(k)), tag + ' 3 くわしく ' + JSON.stringify(s2.items));
     // 6
     const all = await p.evaluate(() => [...document.querySelectorAll('#help .steps li:not(.h-more) b')].map((x) => x.textContent));
     ok(OLD.every((k) => all.includes(k)) && new Set(all).size === all.length, tag + ' 6 これまでの説明が全部ある（' + all.length + '項目・重複なし）');

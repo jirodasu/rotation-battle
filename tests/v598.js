@@ -27,7 +27,7 @@ const VIS = () => { let n = 0; const w = document.createTreeWalker(document.getE
     await p.click('#btnStart');
     for (let k = 0; k < 120 && await p.evaluate(() => document.getElementById('runv').hidden); k++) { if (await p.evaluate(() => !document.getElementById('btnStay').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) await p.click('#btnStay').catch(() => {}); await p.waitForTimeout(150); }
     await p.waitForTimeout(900);
-    const s1 = await p.evaluate(() => ({ map: !document.getElementById('runv').hidden, stars: !document.getElementById('rvStars').hidden, sub: (() => { const e = document.getElementById('rvSub'); return getComputedStyle(e).display !== 'none' && e.textContent; })(), wait: !!document.querySelector('#runv .ph-wait') }));
+    const s1 = await p.evaluate(() => ({ map: !document.getElementById('runv').hidden, stars: !!document.getElementById('rvStars'), sub: (() => { const e = document.getElementById('rvSub'); return getComputedStyle(e).display !== 'none' && e.textContent; })(), wait: !!document.querySelector('#runv .ph-wait') }));
     // v5.10.74：1枚目「勝利まとめ」（★なし・回復だけ）→「報酬を選ぶ」で2枚目。星の段・段の切り替えはなくなった
     ok(s1.map && !s1.stars && s1.sub && await p.evaluate(() => document.querySelectorAll('#rvWin .ws-r').length > 0), tag + ' 2 1枚目：勝利のまとめ（★なし）が見える ' + JSON.stringify(s1));
     await p.click('#rvCards .rv-cta');

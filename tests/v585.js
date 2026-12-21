@@ -12,8 +12,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ['H-04 防無効（防御補助を無視）', '防無効（防御補助を無視）', null],
     ['H-05 狙いの条件', 'がいないため、HPが最も少ない', 'なし→HP最低の'],
     ['M-01 回転レリックの説明', '回転レリック（遠征を助ける遺物）', null],
-    ['M-02 ★3の報酬', '★3を達成したため、報酬の候補が1つ増えた。', '戦果★3で、選べる報酬が1つ増えた'],
-    ['M-03 記録リセットの説明', '遠征の続き・踏破記録・集めた星・解放した隊などを削除して', null],
+    // M-02（★3の報酬の文言）は v5.10.76 で★ごと削除した
+    ['M-03 記録リセットの説明（v5.10.76 で「集めた星」を外した）', '遠征の続き・踏破記録・解放した隊などを削除して', null],
     ['M-04 チュートリアルの結び', '基本操作はこれで完了。環廊へ向かおう。', '基本はこれで完了。環廊に挑もう'],
     ['M-05 速攻の説明', '素早く攻撃力も高いが、打たれ弱い。', '速く重いが、脆い'],
   ];
@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(testPage()); await p.waitForTimeout(700); await p.click('#cover'); await p.waitForTimeout(500); await p.click('#setBtn'); await p.waitForTimeout(500);
   const t = await p.evaluate(() => document.getElementById('rstNote').textContent);
-  ok(/踏破記録・集めた星・解放した隊/.test(t), '設定の画面に新しい説明が出る（' + t + '）');
+  ok(/踏破記録・解放した隊/.test(t), '設定の画面に新しい説明が出る（' + t + '）');
   ok(!errs.length, 'ページのエラーなし ' + errs.join(' / '));
   await b.close(); console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();

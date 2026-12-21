@@ -27,7 +27,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
     got[k] = o[1]; if (jp.test(o[0]) || jp.test(o[1])) left.push(k + '：' + o[1].slice(0, 30));
   }
   ok(list.length >= 30 && !left.length, '1 ヒント ' + list.length + ' 件に日本語が残らない ' + JSON.stringify(left));
-  ok(/costs 2 Spirit/.test(got.gauge) && /gain 1 Spirit/.test(got.gauge) && /max 3/.test(got.gauge) && /Up to 4 allies/.test(got.bench) && /within 6 turns/.test(got.stars), '2 数字が訳に入る ' + JSON.stringify([got.gauge, got.bench, got.stars]));
+  ok(/costs 2 Spirit/.test(got.gauge) && /gain 1 Spirit/.test(got.gauge) && /max 3/.test(got.gauge) && /Up to 4 allies/.test(got.bench) && !got.stars, '2 数字が訳に入る（★のヒントは v5.10.76 で削除） ' + JSON.stringify([got.gauge, got.bench]));
   ok(!errs.length, '3 ページのエラーなし ' + errs.join(' / '));
   const JPL = (t) => t.split('\n').filter((l) => jp.test(l));
   const SEEN = () => { try { if (sessionStorage.getItem('s')) return; localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, bench: 1, charge: 1, pierce: 1, entry: 1, trinity: 1, stamina: 1, combo: 1, hmIntro: 1 })); localStorage.setItem('rb-order-n', '3'); localStorage.setItem('rb-story', '1'); localStorage.setItem('rb-story2', '1'); localStorage.setItem('rb-swapdemo', '1'); sessionStorage.setItem('s', '1'); } catch (e) { /* */ } };

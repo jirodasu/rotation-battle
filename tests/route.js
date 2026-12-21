@@ -39,7 +39,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
   await p.click('#rvTrack .rt-n.mk[data-pick="1"]');
   const s2 = await ev(() => ({ sel: document.querySelector('#rvCards .rv-card.sel')?.dataset.i, go: document.getElementById('rvGo').disabled, node: window.__rb.run.node, label: document.getElementById('rvGo').textContent }));
   ok(s2.sel === '1' && s2.go === false && s2.node === 0, '4/14. 地図の領地をタップすると選ばれ、詳細の札が強調される。まだ進まない（' + s2.label + '）');
-  const rej = await ev(() => { const R = window.__rb; return [R.runEnter({ type: 'battle', step: 2, rid: 's2-1' }), R.runEnter({ type: 'rest', step: 1, rid: 's1-1' }), R.runEnter({ type: 'battle', step: 1, rid: 'zzz' }), R.runEnter(null)]; });
+  // v5.10.76：騎士団の30年の runEnter は削除。遠征の進行処理（expEnter）で同じ拒否を確かめる
+  const rej = await ev(() => { const R = window.__rb; return [R.expEnterT({ type: 'battle', step: 2, rid: 's2-1' }), R.expEnterT({ type: 'rest', step: 1, rid: 's1-1' }), R.expEnterT({ type: 'battle', step: 1, rid: 'zzz' }), R.expEnterT(null)]; });
   ok(rej.every((x) => x === false), '8. 接続していない地点・いまの選択肢にない指定・不正なIDは、進行処理が拒否する');
   ok(await ev(() => window.__rb.run.node === 0 && window.__rb.run.pendId == null), '8. 拒否しても状態は変わらない');
   await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta');

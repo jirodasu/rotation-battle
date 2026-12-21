@@ -1,7 +1,7 @@
 // v5.3.6 戦闘画面をすっきり
 // 合格の基準（測る前に決めたもの）：
 //  1. 上の「地点・ターン」の札と、敵の名前の上の章は、戦闘画面に出ない。i は敵の名前の横に出る
-//  2. i（敵）を押した詳細に、章・地点・ターン（★のターン数）が出る
+//  2. i（敵）を押した詳細に、章・地点・ターン（★のターン数）が出る（v5.10.76 から★のターン数は出さない）
 //  3. 敵の行動の印（牙など）は予告の札に出ない（大技までのカウントダウンは残す）。行動順の敵は小さな絵。縛りの「縛」の印も出ない
 //  4. 記録の枠（行動順）は戦闘中は出さない（v5.9.15：はじめの3戦の行動順は名前の札の番号と敵の横の「行動順」へ）。履歴は上の帯のボタンから開ける
 //  5. 枠が無いとき：攻撃列が空・倒れるときの警告は「戦闘開始」の上の吹き出し。仲間を選ぶと「入れ替え先をタップ」の吹き出し
@@ -73,7 +73,7 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
     // 2 i の詳細
     await p.click('#ename'); await p.waitForTimeout(400);
     const sh = await p.evaluate(() => document.getElementById('foeSheet').hidden ? '' : document.getElementById('foeSheet').textContent);
-    ok(/第\d章/.test(sh) && /地点 \d+ \/ \d+/.test(sh) && /ターン \d+（★は\d+ターン以内）/.test(sh), tag + ' 2 i の詳細に章・地点・ターン');
+    ok(/第\d章/.test(sh) && /地点 \d+ \/ \d+/.test(sh) && /ターン \d+/.test(sh) && !/★/.test(sh), tag + ' 2 i の詳細に章・地点・ターン');
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

@@ -35,7 +35,7 @@ async function toBattle(p) {
     await p.waitForTimeout(800);
     // v5.10.74（指示書 2026-12-21）：勝利のあとは「勝利まとめ」（★・活躍なし。仲間ごとの回復）→「報酬を選ぶ」で「報酬選択」（報酬の4つだけ）の2枚。v5.3.3〜v5.10.73 は1枚（勝利・★・報酬）
     const r = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), cta = document.querySelector('#rvCards .rv-cta');
-      return { t: document.getElementById('rvTitle').textContent, stars: !document.getElementById('rvStars').hidden, sub: document.getElementById('rvSub').textContent, rows: document.querySelectorAll('#rvWin .ws-r').length, heal: [...document.querySelectorAll('#rvWin .ws-g')].filter((e) => !/\+0$/.test(e.textContent)).length, cards: document.querySelectorAll('#rvCards .rv-card').length,
+      return { t: document.getElementById('rvTitle').textContent, stars: !!document.getElementById('rvStars'), sub: document.getElementById('rvSub').textContent, rows: document.querySelectorAll('#rvWin .ws-r').length, heal: [...document.querySelectorAll('#rvWin .ws-g')].filter((e) => !/\+0$/.test(e.textContent)).length, cards: document.querySelectorAll('#rvCards .rv-card').length,
         vis: [document.getElementById('rvTitle'), cta].every((e) => { if (!e) return false; const q = R(e); return q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1; }), res: !document.getElementById('result').hidden };
     });
     ok(!sawResult && !r.res, w + '×' + h + ' 1 勝利パネルは出ない');
@@ -54,7 +54,7 @@ async function toBattle(p) {
     }
     const tend = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /鍛錬/.test(c.textContent)));
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
-    ok(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && document.getElementById('rvTitle').textContent !== '勝利' && document.getElementById('rvStars').hidden), w + '×' + h + ' 3 地図へ進むと「勝利」と★は消える');
+    ok(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && document.getElementById('rvTitle').textContent !== '勝利' && !document.getElementById('rvStars'))   /* v5.10.76：★の場所（#rvStars）はなくなった */, w + '×' + h + ' 3 地図へ進むと「勝利」と★は消える');
     // 4. 最後の戦い：勝利パネル
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(1300);
     await p.evaluate(() => { const R = window.__rb; R.run.node = R.EXP.nodes - 1; R.finishForTest('win'); });

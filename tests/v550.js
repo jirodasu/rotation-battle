@@ -2,7 +2,7 @@
 // 合格の基準（測る前に決めたもの）：
 //  1. 画面（隠れている説明・ヒント・あそびかたを含む全文）に「スタミナ」「疲労」「疲れ」の文字が無い。
 //     戦闘の盤に、スタミナの点（.sta）も疲れの表示（.tired）も出ない
-//  2. 仲間・遠征の団員のデータに sta／staMax が無い。年齢の区分にも sta が無い。「軽い鎧」の装備が無い
+//  2. 仲間・遠征の団員のデータに sta／staMax が無い。年齢の区分にも sta が無い。「軽い鎧」の装備が無い（v5.10.76 から装備の表ごと無い）
 //  3. 攻撃列に居座り続けても（維持を何度も選んでも）ログに疲労の文言が出ない。仲間の詳細にスタミナの行が出ず、レイアウトが崩れない
 //  4. 以前の保存（団員に sta／staMax、戦闘中の保存の units に sta）で再開しても、エラーなく同じ場面に戻り、sta は取り込まれない
 //  5. ページのエラーなし（393×852・320×568）
@@ -29,7 +29,7 @@ async function enter(p) {
   await p.click('#rvCards .rv-card[data-i="' + i + '"]'); await p.click('#rvGo'); await p.waitForTimeout(600);
 }
 (async () => {
-  ok(/name: '軽い鎧', key: 'none', v: 0/.test(SRC) && SRC.split('\n').every((l) => !/\bstaMax\b|\bsta:/.test(l) || /delete m\.sta/.test(l)), '2 本体のソースに、staMax・sta: が残っていない。軽い鎧は名前だけ残り、効果なし（旧セーブを読み捨てる1行を除く）');
+  ok((!/const EQUIPS\b/.test(SRC) || /name: '軽い鎧', key: 'none', v: 0/.test(SRC)) && SRC.split('\n').every((l) => !/\bstaMax\b|\bsta:/.test(l) || /delete m\.sta/.test(l)), '2 本体のソースに、staMax・sta: が残っていない。軽い鎧は名前だけ残り、効果なし（旧セーブを読み捨てる1行を除く）');
   const b = await launch();
   for (const [w, h] of [[393, 852], [320, 568]]) {
     const tag = w + '×' + h;
