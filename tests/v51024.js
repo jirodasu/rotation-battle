@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 s = s.replace('  function fxEl(html, cls, x, y) {', "  function fxEl(html, cls, x, y) { (window.__fx = window.__fx || []).push({ cls, x, y, html: /thunder-bolt|ono/.test(cls) ? html : '' });");
 s = s.replace('  function thunderStrike(target) {', '  function thunderStrike(target) { if (target) { const c0 = center(target); (window.__tg = window.__tg || []).push([c0.x, c0.y, c0.w, c0.h]); }');
-s = s.replace('  function beginMain(sqId, legacy) {', '  window.__th = (t) => thunderStrike(t);\n  function beginMain(sqId, legacy) {');
+s = s.replace('  function enterRun() {', '  window.__th = (t) => thunderStrike(t);\n  function enterRun() {');
 const url = testPage({ html: s, name: 't51024.html' });
 const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 });
 (async () => {

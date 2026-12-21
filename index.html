@@ -684,23 +684,8 @@ body.boss-stage .en-u b { color: var(--ink); }
 .stage.charged .eart svg { animation: chg 0.8s ease-in-out infinite; }
 @keyframes chg { 50% { filter: drop-shadow(0 0 14px #ffb03a) drop-shadow(0 4px 0 rgba(35, 49, 74, 0.22)); } }
 .r-stats { width: min(300px, 74vw); margin: 2px 0 10px; }
-.r-stars { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
-.r-stars i { width: 44px; height: 44px; color: var(--paper-line); }
-.r-stars i svg { width: 100%; height: 100%; }
-.rv-stars { margin: -2px 0 2px; gap: 6px; } .rv-stars i { width: 30px; height: 30px; }
-.rv-stars[hidden] { display: none; }
 .runv #rvTitle { text-align: center; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }   /* v5.7.2：折り返すのは「、」などの区切りで、行の長さをそろえる（「途絶え／た」「ここ／で」と割らない）。収まらないときだけ字の間で */
 .runv #rvTitle.x { }   /* 「勝利」のような短い題が左に寄らないように（下線の幅で箱が広がるため） */
-.r-stars i.on { color: var(--accent); filter: drop-shadow(0 3px 0 var(--accent-deep)); animation: starin 0.5s cubic-bezier(.2, 1.4, .4, 1) both; }
-.r-stars i:nth-child(2) { transform: translateY(-8px); }
-.r-stars i.on:nth-child(2) { animation-name: starin2; }
-@keyframes starin { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }   /* v5.4.6：0からではなく半分の大きさ＋透明から（弾む曲線はそのまま） */
-@keyframes starin2 { from { transform: translateY(-8px) scale(0.5) rotate(-40deg); opacity: 0; } to { transform: translateY(-8px); } }
-.r-conds { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; text-align: left; }
-.r-conds li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
-.r-conds li i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; background: var(--paper-2); }
-.r-conds li.ok { color: var(--ink); font-weight: 700; }
-.r-conds li.ok i { background: var(--heal); color: #fff; }
 .r-mvp { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--paper-2); box-shadow: 0 2px 0 var(--paper-line); text-align: left; }
 .r-mvp .uc-disc { width: 44px; height: 44px; }
 .r-card .r-mvp small { display: block; font-size: 10.5px; color: var(--ink-soft); font-weight: 700; letter-spacing: 0; padding: 0; }
@@ -1239,7 +1224,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   .btn.icon { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ucard, .st-bar s, .uc-hpbar i, .sheet, .sheet-bg, .inc.ko, .r-stars i.on, .ticket.charge .t-ico, .stage.charged .eart svg { animation: none; }
+  .ucard, .st-bar s, .uc-hpbar i, .sheet, .sheet-bg, .inc.ko, .ticket.charge .t-ico, .stage.charged .eart svg { animation: none; }
   .spot { animation: none; transition: none; }
   .coach { animation: none; }
 }
@@ -1807,10 +1792,6 @@ body { font-family: var(--sans); background: var(--vellum); font-feature-setting
   filter: drop-shadow(0 1px 0 rgba(255, 248, 225, 0.8)) drop-shadow(0 2px 2px rgba(60, 36, 8, 0.35)); }
 #rTitle::after { filter: none; }
 .r-card h2.lose, #rTitle.lose { background: none; color: var(--rubric); filter: none; }
-.r-stars i { color: rgba(140, 108, 67, 0.32); }
-.r-stars i.on { color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-lo)) drop-shadow(0 2px 3px rgba(60, 36, 8, 0.35)); }
-.r-conds li i { background: transparent; box-shadow: inset 0 0 0 1px var(--rule-a); }
-.r-conds li.ok i { background: var(--heal); color: #fff; box-shadow: none; }
 .r-mvp, .ep, .st, .uc-tag, .sr-more, .rv-events p, .rv-log summary { border-radius: 4px; box-shadow: inset 0 0 0 1px var(--rule-a); }
 .r-mvp { background: var(--paper); }
 .r-num b { font-family: var(--serif); font-weight: 800; color: var(--accent-text); }
@@ -2287,12 +2268,6 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
   .runv.is-squad .rv-cards > .rv-card:not([disabled]) .rv-txt > span:not(.rv-tags) { display: none; }
 }
 /* 語り継ぐ者を選ぶ画面：名簿の団員をタップして選ぶ */
-.runv.is-legacy .rv-roster .hpb { display: none; }
-.runv.is-legacy .rv-roster { gap: 4px 2px; }
-.runv.is-legacy .rv-roster .rv-m { cursor: pointer; border-radius: 12px; padding: 3px 2px; transition: background 0.15s; }
-.runv.is-legacy .rv-roster .rv-m.pick { outline: 2px solid var(--rubric, #9a2a1b); outline-offset: 1px; background: var(--vellum-hi, #fff8e8); }
-@media (hover: hover) and (pointer: fine) { .runv.is-legacy .rv-roster .rv-m:hover { background: var(--vellum-hi, #fff8e8); } }
-@media (max-height: 600px) and (max-aspect-ratio: 6/5) { .runv.is-legacy h2 { font-size: 24px; } .runv.is-legacy .rv-roster .rv-m .uc-disc { width: 36px; height: 36px; } .runv.is-legacy .rv-roster { gap: 2px; } }
 @media (max-height: 340px) { .runv.is-squad > .r-card:not(.memo) #rvEvents { display: none; } }
 /* 実績と記録の画面、選択画面の下のボタン2つ */
 .runv .rv-btnrow { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: center; width: 100%; }
@@ -2731,7 +2706,6 @@ html[data-text="lg"] .dm, html[data-text="lg"] .inc { font-size: 16px; height: 2
 .pierce { color: var(--on-danger); }
 .tok .ent { color: var(--on-danger); }
 .seal.d { background: radial-gradient(circle at 38% 32%, #d6e9fb, #8fbde9 72%); color: #0c1a2c; box-shadow: inset 0 0 0 1px #2b4f7a; }
-.r-conds li.ok i { color: #08130b; }
 .pk-extra b { color: var(--danger-strong); }
 /* 横画面の設定：下の「閉じる」が中身に重ならない（右上の×でも閉じられる） */
 @media (max-height: 500px) { .settings .h-foot { position: static; background: none; padding-top: 4px; } }
@@ -3419,7 +3393,6 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
   .runv > .r-card:has(.rv-pick) > #rvSmall { font-size: 12px; letter-spacing: 0; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
   .runv > .r-card:has(.rv-pick) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
-  .runv > .r-card:has(.rv-pick) #rvStars { transform: scale(.75); margin: -2px 0; }   /* v5.10.17：-4px では星が下のまとめの文に重なった */
   .runv > .r-card:has(.rv-pick) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
   .runv > .r-card:has(.rv-pick) #rvRoster { gap: 0 4px; }
   .runv > .r-card:has(.rv-pick) #rvRoster .uc-disc { width: 30px !important; height: 30px !important; }
@@ -3438,7 +3411,6 @@ html.bg-still .chl::before, html.bg-still .chl::after, html.bg-still .miasma i, 
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSmall { font-size: 12px; letter-spacing: 0; line-height: 1.3; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle { font-size: 24px; line-height: 1.1; margin: 0; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvTitle::after { margin-top: 2px; margin-bottom: 0; }
-  .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvStars { transform: scale(.75); margin: -2px 0; }   /* v5.10.17：-4px では星が下のまとめの文に重なった */
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) > #rvSub { margin: 0; font-size: 12px; line-height: 1.35; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster { gap: 0 4px; }
   .runv > .r-card:has(.rv-pick):has(#rvCards > :nth-child(6)) #rvRoster .uc-disc { width: 30px !important; height: 30px !important; }
@@ -3646,7 +3618,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.75</p>
+    <p class="c-ver" id="cVer">ver 5.10.76</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3687,7 +3659,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <li><span class="ico rd disp" style="font-size:14px">次</span><div><b>予兆</b>敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。</div></li>
       <li><span class="ico rd disp" style="font-size:14px">溜</span><div><b>ちからをためる</b>そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。</div></li>
       <li><span class="ico rd disp" style="font-size:12px">防無</span><div><b>防無効（防御補助を無視）</b>防御補助で軽くできない攻撃。HPの多い仲間で受けよう。</div></li>
-      <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 1.8 15 8.4 22.2 9.2 16.8 14 18.3 21.2 12 17.5 5.7 21.2 7.2 14 1.8 9.2 9 8.4Z" fill="currentColor"/></svg></span><div><b>★の条件</b>勝利・倒れた仲間の数・ターン数で最大★3。くわしい条件は敵をタップすると見られる。</div></li>
       <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は「戦闘」か「休息」。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。休むと、最後に倒れた仲間を1人呼び戻せるが、その章の主が強くなる。倒れた仲間がいないときは休めない。地点3・6の章の主を倒すと次の章へ（全員全快、欠けた仲間の代わりが合流）。地点10の毒翼の魔王を倒せば踏破。</div></li>
     </ul>
     <div class="h-foot"><button class="btn set-open" id="helpSet" type="button">設定</button><button class="btn primary big" id="helpClose" type="button">わかった</button></div>
@@ -3800,7 +3771,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     <h2 class="en-title disp">おしまい</h2>
     <div class="en-score" id="enScore"></div>
     <div class="en-btns">
-      <button class="btn primary" id="enAgain" type="button">もう一度、★を集めに</button>
+      <button class="btn primary" id="enAgain" type="button">もう一度、遠征へ</button>
       <button class="btn" id="enTitle" type="button">タイトルへ</button>
     </div>
   </div>
@@ -3813,7 +3784,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     <small class="disp" id="rvSmall"></small>
     <button type="button" class="rv-help" id="rvHelp" aria-label="目標と隊の育ちを見る" aria-expanded="false" hidden>?</button>
     <h2 class="disp" id="rvTitle"></h2>
-    <div class="r-stars rv-stars" id="rvStars" hidden></div>
     <p id="rvSub"></p>
     <div class="rv-main">
       <div class="rv-left">
@@ -3962,7 +3932,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap the enemy to see the move after that too. Look two moves ahead to decide whether to rotate.',
     '溜': 'Chg', 'ちからをためる': 'Charging', 'そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。': 'It won\'t attack this turn. A Heavy Attack is coming next turn. Rotate now and put healthy allies up front.',
     '防無': 'Prc', '防無効（防御補助を無視）': 'Pierce (ignores DEF Support)', '防御補助で軽くできない攻撃。HPの多い仲間で受けよう。': 'DEF Support cannot reduce this attack. Take it with an ally who has lots of HP.',
-    '★の条件': '★ conditions', '勝利・倒れた仲間の数・ターン数で最大★3。くわしい条件は敵をタップすると見られる。': 'Up to ★3 based on winning, allies lost, and turns taken. Tap the enemy for the exact conditions.',
     '遠征': 'Expedition',
     '地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は「戦闘」か「休息」。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。休むと、最後に倒れた仲間を1人呼び戻せるが、その章の主が強くなる。倒れた仲間がいないときは休めない。地点3・6の章の主を倒すと次の章へ（全員全快、欠けた仲間の代わりが合流）。地点10の毒翼の魔王を倒せば踏破。': 'Four of you descend through the Ring Cloister, a cathedral at the bottom of the earth, seeking the First Flame that sleeps at its base. To rotate is to pass the flame. You go through three chapters: the Hall of Prayer, the Shell Archive, and the Altar of the Sleeping King. Each path is a Battle or a Rest. Win a battle to pick one reward: a Relic, a Vanguard Skill boost, training, or a new ally. At a Rest you can bring back the last fallen ally, but the Chapter Boss grows stronger. You cannot rest when no one has fallen. Defeat the Chapter Bosses at Stops 3 and 6 to advance (everyone fully heals and replacements join). Defeat the Venom-Winged King at Stop 10 to clear the expedition.',
     'わかった': 'Got it',
@@ -3980,7 +3949,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     '第#章　@': 'Chapter # · @', '書庫の古い記録に、灯の受け渡しの型が残っていた。': 'Old records in the archive described a way to pass the flame.', '灯を掲げた二人が列を一巡りして戻るとき、灯は燃え上がる。': 'When the two flame-bearers circle the rows and return, the flame blazes up.',
     '灯を掲げるのは、戦闘開始のとき': 'The flame is carried by the ', '攻撃列にいた#人': '# allies in the Attack row', '（炎の印）。': ' when battle starts (flame mark).', '回すたびに灯は回復列・補助列と巡り、': 'Each rotation moves the flame through the Heal and Support rows and ',
     '列のランタンが#つ灯る': 'lights one lantern', '。回さないときは消えない。': '. Hold does not put it out.', '#つ目が灯る回転': 'On the rotation that lights the third lantern', 'で#人が攻撃列に戻り、': ', the two return to the Attack row and ', '突入技が#倍': 'Vanguard Skills are doubled', 'になる。': '.',
-    '灯を受け継ぐ': 'Take up the flame', 'ひとめぐりの戦術': 'Tactics of the Full Circle', 'おしまい': 'The End', 'もう一度、★を集めに': 'Go again for more ★', 'タイトルへ': 'To title', 'タップで早送り': 'Tap to fast-forward',
+    '灯を受け継ぐ': 'Take up the flame', 'ひとめぐりの戦術': 'Tactics of the Full Circle', 'おしまい': 'The End', 'もう一度、遠征へ': 'Go on another expedition', 'タイトルへ': 'To title', 'タップで早送り': 'Tap to fast-forward',
     '第一章　完': 'Chapter I · Complete', '勝利': 'Victory', '次の戦闘へ': 'Next battle', 'もう一度練習する': 'Practice again', '目標と隊の育ちを見る': 'View goals and squad growth'
   });
   i18nNouns({
@@ -4178,9 +4147,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "狙い　補助列（だれもいない）": "Target: Support row (empty)",
 "狙い　補助列の全員": "Target: everyone in the Support row",
 "狙い　攻撃列の全員": "Target: everyone in the Attack row",
-"★3を目指そう": "Aim for ★3",
 "倒れた仲間は戻らない。": "Fallen allies don't return.",
-"★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。": "With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "灯": "Flame",
 "タップでスキップ ▶▶": "Tap to skip ▶▶",
 "縛り": "Bind",
@@ -4335,12 +4302,10 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "勝利": "Victory",
 "いちばん活躍": "MVP",
 "与ダメージ": "Damage dealt",
-"戦果★3　報酬が1つ増える": "Result ★3: one extra reward",
 "ベスト更新！": "New best!",
 "完了": "Complete",
 "大団円": "Grand finale",
 "基本操作はこれで完了。環廊へ向かおう。": "You've learned the basics. Head into the Cloister.",
-"もう一度挑んで★を集める": "Try again for more ★",
 "遠征の結果へ": "To expedition results",
 "報酬を選ぶ": "Choose a reward",
 "エンディングへ": "To the ending",
@@ -4446,7 +4411,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "全員の最大HP+#。HPは回復しない。": "Everyone gains Max HP +#. HP is not restored.",
 "全員のHPが全快する。": "Fully heals everyone.",
 "手当てをした。全員のHPが全快した。": "Treated wounds. Everyone fully healed.",
-"★3を達成したため、報酬の候補が1つ増えた。": "You earned ★3, so there's one extra reward choice.",
 "戦士・サムライ・魔女・神官。基本の4人。": "Warrior, Samurai, Witch, Cleric. The basic four.",
 "サムライ2人とアーチャー・魔女。素早く攻撃力も高いが、打たれ弱い。": "Two Samurai, an Archer and a Witch. Fast and hard-hitting, but fragile.",
 "騎士2人と魔女・僧侶。堅いが、攻めは遅い。": "Two Knights, a Witch and a Monk. Sturdy, but slow to attack.",
@@ -4776,7 +4740,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "#ターン以内に撃破": "Defeat within # turns",
 "誰も倒れない": "No one falls",
 "章の主 HP+#%": "Boss HP +#%",
-"ターン #（★は#ターン以内）": "Turn # (★ within # turns)",
 "防御（与ダメ-#）": "DEF (dmg dealt -#)",
 "@を狙う（攻撃列にいなければ、HPが最も低い仲間）": "Targets the @ (lowest HP if not in the Attack row)",
 "その次": "After that",
@@ -5194,10 +5157,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "8ターン目に攻撃列の全員へ防御無効の大技「終の刻」が来る。予告に「あと何ターン」と出るので、それまでに倒すか、HPを整えて受ける。": "On turn 8, <em>a Pierce Heavy Attack hits everyone in the Attack row</em>: Final Hour. The forecast shows how many turns are left, so defeat it first or get your HP ready.",
 "補助列の全員に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を補助列に置かないように。": "Hits <em>everyone in the Support row</em>. It reaches them even with the Attack row filled, and DEF Support doesn't apply. Don't leave low-HP allies in the middle.",
 "防御補助では軽くできない。HPの多い仲間で受けよう。": "DEF Support <em>can't reduce it</em>. Take it with a high-HP ally.",
-"勝つ・誰も倒れない・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. Fallen allies don't return.",
-"勝つ・誰も倒れない・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with no one falling, <em>within #1 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
-"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。倒れた仲間は戻らない。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. Fallen allies don't return.",
-"勝つ・倒れる仲間を#人以下に・#ターン以内で★がそろう。★#なら勝利の報酬が#つ増える。倒れた仲間は戦死して隊を去る。": "Win with #1 or fewer allies falling, <em>within #2 turns</em>, for all the ★. With ★3 you get one extra reward choice. Fallen allies die and leave the squad.",
 "回すには気力#が要る。気力は毎ターン#たまる（最大#）。「回す」ボタンの●が気力。いつ回すかを考えよう。": "Rotating costs <em>#1 Spirit</em>. You gain #2 Spirit each turn (max #3). The ● dots on the Rotate button show your Spirit. Think about <em>when to rotate</em>.",
 "出撃は#人まで。下に並んだ顔は留守番で、戦闘のあと全快する。顔をタップ→盤面の仲間をタップで入れ替え。": "Up to <em>#1 allies</em> can fight. The faces below are in reserve and fully heal after each battle. Tap a face, then an ally on the board, to swap them.",
 "回して攻撃列に入った仲間は、そのターンだけ職業の技を出す。「回す」を長押しした先読みで「突」が付く。": "An ally who rotates into the Attack row uses their <em>class skill</em> that turn only. Long-press Rotate to preview; they get a \"V\" mark.",
@@ -5760,7 +5719,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.75';
+  const APP_VERSION = '5.10.76';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6789,11 +6748,11 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // 効いた瞬間：持ち主（恩恵を受けた仲間）の上に、印とレリックの名前を一瞬だけ出す
   const relPop = (el, o, sign, dy) => { if (el && o && o.length) popAt(el, ICON.gem + relTxt(o, sign), 'sub rel', dy == null ? -48 : dy); };
   let stats = null, order = [], orderIdx = -1, savedN = 0;
-  let camp = { turns: 0, fallen: 0, stars: [], rec: [] };
+  let camp = { turns: 0, fallen: 0, rec: [] };
   let tut = null;
   // 地点・ターン（v5.3.6）：戦闘画面の上の札から、敵の詳細（iを押す）へ移した。★の「Nターン以内」の目安も添える
   const turnTags = () => (run && !tut ? '<span class="uc-tag">地点 ' + Math.min(run.node + 1, (EXPM() ? EXP.nodes : RUN.nodes)) + ' / ' + (EXPM() ? EXP.nodes : RUN.nodes) + '</span>' : '') +
-    '<span class="uc-tag">ターン ' + turn + (enemy && enemy.par && !tut ? '（★は' + enemy.par + 'ターン以内）' : '') + '</span>';
+    '<span class="uc-tag">ターン ' + turn + '</span>';
   const chapLabel = () => (tut ? 'チュートリアル' : (run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章 ' + chName(expCh(run.node + 1)) + (enemy && enemy.chief ? (enemy.boss ? '　最後の主' : '　章の主') : '') : '騎士団 ' + run.year + '年目') : CHAP[battleIdx]));
 
   function makeRoster() { return JOBS.map((j) => Object.assign({}, j, { uid: 't-' + j.id, job: j.id, jname: j.name, max: j.hp, atkReady: true, defReady: true, entered: false })); }
@@ -7494,7 +7453,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   // 初めて出会う仕掛けを、その場で一度だけ教える（本番モードのみ）
   const TIPS = {
-    stars: () => ['★3を目指そう', '勝つ・' + ((enemy.allowFallen || 0) ? '倒れる仲間を' + enemy.allowFallen + '人以下に' : '誰も倒れない') + '・<em>' + enemy.par + 'ターン以内</em>で★がそろう。' + (EXPM() ? '倒れた仲間は戻らない。' : '★3なら勝利の報酬が1つ増える。倒れた仲間は戦死して隊を去る。')],
     gauge: () => ['気力', '回すには<em>気力' + EXP.rot.cost + '</em>が要る。気力は毎ターン' + EXP.rot.gain + 'たまる（最大' + EXP.rot.cap + '）。「回す」ボタンの●が気力。<em>いつ回すか</em>を考えよう。'],
     // v5.10.36 段階的開示（18〜27）：1つのヒントで教えるのは1つだけ。その出来事が初めて起きた瞬間に出す
     gauge18: () => ['気力', '回すと<em>●を' + (typeof rotCost === 'function' ? rotCost() : EXP.rot.cost) + 'つ</em>使う。'],
@@ -7608,7 +7566,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
     else if (enemy.party && !seen.trinity) k = 'trinity';
     else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の章の主（初めて）で、敵の i をもう一度教える
-    else if (!EXPM() && battleIdx === 0 && ((phase === 'prep' && swappedOnce) || phase === 'choose') && !seen.stars) k = 'stars';   // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
+   // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
     else if (run && phase === 'prep' && benchList().length && !seen.bench) k = 'bench';
     else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
     else if (act.rule === 'mid' && !seen.mid) k = 'mid';
@@ -9895,9 +9853,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < CHARGE.cap) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
-  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  function loadStars() { try { const a = JSON.parse(localStorage.getItem('rb-stars') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function saveStars(a) { try { localStorage.setItem('rb-stars', JSON.stringify(a)); } catch (e) { /* 保存できない環境 */ } }
   function coverProgress() {
     // 本番は遠征。騎士団の30年は削除した（以前の保存 rb-run-save・rb-meta は消さずに残し、読まない）
     const sv = expSaved(), xm = expMeta();
@@ -9908,26 +9863,16 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const nx = xNext(xmeta(xm));
     $('beginSub').textContent = (sv ? '新しく下る' : '4人で下る') + (+xm.clears ? '　突破 ' + xm.clears + '回' + (xDmax(xm) >= 2 ? '・深さ' + xDmax(xm) + 'まで' : '') : nx ? '　' + nx.s : '');   // まだ踏破していない人には、次に開くもの（v5.3.1）
   }
+  // 結果の画面の数字（いちばん活躍・受けたダメージ）。v5.10.76：★（勝利・誰も倒れない・ターン数の3条件）の計算・表示・保存は削除した（2026-12-21 承認）
   function showStats(win) {
-    const par = enemy.par || 99, turns = turn;
-    const af = enemy.allowFallen || 0;
-    const conds = [[win, '勝利'], [win && stats.fallen <= af, af ? '倒れた仲間 ' + af + '人以下' : '誰も倒れない'], [win && turns <= par, par + 'ターン以内に撃破']];
-    const got = conds.filter((c) => c[0]).length;
-    const best = loadStars(), prev = best[battleIdx] || 0;
-    if (got > prev && !run) { best[battleIdx] = got; saveStars(best); }
-    if (win) { camp.rec[battleIdx] = { turns, fallen: stats.fallen }; camp.stars[battleIdx] = got; camp.turns = camp.rec.reduce((x, r) => x + (r ? r.turns : 0), 0); camp.fallen = camp.rec.reduce((x, r) => x + (r ? r.fallen : 0), 0); }
+    if (win) { camp.rec[battleIdx] = { turns: turn, fallen: stats.fallen }; camp.turns = camp.rec.reduce((x, r) => x + (r ? r.turns : 0), 0); camp.fallen = camp.rec.reduce((x, r) => x + (r ? r.fallen : 0), 0); }
     let mvp = null;
     Object.keys(stats.dealt).forEach((id) => { if (!mvp || stats.dealt[id] > stats.dealt[mvp]) mvp = id; });
     const mu = mvp && stats.who[mvp];
-    const noStar = !!run && EXPM();   // v5.10.75（2026-12-21 承認）：遠征の結果の画面（最後の勝利・負け）では★と条件を出さない。計算と記録はそのまま
-    $('rStats').innerHTML = (noStar ? '' :
-      '<div class="r-stars">' + [0, 1, 2].map((i) => '<i class="' + (i < got ? 'on' : '') + '" style="animation-delay:' + (0.35 + i * 0.18) + 's">' + STAR + '</i>').join('') + '</div>' +
-      '<ul class="r-conds">' + conds.map((c) => '<li class="' + (c[0] ? 'ok' : '') + '"><i>' + (c[0] ? '✓' : '—') + '</i>' + c[1] + '</li>').join('') + '</ul>') +
+    $('rStats').innerHTML =
       (mu ? '<div class="r-mvp"><span class="uc-disc c-' + mu.cls + '">' + face(mu) + '</span><span><small>いちばん活躍</small><b class="disp">' + mu.name + '</b></span><span class="r-num"><b class="disp">' + stats.dealt[mvp] + '</b><small>与ダメージ</small></span></div>' : '') +
-      '<p class="r-best">' + (() => { const best = run ? (win && run.node + 1 < (EXPM() ? EXP.nodes : RUN.nodes) && !EXPM() ? (got >= 3 ? '戦果★3　報酬が1つ増える' : '戦果★' + got + '　★3で報酬が1つ増える') + '　名声+' + got : '') : (got > prev && prev > 0 ? 'ベスト更新！' : 'ベスト ★' + Math.max(got, prev)); return (best ? best + '　' : '') + '受けたダメージ ' + stats.taken; })() + '</p>';   // 遠征では「戦果★N」の文字は出さず、大きな★だけにする（v5.1.57）
-    if (run) { run.lastStars = win ? got : 0; if (win) run.fame = (run.fame || 0) + got; }
+      '<p class="r-best">受けたダメージ ' + stats.taken + '</p>';
     coverProgress();
-    return got;
   }
   function finish(result) {
     dangerEdge(false);
@@ -9948,9 +9893,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       $('rTitle').className = 'disp';
       $('rSub').textContent = tut ? '基本操作はこれで完了。環廊へ向かおう。' : turn + 'ターンで' + enemy.name + 'を撃破';
       { const hl = $('rHeal'), more = !tut && run && EXPM() && run.node + 1 < NODES; hl.hidden = !more; if (more) hl.textContent = 'このあと、生き残った仲間は最大HPの' + Math.round(EXP.afterHeal * 100) + '％（切り上げ）ぶん回復する（最大HPまで）。'; }
-      const gotStars = tut ? 3 : showStats(true);
-      if (tut) $('rStats').innerHTML = '';
-      if (!tut && !run && gotStars < 3) { $('resultAlt').textContent = 'もう一度挑んで★を集める'; $('resultAlt').hidden = false; }
+      if (tut) $('rStats').innerHTML = ''; else showStats(true);
       $('next').textContent = tut ? '環廊へ' : run ? (run.node + 1 >= NODES ? (EXPM() ? '遠征の結果へ' : '騎士団の記録へ') : '報酬を選ぶ') : (last ? 'エンディングへ' : '次の戦闘へ');
       if (tut) {
         try { localStorage.setItem('rb-tut', '1'); } catch (e) { /* 保存できない環境 */ }
@@ -9988,21 +9931,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       else expEnd(false, expAfterBattle(false));
       return;
     }
-    if (run) {
-      $('result').hidden = true;
-      if (lastResult === 'win') { const ev = runAfterBattle(true); if (run.node + 1 >= RUN.nodes) runAdvance(ev); else runRecruit((rev) => runReward(rev), ev, enemy.name + 'を倒した。入団を望む若者がいる。'); }
-      else { runAfterBattle(false); runEnd(false); }
-      return;
-    }
-    if (lastResult === 'win') {
-      if (battleIdx === ENEMIES.length - 1) { showEnding(); return; }
-      battleIdx += 1;
-      toPrep(true);
-      showFoeIntro(null, true);
-      return;
-    }
-    toPrep(true);
-    showFoeIntro(null, false);
+    // v5.10.76：騎士団の30年と、遠征の前の連戦（ひとめぐりの戦術）の続きの処理は削除した（どちらも、もう始められない）
+    goTitle();
   });
   /* ============ チュートリアル ============ */
   // v5.10.36：行動の順番だけを「回す」を教える流れに合わせた（2026-12-10 承認）。数値は前のチュートリアル（かみつき14・ひっかき11）と
@@ -10800,31 +10730,20 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   try { localStorage.removeItem('rb-skin'); } catch (e) { /* 保存できない環境 */ }
   skinApply();
+  // 遠征の前の連戦（ひとめぐりの戦術）のエンディング。v5.10.76：騎士団の30年のまとめと★の数は削除した（いまの本編からは出ない。テストの見本として残す）
   function showEnding() {
     const en = $('ending');
     $('result').hidden = true;
     en.classList.remove('skip');
-    const S = run && run.summary;
-    const lines = S ? [run.year + '年のあいだに、', (S.alive + S.ret + S.fal) + '人が騎士団に名を連ね、', S.ret + '人が引退し、' + S.fal + '人が帰らなかった。', '前で戦い、中で支え、後ろで休む。', 'ひと回りするたびに、騎士団は受け継がれた。'] : EN_LINES;
-    $('enKick').textContent = S ? '騎士団の30年' : 'ひとめぐりの戦術';
-    $('enAgain').textContent = S ? 'もう一度、最初から' : 'もう一度、★を集めに';
-    $('enLines').innerHTML = lines.map((l, i) => '<p style="--d:' + (0.8 + i * 1.5) + '">' + l + '</p>').join('');
+    $('enKick').textContent = 'ひとめぐりの戦術';
+    $('enAgain').textContent = 'もう一度、遠征へ';
+    $('enLines').innerHTML = EN_LINES.map((l, i) => '<p style="--d:' + (0.8 + i * 1.5) + '">' + l + '</p>').join('');
     const unitM = (u, i, y) => '<span class="en-u" style="--d:' + (0.3 + i * 0.16) + ';--y:' + y + 'px;--b:' + (i * 0.37).toFixed(2) + 's"><span class="en-disc c-' + u.cls + '">' + face(u) + '</span><b>' + u.name + '</b></span>';
     const unit = (id, i, y) => unitM(roster.find((x) => x.id === id), i, y);
-    if (S) {
-      const ms = run.members.slice(0, 7), fr = ms.slice(0, 4), bk = ms.slice(4, 7);
-      $('enParty').innerHTML = '<div class="en-row back">' + bk.map((u, i) => unitM(u, 4 + i, i === 1 ? -4 : 0)).join('') + '</div><div class="en-row front">' + fr.map((u, i) => unitM(u, i, (i === 0 || i === 3) ? 6 : 0)).join('') + '</div>';
-    } else
     $('enParty').innerHTML = '<div class="en-row back">' + ['witch', 'cleric', 'monk'].map((id, i) => unit(id, 4 + i, i === 1 ? -4 : 0)).join('') + '</div>' +
       '<div class="en-row front">' + ['warrior', 'knight', 'samurai', 'archer'].map((id, i) => unit(id, i, (i === 0 || i === 3) ? 6 : 0)).join('') + '</div>';
     $('enFoes').innerHTML = EART.map((a, i) => '<span class="en-foe" style="--d:' + (6.4 + i * 0.25) + '">' + a + '<i>z</i></span>').join('');
-    const got = camp.stars.reduce((x, y) => x + (y || 0), 0), total = ENEMIES.length * 3;
-    const best = loadStars().reduce((x, y) => x + (y || 0), 0);
-    let row = '';
-    for (let i = 0; i < total; i++) row += '<i class="' + (i < got ? 'on' : '') + '">' + STAR + '</i>';
-    const fallenN = S ? run.gone.filter((m) => m.fate === 'fallen').map((m) => m.name) : [], mentorN = S ? Object.values(run.mentors || {}).map((m) => m.name + '（' + m.jname + '）') : [];
-    $('enScore').innerHTML = S ? '<p>' + (run.gen ? '第' + run.gen + '代 ' : '') + '騎士団 ' + run.year + '年　生還 ' + S.alive + '人　引退 ' + S.ret + '人　戦死 ' + S.fal + '人' + (fallenN.length ? '<br>眠る者　' + fallenN.join('・') : '') + (mentorN.length ? '<br>教官　' + mentorN.join('・') : '') + (run.newAch && run.newAch.length ? '<br><b>実績+' + run.newAch.length + '（勲章+' + run.newAch.length + '）' + (run.newSquads.length ? '　解禁：' + run.newSquads.map((n) => n.replace('の騎士団', '')).join('・') + 'の騎士団' : '') + '</b>' : '') + '</p>' : '<div class="en-stars" aria-label="今回の★ ' + got + ' / ' + total + '">' + row + '</div>' +
-      '<p>今回 ★' + got + ' / ' + total + '　合計 ' + camp.turns + 'ターン　倒れた仲間 ' + camp.fallen + '人<br>ベスト ★' + best + ' / ' + total + '</p>';
+    $('enScore').innerHTML = '<p>合計 ' + camp.turns + 'ターン　倒れた仲間 ' + camp.fallen + '人</p>';
     en.hidden = false;
     en.querySelectorAll('[style*="--d"], .en-bottom, .en-title, .en-skip').forEach((x) => { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
     Music.charge(false); Music.set('ending');
@@ -10833,7 +10752,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (ev.target.closest('button')) return;
     $('ending').classList.add('skip');
   });
-  $('enAgain').addEventListener('click', () => { SFX.tap(); startFlow(); });
+  $('enAgain').addEventListener('click', () => { SFX.tap(); $('ending').hidden = true; askNewRun(); });
   $('enTitle').addEventListener('click', () => { SFX.tap(); $('ending').hidden = true; goTitle(); });
   let toastT = 0, toastH = 0;
   function toast(msg, ms) {
@@ -10865,29 +10784,13 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (bat0) toast(bat0.at === 'over' ? '戦闘のあとまで保存しました' : '戦闘の途中まで保存しました（ターン' + bat0.turn + '）');
   }
   $('homeBtn').addEventListener('click', () => { SFX.tap(); goTitle(); });
-  /* ============ 騎士団の30年（ローグライクの1ラン） ============
-     10ノードを進む。ノードごとに3年が過ぎ、団員は 若手 → 盛り → 円熟 → 衰え をたどって55歳で引退する。
-     戦闘・入団・継承・休息を選びながら、世代交代しつつ最後の大災厄を倒す。 */
+  /* ============ 本番の土台（遠征が使う定数）。v5.10.76：騎士団の30年は削除した。RUN は遠征の計算が一部を使うので残す ============ */
   const RUN = {
     nodes: 10, years: 3, retire: 55, cap: 10, sortie: 7, afterHeal: 0.5, hpStep: 0.05, dmgStep: 0.02, tierHp: [0.85, 0.75, 0.69], tierDmg: [0.85, 0.82, 0.76],
     inhAtk: 3, inhHp: 2, restAtk: 1, restRecruit: true, healTrain: true, bonusPick: true,
     traitRate: 0.6, mentorAtk: 1, mentorHp: 3, eventRate: 0.35, variantRate: 0.5,
     start: { warrior: 38, knight: 30, samurai: 24, witch: 33, cleric: 44, monk: 27, archer: 19 },
     forced: { 3: 0, 6: 1, 10: 2 }
-  };
-  /* 騎士団（最初の編成）。標準は DEFAULT_FORM＋RUN.start のまま変えない。ここは追加分で、解禁すると選べる。
-     form は [職業, 行, 列, 年齢]。出撃枠（前3・中2・後2）に合わせた7人。値は tools/runsim.mjs で測って決める */
-  const SQUADS = [
-    { id: 'vanguard', name: '攻めの騎士団', tag: '速攻', desc: '騎士がサムライに。素早く攻撃力も高いが、打たれ弱い。', form: [['samurai', 0, 0, 24], ['warrior', 0, 1, 38], ['samurai', 0, 2, 29], ['archer', 1, 0, 19], ['witch', 1, 1, 33], ['cleric', 2, 0, 44], ['monk', 2, 1, 27]] },
-    { id: 'bulwark', name: '護りの騎士団', tag: '堅守', desc: '騎士が2人。堅いが、引退が早い。', form: [['warrior', 0, 0, 38], ['knight', 0, 1, 30], ['knight', 0, 2, 40], ['witch', 1, 0, 33], ['monk', 1, 1, 29], ['cleric', 2, 0, 44], ['monk', 2, 1, 31]] },
-    { id: 'veterans', name: '老練の騎士団', tag: '高難度', desc: '全員ベテラン。強いが、引退が続く。', form: [['warrior', 0, 0, 41], ['knight', 0, 1, 38], ['samurai', 0, 2, 36], ['witch', 1, 0, 40], ['archer', 1, 1, 35], ['cleric', 2, 0, 44], ['monk', 2, 1, 39]] }
-  ];
-  /* ローグライク要素（Into the Breach 由来）。戦闘ルール・RUN の値には触れない追加分で、値は tools/rogue.mjs で測って決める
-     legacyAge：語り継がれる者が次の代で迎える年齢 / shop：章末の店の値段（名声＝戦闘の★の合計） / regions：中盤・終盤の入口で選ぶ地方（変異種の種類が決まる） */
-  const ROGUE = {
-    legacyAge: 28,
-    shop: { heal: 3, equip: 5, recruit: 4, train: 3 },
-    regions: { swarm: { name: '獣の森', desc: '変異種は「群れ」。ひとりを狙う攻撃が、2回のランダム攻撃になる。' }, poison: { name: '毒の沼地', desc: '変異種は「毒」。攻撃がすべて防無効になる。' }, armor: { name: '鉄の砦', desc: '変異種は「鎧」。防御が高いが、HPは少なめ。' } }
   };
   /* 試作：遠征（年齢・世代なしのローグライク。2026-10-25 の新方針）。30年モードとは別の入口・別の保存で、30年モードの値には触れない。
      少人数（4人・3列×2マス）で第1章（地点1〜3、地点3は章の主）だけ遊べる。値は tools/expsim.mjs で測って決める。
@@ -11011,14 +10914,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     { max: 999, key: 'old', label: '衰え', mul: 0.8, ent: 1 }
   ];
   const NAMES = ['アルト', 'ベル', 'カイ', 'ドナ', 'エマ', 'フィン', 'ギル', 'ハナ', 'イオ', 'ジン', 'ケイ', 'リオ', 'ミナ', 'ノア', 'オト', 'ルカ', 'サラ', 'トマ', 'ユナ', 'ロイ', 'ゼン', 'ニコ', 'マオ', 'レナ', 'ソラ', 'ヒロ', 'アン', 'テオ', 'ナギ', 'ルル'];
-  const EQUIPS = [
-    { name: '鋼の剣', key: 'atk', v: 4, desc: '攻撃+4', ok: (m) => m.base.atk >= 6 },
-    { name: '大盾', key: 'defSup', v: 5, desc: '防御補助+5', ok: (m) => m.base.defSup >= 2 },
-    { name: '軽い鎧', key: 'none', v: 0, desc: '効果なし', ok: () => true },
-    { name: '薬草袋', key: 'rest', v: 8, desc: '休んで回復+8', ok: () => true },
-    { name: '長弓', key: 'ranged', v: 5, desc: '間接攻撃+5', ok: (m) => m.base.ranged > 0 },
-    { name: '守りの護符', key: 'hp', v: 14, desc: '最大HP+14', ok: () => true }
-  ];
   // 素質：年のとり方が人ごとに変わる（mul は年頃ごとの能力の倍率）
   const TRAITS = {
     early: { name: '早熟', desc: '若いうちから強いが、衰えも早い。', mul: { young: 1.18, vet: 0.9, old: 0.75 } },
@@ -11234,65 +11129,18 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const n = ROUTE.nodes[id], c = (run.map && run.map[id]) || {};
     if (isFightKind(n.kind)) return { type: 'battle', step: n.step, rid: id, variant: n.kind === 'boss' ? null : c.variant || null, boss: n.kind === 'boss' || undefined };
     if (c.camp === 'event') return { type: 'event', ev: c.ev, step: n.step, rid: id };   // 出来事（v5.8.1）
-    return { type: c.camp === 'inherit' && inheritPairs().length ? 'inherit' : 'rest', step: n.step, rid: id };
+    return { type: 'rest', step: n.step, rid: id };   // v5.10.76：騎士団の30年の「継承」の地点は削除した（遠征では休息だけ）
   }
   // いまの現在地から進める地点（戦闘を先に）
   function routeChoices() {
     return ROUTE.nodes[routeCur()].next.map(routeChoice).sort((a, b) => (a.type === 'battle' ? 0 : 1) - (b.type === 'battle' ? 0 : 1));
   }
   // 古いセーブ（通った道と地図の中身が無い）を移行：地点ごとの記録 hist から道をたどり、保存されていた選択肢を地図に写す
-  function routeMigrate() {
-    if (run.map && Array.isArray(run.path) && run.path.length === run.node) return;
-    run.map = run.map || routeFill();
-    const path = []; let cur = 'start';
-    for (let i = 0; i < run.node; i++) {
-      const h = run.hist[i], nx = ROUTE.nodes[cur].next;
-      const id = nx.find((t) => (h === 'battle') === isFightKind(ROUTE.nodes[t].kind)) || nx[0];
-      if (ROUTE.nodes[id].kind === 'camp') run.map[id] = { camp: h === 'inherit' ? 'inherit' : 'rest' };
-      path.push(id); cur = id;
-    }
-    run.path = path;
-    (run.choices || []).forEach((c) => {
-      const id = ROUTE.nodes[cur].next.find((t) => (c.type === 'battle') === isFightKind(ROUTE.nodes[t].kind));
-      if (!id) return;
-      if (ROUTE.nodes[id].kind === 'camp') run.map[id] = { camp: c.type };
-      else if (ROUTE.nodes[id].kind !== 'boss') run.map[id] = { variant: c.variant || null };
-    });
-  }
   let routeSel = null;  // 地図で仮に選んでいる札（確定前）
-  function runChoices(step) {
-    const vk = () => (step < RUN.nodes && rnd() < RUN.variantRate ? pick(Object.keys(VARIANTS)) : null);
-    if (RUN.forced[step] != null) return [{ type: 'battle', boss: step === RUN.nodes, step, variant: vk() }];
-    const other = ['rest'];
-    if (inheritPairs().length) other.push('inherit');
-    return [{ type: 'battle', step, variant: vk() }, { type: pick(other), step }];
-  }
-  const isFull = () => run.members.length >= RUN.cap;
-  const TIER_LABEL = ['序盤', '中盤', '終盤'];
   const hpAvg = () => { const t = run.members.reduce((a, m) => a + m.max, 0); return t ? Math.round(run.members.reduce((a, m) => a + Math.max(0, m.hp), 0) / t * 100) : 0; };
-  const CARD_INFO = {
-    battle: (c) => { const r = runEnemy(c.step, c.variant), e = r.def; return { ico: '<span class="ev-var" style="--vf:' + (e.vf || 'none') + '">' + EART[e.art != null ? e.art : r.tier] + '</span>', t: c.boss ? '決戦　' + e.name : '戦闘　' + e.name, d: 'HP ' + e.hp + '。' + (e.variant ? VARIANTS[e.variant].desc : '') + (c.boss ? '騎士団の最後の戦い。' : '勝てば' + (isFull() ? '' : '入団希望者と、') + '報酬を3つから1つ。'), tags: [{ t: c.boss ? '最終決戦' : TIER_LABEL[r.tier] + 'の敵', k: 'foe' }, { t: '強さ ' + '★'.repeat(c.boss ? 4 : r.tier + 1), k: 'foe' }].concat(e.variant ? [{ t: '亜種', k: 'var' }] : [], [{ t: '戦闘あり', k: 'bt' }]) }; },
-    rest: () => ({ ico: ICON.heart, t: '休息と稽古', d: '全員のHPが全快し、若手は攻撃+' + RUN.restAtk + '。' + (isFull() ? '' : '入団希望者も訪ねてくる。'), tags: [{ t: '戦闘なし', k: 'calm' }, { t: 'いまの団員HP ' + hpAvg() + '%', k: hpAvg() <= 60 ? 'warn' : 'calm' }] }),
-    inherit: () => ({ ico: ICON.rot, t: '継承', d: 'ベテランの突入技を若手に受け継がせる（攻撃+' + RUN.inhAtk + '・最大HP+' + RUN.inhHp + '）。', tags: [{ t: '戦闘なし', k: 'calm' }, { t: 'いまの団員HP ' + hpAvg() + '%', k: hpAvg() <= 60 ? 'warn' : 'calm' }] })
-  };
-  function newRun(sqId, legacy) {
-    rseed = (Date.now() & 0xffffffff) || 7; uidSeq = 0;
-    const sq = typeof sqId === 'string' ? SQUADS.find((x) => x.id === sqId) : null;
-    run = { node: 0, year: 1, act: 0, members: [], gone: [], events: [], best: 0, lastStars: 0, hist: [], mentors: {}, path: [], squad: sq ? sq.id : 'std', gen: metaLoad().runs + 1 };
-    const form = sq ? sq.form : DEFAULT_FORM.map(([id, r, c]) => [id, r, c, RUN.start[id]]);
-    form.forEach(([id, r, c, age]) => { const m = newMember(id, age); m.r = r; m.c = c; m.joinYear = 1; run.members.push(m); });
-    if (legacy) legacyJoin(legacy);
-    run.fame = 0; run.spent = 0; run.region = [];
-    roster = run.members;
-    grid = runGrid();
-    run.map = routeFill();
-    run.choices = routeChoices();
-    run.nextChoices = null;
-  }
   const hpBar = (m) => { const p = Math.max(0, Math.round(m.hp / m.max * 100)); return '<span class="hpb" aria-label="HP ' + m.hp + '/' + m.max + '"><i class="' + (p <= 35 ? 'low' : '') + '" style="width:' + p + '%"></i></span><u class="rv-hp' + (p <= 35 ? ' low' : '') + '" aria-hidden="true">' + m.hp + '/' + m.max + '</u>'; };   // v5.9.15：HPの数字を棒の下に（12px。報酬の手当てを選ぶ材料）
   const portrait = (m, extra, tag) => '<span class="rv-m ph-' + m.phase + (extra || '') + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span><b>' + m.name + '</b><small>' + (m.fate === 'fallen' ? '戦死' : m.fate === 'retired' ? '引退' : m.fate === 'left' ? '離隊' : EXPM() ? m.jname : m.age + '歳') + '</small>' + (m.fate ? '' : hpBar(m)) + (EXPM() && !m.fate && upsOf(m) ? '<i class="rv-up" aria-label="突入技の強化' + upsOf(m) + '回">強化' + upsOf(m) + '</i>' : '') + (tag || '') + '</span>';
   const placeLabel = (n) => '地点 ' + n + ' / ' + RUN.nodes;
-  const HIST_G = { battle: '戦', rest: '休', inherit: '継' };
   /* 遠征地図の描画：いまの章を1つの島として描き、地点ごとの領地（ボロノイ分割）に分ける。
      道は ROUTE の接続そのもの。通った道は実線、いま進める道は金、その先は点線 */
   const RT_W = 360, RT_H = 222, RT_HA = 360;   // RT_HA：遠征の地図（見本A・v5.8.20）は縦に広く、左下から右上へ進む
@@ -11346,11 +11194,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const n = ROUTE.nodes[id], c = (run.map && run.map[id]) || {};
     if (n.kind === 'start') return { g: '団', t: '出陣', s: '' };
     if (n.kind === 'camp') { const done = run.path && run.path.indexOf(id) >= 0, t = done ? run.hist[n.step - 1] : c.camp; return t === 'inherit' ? { g: '継', t: '継承', s: '' } : t === 'event' ? { g: '縁', t: '出来事', s: '' } : { g: '休', t: '休息', s: '' }; }
-    const tier = n.step <= 3 ? 0 : n.step <= 6 ? 1 : 2;
     if (n.kind === 'boss') return { g: '災', t: '決戦', s: '★★★★' };
     // ★は「戦いの成績」だけに使う（v5.3.2）。遠征の地図では敵の強さを★で出さず、亜種かどうかだけを書く（強さは章で分かる）
-    if (EXPM()) return { g: n.kind === 'fort' ? '主' : '戦', t: n.kind === 'fort' ? '章の主' : '戦闘', s: c.variant ? '亜種' : '' };
-    return { g: '戦', t: n.kind === 'fort' ? '砦の戦い' : '戦闘', s: '★'.repeat(tier + 1) + (c.variant ? ' 亜種' : '') };
+    return { g: n.kind === 'fort' ? '主' : '戦', t: n.kind === 'fort' ? '章の主' : '戦闘', s: c.variant ? '亜種' : '' };   // v5.10.76：騎士団の30年の「★で強さ」の表示は削除
   }
   // 地図の見本A（v5.8.20・2026-11-17 決定）：環廊の回廊を描いた地図に、大きなメダル（線画のアイコン）を置く。左下の入口から右上の章の主へ進む。
   //   領地（.land）は見えない当たり判定として残す（タップの広さは今までどおり）。表示だけで、道の決まり・保存は変えない
@@ -11472,7 +11318,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     $('rvSmall').innerHTML = smT.split('　·　').map((x) => '<span class="nw">' + x.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('　·　');
     sceneCh();
     $('rvTitle').textContent = o.title;
-    { const sx = $('rvStars'); sx.hidden = o.stars == null; sx.innerHTML = o.stars == null ? '' : [0, 1, 2].map((i) => '<i class="' + (i < o.stars ? 'on' : '') + '" style="animation-delay:' + (0.2 + i * 0.15) + 's">' + STAR + '</i>').join(''); if (o.stars != null) sx.setAttribute('aria-label', '★' + o.stars + ' / 3'); }
     $('rvSub').innerHTML = jwEsc(o.sub || ''); $('rvSub').classList.add('jw'); $('rvSub').classList.remove('ph-gone'); $('rvHealNote').classList.remove('ph-gone', 'ph-hide');   // v5.10.17：文節で折る
     { const w = $('rvWin'); w.hidden = !o.win; w.innerHTML = o.win || ''; }   // v5.10.74：勝利まとめの行
     $('rvRoster').innerHTML = o.noRoster ? '' : (o.roster || (run ? run.members : [])).map((m) => portrait(m, m.fate ? ' gone f-' + m.fate : '', o.heal && o.heal.gain[m.uid] > 0 ? '<i class="rv-heal" aria-label="HP+' + o.heal.gain[m.uid] + '回復">HP+' + o.heal.gain[m.uid] + '</i>' : '')).join('');
@@ -11497,7 +11342,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const v = $('runv');
     { const A = !!o.map && EXPM(); v.classList.toggle('map-a', A); v.classList.toggle('pick2', A && o.cards.length > 1); v.classList.remove('more');   // 地点選び A（v5.5.7）：読む文字を減らす。目標は「?」、本文は「詳しく」の中
       v.classList.toggle('show-goal', A && !!o.goal); $('rvHelp').hidden = !A || !o.sub; $('rvHelp').setAttribute('aria-expanded', String(A && !!o.goal)); }
-    v.hidden = false; v.classList.toggle('is-map', !!o.map); v.classList.toggle('is-squad', !!o.squad); v.classList.toggle('is-legacy', !!o.legacy); v.classList.toggle('is-clear', !!o.clear); v.classList.toggle('many', !o.map && !o.squad && !o.legacy && o.cards.length >= 4);
+    v.hidden = false; v.classList.toggle('is-map', !!o.map); v.classList.toggle('is-squad', !!o.squad); v.classList.toggle('is-clear', !!o.clear); v.classList.toggle('many', !o.map && !o.squad && !o.legacy && o.cards.length >= 4);
     v.style.setProperty('--rr', (o.roster || (run ? run.members : [])).length > 7 ? 1 : 0);  // 団員が8人以上だと名簿が2行になる。地図の高さを決める計算に使う
     v.classList.toggle('wf', !!o.flow);   // v5.10.74：勝利まとめ→報酬選択の2枚は、枠の大きさを同じにする（開いても枠が動かない）
     const card = v.querySelector('.r-card'); card.classList.toggle('memo', !!o.openLog); if (!o.still) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }   // 2枚目は枠を出し直さない
@@ -11520,8 +11365,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       if (evFirst && goalFirst) ph.push([$('rvSub')]);   // 出来事は最初から見せ、目標・札はタップで1段ずつ
       if (o.stage && !pfree) { const kids = [...$('rvEvents').children]; if (o.stage === 'each') kids.forEach((k) => ph.push([k])); else if (kids.length) ph.push(kids); }
       if (healOn || goalFirst || deathFirst || evFirst || ph.length) ph.push([$('rvCards')]);
-      // v5.10.17：回復の説明は、報酬の札より前の段で読ませる。札と同じ段で出る（動きを減らす設定・段を分けない場合）ときは、札を画面に収めるため出さない（+N の札とHPの棒で分かる）
-      if (!ph.some((g) => g.indexOf($('rvCards')) >= 0) && !$('rvStars').hidden && !o.map && (o.cards || []).length) $('rvHealNote').classList.add('ph-gone');
       // どの段もタップで進む（自動では進まない）。「タップで次へ」の案内は、いまの段が落ち着いてから出す（回復は棒が伸び終わる 1.25秒後）
       rvPhase(ph, goalFirst && !evFirst ? 0 : evFirst ? 300 : healOn ? 1250 : 500, ph.length === 1 && o.map ? 'タップで道を選ぶ' : 'タップで次へ', !!o.stageDefer); }
     Music.charge(false); Music.era((run ? run.node : 0) / (RUN.nodes - 1)); Music.set(o.calm ? 'title' : 'march');
@@ -11553,7 +11396,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (g.indexOf($('rvSub')) >= 0 || g.indexOf($('rvCards')) >= 0) v.classList.remove('ev-first');   // v5.10.19：出来事の段が終わった
     if ((g.indexOf($('rvCards')) >= 0 || g.indexOf($('rvSub')) >= 0) && v.classList.contains('is-map')) $('rvEvents').classList.add('ph-gone');
     g.forEach((e) => { e.classList.remove('ph-wait'); void e.offsetWidth; e.classList.add('ph-show'); });
-    if (g.indexOf($('rvCards')) >= 0 && !$('rvStars').hidden) { $('rvSub').classList.add('ph-gone'); $('rvHealNote').classList.add($('runv').classList.contains('cards-later') ? 'ph-gone' : 'ph-hide'); }   // v5.9.8：報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）と回復の説明を消す。前の段で読んだので
     rvTapHint(false); rvQText = rvQ.length === 1 && rvQ[0].indexOf($('rvCards')) >= 0 && v.classList.contains('is-map') ? 'タップで道を選ぶ' : 'タップで次へ';
     if (rvQ.length) rvQT = setTimeout(() => rvTapHint(true), 450);
   }
@@ -11604,33 +11446,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     SFX.page();
     on(i);
   });
-  /* --- 騎士団の解禁：周回の記録。途中保存とは別の追加項目（rb-meta）で、実績を満たすと新しい騎士団が選べるようになる --- */
-  const META_KEY = 'rb-meta';
-  // 実績（Into the Breach 式）：全体の実績と騎士団ごとの実績。負けた本番でも取れるものがある。1つにつき勲章1枚。
-  // squad がある実績は、満たすとその騎士団が解禁される。id は保存に使うので変えない
-  const ACHS = [
-    { id: 'clear', t: '30年を完遂', d: '騎士団の30年をクリアする', squad: 'vanguard', ok: (S) => S.clear },
-    { id: 'few', t: 'ほとんど欠けず', d: '戦死3人以下でクリアする', squad: 'bulwark', ok: (S) => S.clear && S.fal <= 3 },
-    { id: 'two', t: '二つの旗', d: '攻めと護り、どちらの騎士団でもクリアする', squad: 'veterans', ok: (S, m) => !!(m.won.vanguard && m.won.bulwark) },
-    { id: 'mid', t: '中盤を越えて', d: '地点7までたどり着く（負けてもよい）', ok: (S) => S.reach >= 7 },
-    { id: 'nofall', t: '誰も欠けず', d: '戦死0人でクリアする', ok: (S) => S.clear && S.fal === 0 },
-    { id: 'w_std', t: '標準の誉れ', d: '標準の騎士団でクリアする', ok: (S, m, sq) => S.clear && sq === 'std' },
-    { id: 'w_vanguard', t: '速攻の誉れ', d: '攻めの騎士団でクリアする', ok: (S, m, sq) => S.clear && sq === 'vanguard' },
-    { id: 'w_bulwark', t: '堅守の誉れ', d: '護りの騎士団でクリアする', ok: (S, m, sq) => S.clear && sq === 'bulwark' },
-    { id: 'w_veterans', t: '老練の誉れ', d: '老練の騎士団でクリアする', ok: (S, m, sq) => S.clear && sq === 'veterans' }
-  ];
-  // 勲章で騎士団を買うときの枚数（条件を満たさなくても解禁できる）
-  const SQUAD_PRICE = { vanguard: 3, bulwark: 4, veterans: 6 };
-  let metaMem = null;
-  function metaLoad() {
-    if (metaMem) return metaMem;
-    let o = null;
-    try { o = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { /* 保存できない環境 */ }
-    o = o && typeof o === 'object' ? o : {};
-    const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-    metaMem = { runs: +o.runs || 0, clears: +o.clears || 0, won: obj(o.won), ach: obj(o.ach), bought: obj(o.bought), spent: +o.spent || 0, hist: Array.isArray(o.hist) ? o.hist : [], legacyCands: Array.isArray(o.legacyCands) ? o.legacyCands : [], legacyFrom: +o.legacyFrom || 0, last: o.last && typeof o.last === 'object' && !Array.isArray(o.last) ? o.last : null };
-    return metaMem;
-  }
   /* 端末の中だけの計測：操作のあいだ（60秒まで）を足した「遊んだ時間」。通信はしない。古い保存には無いので 0 から数える */
   let actAt = 0;
   function actTick() {
@@ -11639,389 +11454,14 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     actAt = now;
   }
   document.addEventListener('pointerdown', actTick, true);
-  const metaSave = () => { try { localStorage.setItem(META_KEY, JSON.stringify(metaMem)); } catch (e) { /* 保存できない環境 */ } };
-  const squadOpen = (id, m) => id === 'std' || !!m.bought[id] || ACHS.some((a) => a.squad === id && m.ach[a.id]);
-  const medals = (m) => Math.max(0, ACHS.filter((a) => m.ach[a.id]).length - m.spent);
-  function squadBuy(id) {
-    const m = metaLoad(), price = SQUAD_PRICE[id];
-    if (!price || squadOpen(id, m) || medals(m) < price) return false;
-    m.bought[id] = 1; m.spent += price; metaSave();
-    return true;
-  }
-  // 1回の本番が終わるたびに呼ぶ。新しく満たした実績を返し、歴代の騎士団に1行残す
-  function metaRecord(S, sqId) {
-    const m = metaLoad(), got = [], sq = sqId || 'std';
-    m.runs++;
-    if (S.clear) { m.clears++; m.won[sq] = (m.won[sq] || 0) + 1; }
-    ACHS.forEach((a) => { if (!m.ach[a.id] && a.ok(S, m, sq)) { m.ach[a.id] = 1; got.push(a); } });
-    actTick();
-    m.hist.unshift({ gen: S.gen || m.runs, sq, clear: !!S.clear, reach: S.reach, years: S.years, fal: S.fal, ret: S.ret, ms: Math.round((typeof run === 'object' && run && +run.act) || 0) });
-    m.last = null;
-    m.hist = m.hist.slice(0, 20);
-    metaSave();
-    return got;
-  }
-  const squadList = () => [{ id: 'std', name: '標準の騎士団', tag: '標準', desc: '戦士・騎士・サムライ・魔女ほか基本の7人。', form: DEFAULT_FORM.map(([id, r, c]) => [id, r, c, RUN.start[id]]) }].concat(SQUADS);
-  const squadName = (id) => (squadList().find((q) => q.id === id) || squadList()[0]).name;
-  // 本番の開始：一度でも本番を終えていれば騎士団を選ぶ。はじめては標準の騎士団でそのまま始める
   // チュートリアルの小さい説明（v5.8.22）：幅360px 未満では後半を外す（以前は「…」で切れていた）
   function tutSubSet() { $('tutSub').innerHTML = tutDone() ? '操作しながら一つずつ覚える' : 'はじめての方はこちら<span class="ts-x">　操作しながら覚える</span>'; }
-  function startFlow() { if (metaLoad().runs > 0) showSquads(); else beginMain(); }
-  function showSquads(note) {
-    const m = metaLoad(), list = squadList(), have = medals(m);
-    const cards = list.map((sq) => {
-      const open = squadOpen(sq.id, m), a = ACHS.find((x) => x.squad === sq.id), lead = JOBS.find((j) => j.id === sq.form[0][0]), price = SQUAD_PRICE[sq.id], can = !open && have >= price;
-      return {
-        ico: '<span class="uc-disc c-' + lead.cls + '\">' + face({ job: lead.id, phase: 'prime' }) + '</span>',
-        t: sq.name, d: open ? sq.desc : '解禁：' + a.d + '。',
-        tags: open ? [{ t: sq.tag, k: sq.id === 'veterans' ? 'warn' : 'bt' }].concat(m.won[sq.id] ? [{ t: 'クリア済み', k: 'calm' }] : []) : [{ t: '未解禁', k: 'foe' }, { t: can ? 'タップで勲章' + price + '枚を使って解禁' : 'または勲章' + price + '枚', k: can ? 'calm' : 'foe' }],
-        disabled: !open && !can
-      };
-    });
-    rvShow({ small: '騎士団 ' + list.filter((sq) => squadOpen(sq.id, m)).length + ' / ' + list.length + ' 解禁　·　勲章 ' + have + '枚', squad: true, title: 'どの騎士団で挑む？', sub: note || '実績を満たすか、勲章を使うと、新しい騎士団が解禁される。', noRoster: true, calm: true, cards, skip: 'タイトルへ', aux: '実績と記録',
-      on: (i) => {
-        if (i === -2) { showRecords(); return; }
-        if (i < 0) { $('runv').hidden = true; goTitle(); return; }
-        const sq = list[i];
-        if (!squadOpen(sq.id, metaLoad())) { if (squadBuy(sq.id)) SFX.event(); showSquads(sq.name + 'を勲章で解禁した。'); return; }
-        chooseLegacy(sq.id === 'std' ? null : sq.id);
-      } });
-  }
-  /* --- 語り継がれる者（Into the Breach の時間旅行者）：本番の終わりに残った団員・引退した団員から1人を次の代へ。
-     稽古・継承・素質・装備は保ち、年齢は ROGUE.legacyAge に戻って、同じ職業（無ければ同じ役割、無ければ最後）の初期団員と入れ替わる --- */
-  const legacySnap = (m) => ({ job: m.job, name: m.name, trait: m.trait || null, bonus: Object.assign({}, m.bonus), equips: (m.equips || []).slice(), inherit: m.inherit || null, age: m.age, fate: m.fate || null });
-  function legacyNote(c) {
-    const b = c.bonus || {}, parts = [];
-    if (b.atk) parts.push('攻撃' + (b.atk > 0 ? '+' : '') + b.atk);
-    if (b.hp) parts.push('最大HP' + (b.hp > 0 ? '+' : '') + b.hp);
-    if (c.equips && c.equips.length) parts.push(c.equips.join('・'));
-    if (c.inherit) parts.push('継承「' + String(c.inherit.name || '').replace('継承・', '') + '」');
-    if (c.trait && TRAITS[c.trait]) parts.push('素質「' + (TRAITS[c.trait].name || c.trait) + '」');
-    return parts.length ? parts.join('　') : '鍛えた能力はまだ無い';
-  }
-  function legacyJoin(c) {
-    const i0 = run.members.findIndex((m) => m.job === c.job), cls = (JOBS.find((j) => j.id === c.job) || {}).cls;
-    const i1 = i0 >= 0 ? i0 : run.members.findIndex((m) => m.cls === cls), i = i1 >= 0 ? i1 : run.members.length - 1;
-    const old = run.members[i], m = newMember(c.job, ROGUE.legacyAge, c.trait);
-    m.name = c.name; m.bonus = Object.assign({}, c.bonus); m.equips = (c.equips || []).slice(); m.inherit = c.inherit || null; m.legacy = c.from || true;
-    m.r = old.r; m.c = old.c; m.joinYear = 1; applyAge(m, true);
-    run.members[i] = m; run.legacy = m.name;
-    run.events.push('1年　' + m.name + '（' + m.jname + '）が' + (c.from ? '第' + c.from + '代から' : '') + '語り継がれた');
-  }
-  let legacySel = null;
-  function chooseLegacy(sqId) {
-    const m = metaLoad();
-    if (!m.legacyCands.length) { $('runv').hidden = true; beginMain(sqId); return; }
-    legacySel = null;
-    const cands = m.legacyCands.map((c) => { const j = JOBS.find((x) => x.id === c.job) || JOBS[0]; return { job: c.job, cls: j.cls, name: c.name, phase: AGE_PH.find((p) => c.age <= p.max).key, age: c.age, fate: c.fate === 'retired' ? 'retired' : null, hp: 1, max: 1 }; });
-    const show = () => rvShow({ small: '第' + (m.runs + 1) + '代の騎士団', legacy: true, title: '語り継ぐ者を選ぶ', sub: '第' + (m.legacyFrom || m.runs) + '代から1人。能力はそのまま、' + ROGUE.legacyAge + '歳に戻る。', roster: cands, calm: true,
-      cards: [legacySel == null ? { ico: ICON.rot, t: '上の団員から1人を選ぶ', d: '同じ職業の初期団員と入れ替わる。', disabled: true } : { ico: '<span class="uc-disc c-' + cands[legacySel].cls + '\">' + face({ job: cands[legacySel].job, phase: 'prime' }) + '</span>', t: cands[legacySel].name + 'を連れていく', d: legacyNote(m.legacyCands[legacySel]) }],
-      skip: '連れていかない',
-      on: (i) => { $('runv').hidden = true; beginMain(sqId, i >= 0 && legacySel != null ? Object.assign({}, m.legacyCands[legacySel], { from: m.legacyFrom || m.runs }) : null); } });
-    show();
-    $('rvRoster').querySelectorAll('.rv-m').forEach((el, k) => { el.setAttribute('role', 'button'); el.tabIndex = 0; el.dataset.lg = k; if (k === legacySel) el.classList.add('pick'); });
-    $('rvRoster').__lg = (k) => { legacySel = k; SFX.page(); chooseLegacyRedraw(); };
-    function chooseLegacyRedraw() { show(); $('rvRoster').querySelectorAll('.rv-m').forEach((el, k) => { el.setAttribute('role', 'button'); el.tabIndex = 0; el.dataset.lg = k; if (k === legacySel) el.classList.add('pick'); }); }
-  }
-  $('rvRoster').addEventListener('click', (ev) => { const el = ev.target.closest('[data-lg]'); if (el && $('runv').classList.contains('is-legacy') && $('rvRoster').__lg) $('rvRoster').__lg(+el.dataset.lg); });
-  $('rvRoster').addEventListener('keydown', (ev) => { const el = ev.target.closest && ev.target.closest('[data-lg]'); if (el && (ev.key === 'Enter' || ev.key === ' ') && $('runv').classList.contains('is-legacy') && $('rvRoster').__lg) { ev.preventDefault(); $('rvRoster').__lg(+el.dataset.lg); } });
-  /* --- 章末の店（Into the Breach の島の精算）：戦闘の★を名声として貯め、地点3・6の砦のあとで使う --- */
-  const fameLeft = () => Math.max(0, (run.fame || 0) - (run.spent || 0));
-  function runShop(pre, done) {
-    const P = ROGUE.shop, bought = new Set(), log = [];
-    const eqs = equipCands(), rec = isFull() ? null : recruitCards(1)[0];
-    const items = [
-      { id: 'heal', ico: ICON.heart, t: '手当て', d: '全員のHPが全快する。', ok: () => run.members.some((m) => m.hp < m.max), act: () => { run.members.forEach((m) => { m.hp = m.max; }); SFX.heal(); return '手当てをした。全員のHPが全快した。'; } },
-      eqs.length ? { id: 'equip', ico: ICON.sword, t: '装備　' + eqs[0][0].name, d: eqs[0][1].name + '（' + eqs[0][1].jname + '）に。' + eqs[0][0].desc, ok: () => true, act: () => equipCard(eqs[0]).act() } : null,
-      rec ? { id: 'recruit', ico: '<span class="uc-disc c-' + JOBS.find((j) => j.id === rec.job).cls + '\">' + face({ job: rec.job, phase: 'young' }) + '</span>', t: '入団者を雇う　' + rec.name, d: JOBS.find((j) => j.id === rec.job).name + '・' + rec.age + '歳' + (rec.trait && TRAITS[rec.trait] ? '・素質「' + (TRAITS[rec.trait].name || rec.trait) + '」' : '') + '。', ok: () => !isFull(), act: () => addRecruit(rec) } : null,
-      { id: 'train', ico: ICON.rot, t: '稽古', d: '若手の攻撃+' + RUN.restAtk + '。', ok: () => run.members.some((m) => m.phase === 'young'), act: () => trainYoung() || '稽古をした。' }
-    ].filter(Boolean);
-    const draw = () => {
-      const left = fameLeft();
-      const cards = items.map((it) => { const has = bought.has(it.id), can = !has && left >= P[it.id] && it.ok(); return { ico: it.ico, t: it.t, d: it.d, tags: [{ t: has ? '購入済み' : '名声 ' + P[it.id], k: has ? 'calm' : can ? 'bt' : 'foe' }], disabled: !can }; });
-      rvShow({ squad: true, noRoster: true, title: '章の終わり：名声を使う', sub: '名声 ' + left + '　（戦闘の★の合計。残りは次の店へ）', events: log.length ? log.slice(0, 1) : (pre || []).slice(0, 1), cards, skip: '出発する',
-        on: (i) => { if (i < 0) { done((pre || []).concat(log)); return; } const it = items[i]; run.spent = (run.spent || 0) + P[it.id]; bought.add(it.id); log.unshift(it.act()); draw(); } });
-    };
-    draw();
-  }
-  /* --- 地方を選ぶ（Into the Breach の島選び）：中盤・終盤の入口で、その章の変異種の種類を決める。変異種が出る地点の数は変わらない --- */
-  function runRegion(pre, done) {
-    const ch = RUN.forced[run.node] + 1, used = run.region || [], keys = Object.keys(ROGUE.regions).filter((k) => !used.includes(k));
-    const cards = keys.map((k) => { const r = ROGUE.regions[k], v = VARIANTS[k]; return { ico: '<span class="ev-var" style="--vf:' + (v.f || 'none') + '">' + EART[Math.min(ch, 2)] + '</span>', t: r.name, d: r.desc, tags: [{ t: TIER_LABEL[ch] + 'の地方', k: 'foe' }, { t: v.pre.replace('の', '') + 'の敵', k: 'var' }] }; });
-    rvShow({ squad: true, noRoster: true, title: TIER_LABEL[ch] + '、どの地方へ？', sub: 'この章の変異種は、選んだ地方のものになる。', events: (pre || []).slice(0, 1), cards,
-      on: (i) => { const k = keys[i]; run.region = used.concat(k); regionApply(ch, k); run.events.push(run.year + '年　' + ROGUE.regions[k].name + 'へ'); done(['騎士団は' + ROGUE.regions[k].name + 'へ向かった。']); } });
-  }
-  function regionApply(ch, k) {
-    Object.keys(ROUTE.nodes).forEach((id) => { const n = ROUTE.nodes[id]; if (n.ch === ch && (n.kind === 'battle' || n.kind === 'fort') && run.map[id] && run.map[id].variant) run.map[id].variant = k; });
-    run.choices = routeChoices();
-  }
-  // 実績と歴代の騎士団（Into the Breach のタイムラインのように、1回の本番を「第N代」として残す）
-  function showRecords() {
-    const m = metaLoad(), n = ACHS.filter((a) => m.ach[a.id]).length;
-    const ach = ACHS.map((a) => '<li class="' + (m.ach[a.id] ? 'on' : '') + '"><i></i><b>' + a.t + '</b><span>' + a.d + '</span></li>').join('');
-    const hist = m.hist.slice(0, 5).map((h) => '<li><b>第' + h.gen + '代</b>' + squadName(h.sq) + '<span>' + (h.clear ? '30年を完遂' : '地点' + h.reach + 'で眠る') + '　戦死' + h.fal + '人</span></li>').join('') || '<li><span>まだ記録がない</span></li>';
-    rvShow({ small: '実績 ' + n + ' / ' + ACHS.length + '　·　勲章 ' + medals(m) + '枚', squad: true, title: '実績と記録', noRoster: true, calm: true, openLog: true, cards: [], skip: 'もどる',
-      body: '<div class="rec"><section><h3>実績</h3><ul class="rec-ach">' + ach + '</ul></section><section><h3>歴代の騎士団</h3><ol class="rec-hist">' + hist + '</ol></section></div>',
-      on: () => showSquads() });
-  }
-  /* --- 途中保存：地点を選ぶ画面に来るたびに保存し、タイトルの「続きから」で再開 --- */
-  const SAVE_KEY = 'rb-run-save';
-  function runSave() {
-    try { actTick(); const m = metaLoad(); m.last = { gen: run.gen, node: run.node, at: Date.now() }; metaSave(); } catch (e) { /* 記録できなくても進行は止めない */ }
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: APP_VERSION, rseed, uidSeq, run: Object.assign({}, run, { enemy: null }) })); } catch (e) { /* 保存できない環境 */ }
-  }
-  function runSaved() {
-    try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return o && o.run && Array.isArray(o.run.members) && o.run.members.length ? o : null; } catch (e) { return null; }
-  }
-  function runClearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 保存できない環境 */ } }
-  function runShowMap(events) {
-    phase = 'map';
-    const step = run.node + 1;
-    runSave();
-    if (step === RUN.nodes) Music.warmBoss();
-    const cards = run.choices.map((c) => CARD_INFO[c.type](c));
-    rvShow({ map: true, title: run.choices.length > 1 ? 'どちらへ進む？' : (run.choices[0].boss ? '最後の戦い' : '避けられない戦い'), sub: step === RUN.nodes ? '大災厄が迫る。騎士団の最後の戦い。' : ((run.region || []).length ? ROGUE.regions[run.region[run.region.length - 1]].name + '　·　' : '') + '名声 ' + fameLeft(), events, cards, on: (i) => { if (runEnter(run.choices[i]) === false) runShowMap(['その道へは進めない。']); } });
-  }
-  function trainYoung() {
-    const ys = run.members.filter((m) => m.phase === 'young');
-    ys.forEach((m) => { m.bonus.atk = (m.bonus.atk || 0) + RUN.restAtk; applyAge(m, false); });
-    return ys.length ? '若手の' + ys.map((m) => m.name).join('・') + 'が稽古で攻撃+' + RUN.restAtk + '。' : '';
-  }
-  function runEnter(c) {
-    // 進行処理でも検証する：いまの現在地から接続している、いま選べる地点だけに進める
-    if (!c || !run.choices.includes(c) || !routeCanMove(routeCur(), routeNodeId(c))) { console.warn('進めない地点', c); return false; }
-    run.pendId = routeNodeId(c);
-    if (c.type === 'battle') {
-      const e = runEnemy(c.step, c.variant);
-      run.enemy = e.def; battleIdx = e.tier;
-      run.hist[run.node] = 'battle';
-      $('runv').hidden = true;
-      grid = runGrid();
-      benchSel = null;
-      toPrep(false);
-      showFoeIntro(() => {   // v5.10.65：敵の紹介を閉じてから数える
-        if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
-        else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
-      }, true);
-      return;
-    }
-    run.hist[run.node] = c.type;
-    if (c.type === 'rest') {
-      run.members.forEach((m) => { m.hp = m.max; });
-      SFX.heal();
-      const ev = ['休息をとった。全員のHPが全快した。' + (RUN.healTrain ? trainYoung() : '')];
-      if (RUN.restRecruit && !isFull()) { runRecruit((rev) => runAdvance(ev.concat(rev)), ev, '休息の地に、入団を望む若者が訪ねてきた。'); return; }
-      runAdvance(ev);
-      return;
-    }
-    if (c.type === 'inherit') { runInherit(); return; }
-  }
-  function recruitCards(n) {
-    const out = [], taken = new Set();
-    for (let i = 0; i < n; i++) {
-      const j = pick(JOBS), age = 16 + Math.floor(rnd() * 4);
-      let name = pickName();
-      for (let g = 0; taken.has(name) && g < 30; g++) name = pickName();
-      taken.add(name);
-      out.push({ job: j.id, age, name, trait: rnd() < RUN.traitRate ? pick(Object.keys(TRAITS)) : null });
-    }
-    return out;
-  }
-  function addRecruit(o) {
-    const m = newMember(o.job, o.age, o.trait); m.name = o.name; m.joinYear = run.year;
-    run.members.push(m);
-    run.events.push(run.year + '年　' + m.name + '（' + m.jname + '）が入団');
-    SFX.recruit();
-    return m.name + '（' + m.jname + '・' + m.age + '歳）が入団した。';
-  }
-  // 入団希望者（3人から1人）。満員なら何もせずに after へ
-  function runRecruit(after, pre, sub) {
-    if (isFull()) { after([]); return; }
-    const list = recruitCards(3);
-    rvShow({ title: '入団希望者', sub: (sub || '1人を迎えられる。') + '（団員 ' + run.members.length + ' / ' + RUN.cap + '人）', events: pre || [], cards: list.map((o) => { const j = JOBS.find((x) => x.id === o.job); return { ico: '<span class="uc-disc c-' + j.cls + '\">' + face({ job: o.job, phase: 'young' }) + '</span>', t: o.name + '（' + j.name + '）' + (o.trait ? '<span class="rv-trait">' + TRAITS[o.trait].name + '</span>' : ''), d: o.age + '歳・若手。' + (o.trait ? TRAITS[o.trait].desc : '') + '突入技「' + j.entry.name + '」' }; }),
-      skip: '迎えずに進む', on: (i) => after(i >= 0 ? [addRecruit(list[i])] : []) });
-  }
-  function inheritPairs() {
-    const vets = run.members.filter((m) => m.age >= 40).sort((a, b) => b.age - a.age);
-    const young = run.members.filter((m) => m.age <= 24 && !m.inherit);
-    const out = [];
-    vets.forEach((v) => young.forEach((y) => { if (v !== y) out.push([v, y]); }));
-    return out.slice(0, 3);
-  }
-  function doInherit(v, y) {
-    y.inherit = { from: v.name, fromJob: v.jname, entry: JOBS.find((j) => j.id === v.job).entry };
-    y.bonus.atk = (y.bonus.atk || 0) + RUN.inhAtk;
-    y.bonus.hp = (y.bonus.hp || 0) + RUN.inhHp;
-    applyAge(y, false);
-    y.hp = Math.min(y.max, y.hp + RUN.inhHp);
-    run.events.push(run.year + '年　' + v.name + 'の技を' + y.name + 'が継承');
-    SFX.inherit();
-    return y.name + 'が' + v.name + '（' + v.jname + '）の突入技「' + y.entry.name.replace('継承・', '') + '」を受け継いだ。攻撃+' + RUN.inhAtk + '・最大HP+' + RUN.inhHp + '。';
-  }
-  function runInherit() {
-    const pairs = inheritPairs();
-    if (!pairs.length) { runAdvance([]); return; }
-    rvShow({ title: '継承', sub: 'ベテランの突入技を若手に伝える。受け継いだ若手は攻撃+' + RUN.inhAtk + '・最大HP+' + RUN.inhHp + '。', cards: pairs.map(([v, y]) => ({ ico: '<span class="uc-disc c-' + y.cls + '">' + face(y) + '</span>', t: v.name + ' → ' + y.name, d: v.name + '（' + v.jname + '・' + v.age + '歳）の「' + v.entry.name.replace('継承・', '') + '」を、' + y.name + '（' + y.jname + '・' + y.age + '歳）へ' })),
-      skip: '継承せずに進む', on: (i) => runAdvance(i >= 0 ? [doInherit(pairs[i][0], pairs[i][1])] : []) });
-  }
-  function equipCands() {
-    const cands = [];
-    EQUIPS.forEach((e) => run.members.forEach((m) => { if (e.ok(m) && !m.equips.includes(e.name)) cands.push([e, m]); }));
-    for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
-    return cands;
-  }
-  function equipCard([e, m], bonus) {
-    return { ico: ICON.sword, t: (bonus ? '戦果の褒美　' : '装備　') + e.name, d: m.name + '（' + m.jname + '）に。' + e.desc,
-      act: () => { m.bonus[e.key] = (m.bonus[e.key] || 0) + e.v; m.equips.push(e.name); applyAge(m, false); if (e.key === 'hp') m.hp = Math.min(m.max, m.hp + e.v); SFX.buff(); return m.name + 'が' + e.name + 'を手に入れた（' + e.desc + '）。'; } };
-  }
-  // 勝利の報酬：装備・継承・手当て（★3なら戦果の褒美でもう1枚）
-  function runReward(pre) {
-    const cards = [];
-    const eqs = equipCands();
-    if (eqs.length) cards.push(equipCard(eqs[0]));
-    const pairs = inheritPairs();
-    if (pairs.length) { const [v, y] = pick(pairs); cards.push({ ico: ICON.rot, t: '継承　' + v.name + ' → ' + y.name, d: v.name + 'の「' + v.entry.name.replace('継承・', '') + '」を' + y.name + 'へ。攻撃+' + RUN.inhAtk + '・最大HP+' + RUN.inhHp, act: () => doInherit(v, y) }); }
-    cards.push({ ico: ICON.heart, t: '手当てと稽古', d: '全員のHPが全快。若手は攻撃+' + RUN.restAtk + '。', act: () => { run.members.forEach((m) => { m.hp = m.max; }); SFX.heal(); return '手当てをした。全員のHPが全快した。' + (RUN.healTrain ? trainYoung() : ''); } });
-    const bonus = RUN.bonusPick && run.lastStars >= 3;
-    if (bonus) { const alt = eqs.find((x) => !eqs[0] || x[0] !== eqs[0][0] || x[1] !== eqs[0][1]); if (alt) cards.push(equipCard(alt, true)); }
-    rvShow({ title: '報酬を1つ選ぶ', sub: enemy.name + 'を倒した。' + (bonus ? '★3を達成したため、報酬の候補が1つ増えた。' : ''), events: pre || [], cards, on: (i) => runAdvance([cards[i].act()]) });
-  }
-  // 戦闘のあと：倒れた仲間は戦死。戦った仲間は少し回復し、留守番は全快
-  function runAfterBattle(win) {
-    const fought = new Set((snapshot || []).map((x) => x.u));
-    if (snapshot) runSaveForm(snapshot.filter((x) => x.u.hp > 0));
-    const dead = run.members.filter((m) => m.hp <= 0);
-    dead.forEach((m) => { m.lastWord = pick(LAST_WORDS[m.phase] || LAST_WORDS.prime); run.gone.push(Object.assign(m, { fate: 'fallen', leftYear: run.year })); run.events.push(run.year + '年　' + m.name + '（' + m.jname + '・' + m.age + '歳）戦死「' + m.lastWord + '」'); });
-    if (dead.length) setTimeout(() => SFX.fallen(), 250);
-    run.members = run.members.filter((m) => m.hp > 0);
-    roster = run.members;
-    if (win) run.members.forEach((m) => { m.hp = fought.has(m) ? Math.min(m.max, m.hp + Math.ceil(m.max * RUN.afterHeal)) : m.max; });
-    return dead.map((m) => m.name + '（' + m.jname + '・' + m.age + '歳）は帰らなかった。「' + m.lastWord + '」');
-  }
-  function runAdvance(events) {
-    events = (events || []).slice();
-    if (run.pendId) { run.path = (run.path || []).concat(run.pendId); run.pendId = null; }
-    run.node += 1;
-    run.best = Math.max(run.best, run.node);
-    try { const b = +localStorage.getItem('rb-run-best') || 0; if (run.node > b) localStorage.setItem('rb-run-best', String(run.node)); } catch (e) { /* 保存できない環境 */ }
-    if (run.node >= RUN.nodes) { runEnd(true); return; }
-    run.year += RUN.years;
-    let retired = 0;
-    const grown = [];
-    run.members.forEach((m) => {
-      const before = m.phase;
-      m.age += RUN.years;
-      if (m.age >= RUN.retire) return;
-      applyAge(m, false);
-      if (m.phase !== before) grown.push(m.name + '（' + m.phaseLabel + '・' + m.age + '歳）');
-    });
-    if (grown.length) events.push(grown.length + '人が新しい年頃を迎えた：' + grown.join('、') + '。');
-    run.mentors = run.mentors || {};
-    run.members.filter((m) => m.age >= RUN.retire).forEach((m) => {
-      retired++;
-      run.gone.push(Object.assign(m, { fate: 'retired', leftYear: run.year }));
-      run.mentors[m.job] = { uid: m.uid, name: m.name, jname: m.jname };
-      run.events.push(run.year + '年　' + m.name + '（' + m.jname + '）引退、教官に');
-      events.unshift(m.name + '（' + m.jname + '）が' + m.age + '歳で引退した。在籍' + (run.year - m.joinYear) + '年。これからは教官として、' + m.jname + 'たちを鍛える（攻撃+' + RUN.mentorAtk + '・最大HP+' + RUN.mentorHp + '）。');
-    });
-    run.members = run.members.filter((m) => m.age < RUN.retire);
-    roster = run.members;
-    SFX.year(grown.length);
-    if (retired) { run.members.forEach((m) => applyAge(m, false)); setTimeout(() => SFX.retire(), RM ? 0 : 1500); }
-    if (!run.members.length) { runEnd(false); return; }
-    const tail = (ev) => {
-      run.choices = routeChoices();
-      run.nextChoices = null;
-      const st = run.node + 1;
-      if (RUN.forced[st] == null && st < RUN.nodes && rnd() < RUN.eventRate) { runEvent(ev); return; }
-      runShowMap(ev);
-    };
-    // 章の終わり（地点3・6の砦のあと）：名声の店 → 次の章の地方を選ぶ
-    if (RUN.forced[run.node] != null && run.node < RUN.nodes) { runShop(events, (ev) => runRegion(ev, tail)); return; }
-    tail(events);
-  }
-  // 先読みしていた選択肢が、いまも選べるか確かめる（継承できる組み合わせが消えていたら休息に）
-  function fixChoices(list) {
-    if (!list || !list.length || list[0].step !== run.node + 1) return null;
-    return list.map((c) => (c.type === 'inherit' && !inheritPairs().length ? Object.assign({}, c, { type: 'rest' }) : c));
-  }
-  /* --- 小さな出来事（祭り・縁談・疫病・古い砦）。年代記に残る --- */
-  function runEvent(pre) {
-    const kinds = ['festival', 'plague', 'arms'];
-    const primes = run.members.filter((m) => m.phase === 'prime');
-    if (primes.length) kinds.push('marriage', 'marriage');
-    const k = pick(kinds), cards = [];
-    let title = '', sub = '';
-    const chron = (t) => run.events.push(run.year + '年　' + t);
-    if (k === 'festival') {
-      title = '村の祭り'; sub = '収穫祭に招かれた。騎士団はどう過ごす？';
-      cards.push({ ico: ICON.heart, t: '祭りを楽しむ', d: '全員のHPが全快する。', act: () => { run.members.forEach((m) => { m.hp = m.max; }); SFX.heal(); chron('収穫祭で羽を休める'); return '祭りを楽しんだ。全員のHPが全快した。'; } });
-      const ys = run.members.filter((m) => m.phase === 'young' || m.phase === 'prime');
-      if (ys.length) { const x = pick(ys); cards.push({ ico: '<span class="uc-disc c-' + x.cls + '">' + face(x) + '</span>', t: '腕比べに出る', d: x.name + '（' + x.jname + '・' + x.age + '歳）が出場。攻撃+2。', act: () => { x.bonus.atk = (x.bonus.atk || 0) + 2; applyAge(x, false); SFX.buff(); chron(x.name + 'が腕比べで優勝'); return x.name + 'が腕比べで優勝した。攻撃+2。'; } }); }
-    } else if (k === 'marriage') {
-      const x = pick(primes);
-      title = '縁談'; sub = x.name + '（' + x.jname + '・' + x.age + '歳）に縁談が来た。';
-      cards.push({ ico: ICON.heart, t: '祝福する', d: '守るものができた。' + x.name + 'の最大HP+6。', act: () => { x.bonus.hp = (x.bonus.hp || 0) + 6; applyAge(x, false); x.hp = Math.min(x.max, x.hp + 6); SFX.recruit(); chron(x.name + 'が結婚'); return x.name + 'が結婚した。最大HP+6。'; } });
-      cards.push({ ico: ICON.sword, t: '騎士団に専念する', d: '縁談を断り、剣に生きる。' + x.name + 'の攻撃+2。', act: () => { x.bonus.atk = (x.bonus.atk || 0) + 2; applyAge(x, false); SFX.buff(); chron(x.name + 'が縁談を断り、剣に生きる'); return x.name + 'は剣に生きると決めた。攻撃+2。'; } });
-    } else if (k === 'plague') {
-      title = '疫病'; sub = '近くの村で疫病が流行っている。';
-      const hs = run.members.filter((m) => m.heal > 0);
-      if (hs.length) { const h = hs[0]; cards.push({ ico: '<span class="uc-disc c-' + h.cls + '">' + face(h) + '</span>', t: h.name + 'が看病する', d: '村を救う。看病で' + h.name + 'の最大HP-4（ずっと）。', act: () => { h.bonus.hp = (h.bonus.hp || 0) - 4; applyAge(h, false); SFX.heal(); chron(h.name + 'が疫病の村を救う'); return h.name + 'が村を看病して救った。最大HP-4。'; } }); }
-      cards.push({ ico: ICON.rot, t: '遠回りして避ける', d: '長い道のりで、全員のHPが3割減る。', act: () => { run.members.forEach((m) => { m.hp = Math.max(1, m.hp - Math.ceil(m.max * 0.3)); }); SFX.tired(); chron('疫病の村を遠回りして避ける'); return '遠回りして疫病を避けた。全員のHPが3割減った。'; } });
-    } else {
-      title = '古い砦'; sub = '打ち捨てられた砦で、古い武具を見つけた。1つ持っていける。';
-      equipCands().filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).slice(0, 2).forEach((x) => { const c = equipCard(x); cards.push({ ico: c.ico, t: c.t, d: c.d, act: () => { chron(x[1].name + 'が古い砦で' + x[0].name + 'を得る'); return c.act(); } }); });
-      if (!cards.length) { runShowMap(pre); return; }
-    }
-    SFX.event();
-    rvShow({ title, sub, events: pre, cards, skip: k === 'arms' ? '置いていく' : null, on: (i) => runShowMap(i >= 0 ? [cards[i].act()] : []) });
-  }
-  function runEnd(clear) {
-    phase = 'over';
-    runClearSave();
-    const alive = run.members.length, ret = run.gone.filter((m) => m.fate === 'retired').length, fal = run.gone.filter((m) => m.fate === 'fallen').length;
-    run.summary = { clear, alive, ret, fal, years: run.year, node: run.node, reach: clear ? RUN.nodes : Math.min(run.node + 1, RUN.nodes), gen: run.gen };
-    run.unlocked = []; run.newAch = []; run.newSquads = [];
-    { const mm = metaLoad(); mm.legacyCands = run.members.concat(run.gone.filter((m) => m.fate === 'retired')).slice(0, 12).map(legacySnap); mm.legacyFrom = run.gen || 0; }
-    metaRecord(run.summary, run.squad).forEach((a) => { run.newAch.push(a.t); run.unlocked.push('実績「' + a.t + '」　勲章+1'); if (a.squad) { run.newSquads.push(squadName(a.squad)); run.unlocked.push('新しい騎士団が解禁された：' + squadName(a.squad)); } });
-    coverProgress();
-    if (clear) { showEnding(); return; }
-    rvShow({ small: '騎士団 ' + run.year + '年目　·　' + placeLabel(Math.min(run.node + 1, RUN.nodes)), calm: true, title: (run.gen ? '第' + run.gen + '代の' : '') + '騎士団、ここに眠る', sub: '在籍した団員 ' + (alive + ret + fal) + '人　引退 ' + ret + '人　戦死 ' + fal + '人', roster: run.gone.concat(run.members), openLog: true,
-      events: run.unlocked.concat(run.events.slice(-Math.max(3, 8 - run.unlocked.length))), cards: [{ ico: ICON.rot, t: 'もう一度、最初から', d: (run.gen ? '第' + (run.gen + 1) + '代の' : '新しい') + '騎士団が旗を継ぐ。' }], skip: 'タイトルへ', on: (i) => { $('runv').hidden = true; if (i >= 0) startFlow(); else goTitle(); } });
-  }
   function enterRun() {
     camp = { turns: 0, fallen: 0, stars: [], rec: [] };
     $('ending').hidden = true; $('result').hidden = true;
     tut = null;
     $('coach').hidden = true; $('spot').hidden = true; $('resultAlt').hidden = true;
     if (!$('board').children.length || COLS !== 4) setCols(4);
-  }
-  function beginMain(sqId, legacy) {
-    enterRun();
-    newRun(sqId, legacy);
-    { const mm = metaLoad(); if (mm.legacyCands && mm.legacyCands.length) { mm.legacyCands = []; metaSave(); } }
-    battleIdx = 0; run.enemy = runEnemy(1).def;
-    toPrep(false);
-    if (!$('cover').hidden) closeCover();
-    swappedOnce = false;
-    runShowMap([]);
-  }
-  function resumeRun() {
-    const o = runSaved(); if (!o) { beginMain(); return; }
-    enterRun();
-    run = o.run; rseed = o.rseed || 7; uidSeq = o.uidSeq || run.members.length;
-    run.hist = run.hist || []; run.mentors = run.mentors || {}; run.pendId = null;
-    // 古いセーブには通った道と地図の中身が無いので、地点ごとの記録と保存されていた選択肢から復元する
-    routeMigrate();
-    run.choices = routeChoices(); run.nextChoices = null;
-    roster = run.members;
-    const step = Math.min(run.node + 1, RUN.nodes);
-    run.enemy = runEnemy(step).def; battleIdx = runEnemy(step).tier;
-    grid = runGrid();
-    toPrep(false);
-    if (!$('cover').hidden) closeCover();
-    swappedOnce = true;
-    runShowMap(['騎士団 ' + run.year + '年目から再開した。']);
   }
 
   /* ============ 遠征（本番。EXP）。年齢・世代なしのローグライク ============
@@ -12449,7 +11889,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     }
     expRewardShow(pre, cards);
   }
-  let expWin = null;   // 勝利の★と一言（v5.3.3）。報酬の画面の上に出す。地図へ進むと消す
+  let expWin = null;   // 勝利のあとの2枚（勝利まとめ→報酬選択）の途中かどうか（v5.10.74）。地図へ進むと消す
   // v5.10.70（報酬4択の縦リスト・指示書 2026-12-20）：1行＝アイコン／名前（＋新規・重ねの印）／効果1行／右端の数字。数字は既にある効果量から出すだけ（新しい数値は作らない）。
   //   日本語のときだけ。英語は辞書の照合があるので、これまでの札のまま
   // v5.10.71（修正指示書 2026-12-20・本人「効果が一目で分からない」）：右端は「何が（小さな言葉）／数字」の2段＋新規・重ねの印。
@@ -12492,7 +11932,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (expWin && !expWin.shown) { expWinShow(pre, cards); return; }
     // 2枚目「報酬選択」（v5.10.74）：報酬の4つだけ。勝利・仲間・回復の札は1枚目で読んだので出さない
     if (expWin) { rvShow({ small: '', title: '報酬を1つ選ぶ', pick: true, pickNote: true, flow: true, still: true, sub: '', noRoster: true, events: [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } }); return; }
-    rvShow({ small: expSmall(), title: '報酬を1つ選ぶ', stars: null, pick: false, sub: enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
+    rvShow({ small: expSmall(), title: '報酬を1つ選ぶ', pick: false, sub: enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
   }
   // 1枚目「勝利まとめ」（v5.10.74 指示書 2026-12-21）：仲間ごとに「顔・名前（強化N）」と「HP 前→後・回復+N」だけ。倒れた仲間は下に一言。押すのは「報酬を選ぶ」だけ
   function expWinShow(pre, cards) {
@@ -12590,7 +12030,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     sqId = XSQ.some((q) => q.id === sqId) ? sqId : 'std'; depth = depth >= 3 && xDepthOpen(depth, xmeta()) ? depth : depth === 2 ? 2 : 1;   // 開いていない深さ（3〜）は深さ1。深さ2は今までどおり
     enterRun();
     rseed = (Date.now() & 0xffffffff) || 7; uidSeq = 0;
-    run = { mode: 'exp', node: 0, year: 1, act: 0, rests: 0, chRests: 0, members: [], gone: [], events: [], best: 0, lastStars: 0, hist: [], mentors: {}, path: [], relics: [], squad: 'exp', sq: sqId, depth, gen: 0, fame: 0, spent: 0, region: [] };
+    run = { mode: 'exp', node: 0, year: 1, act: 0, rests: 0, chRests: 0, members: [], gone: [], events: [], best: 0, hist: [], mentors: {}, path: [], relics: [], squad: 'exp', sq: sqId, depth, gen: 0, fame: 0, spent: 0, region: [] };
     { const mm = expMeta(), x = xmeta(mm); x.pick = { sq: sqId, depth }; xSave(mm, x); try { localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 保存できない環境 */ } }
     XSQ.find((q) => q.id === sqId).party.forEach(([id, r, c]) => { const m = newMember(id, EXP.age); m.r = r; m.c = c; run.members.push(m); });
     roster = run.members;

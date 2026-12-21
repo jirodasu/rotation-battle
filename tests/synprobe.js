@@ -5,7 +5,7 @@ const { launch, testPage } = require('./_env');
 const OUTDIR = process.argv[2] || '/tmp/synwav';
 fs.mkdirSync(OUTDIR, { recursive: true });
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__syn = {
+s = s.replace('  function enterRun() {', `  window.__syn = {
     async run(fn, sec) {
       const SR = 44100, oc = new OfflineAudioContext(2, Math.round(SR * (sec + 0.3)), SR); oc.resume = () => Promise.resolve(); Object.defineProperty(oc, 'currentTime', { get: () => 0.3 });   // 出口の圧縮が立ち上がってから鳴らす
       const sv = { ac, bus, noiseBuf }; ac = oc; buildBus(); const used = [];
@@ -15,7 +15,7 @@ s = s.replace('  function beginMain(sqId, legacy) {', `  window.__syn = {
       return { used: used.filter((k) => sndBuf[k]), L: Array.from(b.getChannelData(0)), R: Array.from(b.getChannelData(1)) };
     }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 'synprobe.html' });
 const LIST = [
   ['tap', 'S.tap()', 1], ['stay', 'S.stay()', 2], ['save', 'S.save()', 3], ['entry', 'S.entry(0)', 2], ['retire', 'S.retire()', 3],

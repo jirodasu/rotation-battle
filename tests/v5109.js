@@ -8,14 +8,14 @@ const { launch, testPage, OUT, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 // 効果音を1つだけ、オフラインで録音して音量を測る（tests/sound.js と同じ方法）。rate を見るため playbackRate も記録する
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd9 = {
+s = s.replace('  function enterRun() {', `  window.__snd9 = {
     st(b) { const n = b.length, L = b.getChannelData(0), R = b.getChannelData(Math.min(1, b.numberOfChannels - 1)); let pk = 0, sq = 0; for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > pk) pk = v; sq += (L[i] * L[i] + R[i] * R[i]) / 2; } return { peak: pk, rms: Math.sqrt(sq / n) }; },
     async sfx(name, sec) { const SR = 44100, oc = new OfflineAudioContext(2, Math.ceil(SR * sec), SR); oc.resume = () => Promise.resolve(); const sv = { ac, bus, noiseBuf }; ac = oc; buildBus(); const rates = []; const cbs = oc.createBufferSource.bind(oc); oc.createBufferSource = () => { const x = cbs(); const st = x.start.bind(x); x.start = (...a) => { rates.push(+x.playbackRate.value.toFixed(3)); return st(...a); }; return x; }; let r; try { SFX[name](); } finally { ac = sv.ac; bus = sv.bus; noiseBuf = sv.noiseBuf; } r = this.st(await oc.startRendering()); r.rates = rates; return r; },
     files: () => Object.keys(sndBuf),
     // 回すの音を、highshelf あり／なしで録音し、高い帯域（5kHz より上だけ通す）の大きさを比べる
     async shelfCheck() { const SR = 44100, hi = async (shelf) => { const oc = new OfflineAudioContext(1, SR, SR), s = oc.createBufferSource(), hp = oc.createBiquadFilter(); s.buffer = sndBuf.rotate; hp.type = 'highpass'; hp.frequency.value = 5000; let n = s; if (shelf) { const h = oc.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 4000; h.gain.value = SND.rotate.shelf; s.connect(h); n = h; } n.connect(hp); hp.connect(oc.destination); s.start(0); const b = await oc.startRendering(), d = b.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; return Math.sqrt(q / d.length); }; return { withShelf: await hi(true), noShelf: await hi(false) }; }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't5109.html' });
 (async () => {
   for (const files of [true, false]) {

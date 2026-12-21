@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', '  window.__mm = { mimuSVG: (...a) => mimuSVG(...a), mimuPlay: (...a) => mimuPlay(...a), entryAnim: (j) => entryAnim(j) };\n  function beginMain(sqId, legacy) {');
+s = s.replace('  function enterRun() {', '  window.__mm = { mimuSVG: (...a) => mimuSVG(...a), mimuPlay: (...a) => mimuPlay(...a), entryAnim: (j) => entryAnim(j) };\n  function enterRun() {');
 s = s.replace('  function mimuPlay(svg, name, ms) {', "  function mimuPlay(svg, name, ms) { if (name !== 'idle') (window.__mp = window.__mp || []).push((svg && svg.dataset.mimu) + ':' + name);");
 const url = testPage({ html: s, name: 't51021.html' });
 const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 });

@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', '  window.__mm = { mimuSVG: (...a) => mimuSVG(...a), mimuPlay: (...a) => mimuPlay(...a), entryAnim: (j) => entryAnim(j), poseFx: (k, t) => entryPoseFx(k, t), slash: (t, id) => entrySlash(t, id) };\n  function beginMain(sqId, legacy) {');
+s = s.replace('  function enterRun() {', '  window.__mm = { mimuSVG: (...a) => mimuSVG(...a), mimuPlay: (...a) => mimuPlay(...a), entryAnim: (j) => entryAnim(j), poseFx: (k, t) => entryPoseFx(k, t), slash: (t, id) => entrySlash(t, id) };\n  function enterRun() {');
 s = s.replace('  function mimuPlay(svg, name, ms) {', "  function mimuPlay(svg, name, ms) { if (name !== 'idle') (window.__mp = window.__mp || []).push((svg && svg.dataset.mimu) + ':' + name);");
 s = s.replace('  function fxEl(html, cls, x, y) {', "  function fxEl(html, cls, x, y) { (window.__fx = window.__fx || []).push(cls);");
 const url = testPage({ html: s, name: 't51022.html' });

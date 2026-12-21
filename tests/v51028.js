@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd28 = {
+s = s.replace('  function enterRun() {', `  window.__snd28 = {
     files: () => Object.keys(sndBuf),
     async run(fn) {
       const SR = 44100, oc = new OfflineAudioContext(2, SR * 1.5, SR); oc.resume = () => Promise.resolve();
@@ -21,7 +21,7 @@ s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd28 = {
       return { ret, peak: pk, at: +at.toFixed(3), rms: Math.sqrt(sq / b.length), bufs, starts, rates };
     }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't51028.html' });
 const IDS = ['warrior', 'knight', 'samurai', 'witch', 'cleric', 'monk'];
 const HIT = ['hurt', 'smash', 'finish', 'down', 'guard'];

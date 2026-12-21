@@ -8,12 +8,12 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd11 = {
+s = s.replace('  function enterRun() {', `  window.__snd11 = {
     async sfx(fn, sfxVol, sec) { const SR = 44100, oc = new OfflineAudioContext(2, Math.ceil(SR * sec), SR); oc.resume = () => Promise.resolve(); const sv = { ac, bus, noiseBuf, v: SET.sfx }; ac = oc; SET.sfx = sfxVol; buildBus(); try { fn(); } finally { ac = sv.ac; bus = sv.bus; noiseBuf = sv.noiseBuf; SET.sfx = sv.v; } const b = await oc.startRendering(); let pk = 0; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; } } return pk; },
     story: (i, v) => window.__snd11.sfx(() => SFX.story(i), v, 3),
     page: (v) => window.__snd11.sfx(() => SFX.page(), v, 2)
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't51011.html' });
 const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 });
 (async () => {

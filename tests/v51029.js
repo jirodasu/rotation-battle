@@ -10,7 +10,7 @@ const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 s = s.replace('      debug() {', '      _cur() { return cur; }, _pos() { return filePos; },\n      debug() {');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd29 = {
+s = s.replace('  function enterRun() {', `  window.__snd29 = {
     M: Music, X: SFX, hold: () => sfxHold - ac.currentTime, now: () => ac.currentTime, cur: () => Music._cur(), pos: () => Music._pos(), g: (k) => SND[k].g,
     spy() { const L = window.__spy = []; ['xylo', 'swish', 'wood', 'bell', 'marimba'].forEach((k) => { const f = INST[k]; INST[k] = function (...a) { L.push(k + ':' + a[1]); return f.apply(this, a); }; });
       const d0 = duck; duck = (a, b) => { L.push('duck:' + a + ',' + b); return d0(a, b); }; },
@@ -23,7 +23,7 @@ s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd29 = {
       return { peak: pk, rms: Math.sqrt(sq / b.length) };
     }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't51029.html' });
 (async () => {
   const b = await launch({ files: true });

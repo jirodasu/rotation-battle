@@ -9,7 +9,7 @@ const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(process.env.IDX || path.join(__dirname, '..', 'index.html'), 'utf8');   // IDX：以前の版と比べるとき
 s = s.replace('      debug() {', '      _cur() { return cur; }, _pos() { return filePos; },\n      debug() {');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__s48 = {
+s = s.replace('  function enterRun() {', `  window.__s48 = {
     M: Music, snd: SND, buf: sndBuf,
     async render(fn, sec) {
       const SR = 44100, oc = new OfflineAudioContext(1, Math.round(SR * (sec + 0.3)), SR); oc.resume = () => Promise.resolve(); Object.defineProperty(oc, 'currentTime', { get: () => 0.3 });
@@ -28,7 +28,7 @@ s = s.replace('  function beginMain(sqId, legacy) {', `  window.__s48 = {
       return { peak: pk, phone: 100 * hi / all, harsh: 100 * mid / all, rms: Math.sqrt(all / x.length) };
     }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't51048.html' });
 (async () => {
   const b = await launch({ files: true });

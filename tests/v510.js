@@ -73,7 +73,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP', isMobile: true, hasTouch: true });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     const fs = require('fs'); let s = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-    s = s.replace('  function beginMain(sqId, legacy) {', "  window.__tg = (d) => new Promise((res) => { run = run || { mode: 'exp' }; run.talkNew = TALKS.find((t) => t.d === d); talkGate(() => res('next')); });\n  function beginMain(sqId, legacy) {");
+    s = s.replace('  function enterRun() {', "  window.__tg = (d) => new Promise((res) => { run = run || { mode: 'exp' }; run.talkNew = TALKS.find((t) => t.d === d); talkGate(() => res('next')); });\n  function enterRun() {");
     const tmp = path.resolve(__dirname, 'out', 'v510-tg.html'); fs.mkdirSync(path.dirname(tmp), { recursive: true }); fs.writeFileSync(tmp, s);
     await p.addInitScript(() => { window.__rbTalk = true; });
     await p.goto('file://' + tmp.replace(/\\/g, '/')); await p.waitForTimeout(600);

@@ -7,8 +7,8 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__t18 = { talk: () => talkPlay({ d: 1, title: 'テスト', who: ['warrior', 'cleric'], lines: [['l', 'normal', 'あ'], ['r', 'normal', 'い']] }, null), talkEnd: () => talkEnd(), ending: () => openEnding([], () => {}), closeStory: () => closeStory(true) };
-  function beginMain(sqId, legacy) {`);
+s = s.replace('  function enterRun() {', `  window.__t18 = { talk: () => talkPlay({ d: 1, title: 'テスト', who: ['warrior', 'cleric'], lines: [['l', 'normal', 'あ'], ['r', 'normal', 'い']] }, null), talkEnd: () => talkEnd(), ending: () => openEnding([], () => {}), closeStory: () => closeStory(true) };
+  function enterRun() {`);
 const url = testPage({ html: s, name: 't51018.html' });
 (async () => {
   for (const files of [true, false]) {

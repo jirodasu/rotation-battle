@@ -7,12 +7,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
 const BASE = { 'bgm-title': 0.0503, 'bgm-battle': 0.0643, 'bgm-boss': 0.0898, rotate: 0.0818, start: 0.0819, hit: 0.0402, hurt: 0.0373, heal: 0.0473, guard: 0.034, entry: 0.0319, chapter: 0.0518, win: 0.0662 };
 // 2026-12-07（v5.10.29）：win の基準を 0.1603 → 0.0662 に。勝利の曲がゲームでいちばん大きい音だったので約4dB下げた（ユーザー承認済み「F」）
 let s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-s = s.replace('  function beginMain(sqId, legacy) {', `  window.__snd = {
+s = s.replace('  function enterRun() {', `  window.__snd = {
     st(b) { const n = b.length, L = b.getChannelData(0), R = b.getChannelData(Math.min(1, b.numberOfChannels - 1)); let pk = 0, sq = 0; for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > pk) pk = v; sq += (L[i] * L[i] + R[i] * R[i]) / 2; } return { peak: pk, rms: Math.sqrt(sq / n) }; },
     async sfx(name, args, sec) { const SR = 44100, oc = new OfflineAudioContext(2, Math.ceil(SR * sec), SR); oc.resume = () => Promise.resolve(); const sv = { ac, bus, noiseBuf }; ac = oc; buildBus(); try { SFX[name].apply(null, args || []); } finally { ac = sv.ac; bus = sv.bus; noiseBuf = sv.noiseBuf; } return this.st(await oc.startRendering()); },
     async mix(st, layers, w) { actx(); const bs = []; for (const l of layers) bs.push(await Music._render(st, l)); const n = bs[0].length, out = ac.createBuffer(2, n, bs[0].sampleRate); for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); bs.forEach((b, i) => { const x = b.getChannelData(c); for (let j = 0; j < n; j++) d[j] += x[j] * w[i] * 0.85; }); } return this.st(out); }
   };
-  function beginMain(sqId, legacy) {`);
+  function enterRun() {`);
 const page = path.join(OUT, 'snd.html'); fs.writeFileSync(page, s);
 (async () => {
   const b = await launch();

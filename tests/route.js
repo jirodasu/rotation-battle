@@ -52,29 +52,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
   const bm = await ev(() => { const on = [...document.querySelectorAll('.beam.on')], mb = [...document.querySelectorAll('.beam.maybe')], g = window.__rb.grid; let fr = -1; for (let r = 0; r < 3 && fr < 0; r++) if (g[r].some(Boolean)) fr = r; return { n: on.length + mb.length, rows: [...on, ...mb].map((b) => b.style.gridRow), fr, front: g[fr] ? g[fr].filter(Boolean).length : 0, same: [...on, ...mb].every((b) => g[fr][+b.dataset.c]) }; });
   ok(bm.n >= 1 && bm.n <= bm.front && bm.rows.every((r) => r === (bm.fr + 2) + ' / ' + (bm.fr + 3)) && bm.same, '予告の赤枠は、攻撃列の仲間のマスだけに出る（' + bm.n + '枠・攻撃列' + bm.front + '人）');
 
-  // 7/9 進行・保存・復元
-  await ev(() => { const R = window.__rb, run = R.run; run.hist[0] = 'battle'; R.runAdvance([]); });
-  await p.waitForTimeout(600);
-  await ev(() => window.__rb.runShowMap([]));  // 小さな出来事（35%）が挟まる回があるので、保存される地図画面を必ず通す
-  await p.waitForTimeout(300);
-  const m = await ev(() => { const R = window.__rb; return { path: R.run.path, choices: R.run.choices.map((c) => c.rid), next: R.ROUTE.nodes[R.run.path[0]].next, saved: JSON.parse(localStorage.getItem('rb-run-save')).run.path, done: document.querySelectorAll('#rvTrack .rt-n.done:not(.mk)').length }; });
-  ok(m.path.length === 1 && m.path[0] === firstId, '7. 地点を終えると、通った道に記録される');
-  ok(JSON.stringify(m.choices.slice().sort()) === JSON.stringify(m.next.slice().sort()), '5. 次の選択肢は、新しい現在地の接続先そのもの');
-  ok(JSON.stringify(m.saved) === JSON.stringify(m.path), '9. 通った道がセーブに保存される');
-  await ev(() => window.__rb.resumeRun()); await p.waitForTimeout(700);
-  const r = await ev(() => ({ path: window.__rb.run.path, choices: window.__rb.run.choices.map((c) => c.rid) }));
-  ok(JSON.stringify(r.path) === JSON.stringify(m.path) && JSON.stringify(r.choices) === JSON.stringify(m.choices), '9. 読み込み後も、通った道と進める領地が同じ');
-  // 10 古いセーブ（v5.1.12 以前：path と map が無い）
-  const old = await ev(() => {
-    const o = JSON.parse(localStorage.getItem('rb-run-save'));
-    delete o.run.path; delete o.run.map; o.run.node = 4; o.run.year = 13; o.run.hist = ['battle', 'rest', 'battle', 'inherit'];
-    o.run.choices = [{ type: 'battle', step: 5, variant: 'poison' }, { type: 'rest', step: 5 }];
-    localStorage.setItem('rb-run-save', JSON.stringify(o)); window.__rb.resumeRun();
-    const R = window.__rb, N = R.ROUTE.nodes;
-    return { path: R.run.path, kinds: R.run.path.map((id) => N[id].kind), ch: R.run.choices.map((c) => c.type + ':' + (c.variant || '')), valid: R.run.path.every((id, i) => R.routeCanMove(i ? R.run.path[i - 1] : 'start', id, null, R.run.path.slice(0, i))) };
-  });
-  ok(old.path.length === 4 && old.valid && old.kinds.join() === 'battle,camp,fort,camp', '10. 古い形式のセーブも読み込め、記録から正しくつながった道が復元される ' + old.path);
-  ok(old.ch.join() === 'battle:poison,rest:', '10. 古いセーブで保存されていた選択肢が、そのまま地図に出る');
+  // 7/9/10（騎士団の30年の進行・保存・古いセーブの読み込み）は v5.10.76 で騎士団の30年ごと削除した。遠征の進行と保存は expedition・battlesave で確かめる
   ok(errs.length === 0, 'ページのエラーなし ' + JSON.stringify(errs));
   console.log(fail ? '不合格 ' + fail + ' 件' : '全て合格');
   await b.close(); process.exit(fail ? 1 : 0);
