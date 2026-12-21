@@ -41,7 +41,7 @@ const sleep = (p, ms) => p.waitForTimeout(ms);
     await p.goto(testPage({ name: 'v51038-' + w + '.html' })); await sleep(p, 400); await p.click('#cover').catch(() => {}); await sleep(p, 300);
     await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 400);
     for (let node = 0; node < 3; node++) {
-      for (let i = 0; i < 40 && !(await p.isVisible('#chapter')); i++) { if (await p.isVisible('#rvGo') && /進む/.test(await p.textContent('#rvGo'))) await p.click('#rvGo').catch(() => {}); else await p.click('#rvCards .rv-card:not([disabled])').catch(() => {}); await sleep(p, 60); }
+      for (let i = 0; i < 40 && !(await p.isVisible('#chapter')); i++) { if (await p.isVisible('#rvGo') && /進む/.test(await p.textContent('#rvGo'))) await p.click('#rvGo').catch(() => {}); else await p.click('#rvCards .rv-card:not([disabled]), #rvCards .rv-cta', { timeout: 3000 }).catch(() => {}); await sleep(p, 60); }   // v5.10.74：勝利まとめの「報酬を選ぶ」も押す
       await sleep(p, 300);
       const r = await p.evaluate(() => { const c = document.getElementById('chapter'); if (c.hidden) return null; const q = c.getBoundingClientRect(); const toks = [...document.querySelectorAll('#board .tok')].map((e) => e.getBoundingClientRect()).filter((t) => t.width);
         const hit = (t) => Math.min(q.right, t.right) - Math.max(q.left, t.left) > 1 && Math.min(q.bottom, t.bottom) - Math.max(q.top, t.top) > 1;

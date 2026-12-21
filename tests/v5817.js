@@ -4,6 +4,7 @@
 //  2 戦闘のヒント：ヒントが出ているあいだは「回す／維持」を押しても何も起きない（盤も触れない）。「わかった」のあとは押せる
 //  3 遠征の終わり：出た直後は実績の行・開いた行・次の行動が見えない。待っても自動では出ない。タップのたびに 実績 → 開いたもの → 次の行動 の順に1段ずつ出る
 //  4 勝利の報酬：上の一文に「報酬を1つ選ぶ」が入らない。「報酬を1つ選ぶ」の見出しは札と一緒に、タップで出る
+//    （v5.10.74 から：1枚目「勝利まとめ」には見出しも札もなく、「報酬を選ぶ」で題「報酬を1つ選ぶ」と札が出る）
 //  5 320×568：遠征の終わり・勝利の報酬で、札とボタンが横にはみ出さない。どれもページのエラーなし
 process.env.RB_PHASE_HOLD = '1';   // 段階的開示の本来の動きで確かめる
 const { launch, testPage, closeTip } = require('./_env');
@@ -81,13 +82,14 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map(
     await p.click('#btnStart');
     for (let i = 0; i < 150; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('rvTitle').textContent === '勝利')) break; await p.waitForTimeout(50); }
     await p.waitForTimeout(200);
-    const a = await p.evaluate(() => ({ sub: document.getElementById('rvSub').textContent, pick: !!document.querySelector('#rvCards .rv-pick'), vis: getComputedStyle(document.querySelector('#rvCards .rv-pick')).visibility }));
-    ok(!/報酬を1つ選ぶ/.test(a.sub) && a.pick && a.vis === 'hidden', w + '×' + h + ' 4 上の一文に指示なし・見出しは札と一緒に隠れている：' + JSON.stringify(a));
+    // v5.10.74：勝利まとめ（1枚目）には報酬の見出しも札もない。「報酬を選ぶ」で2枚目（題が「報酬を1つ選ぶ」）
+    const a = await p.evaluate(() => ({ sub: document.getElementById('rvSub').textContent, pick: !!document.querySelector('#rvCards .rv-pick'), n: document.querySelectorAll('#rvCards .rv-card').length }));
+    ok(!/報酬を1つ選ぶ/.test(a.sub) && !a.pick && a.n === 0, w + '×' + h + ' 4 上の一文に指示なし・1枚目に見出しと札はない：' + JSON.stringify(a));
     await p.waitForTimeout(1500);
-    ok(await p.evaluate(() => getComputedStyle(document.querySelector('#rvCards .rv-pick')).visibility === 'hidden'), w + '×' + h + ' 4 待っても自動では出ない');
-    await p.touchscreen.tap(Math.round(w / 2), 30); await p.waitForTimeout(400);
-    const c = await p.evaluate(() => [getComputedStyle(document.querySelector('#rvCards .rv-pick')).visibility, document.querySelector('#rvCards .rv-pick').textContent]);
-    ok(c[0] === 'visible' && /報酬を1つ選ぶ/.test(c[1]), w + '×' + h + ' 4 タップで、見出しが札と一緒に出る：' + c.join(' '));
+    ok(await p.evaluate(() => document.querySelectorAll('#rvCards .rv-card').length === 0), w + '×' + h + ' 4 待っても自動では出ない');
+    await p.click('#rvCards .rv-cta'); await p.waitForTimeout(400);
+    const c = await p.evaluate(() => [document.getElementById('rvTitle').textContent, document.querySelectorAll('#rvCards .rv-card').length]);
+    ok(c[0] === '報酬を1つ選ぶ' && c[1] === 4, w + '×' + h + ' 4 「報酬を選ぶ」で、題「報酬を1つ選ぶ」と札が出る：' + c.join(' '));
     const r = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((e) => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right)]; }));
     ok(r.every((x) => x[0] >= 0 && x[1] <= w), w + '×' + h + ' 5 横にはみ出さない');
     ok(!errs.length, w + '×' + h + ' 4 エラーなし ' + errs.join(' / ')); await ctx.close();

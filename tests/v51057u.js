@@ -89,7 +89,8 @@ async function cardBg(p, id) {
     await toBattle(p, 900);
     await p.evaluate(() => { window.__rb.enemy.hp = 1; window.__rb.render(); });
     await p.click('#btnStay');
-    for (let i = 0; i < 80; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.querySelectorAll('#rvCards .rv-card').length)) break; await p.waitForTimeout(150); }
+    for (let i = 0; i < 80; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && (document.querySelectorAll('#rvCards .rv-card').length || document.querySelector('#rvCards .rv-cta')))) break; await p.waitForTimeout(150); }
+    if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); }   // v5.10.74：勝利まとめ→「報酬を選ぶ」で報酬選択
     await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const c = document.querySelector('#runv .r-card'); return { more: c.classList.contains('more'), sc: c.scrollHeight > c.clientHeight + 8, info: document.querySelectorAll('#rvCards .rv-card.hd .rv-info').length, hd: document.querySelectorAll('#rvCards .rv-card.hd').length }; });
     ok(r.more === r.sc, 'C2 続きがあるときだけ下の端をぼかす ' + JSON.stringify(r));

@@ -31,7 +31,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
     if (ph === 'choose') { await p.evaluate(() => { const R = window.__rb; (R.foeList ? R.foeList() : [R.enemy]).forEach((f) => { f.hp = 1; }); }); await p.click('#btnStay'); }
     await p.waitForTimeout(300);
     win = await p.evaluate(() => { const v = document.getElementById('runv'); if (v.hidden || document.getElementById('rvTitle').textContent !== '勝利') return null; const s = document.getElementById('rvSmall');
-      return { small: getComputedStyle(s).display, txt: s.textContent, heal: document.getElementById('rvHealNote').textContent }; });
+      return { small: getComputedStyle(s).display, txt: s.textContent, heal: document.getElementById('rvSub').textContent }; });   /* v5.10.74：回復の一文は勝利まとめの上の一文（#rvSub） */
   }
   ok(!!win && win.small === 'none' && win.heal === '最大HPの20%回復', '3 勝利の画面：上の小さな行なし・回復の一文は「最大HPの20%回復」だけ ' + JSON.stringify(win));
   // 4 前の出来事の段（v51019 と同じく段階表示ありで。勝つ → 報酬 → 地図の最初の段）
@@ -45,6 +45,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
     await q.evaluate(() => window.__rb.finishForTest('win'));
     for (let i = 0; i < 40; i++) { await q.waitForTimeout(300); if (await q.evaluate(() => /勝利/.test(document.getElementById('rvTitle').textContent))) break; }
     await q.waitForTimeout(1500);
+    if (await q.$('#rvCards .rv-cta')) { await q.click('#rvCards .rv-cta'); await q.waitForTimeout(500); }   // v5.10.74：勝利まとめ→「報酬を選ぶ」
     for (let i = 0; i < 4 && !(await q.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].some((c) => getComputedStyle(c).visibility !== 'hidden' && c.offsetParent))); i++) { await q.touchscreen.tap(195, 30); await q.waitForTimeout(500); }
     await q.click('#rvCards .rv-card >> nth=0'); await q.waitForTimeout(1500);
     const ev = await q.evaluate(() => ({ ev: document.getElementById('runv').classList.contains('ev-first'), small: getComputedStyle(document.getElementById('rvSmall')).display, txt: document.getElementById('rvSmall').textContent }));

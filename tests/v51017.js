@@ -5,6 +5,7 @@
 //  A2 段階表示ありで勝利の画面を出し、静止したところで：回復の説明（#rvHealNote）が幅100px以上・高さ10px以上の読める行として枠の中に見え、
 //     名簿（#rvRoster）に重ならない。倒れた仲間がいる勝利でも同じで、さらに「タップで次へ」（#rvTap）が見えて（不透明度0.5以上）、
 //     名簿・回復の説明・最期の言葉の行（#rvEvents）のどれにも重ならない（320・375・390px幅）
+//     v5.10.74：勝利まとめ（1枚目）で、回復の説明（#rvSub）・仲間の行（#rvWin）・最期の言葉（.ws-dead）・「報酬を選ぶ」（.rv-cta）で同じことを確かめる
 process.env.RB_PHASE_HOLD = '1';   // 勝利の画面は段を分けて出す（テスト用の「全部いっぺんに出す」を使わない）
 const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -60,13 +61,14 @@ async function open(b, w, h, tips, init) {
       await p.evaluate(() => window.__rb.finishForTest('win')); await sleep(p, 4500);
       const r = await p.evaluate(() => { const g = (s) => { const e = document.querySelector(s); if (!e || e.hidden) return null; const q = e.getBoundingClientRect(); return q.width ? { l: q.left, t: q.top, r: q.right, b: q.bottom, op: +getComputedStyle(e).opacity, vis: getComputedStyle(e).visibility } : null; };
         const ev = document.getElementById('rvEvents'), evr = ev && ev.children.length ? g('#rvEvents') : null;
-        return { note: g('#rvHealNote'), roster: g('#rvRoster'), tap: g('#rvTap'), events: evr, card: g('#runv .r-card'), txt: (document.getElementById('rvHealNote').textContent || '').slice(0, 30) }; });
+        // v5.10.74：回復の説明は勝利まとめの上の一文（#rvSub）、名簿は勝利まとめの行（#rvWin）、最期の言葉もその中。「タップで次へ」の代わりに「報酬を選ぶ」（.rv-cta）
+        return { note: g('#rvSub'), roster: g('#rvWin .ws'), tap: g('#rvCards .rv-cta'), events: g('#rvWin .ws-dead'), card: g('#runv .r-card'), txt: (document.getElementById('rvSub').textContent || '').slice(0, 30) }; });
       const hit = (a, c) => a && c && Math.min(a.r, c.r) - Math.max(a.l, c.l) > 1 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1;
       const tag = `A2 ${w}px ${die ? '倒れた仲間あり' : '倒れた仲間なし'}`;
       const n = r.note;
-      ok(n && n.vis === 'visible' && n.op > 0.9 && n.r - n.l >= 100 && n.b - n.t >= 10 && n.t >= r.card.t && n.b <= r.card.b + 1 && !hit(n, r.roster), tag + ' 回復の説明が読める行として見える 「' + r.txt + '」 ' + JSON.stringify(n && [n.l, n.t, n.r, n.b].map(Math.round)));
+      ok(n && /回復/.test(r.txt) && n.vis === 'visible' && n.op > 0.9 && n.r - n.l >= 100 && n.b - n.t >= 10 && n.t >= r.card.t && n.b <= r.card.b + 1 && !hit(n, r.roster), tag + ' 回復の説明が読める行として見える 「' + r.txt + '」 ' + JSON.stringify(n && [n.l, n.t, n.r, n.b].map(Math.round)));
       const t = r.tap;
-      ok(t && t.op >= 0.5 && t.b <= r.card.b + 1 && !hit(t, r.roster) && !hit(t, n) && !hit(t, r.events), tag + ' 「タップで次へ」が見えて、名簿・回復の説明・最期の言葉に重ならない ' + JSON.stringify(t && [t.t, t.b, t.op].map((v) => Math.round(v * 100) / 100)));
+      ok(t && t.op >= 0.5 && t.b <= r.card.b + 1 && !hit(t, r.roster) && !hit(t, n) && !hit(t, r.events), tag + ' 「報酬を選ぶ」が見えて、仲間の行・回復の説明・最期の言葉に重ならない（v5.10.74 から「タップで次へ」の代わり） ' + JSON.stringify(t && [t.t, t.b, t.op].map((v) => Math.round(v * 100) / 100)));
       await p.screenshot({ path: require('path').join(__dirname, 'out', `v51017-win-${w}-${die ? 'die' : 'ok'}.png`) });
       ok(!p.__errs.length, tag + ' エラーなし ' + p.__errs.join('/'));
       await ctx.close();

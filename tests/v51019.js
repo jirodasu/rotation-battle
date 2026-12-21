@@ -58,6 +58,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
       await p.evaluate(() => window.__rb.finishForTest('win'));
       for (let i = 0; i < 40; i++) { await sleep(p, 300); if (await p.evaluate(() => /勝利/.test(document.getElementById('rvTitle').textContent))) break; }
       await sleep(p, 1500);
+      if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); await sleep(p, 500); }   // v5.10.74：勝利まとめ→「報酬を選ぶ」で報酬選択
       for (let i = 0; i < 4 && !(await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].some((c) => getComputedStyle(c).visibility !== 'hidden' && c.offsetParent))); i++) { await p.touchscreen.tap(w / 2, 30); await sleep(p, 500); }
       await p.click('#rvCards .rv-card >> nth=0');
       await sleep(p, 1500);

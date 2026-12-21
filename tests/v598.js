@@ -1,7 +1,7 @@
 // v5.9.8 報酬の画面の文字を減らす（2026-11-19 通しプレイの指摘 5）
 // 合格の基準（測る前に決めたもの）：
 //  1 札が出せるレリックの報酬は、説明の文を出さず札だけ（強化・手当て・仲間と同じ）
-//  2 報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）が消える。星の段では見える
+//  2 報酬を選ぶ段では、勝利のまとめ（○ターンで撃破…）が消える。星の段では見える（v5.10.74 から：1枚目の勝利まとめ〈★なし〉→2枚目の報酬選択）
 //  3 札を長押し（0.6秒）すると説明の文の吹き出しが出て、その報酬は選ばれない。ふつうに押すと選ばれる
 //  4 報酬を選ぶ段の見えている文字は、v5.9.5 の通しプレイ（平均 約230字）より少ない 220字以内（v5.10.71 で170→220。v5.9.15：名簿のHPの数字は数えない）
 //  5 320・375・390px で札が画面に収まる。撮る（tests/out/v598_*.png）。ページのエラーなし
@@ -28,14 +28,15 @@ const VIS = () => { let n = 0; const w = document.createTreeWalker(document.getE
     for (let k = 0; k < 120 && await p.evaluate(() => document.getElementById('runv').hidden); k++) { if (await p.evaluate(() => !document.getElementById('btnStay').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden')) await p.click('#btnStay').catch(() => {}); await p.waitForTimeout(150); }
     await p.waitForTimeout(900);
     const s1 = await p.evaluate(() => ({ map: !document.getElementById('runv').hidden, stars: !document.getElementById('rvStars').hidden, sub: (() => { const e = document.getElementById('rvSub'); return getComputedStyle(e).display !== 'none' && e.textContent; })(), wait: !!document.querySelector('#runv .ph-wait') }));
-    ok(s1.map && s1.stars && s1.sub && s1.wait, tag + ' 2 星の段：勝利のまとめが見える ' + JSON.stringify(s1));
-    for (let k = 0; k < 4 && await p.evaluate(() => !!document.querySelector('#runv .ph-wait')); k++) { await p.mouse.click(w / 2, h * 0.2); await p.waitForTimeout(350); }
+    // v5.10.74：1枚目「勝利まとめ」（★なし・回復だけ）→「報酬を選ぶ」で2枚目。星の段・段の切り替えはなくなった
+    ok(s1.map && !s1.stars && s1.sub && await p.evaluate(() => document.querySelectorAll('#rvWin .ws-r').length > 0), tag + ' 2 1枚目：勝利のまとめ（★なし）が見える ' + JSON.stringify(s1));
+    await p.click('#rvCards .rv-cta');
     await p.waitForTimeout(500);
     const s2 = await p.evaluate(() => { const cards = [...document.querySelectorAll('#rvCards .rv-card')]; const rel = cards.find((c) => /回転レリック/.test(c.textContent));
       return { sub: getComputedStyle(document.getElementById('rvSub')).visibility, rel: rel ? { d: getComputedStyle(rel.querySelector('.rv-d')).display, tags: !!rel.querySelector('.rv-tags em') } : null, n: cards.length, inView: cards.every((c) => { const r = c.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; }), pick: (document.querySelector('.rv-pick') || {}).textContent };
     });
     const chars = await p.evaluate(VIS);
-    ok(s2.sub === 'hidden', tag + ' 2 報酬の段：勝利のまとめは消える');
+    ok(await p.evaluate(() => document.getElementById('rvTitle').textContent === '報酬を1つ選ぶ' && !document.getElementById('rvSub').textContent && document.querySelectorAll('#rvWin .ws-r').length === 0), tag + ' 2 報酬の段：勝利のまとめは消える');
     ok(!s2.rel || (s2.rel.d === 'none' && s2.rel.tags), tag + ' 1 レリックは札だけ ' + JSON.stringify(s2.rel));
     ok(chars <= 220, tag + ' 4 報酬の段の文字 ' + chars + '字（220字以内。v5.10.71：効果の文を最後まで書く指示〈2026-12-20〉で170→220（報酬の組み合わせで190〜200字台になるため）。v5.9.5 の約230字よりは少ない）');
     ok(s2.inView, tag + ' 5 札が画面の横に収まる');

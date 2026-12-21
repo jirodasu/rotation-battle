@@ -4,6 +4,7 @@
 //  3 i・右端の言葉・数字・印の箱が重ならない。i を押すと説明が出て、報酬は選ばれない。続けて2回押しても報酬は1回
 //  4 注記は「（遠征のあいだ隊に残る・iで説明）」で、色は赤・橙・金でなく、背景とのコントラスト4.5以上。右端の「›」はない
 //  5 上の顔のバッジは「HP+N」（戦闘のあとの回復）と「強化N」（突入技の強化の回数）で、11px以上・重ならない
+//    （v5.10.74 から：勝利まとめの行の「回復+N」と「強化N」）
 //  6 行の読み上げ（aria-label）に、画面の数字がそのまま入る。ページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -12,6 +13,8 @@ const toWin = async (p, W) => {
   for (let i = 0; i < 8 && !(await p.evaluate(() => window.__rb.phase === 'prep' || window.__rb.phase === 'choose')); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g && g.getBoundingClientRect().width) g.click(); }); await p.waitForTimeout(800); }
   await p.evaluate(() => { const R = window.__rb.run; R.members[0].hp = 10; R.members[1].up = { atk: window.__rb.EXP.up.atk * 2 }; });   // 戦闘のあとの回復と、強化2回のバッジを出す
   for (let k = 0; k < 40; k++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.querySelectorAll('#rvCards .rv-card.rw').length === 4)) break;
+    // v5.10.74：勝利まとめ（1枚目）のバッジを測ってから「報酬を選ぶ」
+    if (await p.evaluate(() => !!document.querySelector('#rvCards .rv-cta'))) { await p.waitForTimeout(500); await p.evaluate(() => { const B = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }; window.__wsB = [...document.querySelectorAll('#rvWin .ws-up, #rvWin .ws-g')].map((e) => ({ t: e.textContent, fs: parseFloat(getComputedStyle(e).fontSize), r: B(e), m: e.closest('.ws-r') })); }); await p.click('#rvCards .rv-cta'); await p.waitForTimeout(500); continue; }
     await p.evaluate(() => { const E = window.__rb.enemy; if (E) E.hp = 1; if (!document.getElementById('tip').hidden) document.getElementById('tipOk').click(); const s = document.getElementById('btnStart'); if (s && !s.hidden) s.click(); else { const r = document.getElementById('btnStay'); if (r && !r.hidden && !r.disabled) r.click(); } }); await p.waitForTimeout(700); }
   await p.waitForTimeout(2500);
   for (let k = 0; k < 6 && await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card.rw'); return !c || getComputedStyle(c).visibility === 'hidden' || +getComputedStyle(c).opacity < 1; }); k++) { await p.mouse.click(W / 2, 150); await p.waitForTimeout(700); }
@@ -23,7 +26,7 @@ const SNAP = () => { const B = (e) => { if (!e) return null; const r = e.getBoun
     for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) if (parts[i] && parts[j] && q('.rw-lab').textContent && over(parts[i], parts[j])) ov.push(i + '-' + j);
     return { rect: B(c), h: c.getBoundingClientRect().height, lab: q('.rw-lab').textContent, num: q('.rw-num').textContent, mk: q('.rw-mk') ? q('.rw-mk').textContent : '', numR: B(q('.rw-num'))[2], lineOver: L.scrollHeight - L.clientHeight, lines: Math.round(L.scrollHeight / parseFloat(getComputedStyle(L).lineHeight)), nameCut: N.scrollWidth - N.clientWidth, ov, aria: c.getAttribute('aria-label') || '', after: getComputedStyle(c, '::after').display, name: N.textContent }; });
   const note = document.querySelector('.rv-pick small'), bg = (e) => { for (let n = e; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
-  const badges = [...document.querySelectorAll('#rvRoster .rv-up, #rvRoster .rv-heal')].map((e) => ({ t: e.textContent, fs: parseFloat(getComputedStyle(e).fontSize), r: B(e), m: e.closest('.rv-m') }));
+  const badges = window.__wsB || [];   // v5.10.74：顔のバッジは勝利まとめの行の「強化N」「回復+N」（toWin で測った）
   const bOv = []; badges.forEach((a, i) => badges.forEach((b, j) => { if (j > i && a.m === b.m && over(a.r, b.r)) bOv.push(a.t + '×' + b.t); }));
   return { rows, note: note && { t: note.textContent, c: getComputedStyle(note).color, bg: bg(note) }, badges: badges.map((x) => [x.t, x.fs]), bOv, sw: document.documentElement.scrollWidth - innerWidth };
 };
@@ -41,7 +44,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     ok(R.every((r) => !r.ov.length && r.after === 'none'), W + ' 3 i・言葉・数字・印の箱が重ならない・右端の「›」なし ' + JSON.stringify(R.map((r) => r.ov)));
     const cr = s.note ? contrast(s.note.c, s.note.bg) : 0, m = s.note ? s.note.c.match(/\d+/g).map(Number) : [0, 0, 0], warm = m[0] > 150 && m[0] > m[2] + 40;
     ok(s.note && s.note.t === '（遠征のあいだ隊に残る・iで説明）' && !warm && cr >= 4.5, W + ' 4 注記の文と色（' + (s.note ? s.note.c + ' / ' + s.note.bg : '') + '・コントラスト ' + cr.toFixed(2) + '）');
-    ok(s.badges.some((x) => /^HP\+\d+$/.test(x[0])) && s.badges.some((x) => /^強化\d+$/.test(x[0])) && s.badges.every((x) => x[1] >= 11) && !s.bOv.length, W + ' 5 顔のバッジ ' + JSON.stringify(s.badges) + ' 重なり ' + JSON.stringify(s.bOv));
+    ok(s.badges.some((x) => /^回復\+\d+$/.test(x[0])) && s.badges.some((x) => /^強化\d+$/.test(x[0])) && s.badges.every((x) => x[1] >= 11) && !s.bOv.length, W + ' 5 顔のバッジ ' + JSON.stringify(s.badges) + ' 重なり ' + JSON.stringify(s.bOv));
     ok(R.every((r) => r.aria.includes(r.lab + r.num) && r.aria.includes(r.mk)), W + ' 6 読み上げに画面の数字 ' + JSON.stringify(R.map((r) => r.aria.slice(-16))));
     if (W === 320) {
       const before = JSON.stringify(R.map((r) => r.rect));

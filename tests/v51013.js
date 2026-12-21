@@ -41,6 +41,7 @@ async function toBattle(p, depth) {
     const { ctx, p } = await open(b, w, h, TIPS);
     await toBattle(p, 1); await p.click('#btnStart'); await sleep(p, 300);
     await p.evaluate(() => window.__rb.finishForTest('win')); await sleep(p, 1500);
+    if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); await sleep(p, 400); }   // v5.10.74：勝利まとめ→「報酬を選ぶ」で報酬選択
     const c = await inView(p, '#rvCards .rv-card');
     ok(c.length >= 4 && c.every((x) => x.inside && x.free && x.h >= 44), `2 ${w}×${h} 報酬の札${c.length}枚がスクロールせずに全部見えて押せる（高さ44px以上） ` + JSON.stringify(c.map((x) => [x.t, x.top, x.bottom, x.h])));
     ok(!p.__errs.length, `2 ${w}×${h} エラーなし ` + p.__errs.join('/')); await ctx.close();

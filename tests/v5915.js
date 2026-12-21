@@ -75,11 +75,12 @@ const SMALL = (skip) => [...document.querySelectorAll('body *')].filter((e) => e
       // 結果の画面
       await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.render(); });
       await p.click('#btnStay');
-      for (let i = 0; i < 300; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.querySelectorAll('#rvRoster .rv-m').length > 0)) break; await p.waitForTimeout(100); }
+      for (let i = 0; i < 300; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden && document.querySelectorAll('#rvWin .ws-r').length > 0)) break; await p.waitForTimeout(100); }
       for (let k = 0; k < 8 && await p.evaluate(() => !!document.querySelector('#runv .ph-wait')); k++) { await p.mouse.click(w / 2, 60); await p.waitForTimeout(400); }
       await p.waitForTimeout(600);
-      const rs = await p.evaluate(() => [...document.querySelectorAll('#rvRoster .rv-m:not(.gone)')].map((m) => { const u = m.querySelector('.rv-hp'); return u ? { t: u.textContent, fs: parseFloat(getComputedStyle(u).fontSize), vis: u.getBoundingClientRect().height > 0 } : null; }));
-      ok(rs.length >= 1 && rs.every((x) => x && /^\d+\/\d+$/.test(x.t) && x.fs >= 12 && x.vis), tag + ' 3 結果の画面に仲間のHPの数字（12px以上） ' + JSON.stringify(rs));
+      // v5.10.74：仲間のHPは、勝利まとめ（1枚目）の行の「HP 前→後/最大」に出る（以前は名簿の顔の下の「今/最大」）
+      const rs = await p.evaluate(() => [...document.querySelectorAll('#rvWin .ws-r')].map((m) => { const u = m.querySelector('.ws-ft'); return u ? { t: u.textContent.replace(/\s+/g, ' '), fs: Math.min(parseFloat(getComputedStyle(u).fontSize), parseFloat(getComputedStyle(u.querySelector('small')).fontSize)), vis: u.getBoundingClientRect().height > 0 } : null; }));
+      ok(rs.length >= 1 && rs.every((x) => x && /^HP \d+→\d+\/\d+$/.test(x.t) && x.fs >= 12 && x.vis), tag + ' 3 結果の画面に仲間のHPの数字（12px以上） ' + JSON.stringify(rs));
       const sm2 = await p.evaluate(SMALL, '.rv-m small');
       ok(!sm2.length, tag + ' 3 結果の画面に12px未満の文字なし（職業名を除く） ' + JSON.stringify(sm2));
       ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
