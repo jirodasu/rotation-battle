@@ -8,7 +8,7 @@
 //  6. ページのエラーなし（393×852・320×568）
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
-const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r')].filter((r) => getComputedStyle(r).display !== 'none').map((r) => [r.dataset.k || r.querySelector('i').textContent, r.querySelector('b').textContent.replace(/HP/g, ''), r.dataset.say || '', r.querySelector('b').className, r.querySelector('b').scrollWidth <= r.querySelector('b').clientWidth + 1]);
+const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r:not(.oc-pad)')].filter((r) => getComputedStyle(r).display !== 'none').map((r) => [r.dataset.k || r.querySelector('i').textContent, r.querySelector('b').textContent.replace(/HP/g, ''), r.dataset.say || '', r.querySelector('b').className, r.querySelector('b').scrollWidth <= r.querySelector('b').clientWidth + 1]);
 (async () => {
   const b = await launch();
   for (const [w, h] of [[393, 852], [320, 568]]) {
@@ -38,13 +38,13 @@ const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r')].filter(
       const foeOk = m.foe && m.foe[1].includes(hp + '→' + Math.max(0, hp - e.dealt)); return !!(hurtOk && foeOk); };
     ok(chk(r.stay, r.es, r.hp), tag + ' 1 維持の札が盤と同じ計算 ' + JSON.stringify(r.stay) + ' / ' + JSON.stringify(r.es));
     ok(chk(r.rot, r.er, r.hp), tag + ' 1 回すの札が先読みと同じ計算 ' + JSON.stringify(r.rot) + ' / ' + JSON.stringify(r.er));
-    { const want = h > 700 ? 'foe,hurt,chg' : 'foe,hurt'; ok(r.stay.map((x) => x[0]).join() === want && r.rot.map((x) => x[0]).join() === want, tag + ' 1・5 敵・仲間の2行（高さ700pxより大きい画面は溜めの行も。v5.10.54）'); }
+    { const shape = (L) => L.map((x) => x[0].replace(/\d+$/, '')).filter((k, i, A) => A.indexOf(k) === i).join(); const want = h > 700 ? 'foe,hurt,chg' : 'foe,hurt'; ok(shape(r.stay) === want && shape(r.rot) === want, tag + ' 1・5 敵・仲間の行（受ける仲間は1人1行。高さ700pxより大きい画面は溜めの行も。v5.10.54・v5.10.79）'); }   // v5.10.79（指示書 2026-12-22 項目2・5）：受ける仲間・溜めは1人1行（data-k が hurt・hurt1…）
     ok(r.stay.concat(r.rot).every((x) => x[4]), tag + ' 5 数字が切れない ' + JSON.stringify(r.stay.concat(r.rot).map((x) => x[1])));
     // 5 いちばん長くなる形を必ず作って測る：2人が受けて（ほか1人）、仲間のHPは2桁、敵は3桁（v5.5.6：393・375幅の「回す」で切れていた）
     await p.evaluate(() => { const R = window.__rb, a = R.actOf(R.enemy); a.rule = 'all'; a.dmg = 6; a.pierce = true; R.grid.flat().filter(Boolean).forEach((u) => { u.hp = Math.min(u.max, 47); }); R.enemy.hp = 133; R.render(); });
     await p.waitForTimeout(700);
     const lw = await p.evaluate((rs) => { const rows = eval(rs); return rows('ocStay').concat(rows('ocRot')); }, '(' + rows.toString() + ')');
-    ok(lw.some((x) => /ほか1人/.test(x[1])) && lw.every((x) => x[4]), tag + ' 5 長い形（ほか1人・3桁）でも数字が切れない ' + JSON.stringify(lw.map((x) => x[1] + (x[4] ? '' : '（切れ）'))));
+    ok(lw.filter((x) => /^hurt/.test(x[0])).length >= 2 && !lw.some((x) => /ほか\d人/.test(x[1])) && lw.every((x) => x[4]), tag + ' 5 長い形（2人が受ける・3桁）：2人とも名前の行があり、数字が切れない ' + JSON.stringify(lw.map((x) => x[1] + (x[4] ? '' : '（切れ）'))));
     // 4. 目のボタンは出ない・長押しで先読み
     ok(!r.prev, tag + ' 4 目のボタンは出ない');
     const box = await p.evaluate(() => { const q = document.getElementById('btnRotate').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
