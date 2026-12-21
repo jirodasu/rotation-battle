@@ -25,7 +25,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
         if (st.rv) break; if (st.ch) await p.click('#btnStay').catch(() => {}); await p.waitForTimeout(60); }
     };
     await fight(true);
-    await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(200);
     await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.disabled) g.click(); }); await p.waitForTimeout(900);
     await fight(false);
     const end = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, card: (document.querySelector('#rvCards .rv-card') || {}).innerText || '' }));

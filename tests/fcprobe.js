@@ -27,7 +27,7 @@ async function open(b, o) {
   return { ctx, p };
 }
 // 2回目からの遠征は、最初に灯の祝福（1つ選ぶ）が出る。選んで地図へ
-const toMap = async (p) => { await p.click('#begin'); await p.waitForTimeout(700); if (await p.evaluate(() => !document.getElementById('runv').classList.contains('is-map'))) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(700); } };
+const toMap = async (p) => { await p.click('#begin'); await p.waitForTimeout(700); if (await p.evaluate(() => !document.getElementById('runv').classList.contains('is-map'))) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(700); } };
 const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { const x = await p.evaluate(() => window.__rb.phase); if (list.includes(x)) return x; await p.waitForTimeout(30); } return null; };
 const NB = +(process.env.NB || 8);
 const CFGS = (process.env.CFG || 'none,shield,veil,cloak,whet,bell,stance,incense,cup,lens,fang,stone,shield+cloak+whet').split(',');

@@ -212,8 +212,9 @@ async function open(b, w, h, kind, node) {
     await p.click('#btnStay'); for (let i = 0; i < 80; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden)) break; await p.waitForTimeout(150); }
     // v5.3.3：遠征の途中の勝利は、勝利パネルを出さずに報酬の画面（題「勝利」と★）へ
     const wp = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, s: document.getElementById('rvSub').textContent, st: document.querySelectorAll('#rvStars i').length }));
-    ok(wp.t === '勝利' && wp.st === 3 && !/戦果★/.test(wp.s), 'C10 勝利は報酬の画面の上に★で出し、「戦果★」の文字はない（' + wp.s + '）');
-    await p.waitForTimeout(600);
+    // v5.10.74（指示書 2026-12-21「星は外す」）：勝利まとめに★は出さない。「報酬を選ぶ」で報酬選択へ
+    ok(wp.t === '勝利' && wp.st === 0 && !/戦果★|★/.test(wp.s), 'C10 勝利まとめに★と「戦果★」の文字はない（' + wp.s + '）');
+    await p.waitForTimeout(300); if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); } await p.waitForTimeout(500);
     let rw = null;
     for (let k = 0; k < 8 && !rw; k++) { rw = await p.evaluate(() => { const c = [...document.querySelectorAll('#rvCards .rv-card')].find((x) => /突入技の強化/.test(x.textContent)); return c ? { t: c.querySelector('b').textContent, d: c.querySelector('.rv-txt > span').textContent, names: window.__rb.run.members.map((m) => m.name) } : null; }); if (!rw) { await p.evaluate(() => { const R = window.__rb; R.expReward([]); }); await p.waitForTimeout(300); } }
     ok(rw && rw.names.some((n) => rw.t.includes(n)) && !rw.names.some((n) => rw.d.includes(n)), 'C10 突入技の強化カード：名前は題だけで、本文に繰り返さない（' + (rw ? rw.t + ' / ' + rw.d : 'カードなし') + '）');

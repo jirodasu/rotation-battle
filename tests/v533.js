@@ -1,5 +1,6 @@
 // v5.3.3 画面を減らす
 // 合格の基準（測る前に決めたもの）：
+//  （v5.10.74 から 1・2・3・6 は「勝利まとめ→報酬選択」の2枚に合わせて直した）
 //  1. 遠征の途中の勝利では勝利パネルを出さず、報酬の画面へ。題は「勝利」、★（3つの枠、取った数だけ金）、「Nターンで撃破」が出る。「報酬を1つ選ぶ」は上の一文ではなく札の見出し（v5.8.17）。報酬は4枚
 //  2. 戦闘のあとの回復は、報酬の画面の名簿と一文で見える（回復した仲間がいるとき）
 //  3. 入れ替えを「やめる」で戻っても、題は「勝利」のまま。報酬を選んで地図へ進むと「勝利」は消える
@@ -32,20 +33,24 @@ async function toBattle(p) {
     let sawResult = false;
     for (let i = 0; i < 100; i++) { const s = await p.evaluate(() => ({ res: !document.getElementById('result').hidden, rv: !document.getElementById('runv').hidden })); if (s.res) sawResult = true; if (s.rv) break; await p.waitForTimeout(100); }
     await p.waitForTimeout(800);
-    const r = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), card = document.querySelector('#rvCards .rv-card');
-      return { t: document.getElementById('rvTitle').textContent, st: document.querySelectorAll('#rvStars i').length, on: document.querySelectorAll('#rvStars i.on').length, sub: document.getElementById('rvSub').textContent, pick: /報酬を1つ選ぶ/.test((document.querySelector('#rvCards .rv-pick') || {}).textContent || ''), n: document.querySelectorAll('#rvCards .rv-card').length,
-        heal: document.querySelectorAll('#rvRoster .rv-heal').length, note: document.getElementById('rvHealNote').hidden ? '' : document.getElementById('rvHealNote').textContent,
-        vis: [document.getElementById('rvTitle'), document.getElementById('rvStars'), card].every((e) => { const q = R(e); return q.top >= 0 && q.top < innerHeight - 20 && q.left >= 0 && q.right <= innerWidth + 1; }), res: !document.getElementById('result').hidden }; });
+    // v5.10.74（指示書 2026-12-21）：勝利のあとは「勝利まとめ」（★・活躍なし。仲間ごとの回復）→「報酬を選ぶ」で「報酬選択」（報酬の4つだけ）の2枚。v5.3.3〜v5.10.73 は1枚（勝利・★・報酬）
+    const r = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), cta = document.querySelector('#rvCards .rv-cta');
+      return { t: document.getElementById('rvTitle').textContent, stars: !document.getElementById('rvStars').hidden, sub: document.getElementById('rvSub').textContent, rows: document.querySelectorAll('#rvWin .ws-r').length, heal: [...document.querySelectorAll('#rvWin .ws-g')].filter((e) => !/\+0$/.test(e.textContent)).length, cards: document.querySelectorAll('#rvCards .rv-card').length,
+        vis: [document.getElementById('rvTitle'), cta].every((e) => { if (!e) return false; const q = R(e); return q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1; }), res: !document.getElementById('result').hidden };
+    });
     ok(!sawResult && !r.res, w + '×' + h + ' 1 勝利パネルは出ない');
-    ok(r.t === '勝利' && r.st === 3 && r.on >= 1 && /ターンで撃破/.test(r.sub) && !/報酬を1つ選ぶ/.test(r.sub) && r.pick && r.n === 4, w + '×' + h + ' 1 報酬の画面が「勝利」：★' + r.on + '　' + r.sub + '　札' + r.n);
-    ok(r.heal >= 1, w + '×' + h + ' 2 回復した仲間に「+N」（' + r.heal + '人）' + (r.note ? '　' + r.note.slice(0, 30) : ''));
-    ok(r.vis, w + '×' + h + ' 6 題・★・報酬の1枚目が画面内');
+    ok(r.t === '勝利' && !r.stars && !/活躍/.test(r.sub) && r.rows >= 3 && r.cards === 0, w + '×' + h + ' 1 1枚目は「勝利」まとめ（★・活躍なし・' + r.rows + '行・報酬の札はまだ出ない）');
+    ok(r.heal >= 1, w + '×' + h + ' 2 回復した仲間に「回復+N」（' + r.heal + '人）');
+    ok(r.vis, w + '×' + h + ' 6 題と「報酬を選ぶ」が画面内');
+    await p.click('#rvCards .rv-cta'); await p.waitForTimeout(600);
+    const r2 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, n: document.querySelectorAll('#rvCards .rv-card').length, rows: document.querySelectorAll('#rvWin .ws-r').length, first: (() => { const c = document.querySelector('#rvCards .rv-card'); if (!c) return false; const q = c.getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight + 1; })() }));
+    ok(r2.t === '報酬を1つ選ぶ' && r2.n === 4 && r2.rows === 0 && r2.first, w + '×' + h + ' 1 2枚目は報酬の4つだけ（題「' + r2.t + '」）');
     // 3. 入れ替え→やめる
     const sw = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /仲間の入れ替え|仲間の補充/.test(c.textContent)));
     if (sw >= 0 && await p.evaluate((i) => /入れ替え/.test(document.querySelectorAll('#rvCards .rv-card')[i].textContent), sw)) {
       await p.click('#rvCards .rv-card[data-i="' + sw + '"]'); await p.waitForTimeout(400);
       await p.click('#rvCards [data-i="-1"]'); await p.waitForTimeout(400);
-      ok(await p.evaluate(() => document.getElementById('rvTitle').textContent === '勝利' && !document.getElementById('rvStars').hidden), w + '×' + h + ' 3 入れ替えをやめても「勝利」のまま');
+      ok(await p.evaluate(() => document.getElementById('rvTitle').textContent === '報酬を1つ選ぶ' && document.querySelectorAll('#rvCards .rv-card').length === 4), w + '×' + h + ' 3 入れ替えをやめると報酬選択に戻る（v5.10.74）');
     }
     const tend = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /鍛錬/.test(c.textContent)));
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);

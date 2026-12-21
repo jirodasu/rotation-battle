@@ -2,6 +2,8 @@
 // 合格の基準（測る前に決めたもの）：
 //  1. 戦闘中に「しのいだ！」が1回出て勝つと、報酬の画面の説明に「・しのいだ1回」が入る
 //  2. 「しのいだ！」が無い戦闘の勝利では入らない（次の戦闘で数え直す）。ページのエラーなし
+//  v5.10.74（指示書 2026-12-21「勝利まとめは回復量だけ」）：勝利の画面には「Nターンで撃破・しのいだN回」を出さなくなった。
+//    1・2 は「しのいだ」が記録（ログ）には残り、勝利まとめには出ないことを確かめる
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"stamina":1,"trinity":1,"combo":1,"hmIntro":1,"bench":1}';
@@ -24,14 +26,14 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.render(); }); await p.click('#btnStay');
   const r1 = await toChoose(99);
   const sub1 = await p.evaluate(() => document.getElementById('runv').innerText.replace(/\s+/g, ''));
-  ok(n1 === 1 && r1 === 'rv' && /3?\d*ターンで撃破・しのいだ1回/.test(sub1), '1 しのいだ1回の戦闘の勝利：' + (sub1.match(/\d+ターンで撃破[^。]*。/) || [''])[0]);
+  ok(n1 === 1 && r1 === 'rv' && /勝利/.test(sub1) && !/ターンで撃破|しのいだ\d回/.test(sub1), '1 しのいだ1回の戦闘の勝利：記録に1回・勝利まとめには出ない');
   // 2つ目の戦闘：すぐ勝つ（しのいだ無し）
-  await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(200);
   await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.disabled) g.click(); }); await p.waitForTimeout(900);
   await enter(); await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.render(); }); await p.click('#btnStart');
   const r2 = await toChoose(99);
   const sub2 = await p.evaluate(() => document.getElementById('runv').innerText.replace(/\s+/g, ''));
-  ok(r2 === 'rv' && /ターンで撃破/.test(sub2) && !/しのいだ\d回/.test(sub2), '2 しのいだ無しの勝利：' + (sub2.match(/\d+ターンで撃破[^。]*。/) || [''])[0]);
+  ok(r2 === 'rv' && /勝利/.test(sub2) && !/ターンで撃破|しのいだ\d回/.test(sub2), '2 しのいだ無しの勝利：勝利まとめに出ない');
   ok(!errs.length, '2 ページのエラーなし ' + errs.join(' / '));
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);

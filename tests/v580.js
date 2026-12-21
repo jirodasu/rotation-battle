@@ -19,7 +19,7 @@ const OLD = ['shield', 'incense', 'bell', 'stance'], MID = ['whet', 'cup', 'cloa
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(([t, m]) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-order-n', '9'); if (m) localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [TIPS, meta && JSON.stringify(meta)]);
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
-    for (let k = 0; k < 3 && await p.evaluate(() => !window.__rb.run); k++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(200); await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.hidden && !g.disabled) g.click(); }); await p.waitForTimeout(700); }   // 記録が進むと、先に隊・深さを選ぶ画面が出る
+    for (let k = 0; k < 3 && await p.evaluate(() => !window.__rb.run); k++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(200); await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.hidden && !g.disabled) g.click(); }); await p.waitForTimeout(700); }   // 記録が進むと、先に隊・深さを選ぶ画面が出る
     return { ctx, p, errs };
   };
   const pool = (p) => p.evaluate(() => window.__rb.relFree().map((x) => x.id).sort().join(','));

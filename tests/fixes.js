@@ -98,7 +98,7 @@ async function winNow(p) {
     ok(rv.open && await appHidden(p), sk.name + '：報酬パネルの間も背面は読めない');
     // 報酬を選ぶ → 地図
     for (let i = 0; i < 6 && !(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map'))); i++) {
-      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card') || document.getElementById('rvGo'); if (c) c.click(); }); await p.waitForTimeout(500);
+      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta') || document.getElementById('rvGo'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(500);
       const go = await p.evaluate(() => { const g = document.getElementById('rvGo'); return g && !g.hidden && !g.disabled; }); if (go) { await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(500); }
     }
     const isMap = await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && !document.getElementById('runv').hidden);

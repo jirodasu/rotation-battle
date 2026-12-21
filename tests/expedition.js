@@ -20,7 +20,7 @@ async function fightSmart(p) {
   }
 }
 // v5.3.3：遠征の途中の勝利は勝利パネルを出さずに報酬の画面へ。パネルが出ているとき（負け・最後の戦い）だけ「次へ」を押す
-async function nextIf(p) { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => !document.getElementById('result').hidden)) { await p.click('#next'); return; } if (await p.evaluate(() => !document.getElementById('runv').hidden)) return; await sleep(p, 100); } }
+async function nextIf(p) { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => !document.getElementById('result').hidden)) { await p.click('#next'); return; } if (await p.evaluate(() => !document.getElementById('runv').hidden)) { if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); await sleep(p, 400); } return; } await sleep(p, 100); } }   // v5.10.74：勝利まとめは「報酬を選ぶ」で報酬選択へ
 async function fight(p, seq) {
   for (let i = 0; i < 600; i++) {
     const st = await p.evaluate(() => ({ res: !document.getElementById('result').hidden || !document.getElementById('runv').hidden, prep: !document.getElementById('btnStart').hidden, choose: !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden', tip: !document.getElementById('tip').hidden, turn: window.__rb.run ? 0 : 0 }));
@@ -144,7 +144,8 @@ async function fight(p, seq) {
         // v5.10.73：押せない札（倒れた仲間がいないときの休息）は選ばない。押せない札を押すと、押せるようになるまで待ってしまう
         const en = await p.$$eval('#rvCards .rv-card[data-i]:not([disabled])', (cs) => cs.map((c) => c.dataset.i).filter((x) => +x >= 0));
         if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]').catch(() => {});
-        if (await p.evaluate(() => !!document.getElementById('rvGo'))) await p.click('#rvGo').catch(() => {});
+        else if (await p.$('#rvCards .rv-cta')) await p.click('#rvCards .rv-cta').catch(() => {});   // v5.10.74：勝利まとめの「報酬を選ぶ」
+        if (await p.evaluate(() => { const g = document.getElementById('rvGo'); return !!g && !g.disabled; })) await p.click('#rvGo').catch(() => {});   // v5.10.74：押せない「進む」を押すと、押せるようになるまで30秒待ってしまう
         await sleep(p, 300); continue;
       }
       if (await p.evaluate(() => !document.getElementById('result').hidden)) { await p.click('#next'); await sleep(p, 300); continue; }

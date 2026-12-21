@@ -54,7 +54,7 @@ const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return [
         await p.waitForTimeout(50);
       }
       // 報酬を選んで地図へ
-      for (let k = 0; k < 10; k++) { const m = await p.evaluate(() => ({ map: document.getElementById('runv').classList.contains('map-a'), node: window.__rb.run.node })); if (m.map && m.node >= 1) break; await p.click('#rvCards .rv-card').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900); }
+      for (let k = 0; k < 10; k++) { const m = await p.evaluate(() => ({ map: document.getElementById('runv').classList.contains('map-a'), node: window.__rb.run.node })); if (m.map && m.node >= 1) break; await p.click('#rvCards .rv-card, #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900); }
       const m = await p.evaluate(() => ({ map: document.getElementById('runv').classList.contains('map-a'), goal: document.getElementById('runv').classList.contains('show-goal'), node: window.__rb.run.node }));
       ok(m.map && m.goal && m.node === 1, '3 初戦のあとの地図で目標が開いている ' + JSON.stringify(m));
     }

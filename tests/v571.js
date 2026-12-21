@@ -17,7 +17,7 @@ const H = (o) => JSON.stringify({ runs: 1, clears: o.clear ? 1 : 0, hist: [Objec
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(900);
     // 踏破していると、隊・深さを選ぶ画面が先に出る：最初の札（標準の隊・深さ1）で進む
     for (let k = 0; k < 4; k++) { if (await p.evaluate(() => { const R = window.__rb.run; return !!(R && R.mode === 'exp' && R.choices && document.getElementById('rvTitle').textContent.includes('進む')); })) break;
-      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(200); await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.disabled) g.click(); }); await p.waitForTimeout(700); }
+      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(200); await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.disabled) g.click(); }); await p.waitForTimeout(700); }
     const txt = await p.evaluate(() => document.getElementById('runv').innerText.replace(/\s+/g, ''));
     const has = /前の隊/.test(txt);
     ok(want ? want.test(txt.replace(/\s+/g, '')) || want.test(await p.evaluate(() => document.getElementById('runv').innerText)) : !has, tag + '：' + (has ? txt.slice(txt.indexOf('前の隊'), txt.indexOf('前の隊') + 60) : '（出ない）'));
@@ -27,7 +27,7 @@ const H = (o) => JSON.stringify({ runs: 1, clears: o.clear ? 1 : 0, hist: [Objec
       await p.click('#rvCards .rv-card[data-i="' + i + '"]'); await p.click('#rvGo'); await p.waitForTimeout(800);
       await p.evaluate(() => { window.__rb.enemy.hp = 1; window.__rb.render(); }); await p.click('#btnStart');
       for (let k = 0; k < 150; k++) { await p.waitForTimeout(80); if (await p.evaluate(() => !document.getElementById('runv').hidden)) break; }
-      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(200);
+      await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(300);
       await p.evaluate(() => { const g = document.getElementById('rvGo'); if (g && !g.disabled) g.click(); }); await p.waitForTimeout(900);
       const t2 = await p.evaluate(() => ({ node: window.__rb.run.node, t: document.getElementById('runv').innerText }));
       ok(t2.node === 1 && !/前の隊/.test(t2.t), '4 ' + tag + '：2つ目の地図では出ない（地点' + (t2.node + 1) + '）');

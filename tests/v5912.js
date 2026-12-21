@@ -27,7 +27,7 @@ const MEASURE = () => {
     await p.evaluate(([a, z]) => { document.documentElement.style.setProperty('--sat', a + 'px'); document.documentElement.style.setProperty('--sab', z + 'px'); }, [sat, sab]);
     await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
     await p.click('#begin'); await p.waitForTimeout(700);
-    if (await p.evaluate(() => !document.getElementById('runv').classList.contains('is-map'))) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card'); if (c) c.click(); }); await p.waitForTimeout(700); }
+    if (await p.evaluate(() => !document.getElementById('runv').classList.contains('is-map'))) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card, #rvCards .rv-cta'); if (c) { c.click(); if (c.classList.contains('rv-cta')) { const d = document.querySelector('#rvCards .rv-card'); if (d) d.click(); } } }); await p.waitForTimeout(700); }
     const tag = w + 'x' + h + '_sat' + sat;
     const m = await p.evaluate(MEASURE);
     ok(m.cardTop >= sat - 0.5 && m.cardBottom <= h - sab + 0.5 && m.first && m.first.top >= sat && m.first.top >= m.cardTop, '3 ' + tag + ' 地図：札 ' + Math.round(m.cardTop) + '〜' + Math.round(m.cardBottom) + '、一番上の文字「' + (m.first && m.first.t) + '」' + Math.round(m.first && m.first.top));

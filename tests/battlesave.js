@@ -121,6 +121,7 @@ async function play(foe, seq, cut, step) {
       if (cut) { sub = await reloadResume(p); for (let i = 0; i < 40; i++) { if (await p.evaluate(() => !document.getElementById('runv').hidden)) break; await p.waitForTimeout(100); } await p.waitForTimeout(400); }
       // v5.3.3：遠征の途中の勝利は、勝利パネルを出さずに報酬の画面（題「勝利」）へ
       const res = await p.evaluate(() => ({ shown: !document.getElementById('runv').hidden && document.getElementById('result').hidden, title: document.getElementById('rvTitle').textContent, fame: window.__rb.run.fame }));
+      if (await p.$('#rvCards .rv-cta')) { await p.click('#rvCards .rv-cta'); await p.waitForTimeout(400); }   // v5.10.74：勝利まとめ→「報酬を選ぶ」で報酬選択
       const cards = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card b')].map((e) => e.textContent).join(' / '));
       await p.click('#rvCards .rv-card[data-i="2"]').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(600);
       const after = await p.evaluate(() => ({ node: window.__rb.run.node, path: (window.__rb.run.path || []).length, fame: window.__rb.run.fame, battle: !!JSON.parse(localStorage.getItem('rb-exp-save')).battle, title: document.getElementById('rvTitle').textContent }));

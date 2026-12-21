@@ -43,7 +43,7 @@ const start = (p, d) => p.evaluate((d) => { document.getElementById('runv').hidd
   // 5 深さの画面（320×568）
   { const { ctx, p } = await open(b, W3, 320, 568);
     await p.click('#begin'); await p.waitForTimeout(500);
-    await p.click('#rvCards .rv-card'); await p.waitForTimeout(500);
+    await p.click('#rvCards .rv-card, #rvCards .rv-cta'); await p.waitForTimeout(500);
     const s = await p.evaluate(() => { const cs = [...document.querySelectorAll('#rvCards .rv-card')]; return { t: document.getElementById('rvTitle').textContent, n: cs.length, off: cs.map((c) => c.disabled), d5: cs[4] ? cs[4].textContent : '', sw: document.documentElement.scrollWidth }; });
     ok(s.t === 'どの深さへ？' && s.n === 5 && s.off.join() === 'false,false,false,false,true' && /未解禁/.test(s.d5) && s.sw <= 320, '5 深さの札は5枚、深さ4が押せて深さ5は未解禁 ' + JSON.stringify(s));
     await p.screenshot({ path: 'tests/out/v5821_depth320.png' });
