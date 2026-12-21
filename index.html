@@ -5505,7 +5505,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (loop) { const t0 = Math.random() * dur; list.forEach((a) => { try { a.currentTime = t0; } catch (e) { /* 対象外 */ } }); }
     svg.__ma = list;
     // v5.10.74：速さの設定（2倍速）で割るのは戦闘中だけ。戦闘中は動きそのものも2倍速になる（Element.animate の包み）。図鑑などでは動きが等速なので、割ると途中で待機に戻って切れていた
-    if (!loop) setTimeout(() => { if (svg.__ma === list && svg.isConnected) mimuPlay(svg, 'idle'); }, dur / (phase === 'resolve' || phase === 'choose' ? Math.max(1, SPD) : 1) + 30);
+    if (!loop) setTimeout(() => { if (svg.__ma === list && svg.isConnected) mimuPlay(svg, 'idle'); }, dur / (!zk && (phase === 'resolve' || phase === 'choose') ? Math.max(1, SPD) : 1) + 30);   // v5.10.76：図鑑の絵は、裏で戦闘の段（choose など）が残っていても割らない
     return dur;
   }
   // 画面に入った MiMU の絵は、待ちの動きを始める
