@@ -1,4 +1,4 @@
-// v5.10.78：地図の「いまここ」の札／報酬の行は4行とも78px・効果文は3行まで・数字の右端がそろう
+// v5.10.78：地図の現在地（v5.10.79 で「いまここ」の札をやめ、白い輪に）／報酬の行は4行とも78px・効果文は3行まで・数字の右端がそろう
 const { launch, testPage } = require('./_env');
 let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fail++; };
 (async () => {
@@ -10,12 +10,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
     for (const k of [0, 1, 2, 3]) {
       await p.evaluate((k) => { const R = window.__rb, N = R.ROUTE.nodes; let id = 'start'; const path = []; for (let i = 0; i < k; i++) { id = N[id].next[0]; path.push(id); } R.run.path = path; R.run.node = k; R.expShowMap([]); }, k);
       await p.waitForTimeout(500);
-      const m = await p.evaluate(() => { const tags = document.querySelectorAll('#rvTrack .rt-here'), t = document.querySelector('#rvTrack .rt-here rect[rx]'), s = document.querySelector('#rvTrack svg'); if (!t) return { n: tags.length }; const a = t.getBoundingClientRect(), r = s.getBoundingClientRect(), here = document.querySelector('#rvTrack .rt-n.mk.here .seal').getBoundingClientRect();
-        const hit = [...document.querySelectorAll('#rvTrack .rt-n.mk:not(.here) .seal')].map((e) => e.getBoundingClientRect()).filter((q) => !(q.right < a.left || q.left > a.right || q.bottom < a.top || q.top > a.bottom)).length;
-        const fs = parseFloat(getComputedStyle(t.parentNode.querySelector('text')).fontSize) * (r.width / 360);
-        return { n: tags.length, inside: a.left >= r.left && a.right <= r.right && a.top >= r.top && a.bottom <= r.bottom, hit, near: Math.abs((a.left + a.right) / 2 - (here.left + here.right) / 2) < a.width, fs }; });
-      ok(m.n === 1 && m.inside && m.hit === 0 && m.near, W + '幅・' + k + '地点目：「いまここ」の札が1つ、地図の中で、ほかの地点に重ならず、現在地のそば ' + JSON.stringify(m));
-      ok(m.fs >= 10, W + '幅・' + k + '地点目：札の字が10px以上（' + (m.fs || 0).toFixed(1) + 'px）');
+      // v5.10.79（指示書 2026-12-22 項目3）：「いまここ」の札はやめた。文字なしで、現在地は白い輪（詳しくは v51079b）
+      const m = await p.evaluate(() => ({ n: document.querySelectorAll('#rvTrack .rt-here').length, txt: /いまここ/.test(document.getElementById('runv').innerText), ring: document.querySelectorAll('#rvTrack .rt-n.mk.here .here-o').length }));
+      ok(m.n === 0 && !m.txt && m.ring === 1, W + '幅・' + k + '地点目：「いまここ」の文字なし・現在地に白い輪 ' + JSON.stringify(m));
     }
     await p.evaluate(() => window.__rb.expReward([])); await p.waitForTimeout(900);
     const r = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].map((c) => { const cb = c.getBoundingClientRect(), ln = c.querySelector('.rw-line'), lh = parseFloat(getComputedStyle(ln).lineHeight);

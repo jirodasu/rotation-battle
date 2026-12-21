@@ -27,7 +27,7 @@ async function waitChoose(p) { for (let i = 0; i < 150; i++) { const s = await p
   await p.click('#btnStay'); await waitChoose(p); await p.click('#btnStay'); await waitChoose(p);
   const s1 = await st();
   ok(s1.rows[0].filter((x) => x != null).every((x) => x === 2) && s1.rows[1].concat(s1.rows[2]).filter((x) => x != null).every((x) => x === 0) && !s1.meter, '1 「回さない」2回：攻撃列の駒に点2つ、ほかの列は0・列の目盛りなし ' + JSON.stringify(s1.rows));
-  ok(s1.stay === '2→3', '1 「回さない」の札の溜めの行は「2→3」：' + s1.stay);
+  ok(/^(溜め )?2→3$/.test(s1.stay || ''), '1 「回さない」の札の溜めの行は「2→3」：' + s1.stay);   // v5.10.79：行の左に名前、数字の前に「溜め」（指示書 2026-12-22 項目5）
   const charged = s1.front.filter(Boolean);
   // 2
   ok(s1.rot === 'なし', '2 入る仲間に溜めがないとき、「回す」の札の溜めは「なし」：' + s1.rot);
