@@ -19,7 +19,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   await p.waitForTimeout(500);
   const rows = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((c) => ({ i: c.dataset.i, t: c.innerText.replace(/\s+/g, ' '), lab: (c.querySelector('.rw-lab') || {}).textContent, num: (c.querySelector('.rw-num') || {}).textContent })));
   const tr = rows.find((r) => /鍛錬/.test(r.t));
-  ok(tr && !rows.some((r) => /手当て|全快/.test(r.t)) && tr.lab === '最大HP' && tr.num === '+3', '1 報酬に「鍛錬」（最大HP +3）。手当て・全快の文字なし ' + JSON.stringify(rows.map((r) => r.t.slice(0, 24))));
+  ok(tr && !rows.some((r) => /手当て|全快/.test(r.t)) && /^(全員の)?最大HP$/.test(tr.lab) && tr.num === '+3', '1 報酬に「鍛錬」（最大HP +3）。手当て・全快の文字なし ' + JSON.stringify(rows.map((r) => r.t.slice(0, 24))));
   if (tr) { await p.evaluate((i) => document.querySelector('#rvCards .rv-card[data-i="' + i + '"]').click(), tr.i); await p.waitForTimeout(700); }
   const post = await p.evaluate(() => { const R = window.__rb.run; return { hp: R.members.map((m) => m.hp), max: R.members.map((m) => m.max), tend: +R.tend || 0 }; });
   ok(post.max.every((v, k) => v === pre.max[k] + 3) && post.hp.every((v, k) => v === pre.hp[k]) && post.tend === pre.tend + 1, '2 最大HP+3・HPはそのまま・回数+1 ' + JSON.stringify({ pre, post }));

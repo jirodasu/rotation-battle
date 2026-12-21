@@ -2148,6 +2148,9 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .route.rt-a .rt-l.go { stroke: #e9b866; stroke-width: 3; stroke-dasharray: none; opacity: .6; }
 .route.rt-a .rt-l.go.sel { stroke: #ffc15a; stroke-width: 3.6; opacity: 1; }
 .route.rt-a .rt-l.idle { stroke: #8d8fbf; stroke-width: 2.4; stroke-dasharray: 2 7; opacity: .8; }
+.route.rt-a .rt-here { pointer-events: none; }
+.route.rt-a .rt-here rect, .route.rt-a .rt-here path { fill: #ffc15a; stroke: #2d1c00; stroke-width: 1.5; }
+.route.rt-a .rt-here text { font: 800 13px var(--sans); text-anchor: middle; dominant-baseline: central; fill: #2d1c00; letter-spacing: .04em; }   /* v5.10.78：現在地の札 */
 .route.rt-a .rt-dot { fill: #a9adde; stroke: #e9eaff; stroke-width: 1; pointer-events: none; }
 .route.rt-a .rt-dot.sel, .route.rt-a .rt-dot.done { fill: #ffc15a; stroke: #fff3d0; }
 .route.rt-a .rta-bg { stroke: #c9a35a; stroke-width: 1.6; }
@@ -3120,7 +3123,8 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 .rv-card .rv-info { position: absolute; top: 10px; right: 13px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; opacity: 0.6; font: italic 700 12px/1 var(--serif); pointer-events: none; }   /* v5.10.57（C2）：長押しで説明が出る札の印 */
 .r-card.more::after { content: ""; position: sticky; bottom: -1px; flex: none; align-self: stretch; height: 34px; margin-top: -34px; pointer-events: none; background: linear-gradient(rgba(47, 48, 62, 0), #2f303e 90%); z-index: 3; }
 /* v5.10.70：報酬4択の縦リスト（指示書 2026-12-20）。行の高さは4行とも同じ固定値、数字は右端の同じ位置。強調に金・赤は使わない */
-#rvCards .rv-card.rw { position: relative; height: 66px; min-height: 66px; padding: 6px 10px 6px 6px !important; gap: 4px 6px; align-items: center; }
+#rvCards .rv-card.rw { position: relative; height: 78px; min-height: 78px;   /* v5.10.77→78：効果文を3行まで（2026-12-21 承認 2a）。4行とも同じ高さ */ padding: 6px 10px 6px 6px !important; gap: 4px 6px; align-items: center; }
+@media (max-width: 340px) { #rvCards .rv-card.rw { padding-right: 6px !important; padding-left: 4px !important; column-gap: 4px; } }   /* v5.10.78：320幅は右端の欄が60pxになった分、長い名前（突入技の強化　ネムリ）が6px切れたので、余白で取り戻す（文字は小さくしない） */
 .rv-cards > .rv-card.rw::after { display: none; }   /* v5.10.71：行のどこを押しても選ぶので、右端の「›」は外す（数字・印・i と混まないように） */
 #rvCards .rv-card.rw .rv-ico { position: relative; width: 34px; height: 34px; flex: 0 0 34px; overflow: visible; }
 #rvCards .rv-card.rw .rv-ico > *:not(.rv-info) { border-radius: 50%; overflow: hidden; }
@@ -3129,13 +3133,16 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 #rvCards .rv-card.hd:not(.rw) .rv-info { top: auto; right: auto; left: 34px; bottom: 5px; z-index: 2; width: 18px; height: 18px; opacity: 1; font-size: 12px; background: var(--paper-2); color: var(--ink-soft); }   /* v5.10.75：英語の札（縦の行でない札）も、i をアイコンの右下へ。右端の「›」と重ならない */   /* 押せる広さ（32px） */
 #rvCards .rv-card.rw .rv-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #rvCards .rv-card.rw .rv-txt b { display: block; font-size: 13.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
-#rvCards .rv-card.rw .rw-line { display: block; margin: 0; font-size: 12px; line-height: 1.3; color: var(--ink-soft); max-height: 2.6em; overflow: hidden; }   /* 効果は最後まで（2行まで） */
+#rvCards .rv-card.rw .rw-line { display: block; margin: 0; font-size: 12px; line-height: 1.3; color: var(--ink-soft); max-height: 3.9em; overflow: hidden; }   /* 効果は最後まで（3行まで。v5.10.78） */
 #rvCards .rv-card.rw .rv-d { display: none; }
 #rvCards .rv-card.rw .rw-line .fi-ph { display: inline; margin: 0; font-size: inherit; line-height: inherit; color: inherit; }   /* 文節で折る印の箱に、札の本文の決まり（.rv-txt span）がかからないように */
-#rvCards .rv-card.rw .rw-r { flex: 0 0 46px; width: 46px; margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-#rvCards .rv-card.rw .rw-lab { display: block; margin: 0; font-size: 12px; line-height: 1.1; color: var(--ink-soft); white-space: nowrap; }
+#rvCards .rv-card.rw .rw-r { flex: 0 0 auto; width: auto; min-width: 60px;   /* v5.10.78：中身が 60px より広い行（「攻撃 +7」を1行に並べる行など）も、右端は同じ所にそろえる */ margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+#rvCards .rv-card.rw .rw-lab { display: block; margin: 0; font-size: 12px; line-height: 1.15; text-align: right; color: var(--ink-soft); white-space: nowrap; }
 #rvCards .rv-card.rw .rw-num { display: block; font-size: 18px; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #rvCards .rv-card.rw .rw-mk { margin-top: 1px; font-style: normal; font-family: var(--sans, inherit); font-weight: 700; font-size: 12px; line-height: 1; padding: 1px 4px 2px; border-radius: 6px; color: var(--ink-soft); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
+#rvCards .rv-card.rw .rw-r.two { gap: 3px; }
+#rvCards .rv-card.rw .rw-r.two .rw-pr { display: flex; align-items: baseline; justify-content: flex-end; gap: 2px; white-space: nowrap; }   /* v5.10.78：4→2px（320幅で名前が切れないように） */
+#rvCards .rv-card.rw .rw-r.two .rw-num { font-size: 15px; }   /* 2つの組（突入技の強化と最大HP）は、1行ずつ「効果 数字」 */
 .rv-pick small { color: var(--ink-soft) !important; }   /* v5.10.71：注記は警告の色にしない */
 .rv-m .rv-up { left: -4px; right: auto; font-size: 11px; }   /* v5.10.71：「強化N」は左上、「HP+N」は右上（重ねない） */
 /* v5.10.74 勝利まとめ→報酬選択（指示書 2026-12-21）。2枚とも枠の高さを同じにして、開いても枠が動かないようにする */
@@ -3618,7 +3625,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.77</p>
+    <p class="c-ver" id="cVer">ver 5.10.78</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4389,6 +4396,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 "戦闘": "Battle",
 "攻略済み": "Cleared",
 "現在地": "You are here",
+"いまここ": "You are here",
 "進める": "Available",
 "まだ進めない": "Not yet",
 "最後の主": "Final Boss",
@@ -5719,7 +5727,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.77';
+  const APP_VERSION = '5.10.78';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -11241,7 +11249,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   function rtaIcon(k, x, y, sz) { return '<g class="ic" transform="translate(' + (x - sz / 2).toFixed(1) + ' ' + (y - sz / 2).toFixed(1) + ') scale(' + (sz / 24).toFixed(3) + ')">' + RTA_IC[k] + '</g>'; }
   function trackA(G, ch, here, done, avail, sel, seq) {
     const H = G.H;
-    let land = '', road = '', mark = '', glow = '';
+    let land = '', road = '', mark = '', glow = '', tag = '';
     G.all.forEach((id) => {
       const n = ROUTE.nodes[id], st = id === here ? 'here' : done.has(id) ? 'done' : avail[id] != null ? 'avail' : 'locked';
       const inf = rtInfo(id), p = G.pt[id], big = n.kind === 'fort' || n.kind === 'boss', dense = G.span.length >= 5, R = big ? (dense ? 28 : 31) : (dense ? 22 : 25);   // 5列ある章（第3章）は少し小さく
@@ -11251,13 +11259,25 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       land += '<g class="' + cls + '"' + pick + '><title>地点' + n.step + '　' + inf.t + (inf.s ? '　' + inf.s : '') + '：' + stTxt + '</title><path class="land" d="' + rtD(G.cell[id]) + '"/></g>';
       const ic = n.kind === 'start' ? 'gate' : big ? 'altar' : n.kind === 'camp' ? (inf.g === '縁' ? 'event' : inf.g === '継' ? 'scroll' : 'rest') : 'sword';
       const x = p[0].toFixed(1), y = p[1].toFixed(1);
-      if (big && st !== 'done') glow += '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 34) + '" fill="url(#rtaGlow)"/>';
+      if (big && st !== 'done') glow += '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 34) + '" fill="url(#rtaGlow)"' + (st === 'avail' ? '' : ' opacity=".35"') + '/>';   // v5.10.78：まだ行けない主の光は弱く（現在地より目立っていた）
       if (st === 'here') glow += '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 16) + '" fill="url(#rtaGlow)" opacity=".8"/>';
       mark += '<g class="' + cls + ' mk"' + (avail[id] != null ? ' data-pick="' + avail[id] + '"' : '') + '>' +
         (id === sel ? '<circle class="ring" cx="' + x + '" cy="' + y + '" r="' + (R + 6) + '"/>' : '') +
         '<circle class="seal" cx="' + x + '" cy="' + y + '" r="' + R + '"/>' + rtaIcon(ic, p[0], p[1], big ? (dense ? 32 : 36) : (dense ? 25 : 28)) +
         (st === 'done' ? '<circle class="ok" cx="' + (p[0] + R * 0.72).toFixed(1) + '" cy="' + (p[1] - R * 0.72).toFixed(1) + '" r="8"/>' + rtaIcon('check', p[0] + R * 0.72, p[1] - R * 0.72, 12) : '') +
-        (inf.s && st !== 'done' && st !== 'here' ? '<text class="st" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + inf.s + '</text>' : '') + '</g>';   // 分類の文字ラベルは付けない（UI監査 C10）。いま＝金、章の主＝大きく光る祭壇で見分ける
+        (inf.s && st !== 'done' && st !== 'here' ? '<text class="st" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + inf.s + '</text>' : '') + '</g>';
+      if (st === 'here') {   // v5.10.78：現在地に「いまここ」の札と下向きの印（金の丸だけでは、どこにいるか分かりにくかった）
+        const k = window.matchMedia && matchMedia('(max-height: 680px)').matches ? 1.6 : 1;   // 背の低い画面は地図が縮むので、札を大きく（亜種の字と同じ考え）
+        const hw = (EN ? 84 : 62) * k, hh = 22 * k, gap = R + 3 + 7 * k + hh / 2;
+        const hits = (cx, cy) => cx - hw / 2 < 4 || cx + hw / 2 > RT_W - 4 || cy - hh / 2 < 4 || cy + hh / 2 > H - 4 || G.all.some((o) => { if (o === id) return false; const q = G.pt[o], r = (ROUTE.nodes[o].kind === 'fort' || ROUTE.nodes[o].kind === 'boss' ? 31 : 25) + 1; return Math.abs(q[0] - cx) < hw / 2 + r && cy + hh / 2 > q[1] - r && cy - hh / 2 < q[1] + r + (rtInfo(o).s ? 18 : 0); });
+        // 札の位置：真上→真下→斜め上→斜め下。どこも別の地点に重なるときは、少し離して細い線でつなぐ（矢印の先はいつも地点の真上／真下）
+        const sh = hw / 2 - 9 * k, tries = [];
+        [gap, gap + 24 * k].forEach((g) => [[0, -1], [0, 1], [sh, -1], [-sh, -1], [sh, 1], [-sh, 1]].forEach(([dx, d]) => tries.push([dx, d, g])));
+        const pick = tries.find(([dx, d, g]) => !hits(p[0] + dx, p[1] + d * g)) || tries[0];
+        const d = pick[1], tx = p[0] + pick[0], ty = p[1] + d * pick[2], tip = p[1] + d * (R + 3), base = tip + d * 7 * k, edge = ty - d * hh / 2;
+        tag = '<g class="rt-here" aria-hidden="true">' + (Math.abs(base - edge) > 1 ? '<rect x="' + (p[0] - k).toFixed(1) + '" y="' + Math.min(base, edge).toFixed(1) + '" width="' + (2 * k).toFixed(1) + '" height="' + Math.abs(base - edge).toFixed(1) + '"/>' : '') +
+          '<path d="M' + (p[0] - 6 * k).toFixed(1) + ' ' + base.toFixed(1) + 'h' + (12 * k).toFixed(1) + 'L' + x + ' ' + tip.toFixed(1) + 'z"/><rect x="' + (tx - hw / 2).toFixed(1) + '" y="' + (ty - hh / 2).toFixed(1) + '" width="' + hw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="' + (hh / 2).toFixed(1) + '"/><text x="' + tx.toFixed(1) + '" y="' + (ty + 0.5).toFixed(1) + '" style="font-size:' + (13 * k).toFixed(1) + 'px">' + tr('いまここ') + '</text></g>';
+      }   // 分類の文字ラベルは付けない（UI監査 C10）。いま＝金、章の主＝大きく光る祭壇で見分ける
       ROUTE.nodes[id].next.forEach((t) => {
         if (G.all.indexOf(t) < 0) return;
         const q = G.pt[t], taken = seq.indexOf(t) > 0 && seq[seq.indexOf(t) - 1] === id, go = id === here && avail[t] != null;
@@ -11268,7 +11288,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       });
     });
     return '<svg class="route rt-a" viewBox="0 0 ' + RT_W + ' ' + H + '" role="group" aria-label="遠征地図（' + chName(ch) + '）。' + (here === 'start' ? '出陣前' : '現在地は地点' + ROUTE.nodes[here].step) + '。光っているメダルへ進める">' +
-      rtaBack(ch, H) + '<g class="rt-roads">' + road + '</g>' + glow + land + mark + '</svg>';
+      rtaBack(ch, H) + '<g class="rt-roads">' + road + '</g>' + glow + land + mark + tag + '</svg>';
   }
   function trackHTML() {
     const here = routeCur(), done = new Set(['start'].concat(run.path || []));
@@ -11349,7 +11369,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const nx = o.map ? nextHTML() : ''; $('rvNext').hidden = !nx; $('rvNext').innerHTML = nx;
     $('rvEvents').innerHTML = o.body || eventsHTML(o.events || [], o.openLog); $('rvEvents').classList.remove('ph-gone');
     // v5.10.17：地図の札の説明は文節で折る（休息の札の「全快する」／か」のように助詞が行頭に来ていた）。報酬の札は高さが変わると1画面に収まらなくなるので、今はそのまま
-    $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick' + (o.pickNote ? ' rv-pick-n' : '') + '">' + (o.pickNote ? '' : '報酬を1つ選ぶ') + '<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + '。' + c.row.line + '。' + (c.row.lab || '') + (c.row.num || '') + (c.row.mark ? '。' + c.row.mark : '')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r"><span class="rw-lab">' + (c.row.lab || '') + '</span><b class="rw-num disp">' + (c.row.num || '') + '</b>' + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span></button>').join('') +
+    $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick' + (o.pickNote ? ' rv-pick-n' : '') + '">' + (o.pickNote ? '' : '報酬を1つ選ぶ') + '<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + (c.row.mark ? '（' + c.row.mark + '）' : '') + '。' + c.row.line + '。' + c.row.vals.map((v) => v.lab.join('') + v.num).join('、')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r' + (c.row.vals.length > 1 ? ' two' : '') + '">' + (c.row.vals.length > 1 ? c.row.vals.map((v) => '<span class="rw-pr"><span class="rw-lab">' + v.lab.join('') + '</span><b class="rw-num disp">' + v.num + '</b></span>').join('') : c.row.vals.map((v) => '<span class="rw-lab">' + v.lab.join('<br>') + '</span><b class="rw-num disp">' + v.num + '</b>').join('')) + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span></button>').join('') +
       (o.aux ? '<div class="rv-btnrow">' : '') + (o.skip ? '<button type="button" class="btn rv-skip" data-i="-1">' + o.skip + '</button>' : '') + (o.aux ? '<button type="button" class="btn rv-skip rv-aux" data-i="-2">' + o.aux + '</button></div>' : '') +
       (o.map && EXPM() ? '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
       (o.map ? '<button type="button" class="btn primary rv-go" id="rvGo" data-go="1"></button>' : '') +
@@ -11911,39 +11931,46 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   //   日本語のときだけ。英語は辞書の照合があるので、これまでの札のまま
   // v5.10.71（修正指示書 2026-12-20・本人「効果が一目で分からない」）：右端は「何が（小さな言葉）／数字」の2段＋新規・重ねの印。
   //   増える量は「+N」「-N」、そのものの値（入れ替え・補充の仲間の最大HP）は「+」を付けない。効果の文は最後まで書く（2行まで）。数字は既にある値から出すだけ
+  // 報酬の行（v5.10.71〜）。v5.10.77（指示書 2026-12-21「報酬画面の文言・右端数字」）：右端は「対象の／効果」と数字の組（vals）。
+  //   1つの組：対象＋効果を2行までの小さな字、その下に数字。2つの組（突入技の強化で最大HPも増えるとき）：「効果 数字」を2行。
+  //   「新規／重ね」は右端の数字の下（2026-12-21 承認 3a）。数字は「1回ごと」の増分なら「/回」を付けて、ずっと効く増分と書き分ける
   function rwRow(c) {
     const sp = (t) => { const x = /^(.*?)\s*([+\-−]\d+%?)$/.exec(t || ''); return x ? [x[1].replace(/ダメージ/, 'ダメ'), x[2]] : [t || '', '']; };
+    const V = (lab, num) => ({ lab, num });
     if (c.kind === 'relic') {
       const id = c.rid, D = relD(id) || {}, n = (v, sg) => (v != null ? sg + v : '');
       const R = {
-        shield: ['攻撃列に入ったターンは、被ダメが減る', '被ダメ', n(D.guard, '-')],
-        incense: ['回して回復列に下がった仲間のHPが戻る', 'HP', n(D.backHeal, '+')],
-        bell: ['突入技の攻撃が上がる（速射は1本目だけ）', '突入技', n(D.entryAtk, '+')],
-        stance: ['回さないたびに上がり（最大+' + D.stayMax + '）、回すと消える', '攻撃列', n(D.stayAtk, '+')],
-        whet: ['攻撃列の仲間の攻撃が上がる', '攻撃列', n(D.atk, '+')],
-        cup: ['回復列で休むときの回復が増える', '回復', n(D.rest, '+')],
-        cloak: ['補助列の防御補助が、さらにダメージを減らす', '被ダメ', n(D.def, '-')],
-        veil: ['回さなかったターン、攻撃列の被ダメが減る', '被ダメ', n(D.guard, '-')],
-        lens: ['敵の防御が下がる（0より下にはならない）', '敵の防御', n(D.def, '-')],
-        chart: ['休んでも、章の主が強くならない', '', ''],
-        stone: ['手に入れたとき、全員の最大HPとHPが上がる', '最大HP', n(D.hp, '+')],
-        fang: ['亜種の敵への攻撃が上がる（1回ごと）', '攻撃', n(D.atk, '+')]
+        shield: ['回して攻撃列に入った仲間は、そのターンの被ダメ-' + D.guard, [V(['入ったとき', '被ダメ']), n(D.guard, '-')]],
+        incense: ['回すたび、回復列に下がった仲間のHP+' + D.backHeal, [V(['下がると', 'HP']), n(D.backHeal, '+')]],
+        bell: ['突入技の攻撃+' + D.entryAtk + '（速射は1本目だけ）', [V(['突入技の', '攻撃']), n(D.entryAtk, '+')]],
+        stance: ['回さないたびに攻撃列の攻撃+' + D.stayAtk + '（最大+' + D.stayMax + '）。回すと消える', [V(['攻撃列の', '攻撃']), n(D.stayAtk, '+') + '/回']],
+        whet: ['攻撃列の仲間の攻撃+' + D.atk, [V(['攻撃列の', '攻撃']), n(D.atk, '+')]],
+        cup: ['回復列で休むときの回復+' + D.rest, [V(['休むときの', '回復']), n(D.rest, '+')]],
+        cloak: ['補助列の防御補助が、ダメージをさらに' + D.def + '減らす', [V(['防御補助の', '軽減']), n(D.def, '+')]],
+        veil: ['回さなかったターン、攻撃列の被ダメ-' + D.guard, [V(['攻撃列の', '被ダメ']), n(D.guard, '-')]],
+        lens: ['敵の防御-' + D.def + '（0より下にはならない）', [V(['敵の', '防御']), n(D.def, '-')]],
+        chart: ['休んでも、章の主が強くならない', []],
+        stone: ['手に入れたとき、全員の最大HP+' + D.hp + '（HPも同じだけ増える）', [V(['全員の', '最大HP']), n(D.hp, '+')]],
+        fang: ['亜種の敵への攻撃+' + D.atk + '（1回ごと）', [V(['亜種への', '攻撃']), n(D.atk, '+')]]
       }[id];
-      if (!R) { const T = (c.tags || []).map((g) => g.t), a = sp(T[0]); return { name: c.nm, line: c.d || a[0], lab: a[0], num: a[1], mark: '新規' }; }
-      return { name: c.nm, line: R[0], lab: R[1], num: R[2], mark: '新規' };
+      if (!R) { const T = (c.tags || []).map((g) => g.t), a = sp(T[0]); return { name: c.nm, line: c.d || a[0], vals: a[1] ? [{ lab: [a[0]], num: a[1] }] : [], mark: '新規' }; }
+      return { name: c.nm, line: R[0], vals: R[1].length ? [{ lab: R[1][0].lab, num: R[1][1] }] : [], mark: '新規' };
     }
     if (c.kind === 'up') {
       const m = c.m, e = m.entry, uh = upHpOf(m), a = sp(expUpDesc(m));
-      const what = e.guard || e.teamGuard ? 'の守りが固くなる' : e.heal ? 'の回復が増える' : e.hits ? 'の1本目の攻撃が上がる' : 'の攻撃が上がる';
-      const lab = e.guard || e.teamGuard ? '被ダメ' : e.heal ? '回復' : '攻撃';
-      return { name: '突入技の強化　' + m.name, line: '「' + e.name + '」' + what + (uh ? '。最大HPも+' + uh : ''), lab, num: a[1], mark: upsOf(m) ? '重ね' : '新規' };
+      const lab = e.guard ? '被ダメ' : e.teamGuard ? '列の被ダメ' : e.heal ? '回復' : '攻撃';
+      const what = e.guard ? '同じ側の被ダメ' : e.teamGuard ? '攻撃列の全員の被ダメ' : e.heal ? '回復' : e.hits ? '1本目の攻撃' : '攻撃';
+      const hpTxt = uh ? '。最大HP+' + uh + '（強化2回目まで）' : '（最大HPはもう増えない）';
+      const vals = [{ lab: [lab], num: a[1] }].concat(uh ? [{ lab: ['最大HP'], num: '+' + uh }] : []);
+      return { name: '突入技の強化　' + m.name, line: '「' + e.name + '」の' + what + a[1] + hpTxt, vals, mark: upsOf(m) ? '重ね' : '新規' };
     }
-    if (c.kind === 'heal') return EXP.healFull !== false ? { name: '手当て', line: '全員のHPが全快し、最大HPも上がる', lab: '最大HP', num: '+' + EXP.healMax, mark: (+run.tend || 0) ? '重ね' : '新規' }
-      : { name: '鍛錬', line: '全員の最大HPが上がる（HPは回復しない）', lab: '最大HP', num: '+' + EXP.healMax, mark: (+run.tend || 0) ? '重ね' : '新規' };
-    if (c.kind === 'refill') return { name: '補充　' + c.m.name, line: c.m.jname + (EXP.refillMax != null ? '（見習い）' : '') + 'が、空いたマスに加わる', lab: '最大HP', num: String(c.m.max), mark: '新規' };
-    if (c.kind === 'swap') return { name: '入れ替え　' + c.m.name, line: c.m.jname + '（強化済み）が、隊の1人と入れ替わる', lab: '最大HP', num: String(c.m.max), mark: '新規' };
+    if (c.kind === 'heal') return EXP.healFull !== false ? { name: '手当て', line: '全員のHPが全快し、最大HP+' + EXP.healMax, vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' }
+      : { name: '鍛錬', line: '全員の最大HP+' + EXP.healMax + '（HPは回復しない）', vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' };
+    if (c.kind === 'refill') return { name: '補充　' + c.m.name, line: c.m.jname + (EXP.refillMax != null ? '（見習い）' : '') + 'が、空いたマスに加わる', vals: [{ lab: ['新しい仲間', '最大HP'], num: String(c.m.max) }], mark: '新規' };
+    if (c.kind === 'swap') return { name: '入れ替え　' + c.m.name, line: c.m.jname + '（強化済み）が、隊の1人と入れ替わる', vals: [{ lab: ['入る仲間の', '最大HP'], num: String(c.m.max) }], mark: '新規' };
     return null;
   }
+
   function expRewardShow(pre, cards) {
     if (!EN) cards.forEach((c) => { c.row = rwRow(c); });
     if (expWin && !expWin.shown) { expWinShow(pre, cards); return; }
