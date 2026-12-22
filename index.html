@@ -3551,6 +3551,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   .stage.q3 .espd { display: none; } .app.fit .stage.q3 .ehp, .stage.q3 .ehp { top: 27px; width: 60%; } .stage.q3 .ehpn { font-size: 18px; } .stage.q3 .ehp .ebar { height: 11px; } .stage.q3 .eart, .app.fit .stage.q3 .eart { top: -8px; bottom: 50px; max-width: 38%; }
 }
 @media (max-width: 359px) { .tq-f { width: 13px; height: 13px; } .tq.big:not(.now) .tq-k s:first-of-type { display: none; } }
+html[lang="en"] .tq-b { display: none; }   /* 英語は字が長く数字に重なるので、赤い枠と鬼火だけで示す */
 .oc-r[data-k="foe"] { position: relative; }
 .oc-r .oc-bar { position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; border-radius: 2px; background: rgba(8, 12, 24, .72); overflow: hidden; text-decoration: none; }
 .oc-bar i { display: block !important; position: absolute; left: 0; top: 0; bottom: 0; max-width: none !important; background: #d5475f; opacity: 1 !important; } .oc-bar s { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #ffd9a0 0 3px, #c98a3c 3px 6px); }
@@ -5396,7 +5397,8 @@ html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: 
     i18nAdd({ '攻撃列の全員に': 'All in Attack row', '回復列の全員に': 'All in Heal row', '補助列の全員に': 'All in Support row', 'ランダムに': 'Random', 'HP最低の1人に': 'Lowest HP', 'HP最多の1人に': 'Highest HP', '各': 'each ', 'ダメ': ' dmg', '力をためる': 'Charges up', '隊列を縛る': 'Binds the formation', '敵を回復': 'Heals a foe', '敵の防御': 'Foe DEF', '行ける': 'Next' });
     i18nAdd({ '報酬1つ': '1 reward', '報酬を選ぶ': 'Pick a reward', '入れ替える仲間を選ぶ': 'Choose who to swap', '持ち物': 'Relics', '取ると': 'If you take it', '攻撃列にいるときの攻撃': 'ATK in the Attack row', '回して攻撃列に入ったときの攻撃': 'ATK when rotated in', '回復列で休むと戻るHP': 'HP recovered when resting', '補助列にいるときの防御補助': 'DEF Support in the Support row', '軽くする被ダメ': 'Damage reduced', '軽くする列の被ダメ': 'Row damage reduced', '上がる攻撃': 'Bonus ATK', '行を押すと、取ったあとの変化がここに出る': 'Tap a row to preview the change here' });
     i18nRule(/^(.+)にする$/, (m) => 'Take ' + tr(m[1])); i18nRule(/^(.+)を強化する$/, (m) => 'Strengthen ' + tr(m[1])); i18nRule(/^(.+)を迎える$/, (m) => 'Welcome ' + tr(m[1]));
-    i18nAdd({ 'いま': 'Now', '次': 'Next', 'その次': 'Then', '次は回せない': 'No rotate next', 'HP最低の1人': 'Lowest HP', 'HP最多の1人': 'Highest HP', 'ランダム': 'Random', '仲間をタップして、入れ替え先をタップ。': 'Tap an ally, then tap where to move them.', 'いまの並び': 'Current formation', '1. オリを、ネムリの後ろへ': '1. Move Ori behind Nemuri', '2. サギリを、オリの隣へ': '2. Move Sagiri next to Ori', '攻撃を受けるのは、前のトワだけになる': 'Now only Towa in front takes hits' });
+    i18nHtml({ '仲間をタップして、入れ替え先をタップ。': 'Tap an ally, then <em>tap where to move them</em>.' });
+    i18nAdd({ 'いま': 'Now', '次': 'Next', 'その次': 'Then', '次は回せない': 'No rotate next', 'HP最低の1人': 'Lowest HP', 'HP最多の1人': 'Highest HP', 'ランダム': 'Random', 'いまの並び': 'Current formation', '1. オリを、ネムリの後ろへ': '1. Move Ori behind Nemuri', '2. サギリを、オリの隣へ': '2. Move Sagiri next to Ori', '攻撃を受けるのは、前のトワだけになる': 'Now only Towa in front takes hits' });
     i18nRule(/^(騎士|戦士|サムライ|魔女|アーチャー|神官|僧侶|盾)を狙う$/, (m) => 'Aims: ' + tr(m[1]));
     i18nRule(/^計(\d+)$/, (m) => 'total ' + m[1]);
     i18nRule(/^1人計(\d+)$/, (m) => 'total ' + m[1] + ' each');
