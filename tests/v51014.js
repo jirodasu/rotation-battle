@@ -23,7 +23,8 @@ async function toRest(p) {
   await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 500);
   for (let i = 0; i < 4 && /祝福/.test(await p.textContent('#rvTitle')); i++) { await p.click('#rvCards .rv-card:not([disabled])'); await sleep(p, 400); }
   // 傷を付けておく（全快が分かるように）
-  await p.evaluate(() => { window.__rb.run.relics = []; window.__rb.run.members.forEach((m, i) => { m.hp = Math.max(1, m.max - 5 - i); }); { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); } window.__rb.expShowMap([]); });   // v5.10.73：休息は倒れた仲間がいるときだけ選べるので、1人倒れた形にする await sleep(p, 300);   // 祝福で古い地図を取ると主が強くならないので、レリックは外す
+  await p.evaluate(() => { window.__rb.run.relics = []; window.__rb.run.members.forEach((m, i) => { m.hp = Math.max(1, m.max - 5 - i); }); { const R = window.__rb.run, a = R.members[R.members.length - 1]; a.hp = 0; a.fate = 'fallen'; a.lastWord = 'x'; R.gone.push(a); R.members = R.members.filter((m) => m !== a); R.path = ['s1-0']; R.node = 1; R.hist = ['battle']; R.choices = window.__rb.ROUTE.nodes['s1-0'].next.map((x) => window.__rb.routeChoice(x)); } window.__rb.expShowMap([]); });   // v5.10.83：地点1は出来事になったので、地点2で確かめる
+  await sleep(p, 300);   // v5.10.73：休息は倒れた仲間がいるときだけ選べるので、1人倒れた形にする await sleep(p, 300);   // 祝福で古い地図を取ると主が強くならないので、レリックは外す
   const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, '')));
   const i = cards.findIndex((t) => /休息/.test(t));
   await p.click(`#rvCards .rv-card >> nth=${i}`); await sleep(p, 250);
@@ -83,9 +84,9 @@ async function toRest(p) {
     await p.click('#begin'); await sleep(p, 500);
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await sleep(p, 500);
     const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, ' ')));
-    const d4 = cards.find((c) => /深さ4/.test(c)) || '', d1 = cards.find((c) => /深さ1/.test(c)) || '';
-    ok(/亜種は必ず/.test(d4) && /＋重ねた亜種 50%/.test(d4) && /＋新しい敵3体/.test(d4) && !/35%/.test(d4), '5 深さ4の札に積み上がった決まり ' + d4.slice(0, 120));
-    ok(!/亜種は必ず|重ねた/.test(d1), '5 深さ1の札には決まりが出ない');
+    const d4 = cards[3] || '', d1 = cards[0] || '', d2 = cards[1] || '';
+    ok(/＋章の主が硬い/.test(d2) && /＋重なりが倍に/.test(d4) && /新しい敵3体/.test(d4), '5 深さの札に、その段で増える決まりだけが出る（v5.10.83） ' + d4.slice(0, 120));
+    ok(!/＋/.test(d1), '5 深さ1の札には決まりが出ない');
     ok(!p.__errs.length, '5 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);

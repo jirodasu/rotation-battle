@@ -18,7 +18,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
     for (const v of [{ f: 0, par: 5, ex: true }, { f: 1, par: 6, ex: false }]) {
       const enemy = { allowFallen: v.f, par: v.par }, EXP = { rot: { cost: 2, gain: 1, cap: 3 } }, RUN = { sortie: 4 }, EXPM = () => v.ex;   // eslint-disable-line no-unused-vars
       const TIPS = eval('(()=>{' + block.replace('const TIPS', 'var TIPS') + ';return TIPS;})()');
-      for (const k in TIPS) { const [t, bo] = TIPS[k](); out.push([k, t, bo]); } }
+      for (const k in TIPS) { window.swDemoHTML = () => '';   /* v5.10.81：並べ替えの手本の絵 */ const [t, bo] = TIPS[k](); out.push([k, t, bo]); } }
     return out; }, block);
   const jp = /[぀-ヿ一-鿿]/, left = [], got = {};
   for (const [k, t, bo] of list) {

@@ -20,13 +20,13 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     if (await p.evaluate(() => document.getElementById('rvTitle').textContent === '灯の祝福')) { await p.click('#rvCards .rv-card[data-i="1"]'); await p.waitForTimeout(600); }   // 灯の祝福は灯の油で抜ける
     return { ctx, p, errs };
   };
-  const census = (p) => p.evaluate(() => { const R = window.__rb, out = { ev: 0, bad: [], low: 0 }; for (let i = 0; i < 40; i++) { const m = R.expFillT(); for (const id in m) { if (m[id].camp !== 'event') continue; const n = R.ROUTE.nodes[id]; out.ev++; if (n.kind !== 'camp' || n.step < 2) out.bad.push(id); if (n.step <= 2) out.low++; if (!['ember', 'shrine', 'cask'].includes(m[id].ev)) out.bad.push(id + ':' + m[id].ev); } } return out; });
+  const census = (p) => p.evaluate(() => { const R = window.__rb, out = { ev: 0, bad: [], low: 0 }; for (let i = 0; i < 40; i++) { const m = R.expFillT(); for (const id in m) { if (m[id].camp !== 'event') continue; const n = R.ROUTE.nodes[id]; out.ev++; if (n.kind !== 'camp' || [2, 5, 8].includes(n.step)) out.bad.push(id); if (n.step <= 2) out.low++; if (!['ember', 'shrine', 'cask'].includes(m[id].ev)) out.bad.push(id + ':' + m[id].ev); } } return out; });
   const META = { runs: 1, best: 4, hist: [{ clear: false, node: 5, fal: 4 }] };
   // 1（初めて）
   { const { ctx, p, errs } = await open(null); const c = await census(p);
     ok(!c.bad.length && c.low === 0, '1 初めての遠征：地点1・2に出来事は出ない ' + JSON.stringify(c)); ok(!errs.length, '6 ページのエラーなし ' + errs.join(' / ')); await ctx.close(); }
   { const { ctx, p, errs } = await open(META); const c = await census(p);
-    ok(c.ev > 0 && !c.bad.length, '1 2回目からの遠征：休息の地点（地点2以降）だけに出来事が出る ' + JSON.stringify(c));
+    ok(c.ev > 0 && !c.bad.length, '1 2回目からの遠征：戦闘でない地点だけに出来事が出る（v5.10.83 から地点1・4・7は必ず、2・5・8は強敵） ' + JSON.stringify(c));
     // 2
     const lab = await p.evaluate(() => { const R = window.__rb, id = Object.keys(R.ROUTE.nodes).find((k) => R.ROUTE.nodes[k].kind === 'camp' && R.ROUTE.nodes[k].step >= 2); R.run.map[id] = { camp: 'event', ev: 'shrine' }; return R.rtInfoT(id); });
     ok(lab.g === '縁' && lab.t === '出来事', '2 地図の印「' + lab.g + '　' + lab.t + '」');

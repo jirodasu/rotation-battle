@@ -25,7 +25,7 @@ const start = (p, d) => p.evaluate((d) => { document.getElementById('runv').hidd
   { const { ctx, p } = await open(b, W3);
     // 1 割合
     const r = await p.evaluate(() => { const R = window.__rb, o = {}; R.beginExp('std', 1); [1, 2, 3, 4, 5].forEach((d) => { R.run.depth = d; let n = 0, pr = 0; for (let i = 0; i < 120; i++) { const m = R.expFill(); Object.values(m).forEach((c) => { if (c.variant) { n++; if (c.variant.includes('+')) pr++; } }); } o[d] = { n, rate: +(pr / Math.max(1, n)).toFixed(3) }; }); return o; });
-    ok(r[1].rate === 0 && r[2].rate === 0 && r[3].rate >= 0.25 && r[3].rate <= 0.45 && r[4].rate >= 0.4 && r[4].rate <= 0.6 && r[5].rate >= 0.4 && r[5].rate <= 0.6, '1 重ねる割合 ' + JSON.stringify(r));
+    ok(r[1].rate === 0 && r[2].rate === 0 && r[3].rate >= 0.25 && r[3].rate <= 0.45 && r[4].rate >= 0.6 && r[4].rate <= 0.8 && r[5].rate >= 0.6 && r[5].rate <= 0.8, '1 重ねる割合 ' + JSON.stringify(r));
     // 2 底上げなし
     const e = await p.evaluate(() => { const R = window.__rb, o = {}; [2, 3, 4].forEach((d) => { R.run.depth = d; const x = R.expEnemy(7, 'armor', 1); o[d] = [x.hp, x.pattern.filter((a) => a.dmg).map((a) => a.dmg).join(',')].join('/'); }); return o; });
     ok(e[2] === e[3] && e[3] === e[4], '2 深さ3・4の HP と技は深さ2と同じ ' + JSON.stringify(e));
