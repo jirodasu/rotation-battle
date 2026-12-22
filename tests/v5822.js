@@ -107,7 +107,7 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
             const m = R.run.map[id]; if (m.foe == null) continue;
             const c = R.routeChoice(id); if (c.type !== 'battle') continue;
             const card = R.expCard(c), hp = (card.k.find((x) => x[0] === 'HP') || [])[1];
-            R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, m.foe); R.toPrepForTest(); n++;
+            R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, m.foe); if (c.elite) R.run.enemy = Object.assign({}, R.run.enemy, { hp: Math.round(R.run.enemy.hp * R.EXP.elite.hp) }); R.toPrepForTest(); n++;
             if (hp !== R.enemy.hp) bad.push([c.step, c.variant, hp, R.enemy.hp, rests, ward]);
           }
         }

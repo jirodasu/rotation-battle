@@ -7955,7 +7955,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const a = actOf(enemy, turn + k), big = !!a.dmg && (!!a.big || !!a.doom || actOf(enemy, turn + k - 1).rule === 'charge');
     return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim">' + aimS(a) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
   }
-  function tqFit() { $('ticket').querySelectorAll('.tq b.disp:not(.tq-n)').forEach((b) => { b.style.fontSize = ''; if (!b.clientWidth) return; let f = parseFloat(getComputedStyle(b).fontSize); while (f > 11 && b.scrollWidth > b.clientWidth + 1) { f -= .5; b.style.fontSize = f + 'px'; } }); }   // 長い技の名前は、枠に入るまで小さくする
+  const tqMemo = {};   // 画面の大きさ・枠・技の名前が同じなら、前に測った字の大きさを使う（毎回測ると、描くたびに画面の組み直しが増える。v5911）
+  function tqFit() { const base = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.text || '') + (document.fonts ? document.fonts.status : '');
+    $('ticket').querySelectorAll('.tq b.disp:not(.tq-n)').forEach((b, i) => { const key = base + i + b.textContent; if (key in tqMemo) { b.style.fontSize = tqMemo[key]; return; } if (!b.clientWidth) return;
+      let f = parseFloat(getComputedStyle(b).fontSize); while (f > 11 && b.scrollWidth > b.clientWidth + 1) { f -= .5; b.style.fontSize = f + 'px'; } tqMemo[key] = b.style.fontSize; }); }   // 長い技の名前は、枠に入るまで小さくする
   function renderTicket() {
     $('stage').classList.toggle('q3', !tut && !enemy.party); $('ticket').classList.toggle('q3', !tut && !enemy.party);
     if (enemy.party) { const g = showGhost(); renderPartyTicket(g, g ? previewGrid() : grid); return; }
