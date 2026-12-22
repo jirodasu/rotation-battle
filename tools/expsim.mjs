@@ -292,12 +292,16 @@ export function playRun(seed, policy, strat = {}, over = {}) {
       if (ru && av >= ru) { const m = members.reduce((a, b) => ((b.ups || 0) < (a.ups || 0) ? b : a)); upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }
       else members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * (cfg.restHeal == null ? 1 : cfg.restHeal))); });
       continue; }
+    // v5.10.83：強敵（章に1回。呼び戻せる仲間がいるときは休息になるので選べない）。strat.elite を渡したときだけ選ぶ
+    const elite = !chief && cfg.elite && cfg.elite.steps.includes(step) && !(cfg.recall && lost.length && members.length < cfg.party.length) && !!strat.elite && strat.elite({ step, members, party: cfg.party.length });
     battles++;
     const fk = pick(cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : [])), last = step === cfg.nodes;   // v5.10.14：深さ4の新しい敵も候補に（ゲームは章の最初の列に必ず出す。ここでは候補に混ぜるだけ）
     const dp = cfg.depth || 1, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS);
     const pairV = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !['armor+layer', 'layer+armor', 'swarm+starve', 'starve+swarm'].includes(a + '+' + b)) return a + '+' + b; } };
     const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
     const en0 = enemyAt(step, fk, cfg, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
+    if (elite) { en0.hp = Math.round(en0.hp * cfg.elite.hp); en0.pattern = en0.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.round(a.dmg * cfg.elite.dmg) }) : a)); }
+    if (chief && cfg.chiefUp && (cfg.depth || 1) >= cfg.chiefUp.from) en0.hp = Math.round(en0.hp * cfg.chiefUp.hp);   // v5.10.83：深さ2から章の主のHP×1.1
     const en = BD ? Object.assign({}, en0, { hp: Math.round(en0.hp * BD.hp), pattern: en0.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.max(1, Math.round(a.dmg * BD.dmg)) }) : a)) }) : en0;
     const party = () => members.map((m) => Object.assign({}, m, { entry: Object.assign({}, m.entry) }));
     let res;
@@ -318,7 +322,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (!res.win || !members.length) return { clear: false, reached: step, fallen, battles, relics, rests, recalls };
     members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * cfg.afterHeal)); });
     if (!last) {
-      giveReward(step);
+      giveReward(step); if (elite) for (let q = 0; q < cfg.elite.extra; q++) giveReward(step);
       if (chief) { if (BD) members.forEach((m) => { m.hp = m.max; }); else reinforce(members, cfg, cols, R, 's' + step); rests = 0; }   // 章を越えた（バディは仲間を補わず、全快だけ）
     }
   }
