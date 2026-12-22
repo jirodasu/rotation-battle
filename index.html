@@ -6993,7 +6993,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.57（UI指示書v2 C1）：演出中の下の枠に、いま起きたことを1件だけ文字で残す（過去の分は積まない。読み上げは記録の画面が担うので aria-hidden）
   const skLogSet = (t) => { const e = document.getElementById('skLog'); if (e && phase === 'resolve') { e.classList.remove('sum'); e.textContent = t ? (EN ? tr(t) : t) : ''; } };
   // v5.10.84：一撃の足し算を、演出中の下の枠に左から順に出す。計算はしない（playerAttack が使った数字を並べるだけ）。合わないときは今までどおり文だけ
-  const SK_EN = { '攻撃': 'ATK', '突入技': 'Skill', '補助': 'Sup', '敵の防御': 'DEF', 'ダメージ': 'Damage', 'レリック': 'Relic', '研ぎ石': 'Stone', '不動の構え': 'Stance', '勢いの鐘': 'Bell', '狩人の牙': 'Fang', '構え': 'Stance', '鐘': 'Bell', '牙': 'Fang' };
+  const SK_EN = { '攻撃': 'ATK', '突入技': 'Skill', '補助': 'Sup', '敵の防御': 'DEF', '防御': 'DEF', 'ダメージ': 'Damage', 'レリック': 'Relic', '研ぎ石': 'Stone', '不動の構え': 'Stance', '勢いの鐘': 'Bell', '狩人の牙': 'Fang', '構え': 'Stance', '鐘': 'Bell', '牙': 'Fang' };
   function skSum(u, C, ms) {
     const e = document.getElementById('skLog'); if (!e || phase !== 'resolve' || $('btnSkip').hidden || SKIP) return false;
     const lab = (t) => (EN ? SK_EN[t] || t.replace(/^溜め(\d)$/, 'Chg $1').replace(/^(\d)本目$/, 'Shot $1') : t), one = SPD >= 2 || RM ? 0 : Math.max(0, ms - 40) / SPD / Math.max(1, C.length - 1);
@@ -7005,7 +7005,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const base = r === 0 ? u.atk : u.ranged, add = rp.filter((x) => !x.hit), fg = rp.find((x) => x.id === 'fang'), ea = en && en.atk ? en.atk : 0, rs = add.reduce((a, x) => a + x.n, 0);
     let raw = base + rs + ea, v = (cn ? Math.ceil(raw * (1 + CHARGE.per * cn)) : raw) + sup + (fg ? fg.n : 0) - dfn; if (half || v !== total) return null;
     const mk = (m) => [{ v: base, t: '攻撃' }].concat(m ? (rs ? [{ v: '+' + rs, t: 'レリック', k: 'r' }] : []) : add.map((x) => ({ v: '+' + x.n, t: relD(x.id).name, k: 'r' })), ea ? [{ v: '+' + ea, t: '突入技' }] : [], cn ? [{ v: '×' + (1 + CHARGE.per * cn), t: '溜め' + cn, k: 'c' }] : [], sup ? [{ v: '+' + sup, t: '補助' }] : [], fg ? [{ v: '+' + fg.n, t: '狩人の牙', k: 'r' }] : [], dfn ? [{ v: '-' + dfn, t: '敵の防御', k: 'd' }] : [], [{ v: total, t: 'ダメージ', k: 't' }]);
-    const C = mk(false); if (C.length > 6 || (innerWidth < 360 && C.length > 5)) return mk(true);
+    const C = mk(false); if (C.length > 6 || (innerWidth < 360 && C.length > 5)) return mk(true).map((c) => (c.t === '敵の防御' ? Object.assign(c, { t: '防御' }) : c.t === '狩人の牙' ? Object.assign(c, { t: '牙' }) : c));
     if (C.length > 5) C.forEach((c) => { if (c.k === 'r') { const x = rp.find((y) => relD(y.id).name === c.t); if (x) c.t = RSN[x.id]; } }); return C;   // 6枠のときは、ほかの所と同じ短い名前（構え・鐘）
   }
   const slotEl = (r, c) => $('board').querySelector('.slot[data-r="' + r + '"][data-c="' + c + '"]');
