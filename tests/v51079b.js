@@ -35,12 +35,11 @@ const toWin = async (p, W) => {
           const ov = glows.filter((gb) => seals.some((sd) => { const d = Math.hypot((sd.left + sd.right) / 2 - (gb.left + gb.right) / 2, (sd.top + sd.bottom) / 2 - (gb.top + gb.bottom) / 2); return d > 2 && d < gb.width / 2 + sd.width / 2 - 1; })).length;
           const edge = glows.filter((gb) => gb.left < r.left - .5 || gb.right > r.right + .5 || gb.top < r.top - .5 || gb.bottom > r.bottom + .5).length;
           const lum = (st) => { const e = sv.querySelector('.rt-n.mk.' + st + ' .seal'); if (!e) return -1; const c = getComputedStyle(e).fill.match(/\d+/g).map(Number); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-          const hd = document.querySelector('.rt-hd'), lg = document.querySelector('.rt-lg');
+          const hd = document.querySelector('.rt-hd'), lg = document.querySelector('.rt-lg'), lb = [...sv.querySelectorAll('.lb')];   // v5.10.82：凡例はやめ、地点の下の字と敵の顔に替えた
           const icons = new Set([...sv.querySelectorAll('.rt-n.mk')].map((g) => g.getAttribute('class').match(/k-(\w+)/)[1]));
-          const cut = [hd, ...lg.children].filter((e) => e.scrollWidth > e.clientWidth + 1 || B(e).right > innerWidth + .5 || B(e).left < -.5).length;
-          return { txt: /いまここ/.test(document.getElementById('runv').innerText), hd: hd.textContent, lg: lg.textContent, icons: [...icons], ov, edge, av: lum('avail'), here: lum('here'), ring: !!sv.querySelector('.here-o'), cut, sw: document.documentElement.scrollWidth - innerWidth }; });
-        const need = m.icons.map((k) => ({ battle: '戦闘', camp: null, fort: '章の主', boss: '最後の主', start: '出陣' }[k])).filter(Boolean);
-        ok(!m.txt && /深さ\d+　第\d章 .+　地点\d+\/10/.test(m.hd) && need.every((t) => m.lg.includes(t)) && m.lg.includes('行ける') && m.lg.includes('現在地'), W + ' M' + k + ' 文字の札なし・見出し「' + m.hd + '」・凡例「' + m.lg + '」');
+          const cut = [hd, ...lb].filter((e) => (e === hd && e.scrollWidth > e.clientWidth + 1) || B(e).right > innerWidth + .5 || B(e).left < -.5).length;
+          return { txt: /いまここ/.test(document.getElementById('runv').innerText), hd: hd.textContent, lg: !!lg, face: [...sv.querySelectorAll('.k-battle.mk, .k-fort.mk, .k-boss.mk')].every((g) => g.querySelector('.fc')), camp: [...sv.querySelectorAll('.k-camp.mk.avail, .k-camp.mk.locked')].every((g) => g.querySelector('.lb')), icons: [...icons], ov, edge, av: lum('avail'), here: lum('here'), ring: !!sv.querySelector('.here-o'), cut, sw: document.documentElement.scrollWidth - innerWidth }; });
+        ok(!m.txt && /深さ\d+　第\d章 .+　地点\d+\/10/.test(m.hd) && !m.lg && m.face && m.camp, W + ' M' + k + ' 文字の札なし・見出し「' + m.hd + '」・戦う地点に顔・休息と出来事に字（凡例なし）');
         ok(m.ov === 0 && m.edge === 0 && m.av > m.here && m.ring && m.cut === 0 && m.sw <= 0, W + ' M' + k + ' 後光の重なり' + m.ov + '・枠の見切れ' + m.edge + '・明るさ 次' + Math.round(m.av) + '＞現在地' + Math.round(m.here) + '・白い輪' + m.ring + '・切れ' + m.cut);
       }
       await ctx.close(); }
