@@ -3578,7 +3578,7 @@ html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: 
 @media (prefers-reduced-motion: reduce) { .sw-u, .sw-hand { transition: none; } .sw-hand.tap svg { animation: none; } }
 @media (max-height: 640px) { .sw-demo { --sh: 62px; } .sw-u svg { height: 48px; } }
 /* ---------- v5.10.82 改善提案3・4：地図の顔・報酬の前と後 ---------- */
-.route.rt-a .rt-n .fc { pointer-events: none; } .route.rt-a .rt-n.done .fc { opacity: .5; } .route.rt-a .rt-n.locked:is(.k-fort, .k-boss) { opacity: 1; }
+.route.rt-a .rt-n .rtfc { pointer-events: none; } .route.rt-a .rt-n.done .rtfc { opacity: .5; } .route.rt-a .rt-n.locked:is(.k-fort, .k-boss) { opacity: 1; }
 .route.rt-a .rt-n .lb { font-size: 13.5px; letter-spacing: 0; } .route.rt-a .rt-n .lb.s { font: 700 13px var(--sans, sans-serif); fill: #dfe2ff; } .route.rt-a .rt-n .lb.rw { fill: #ffd77a; font-weight: 800; }
 .route.rt-a .rt-n .ic + .lb { fill: #dfe2ff; }
 .route.rt-a .rt-n.k-fort:not(.done) .seal, .route.rt-a .rt-n.k-boss:not(.done) .seal { fill: #594663; } .route.rt-a .rt-n.k-boss:not(.done) .seal { fill: #6a2e34; }
@@ -11486,7 +11486,7 @@ html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: 
       mark += '<g class="' + cls + ' mk"' + (avail[id] != null ? ' data-pick="' + avail[id] + '"' : '') + '>' +
         (id === sel ? '<circle class="ring" cx="' + x + '" cy="' + y + '" r="' + (R + 6) + '"/>' : '') +
         (st === 'here' ? '<circle class="here-o" cx="' + x + '" cy="' + y + '" r="' + (R + 5) + '"/>' : '') +
-        '<circle class="seal" cx="' + x + '" cy="' + y + '" r="' + R + '"/>' + (foe ? '<use class="fc" href="#rtF-' + (foe.party ? 'p' : 'a' + foe.art) + '" x="' + (p[0] - R * .92).toFixed(1) + '" y="' + (p[1] - R * .9).toFixed(1) + '" width="' + (R * 1.84).toFixed(1) + '" height="' + (R * 1.7).toFixed(1) + '"' + (foe.vf ? ' style="filter:' + foe.vf + '"' : '') + '/>' : rtaIcon(ic, p[0], p[1], dense ? 25 : 28)) +
+        '<circle class="seal" cx="' + x + '" cy="' + y + '" r="' + R + '"/>' + (foe ? '<use class="rtfc" href="#rtF-' + (foe.party ? 'p' : 'a' + foe.art) + '" x="' + (p[0] - R * .92).toFixed(1) + '" y="' + (p[1] - R * .9).toFixed(1) + '" width="' + (R * 1.84).toFixed(1) + '" height="' + (R * 1.7).toFixed(1) + '"' + (foe.vf ? ' style="filter:' + foe.vf + '"' : '') + '/>' : rtaIcon(ic, p[0], p[1], dense ? 25 : 28)) +
         (st === 'done' ? '<circle class="ok" cx="' + (p[0] + R * 0.72).toFixed(1) + '" cy="' + (p[1] - R * 0.72).toFixed(1) + '" r="8"/>' + rtaIcon('check', p[0] + R * 0.72, p[1] - R * 0.72, 12) : '') +
         (st === 'done' || st === 'here' || n.kind === 'start' ? '' : big ? '<text class="lb"' + (innerHeight <= 740 ? ' style="text-anchor:end" x="' + (RT_W - 8) : ' x="' + x) + '" y="' + (p[1] + R + (innerHeight <= 740 ? 19 : 15)).toFixed(1) + '">' + vkeys(foe.variant).reduce((t, k) => t.replace(VARIANTS[k].pre, ''), foe.name) + '</text>'
           : '<text class="lb s' + (st === 'avail' && foe ? ' rw' : '') + '" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + (!foe ? inf.t : st === 'avail' ? '報酬1つ' : inf.s) + '</text>') + '</g>';
