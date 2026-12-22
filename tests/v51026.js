@@ -23,8 +23,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
   ok(bt.length >= 1 && bt.every((t) => /HP ?\d+/.test(t) && !/防 ?\d/.test(t) && !/速 ?\d/.test(t)), '2 地図の戦闘の札に「防」「速」がない ' + JSON.stringify(bt));
   await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
   await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 }); await p.waitForTimeout(400);
-  const ic = await p.evaluate(() => [...document.querySelectorAll('#espd .sic path')].map((x) => x.getAttribute('d')));
-  ok(ic[0] === '' + 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z' && ic.length === 2, '5 敵の札の素早さの絵は詳細と同じ稲妻 ' + JSON.stringify(ic));
+  // 5（稲妻の絵）は、v5.10.81 で素早さ・防御を字にしたので外した
   let win = null;
   for (let i = 0; i < 60 && !win; i++) {
     const ph = await p.evaluate(() => window.__rb.phase);

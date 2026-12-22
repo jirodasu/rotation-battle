@@ -19,7 +19,7 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
   await p.click('#begin'); await p.waitForSelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', { state: 'visible', timeout: 30000 }); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
   await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 });
   const e1 = await p.evaluate(() => { const e = document.getElementById('espd'), sp = [...e.children]; return { txt: e.textContent, svgs: e.querySelectorAll('.sic svg').length, lab: sp.map((x) => x.getAttribute('aria-label')), spd: window.__rb.enemy.spd, def: window.__rb.enemy.def, h: [...e.querySelectorAll('.sic')].map((x) => Math.round(x.getBoundingClientRect().height)) }; });
-  ok(e1.svgs === 2 && !/[速防]/.test(e1.txt) && e1.txt === String(e1.spd) + String(e1.def) && e1.lab[0] === '素早さ' + e1.spd && e1.lab[1] === '防御' + e1.def && e1.h.every((x) => x >= 10 && x <= 18), '1 敵の札：矢印と盾の絵＋数字（字は無し・読み上げは言葉） ' + JSON.stringify(e1));
+  ok(e1.txt === '素早さ' + e1.spd + '防御' + e1.def, '1 敵の札：素早さ・防御は字と数字（v5.10.81） ' + JSON.stringify(e1));
   const fc = src.slice(src.indexOf('<span class="fc-sub">'), src.indexOf('<span class="fc-st">'));
   ok(fc.includes('ICON.spd') && fc.includes('ICON.shield') && !/<small>[速防]<\/small>/.test(fc), '2 敵が複数の札も同じ絵（字の「速」「防」なし）');
   let seen = [], tips = [];

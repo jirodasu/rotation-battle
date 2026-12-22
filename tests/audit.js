@@ -300,8 +300,8 @@ async function open(b, w, h, kind, node) {
     const { ctx, p } = await open(b, 390, 844, 0, 2);
     await p.evaluate(() => { const R = window.__rb; R.enemy.pattern[1] = { name: 'ちからをためる', glyph: '溜', rule: 'charge' }; R.enemy.pattern[2] = Object.assign({}, R.enemy.pattern[0], { name: 'のしかかり' }); R.enemy.charged = false; R.setTurn(2); });
     await p.waitForTimeout(200);
-    const c1 = await p.evaluate(() => { const t = document.getElementById('ticket'), e = document.getElementById('dangerEdge'); return { cd: t.dataset.cd, dig: (t.querySelector('.t-cd b') || {}).textContent, sub: !!t.querySelector('.t-main span:not(.t-aim)'), aim: (t.querySelector('.t-aim') || {}).textContent || '', edge: !!e && e.classList.contains('on'), aria: t.getAttribute('aria-label') }; });
-    ok(c1.cd === '1' && c1.dig === '1' && !c1.sub && /狙い/.test(c1.aim) && !c1.edge && /次に/.test(c1.aria), 'ためのターン：札の印は大きな「1」（大技まで）、説明の行はなく（v5.6.4 から大技の狙いだけは出す）、赤い縁はまだ出ない ' + JSON.stringify(c1));
+    const c1 = await p.evaluate(() => { const t = document.getElementById('ticket'), e = document.getElementById('dangerEdge'); return { cd: t.dataset.cd, dig: (t.querySelector('.t-cd b') || {}).textContent, sub: !!t.querySelector('.t-main span:not(.t-aim)'), next: (t.querySelectorAll('.tq')[1].querySelector('b.disp') || {}).textContent, nbig: t.querySelectorAll('.tq')[1].classList.contains('big'), aim: (t.querySelector('.t-aim') || {}).textContent || '', edge: !!e && e.classList.contains('on'), aria: t.getAttribute('aria-label') }; });
+    ok(c1.cd === '1' && c1.next === 'のしかかり' && c1.nbig && c1.aim === '攻撃なし' && !c1.edge && /次：のしかかり（大技）/.test(c1.aria), 'ためのターン：「次」の枠が大技の赤（v5.10.81）、赤い縁はまだ出ない ' + JSON.stringify(c1));
     const tk = await p.$eval('#ticket', (e) => { const q = e.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; });
     await p.mouse.click(tk[0], tk[1]); await p.waitForTimeout(250);
     const t1 = await p.evaluate(() => { const d = document.getElementById('tkTip'); return { on: !!d && !d.hidden && d.classList.contains('on'), t: d ? d.textContent : '', sheet: !document.getElementById('foeSheet').hidden }; });
@@ -316,7 +316,7 @@ async function open(b, w, h, kind, node) {
     ok(await p.evaluate(() => !document.getElementById('dangerEdge').classList.contains('on')), '解決に入ったら赤い縁は消える');
     await p.evaluate(() => { const R = window.__rb; R.setPhase('prep'); R.enemy.charged = false; R.setTurn(1); }); await p.waitForTimeout(100);
     const c3 = await p.evaluate(() => { const t = document.getElementById('ticket'); return { sub: !!t.querySelector('.t-main span'), lbl: (t.querySelector('.t-dmg small') || {}).textContent || '', spd: document.getElementById('espd').textContent, aria: document.getElementById('espd').getAttribute('aria-label'), ico: document.querySelectorAll('#espd .sic svg').length }; });
-    ok(!c3.sub && !/ダメージ/.test(c3.lbl) && !/素早さ/.test(c3.spd) && /^\d+$/.test(c3.spd) && c3.ico === 2 && /素早さ \d+/.test(c3.aria), 'ふだんの札は「印・技の名前・数字」だけ。敵の素早さ・防御は絵（v5.10.25）と数字 ' + JSON.stringify(c3));
+    ok(!/ダメージ/.test(c3.lbl) && /^素早さ\d+防御\d+$/.test(c3.spd) && /素早さ \d+/.test(c3.aria), '敵の素早さ・防御は字と数字（v5.10.81。絵だけでは何の数字か分からなかった） ' + JSON.stringify(c3));
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   {
