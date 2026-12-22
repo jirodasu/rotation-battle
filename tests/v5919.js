@@ -35,13 +35,13 @@ const ok = (c, msg, extra) => { if (!c) ng++; console.log((c ? '  OK  ' : '  NG 
     let cd = false;
     for (let k = 0; k < 60 && !cd; k++) {
       await closeTip();
-      const st = await p.evaluate(() => ({ ready: !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden', cd: !!document.querySelector('#ticket .t-cd'), over: !document.getElementById('result').hidden }));
+      const st = await p.evaluate(() => ({ ready: !document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden', cd: document.getElementById('ticket').dataset.cd === '1', over: !document.getElementById('result').hidden }));
       if (st.over) break;
       if (st.ready && st.cd) { cd = true; break; }
       if (st.ready) await p.click(await p.evaluate(() => document.getElementById('btnRotate').disabled) ? '#btnStay' : '#btnRotate', { timeout: 3000 }).catch(() => {});
       await p.waitForTimeout(300);
     }
-    ok(cd, name + ' 戦闘：大技までの丸が出る場面まで進めた');
+    ok(cd, name + ' 戦闘：敵がためる場面まで進めた（v5.10.81 から丸の代わりに「次」の枠が大技になる）');
     await closeTip(); await p.waitForTimeout(500);
     const bt = await p.evaluate(() => {
       const r = (e) => { const x = e.getBoundingClientRect(); return { l: x.left, t: x.top, r: x.right, b: x.bottom, w: x.width, h: x.height }; };

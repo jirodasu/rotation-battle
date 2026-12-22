@@ -55,7 +55,7 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
     await p.waitForTimeout(400);
     // 3 予告の札・行動順
     const t = await p.evaluate(() => ({ ico: [...document.querySelectorAll('#ticket .t-ico')].filter((e) => !e.classList.contains('t-cd')).length, cd: !!document.querySelector('#ticket .t-cd'), noico: document.getElementById('ticket').classList.contains('noico'), od: [...document.querySelectorAll('.od.foe')].map((e) => ({ art: !!e.querySelector('.od-art svg'), txt: e.textContent.trim() })) }));
-    ok(t.ico === 0 && (t.cd || t.noico), tag + ' 3 予告の札に行動の印がない ' + JSON.stringify({ ico: t.ico, cd: t.cd }));
+    ok(t.ico === 0, tag + ' 3 予告の札に行動の印がない ' + JSON.stringify({ ico: t.ico, cd: t.cd }));
     // v5.9.15：行動順の帯をやめ、はじめの数戦は名前の札の番号と敵のHPの横の「行動順」で出す（Jiro さん承認の案2）。戦闘中の枠は出ない
     const eo = await p.evaluate(() => { const e = document.getElementById('eOrd'); return { on: !!e && !e.hidden, txt: e ? e.textContent : '', odn: [...document.querySelectorAll('#board .odn')].filter((x) => !x.hidden).length }; });
     if (!n) ok(eo.on && /行動順/.test(eo.txt) && eo.odn > 0, tag + ' 3 行動順は敵のHPの横と名前の札の番号（v5.9.15） ' + JSON.stringify(eo));

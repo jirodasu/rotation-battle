@@ -49,7 +49,7 @@ async function toPrep(p, n) {
       ok(!!t2 && t2.k !== held.k && midOK(t2.tip), tag + ' 2 ための案内（' + (t2 ? t2.k : '出ていない') + '）も画面の真ん中 ' + (t2 ? JSON.stringify([Math.round(t2.tip.top), Math.round(t2.tip.bottom), h]) : '')); }
       // --- 3. 呼び名 ---
       const nm = await p.evaluate(() => ({ tags: [...document.querySelectorAll('.ctag')].map((e) => e.textContent).join(''), help: document.getElementById('help').textContent }));
-      ok(nm.tags === '左右' && /左・右/.test(nm.help) && !/一の列|二の列|縦の列/.test(nm.help), tag + ' 3 縦の並びは「左・右」（' + nm.tags + '）');
+      ok(nm.tags === '' && /左・右/.test(nm.help) && !/一の列|二の列|縦の列/.test(nm.help), tag + ' 3 盤の上の「左」「右」の印はない（v5.10.81）・説明文は「左・右」（' + nm.tags + '）');
       // --- 1. あそびかた ---
       await p.evaluate(() => { const d = document.createElement('div'); d.className = 'rb-bubble on'; d.id = 'testBubble'; d.textContent = 'テスト'; d.style.top = '400px'; d.style.left = '20px'; document.body.appendChild(d); });
       await p.evaluate(() => document.getElementById('tipOk') && !document.getElementById('tip').hidden && document.getElementById('tipOk').click());
