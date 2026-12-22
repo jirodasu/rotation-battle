@@ -719,7 +719,7 @@ body.boss-stage .en-u b { color: var(--ink); }
 .btn.big { flex: none; min-height: 62px; padding: 0 42px; font-size: 19px; }
 .btn svg { width: 22px; height: 22px; }
 .btn.icon { flex: none; width: 56px; padding: 0; }
-#btnPrepRot { flex: none; padding: 0 16px; gap: 6px; }
+#btnPrepRot { padding: 0 12px; gap: 6px; }
 #btnPrepRot svg { width: 22px; height: 22px; }
 #btnPrepRot .pr-l { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 #btnPrepRot .pr-l small { margin-top: 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.78; }   /* v5.8.22：戦闘前の回転は無料（気力を使わない）ことを、ボタンの中で常に示す */
@@ -800,7 +800,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 @media (max-height: 460px) { .oc-ico.uc-disc { width: 18px; height: 18px; } .oc-r.oc-l { display: flex; align-items: center; gap: 4px; min-height: 0; } .oc-r.oc-l b { font-size: 14px; } .oc-r.oc-l b small:not(.oc-more) { display: none; } .oc-r.oc-l b.ko::after { margin-left: 3px; } .oc-b:not(:empty) { min-height: 1.35em; } .oc-r.oc-l + .oc-r.oc-l::before { content: none; } }
 .dock .btn.oc[hidden] { display: none !important; }   /* 札の並べ方より「隠す」を優先（陣立てで回すが出てしまったため） */
 .dock #btnStart.oc { flex: 2.2 1 0; }
-.dock #btnPrepRot { flex: 0 0 auto; }
+.dock #btnPrepRot { flex: 1 1 0; }
 @media (max-height: 700px) { .oc-r.x { display: none; } .dock .btn.oc { padding: 6px 10px 7px; gap: 2px; } .oc-b { font-size: 11.5px; } }
 /* さらに背の低い画面（横画面など）：2行を1行にまとめる（受ける／敵） */
 @media (max-height: 460px) { .oc-b { flex-direction: row; gap: 8px; } .oc-r { display: flex; gap: 3px; min-width: 0; } .oc-r i { display: none; } .dock .btn.oc { padding: 4px 8px 5px; } }
@@ -3648,9 +3648,21 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 .runv.is-end #rvRoster { display: none; }
 @media (max-height: 760px) { .runv.is-end .er { grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 5px 4px; margin: 5px 0; } .er-n { width: 29px; height: 29px; font-size: 12px; border-width: 1.5px; } .er-n.x { border-width: 2px; } .er-n svg { width: 32px; height: 24px; } .er-n svg.ic { width: 16px; height: 16px; } .tp { padding: 7px 8px; } .tp h3 { font-size: 15px; } .runv .r-card .tp p { margin: 0 0 4px; font-size: 12.5px; } .tp-2 > div { padding: 4px 7px; } .tp-2 b { font-size: 14.5px; line-height: 1.25; } .tp-f { margin-top: 2px; } .tp-f .uc-disc { width: 22px !important; height: 22px !important; } }
 @media (max-width: 340px) { .er-n { width: 22px; height: 22px; } .er-n svg { width: 25px; height: 19px; } .runv.is-end .er { padding: 5px 2px; gap: 1px; } }
+.route.rt-a .rw-s circle { fill: #1b1626; stroke: #ffd06a; stroke-width: 1.8; } .route.rt-a .rw-s path, .route.rt-a .rw-s g circle { fill: none; stroke: #ffe0a0; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; } .route.rt-a .rt-n.locked .rw-s { opacity: .72; } .rw-s { pointer-events: none; }
+/* 並びの見本（第2弾の1） */
+.pr-col { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; } .pr-col[hidden] { display: none; } .pr-col .btn { flex: 1 1 0 !important; min-height: 44px; width: 100%; padding: 0 12px; font-size: 15px; gap: 6px; } .pr-col .btn svg { width: 20px; height: 20px; flex: none; }
+.fs { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 7, 14, .5); } .fs[hidden] { display: none; }
+.fs-c { box-sizing: border-box; width: min(100%, 480px); max-height: 100%; overflow-y: auto; padding: 12px 10px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 9px; background: #26232f; border-top: 2px solid #c9a35a; border-radius: 10px 10px 0 0; color: #f7eeda; }
+.fs-h { display: flex; align-items: center; gap: 8px; } .fs-h b { font: 800 20px/1.2 var(--serif); } .fs-h small { flex: 1; font: 600 12.5px/1.35 var(--sans, sans-serif); color: #c9c2d6; text-align: right; } .fs-x { width: 44px; height: 44px; margin: -8px -4px -8px 0; border: 0; background: none; color: #f7eeda; font-size: 22px; }
+.fs-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .fs-k { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; border: 0; border-radius: 6px; background: #1c2437; box-shadow: inset 0 0 0 1.5px #4c5878; color: inherit; font: inherit; text-align: center; } .fs-k.on { background: #33302f; box-shadow: inset 0 0 0 2.5px #ffc95c; }
+.fs-k > b { font: 800 15.5px/1.2 var(--serif); white-space: nowrap; letter-spacing: -.03em; } .fs-m { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; } .fs-m i { height: 36px; border-radius: 4px; display: grid; place-items: center; } .fs-m .r0 { background: #6b2c27; } .fs-m .r1 { background: #2c4166; } .fs-m .r2 { background: #2b5236; } .fs-m .uc-disc { width: 33px !important; height: 33px !important; border-radius: 50%; overflow: hidden; }
+.fs-n { display: flex; justify-content: space-between; align-items: baseline; font: 600 12.5px/1.3 var(--sans, sans-serif); color: #c5c9da; } .fs-n b { font: 800 17px/1.25 var(--serif); color: #f7eeda; font-variant-numeric: lining-nums; } .fs-n b.bad { color: #ff8a66; } .fs-n b.ok { color: #8fe09a; } .fs .btn.primary { flex: none; min-height: 50px; font-size: 18px; }
+@media (max-height: 600px) { .fs-m i { height: 28px; } .fs-m .uc-disc { width: 26px !important; height: 26px !important; } .pr-col { gap: 5px; } }
+@media (max-width: 340px) { .fs-k > b { font-size: 13.5px; } .fs-n { font-size: 12px; } }
 </style>
 </head>
 <body class="is-cover" data-ch="0">
+<div class="fs" id="formSheet" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="mimuOL" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#1a120c"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="mimuOLe" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.9" result="d"/><feFlood flood-color="#1a120c"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <div id="rotTip" role="alert" aria-live="polite"><div><div class="rt-phone" aria-hidden="true"></div><p>スマホを縦にしてください</p><small>縦に戻すと、続きから遊べます</small></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3714,10 +3726,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   <section class="book" id="book" aria-live="polite"></section>
 
   <div class="dock" id="dock">
-    <button class="btn" id="btnPrepRot" type="button" aria-label="隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は気力を使わず、何度でも回せる" hidden>
+    <div class="pr-col" id="prCol" hidden><button class="btn" id="btnPrepRot" type="button" aria-label="隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は気力を使わず、何度でも回せる">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="pr-l">並びを回す<small class="pr-free">気力いらず</small></span>
-    </button>
+    </button><button class="btn" id="btnForms" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="7" height="5" rx="1"/><rect x="13" y="3" width="7" height="5" rx="1"/><rect x="4" y="10" width="7" height="5" rx="1"/><rect x="4" y="17" width="7" height="5" rx="1"/><path d="M13 12.500h7M13 19.500h7" stroke-dasharray="2 2"/></svg><span>並びの見本</span></button></div>
     <button class="btn primary" id="btnStart" type="button" hidden><span class="oc-h" id="startLbl">戦闘開始</span><span class="oc-b" id="ocStart"></span></button>
     <div id="opdVeil" hidden><div class="opd-logo" id="opdLogo" aria-hidden="true"></div><span class="opd-demo" aria-hidden="true">DEMO</span><span class="opd-hint">タップでスキップ ▶▶</span></div>
     <button class="btn skip" id="btnSkip" type="button" aria-label="この演出を飛ばして先へ進む" hidden><span class="sk-log" id="skLog" aria-hidden="true"></span><span class="sk-h">演出を飛ばす ▶▶</span></button>
@@ -3774,7 +3786,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.84</p>
+    <p class="c-ver" id="cVer">ver 5.10.85</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5896,7 +5908,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.84';
+  const APP_VERSION = '5.10.85';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7485,6 +7497,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const aimOf = (n) => (!n || !n.dmg ? '' : n.rule === 'all' ? '攻撃列の全員' : n.rule === 'random' ? '攻撃列からランダム' : n.rule === 'job' ? n.job + '（いなければHP最低）' : n.rule === 'lowhp' ? 'HPがいちばん低い仲間' + (n.vsEntered ? '（入ったばかりなら×' + n.vsEntered + '）' : '') + (n.vsStayed ? '（居続けると×' + n.vsStayed + '）' : '') : n.rule === 'highhp' ? 'HPがいちばん多い仲間（同じなら左）' : n.rule === 'back' ? '回復列の全員' : n.rule === 'mid' ? '補助列の全員' : '') + (n.dmg && n.vsStayed && n.rule !== 'lowhp' ? '（居続けると×' + n.vsStayed + '）' : '');
   function targetInfo(act, g, F, hpOf) {   // hpOf：予測で、その時点のHP（祝福の回復・先の敵の攻撃のあと）で狙いを決める（v5.5.6）
     if (act.rule === 'bind') return { cols: [], desc: '縛られると、次のターンは隊列を回せない' };
+    if (act.rule === 'selfheal') return { cols: [], desc: '自分のHPを' + Math.round(act.rate * 100) + '%回復する' };
     if (act.rule === 'charge') { const n = nextActOf(F || enemy); return { cols: [], desc: '次に ' + n.name + '（' + n.dmg + (n.hits > 1 ? '×' + n.hits : '') + '）' + (aimOf(n) ? '・狙い ' + aimOf(n) : '') }; }
     if (act.rule === 'guard' || act.rule === 'mend' || act.rule === 'aid') return { cols: [], desc: '' };
     if (act.rule === 'back') { const B = units(g).filter((x) => x.r === 2 && (!hpOf || (hpOf(x.u) > 0))); return { cols: B.map((x) => x.c).sort(), row: 2, desc: B.length ? '狙い　回復列の全員' : '狙い　回復列（だれもいない）' }; }   // 尾払い（v5.6.6）：いちばん後ろの列。攻撃列が空の2倍・防御補助・突入技の軽減は効かない
@@ -7985,7 +7998,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const el = $('tutIntent'); if (!el) return;
     const on = !!tut && !!enemy && !enemy.party && (phase === 'choose' || phase === 'prep') && !document.body.classList.contains('tut-nofc');
     el.hidden = !on; if (!on) return;
-    const act = curAct(), chg = act.rule === 'charge' || act.rule === 'bind';
+    const act = curAct(), chg = act.rule === 'charge' || act.rule === 'bind' || act.rule === 'selfheal';
     let n = '';
     if (!chg && act.dmg) { const h = act.rule === 'random' ? null : actHit(enemy, act); n = String(h && h.hi != null ? h.hi : act.dmg * (act.hits || 1)); }
     el.className = 'intent' + (chg ? ' chg' : '');
@@ -8003,7 +8016,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const cdIco = (n) => '<span class="t-ico disp t-cd kf" aria-hidden="true">' + KF_SVG + '<b>' + n + '</b><small>大技まで</small></span>';
   // v5.10.81（改善提案1）：本番の予告は「いま・次・その次」の3枠。いつも同じ場所に並べ、大技の枠だけ赤と鬼火にする。
   //   次から先は、当たる仲間の名前を出さず、狙い方だけを書く（並びが変わると当たる人も変わるため。2026-11-22 の決定）
-  const aimS = (a) => (a.rule === 'charge' ? '攻撃なし' : a.rule === 'bind' ? '次は回せない' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? 'HP最多の1人' : 'HP最低の1人');
+  const aimS = (a) => (a.rule === 'charge' ? '攻撃なし' : a.rule === 'bind' ? '次は回せない' : a.rule === 'selfheal' ? '自分を回復' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? 'HP最多の1人' : 'HP最低の1人');
   function tqCell(k) {   // k：1＝次、2＝その次
     const a = actOf(enemy, turn + k), big = !!a.dmg && (!!a.big || !!a.doom || actOf(enemy, turn + k - 1).rule === 'charge');
     return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim">' + aimS(a) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
@@ -8020,7 +8033,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (phase === 'choose') info.desc = info.desc.replace('狙い　', gh ? '回すと　' : '回さないと　');
     const t = $('ticket');
     t.classList.toggle('busy', phase === 'resolve' || phase === 'over');
-    const chg = act.rule === 'charge' || act.rule === 'bind', bnd = act.rule === 'bind';
+    const chg = act.rule === 'charge' || act.rule === 'bind' || act.rule === 'selfheal', bnd = act.rule === 'bind';
     t.classList.toggle('charge', chg);
     t.classList.toggle('big', !!enemy.charged && !chg);
     // 文字を減らす（v5.1.59）：本番では、予告の札は「印・技の名前・数字」だけ。狙いの説明は札を押したときの吹き出しで。
@@ -8123,6 +8136,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (a.rule === 'random') return '攻撃列からランダムに' + a.hits + '回' + (a.pierce ? '・防無効' : '');
     if (a.rule === 'charge') return '力をためる（次は大技）';
     if (a.rule === 'bind') return '隊列を縛る（次のターンは回せない）';
+    if (a.rule === 'selfheal') return '自分のHPを' + Math.round(a.rate * 100) + '%回復する';
     return '';
   }
   function partyCardHTML() {
@@ -8146,8 +8160,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   /* 敵紹介の右端（v5.10.79・指示書 2026-12-22 項目8）：数字だけでは比べられないので、上に「誰に」、数字に「ダメ」、2回以上は合計を添える。
      言い方は予告（攻撃列の全員・防無効など）とそろえる。敵の技・数字は変えない（表示だけ） */
   function epRight(a) {
-    if (!a.dmg) { const v = a.rule === 'mend' ? '+' + a.heal : a.rule === 'charge' ? '—' : a.rule === 'bind' ? '—' : a.def ? '防+' + a.def : '—';
-      const to = a.rule === 'mend' ? '敵を回復' : a.rule === 'charge' ? '力をためる' : a.rule === 'bind' ? '隊列を縛る' : a.def ? '敵の防御' : '';
+    if (!a.dmg) { const v = a.rule === 'mend' ? '+' + a.heal : a.rule === 'selfheal' ? '+' + Math.round(a.rate * 100) + '%' : a.rule === 'charge' ? '—' : a.rule === 'bind' ? '—' : a.def ? '防+' + a.def : '—';
+      const to = a.rule === 'mend' ? '敵を回復' : a.rule === 'selfheal' ? '自分を回復' : a.rule === 'charge' ? '力をためる' : a.rule === 'bind' ? '隊列を縛る' : a.def ? '敵の防御' : '';
       return '<small class="ep-to">' + to + '</small><b class="disp">' + v + '</b>'; }
     const h = a.hits || 1;
     const to = a.rule === 'all' ? '攻撃列の全員に' : a.rule === 'back' ? '回復列の全員に' : a.rule === 'mid' ? '補助列の全員に' : a.rule === 'random' ? 'ランダムに' : a.rule === 'job' ? a.job + 'に' : a.rule === 'highhp' ? 'HP最多の1人に' : 'HP最低の1人に';
@@ -8456,6 +8470,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   /* 見通しの札（v5.3.8）：「回す」「維持」「戦闘開始」のボタンに、それを選んだときのこのターンを出す。
      敵の技／受ける（誰がいくつ・倒れるか）／攻撃（誰がいくつ）／敵（与える合計と残りHP）。数字は盤の剣・赤い数字と同じ計算。決めるのはプレイヤー
      背の低い画面では「受ける」と「敵」の2行だけ（CSS の .oc-r.x） */
+  const selfHeal = (F, a) => Math.round((F.max || F.hp) * a.rate);
   function outlook(src, fresh, ent) {
     const o = outcomeOf(src, fresh, ent), inc = incoming(src, fresh, ent);
     const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: src[r][c].name, u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
@@ -8475,6 +8490,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
           if (was > 0 && was - x.d <= 0 && enemy.eat && !enemy.party && foeHp > 0) foeHp += Math.min((enemy.max || enemy.hp) - foeHp, Math.round((enemy.max || enemy.hp) * enemy.eat.heal)); });
         const ac = enemy.party ? actOf(F) : curAct();
         if (ac && ac.rule === 'random' && ac.dmg && fr >= 0 && foeAlive(F) && rndOneCol(src, ac) == null) { const most = ac.dmg * (fr > 0 ? 2 : 1) * (ac.hits || 1); a.rnd = most; }
+        if (ac && ac.rule === 'selfheal' && foeHp > 0) { const g = Math.min(selfHeal(F, ac), (F.max || F.hp) - foeHp); if (g > 0) { foeHp += g; mended += g; } }   // v5.10.85
         // 祈り手の回復（v5.6.4）：攻撃している敵を、その順番で治す。倒しきったあとは治せない（実際の戦闘と同じ：最大HPまで）
         if (enemy.party && ac && ac.rule === 'mend' && foeAlive(F) && T0 && mendTarget() === T0 && foeHp > 0) { const g = Math.min(ac.heal, T0.max - foeHp); if (g > 0) { foeHp += g; mended += g; } }
         continue;
@@ -8522,7 +8538,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function outlookHTML(L) {
     const T = L.T, kill = T && L.dealt > 0 && L.left <= 0;
     const fq = L.foeMaybe ? '?' : '';   // ランダムの技で、攻撃する仲間が先に倒れうる（v5.5.6）
-    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + L.left + (L.mended ? '（祈り手の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, L.left) + (fq ? OC_LUCK : '') + '</b>' + ocBar(T.hp, L.left, T.max) + '</span>';
+    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + L.left + (L.mended ? '（敵の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, L.left) + (fq ? OC_LUCK : '') + '</b>' + ocBar(T.hp, L.left, T.max) + '</span>';
     const h = L.hurt[0], more = L.hurt.length - 1;
     let ally;
     const hl = L.heals || [], hTop = hl[0], hMore = hl.length - 1;
@@ -8817,7 +8833,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { const bc = document.body.classList, sn = tipSeen();
       bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
-    $('btnPrepRot').hidden = phase !== 'prep' || !!tut;
+    $('prCol').hidden = phase !== 'prep' || !!tut; $('btnForms').hidden = !formsOn(); if (phase !== 'prep') $('formSheet').hidden = true;
     $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで始める' : '始める';   // v5.10.65：「戦闘開始」は紹介のあとの文字で出すので、ボタンは「始める」   // 狭い画面では折れないよう短く（v5.3.8）
     $('btnRotate').hidden = phase !== 'choose' || (!!tut && !tut.rotShown);   // 13 まで「回す」は出さない
     $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk());
@@ -9897,6 +9913,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       await wait(650);
       return;
     }
+    if (act.rule === 'selfheal') {   // v5.10.85：祈り手。自分のHPを、最大HPの rate 倍だけ回復する
+      const g = Math.min(selfHeal(F, act), F.max - F.hp);
+      if (g > 0) { F.hp += g; SFX.heal(); popAt(ec, '+' + g, 'heal'); say(F.name + 'は祈り、HPを' + g + '回復した。'); renderEnemy(false); renderBook(); } else say(F.name + 'は祈っている。');
+      await wait(650);
+      return;
+    }
     if (act.rule === 'bind') {
       enemy.bound = true;
       SFX.charge(); vib(30);
@@ -10186,6 +10208,61 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     await wait(RM ? 0 : 680);
     prepRotBusy = false;
   }
+  /* 並びの見本（v5.10.85・第2弾の1）：今の並びと2つの見本を、3ターン先までの見込みで比べて選ぶ。戦闘の決まり・数値は変えない
+     見本は決まりで作る。1人で受ける＝HPがいちばん多い仲間だけを攻撃列に。2人で攻める＝攻撃の高い2人を攻撃列に
+     見込みは、予告と同じ計算（outlook）を写しの盤で3ターン続け、回す・回さないの4通りのうち、倒れる人数・傷がいちばん少ないもの */
+  const formsOn = () => phase === 'prep' && EXPM() && !(run.node === 0 && firstRun()) && !enemy.party && units().length >= 2;
+  function formOf(kind) {
+    const us = units().map((x) => x.u), g = emptyGrid(), rest = new Set(us), take = (f) => { const u = [...rest].sort((a, b) => f(b) - f(a))[0]; if (u) rest.delete(u); return u || null; }, sup = (u) => u.atkSup + u.defSup;
+    if (kind === 'one') { g[0][0] = take((u) => u.hp * 100 + u.max); const h = rest.size > 1 ? take((u) => (u.heal || 0) * 100 - u.atk) : null; g[1][0] = take(sup); g[1][1] = take((u) => u.atk); g[2][0] = h; }
+    else { const s_ = us.length > 2 ? take((u) => sup(u) * 100 - u.atk) : null; g[0][0] = take((u) => u.atk * 10 + u.hp); g[0][1] = take((u) => u.atk * 10 + u.hp); g[1][0] = s_; g[1][1] = take(sup); }
+    return g;
+  }
+  function form3(src) {
+    const keep = { grid, enemy, turn, stayN, phase, stats, previewOn }, res = [], act0 = (E, t) => E.pattern[(t - 1) % E.pattern.length];
+    try {
+      for (let mk = 0; mk < 4; mk++) {
+        const cp = src.map((R) => R.map((u) => (u ? Object.assign({}, u, { atkReady: true, defReady: true, entered: false, chg: u.chg || 0, chgUse: 0 }) : null))), E = Object.assign({}, keep.enemy, { bound: false, charged: false }), h0 = {}; let bound = false, maybe = false, ok = true;
+        cp.flat().forEach((u) => { if (u) h0[u.uid] = u.hp; }); const all = cp.flat().filter(Boolean), e0 = E.hp;
+        grid = cp; enemy = E; turn = 1; stayN = 0; phase = 'prep'; previewOn = false;
+        for (let t = 1; t <= 3; t++) {
+          const rot = t > 1 && !!(mk >> (t - 2) & 1); if (rot && (bound || enemy.bindTurn === t)) { ok = false; break; }
+          const g = rot ? previewGrid() : grid, L = outlook(g, t === 1 || rot, rot), a = curAct(), fr = frontRow(g), S0 = startHp(g, fr, rot, true);
+          if (L.o.maybe) { maybe = true; const V = fr >= 0 ? g[fr].filter((u) => u && u.hp > 0) : []; if (a && a.rule === 'random' && V.length > 1 && L.left > 0) for (let i = 0; i < (a.hits || 1); i++) { const u = V[i % V.length], m = i < V.length && !a.pierce && fr === 0 ? g[1][g[0].indexOf(u)] : null, d = Math.max(1, a.dmg * (fr ? 2 : 1) - (m && m.defSup > 0 ? m.defSup : 0)), h = L.hurt.find((x) => x.u === u); if (h) h.d += d; else L.hurt.push({ u, d, heal: 0 }); } }   // 運しだいの技は、均等に当たったとして数え、「?」を付ける
+          const sD = new Set(); if (a && a.dmg && !a.pierce && fr === 0) L.hurt.forEach((h) => { const c = g[0].indexOf(h.u); if (c >= 0 && g[1][c] && g[1][c].defSup > 0) sD.add(g[1][c]); });
+          const sA = g[0].map((u, c) => (u ? g[1][c] : null)).filter((m) => m && m.atkSup > 0);
+          units(g).forEach(({ u }) => { const h = L.hurt.find((x) => x.u === u), f = S0.get(u); u.hp = Math.max(0, (f != null ? f : u.hp) - (h ? h.d : 0)); });
+          if (rot) { stayN = 0; units(g).forEach(({ u, r }) => { u.atkReady = u.defReady = true; if (r === 0) u.chg = 0; }); } else if (t > 1) { stayN += 1; g[0].forEach((u) => { if (u && u.hp > 0) u.chg = Math.min(CHARGE.cap, (u.chg || 0) + 1); }); }
+          sA.forEach((m) => { m.atkReady = false; }); sD.forEach((m) => { m.defReady = false; });
+          enemy.hp = L.left; grid = g.map((R) => R.map((u) => (u && u.hp > 0 ? u : null))); if (enemy.hp <= 0 || !units().length) break;
+          bound = !!a && a.rule === 'bind'; turn = t + 1; phase = 'choose';
+        }
+        if (ok) res.push({ mk, deal: e0 - enemy.hp, lost: all.reduce((x, u) => x + Math.max(0, h0[u.uid] - u.hp), 0), ko: all.filter((u) => u.hp <= 0).length, maybe, hp: all.reduce((o, u) => { o[u.uid] = u.hp; return o; }, {}) });
+      }
+    } finally { ({ grid, enemy, turn, stayN, phase, stats, previewOn } = keep); }
+    return res.sort((a, b) => (a.ko * 200 + a.lost - a.deal * .6) - (b.ko * 200 + b.lost - b.deal * .6))[0];
+  }
+  const formKey = (g) => g.map((R) => R.map((u) => (u ? u.uid : '-')).join()).join('/');
+  let formSel = 0, formL = [];
+  function formsOpen() {
+    if (!formsOn()) return; if (tipKey) hideTip(); sel = null; inspect = null; demoStop(false);
+    formL = [{ t: '今の並び', g: grid.map((R) => R.slice()) }, { t: '1人で受ける', g: formOf('one') }, { t: '2人で攻める', g: formOf('two') }].map((f) => Object.assign(f, { r: form3(f.g) })); formSel = 0;
+    $('formSheet').innerHTML = '<div class="fs-c" role="dialog" aria-label="並びの見本"><div class="fs-h"><b>並びの見本</b><small>3ターン先までの見込み</small><button type="button" class="fs-x" id="fsX" aria-label="閉じる">×</button></div><div class="fs-g">' + formL.map((f, i) => {
+      const q = f.r.maybe ? '?' : ''; return '<button type="button" class="fs-k' + (i ? '' : ' on') + '" data-f="' + i + '" aria-pressed="' + !i + '" aria-label="' + f.t + '。敵へ' + f.r.deal + '、受ける' + f.r.lost + '、倒れる' + f.r.ko + '人"><b>' + f.t + '</b><span class="fs-m">' + f.g.map((R, r) => R.map((u) => '<i class="r' + r + '">' + (u ? '<span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' : '') + '</i>').join('')).join('') + '</span>' +
+        '<span><span class="fs-n"><span>敵へ</span><b>' + f.r.deal + '</b></span><span class="fs-n"><span>受ける</span><b>' + f.r.lost + q + '</b></span><span class="fs-n"><span>倒れる</span><b class="' + (f.r.ko ? 'bad' : 'ok') + '">' + f.r.ko + (EN ? '' : '人') + q + '</b></span></span></button>'; }).join('') + '</div><button type="button" class="btn primary" id="fsGo">このままにする</button></div>';
+    $('formSheet').hidden = false; try { SFX.page(); } catch (e) { /* 音なし */ }
+  }
+  function formsPut(g) {
+    const old = {}; $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const b = t.getBoundingClientRect(); old[t.dataset.id] = { x: b.left, y: b.top }; });
+    grid = g.map((R) => R.slice()); units().forEach(({ u }) => { u.entered = false; }); if (!swappedOnce) { swappedOnce = true; demoStop(true); } render();
+    if (!RM) $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const o = old[t.dataset.id], n = t.getBoundingClientRect(); if (!o || (o.x === n.left && o.y === n.top)) return; const sl = t.parentElement; sl.style.zIndex = 9; t.animate([{ transform: 'translate(' + (o.x - n.left) + 'px,' + (o.y - n.top) + 'px)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(() => { sl.style.zIndex = ''; }).catch(() => { sl.style.zIndex = ''; }); });
+  }
+  $('formSheet').addEventListener('click', (e) => {
+    if (e.target === $('formSheet') || e.target.closest('#fsX')) { $('formSheet').hidden = true; return; }
+    const k = e.target.closest('.fs-k'); if (k) { formSel = +k.dataset.f; $('formSheet').querySelectorAll('.fs-k').forEach((b, i) => { b.classList.toggle('on', i === formSel); b.setAttribute('aria-pressed', i === formSel); }); $('fsGo').textContent = formSel ? 'この並びにする' : 'このままにする'; SFX.page(); return; }
+    if (e.target.closest('#fsGo')) { $('formSheet').hidden = true; const f = formL[formSel]; if (formSel && f && phase === 'prep' && formKey(f.g) !== formKey(grid)) { SFX.rotate(); vib(12); formsPut(f.g); } }
+  });
+  $('btnForms').addEventListener('click', formsOpen);
   $('btnPrepRot').addEventListener('click', () => { if (tipKey) hideTip(); prepRotate(); });
   function choose(rot) {
     if (phase !== 'choose') return;
@@ -10552,6 +10629,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     sentinel: ['攻撃列でHPがいちばん多い仲間を狙う。大技「大槌」は、受ける仲間を選んで攻撃列に出す。', 'Targets the Attack-row ally with the most HP. For its big "Great Hammer", choose who takes it and put them in the Attack row.'],
     gate: ['2ターン目は回せない。最初の並びで2ターンしのげるように整える。', 'You cannot rotate on turn 2. Set an order that can last two turns.'],
     hourglass: ['8ターン目の「終の刻」は、攻撃列の全員に当たる防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to everyone in the Attack row. Defeat it first, or prepare your HP to take it.'],
+    statue: ['動きが遅く、こちらが先に動ける。「断ち下ろし」はHPがいちばん多い仲間に来るので、受ける仲間を選んで攻撃列に出す。', 'It is slow, so you act first. "Falling Blade" hits the Attack-row ally with the most HP, so choose who takes it.'],
+    priest: ['「癒しの祈り」で自分のHPを回復する。長引かせず、溜めた一撃で一気に減らす。', '"Healing Prayer" restores its own HP. Do not drag it out: cut it down with charged hits.'],
+    judge: ['ためたあとの「断罪の一閃」は防御無効で、HPがいちばん低い仲間に来る。元気な仲間だけを攻撃列に出して受ける。', 'After charging, "Verdict Slash" pierces DEF and hits the lowest-HP ally. Keep only healthy allies in the Attack row for it.'],
     trinity: ['3体のうち、回復する「祈り手」から倒すと楽になる。', 'Of the three, defeat the healing "Supplicant" first.']
   };
   const foeKey = () => (enemy.zk ? enemy.zk : enemy.party ? 'trinity' : tut ? 'rat' : opd || enemy.boss ? 'dragon' : ['rat', 'giant', 'oddnose'][battleIdx] || null);
@@ -11063,7 +11143,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     EART.splice(0, d.eart.length, ...d.eart);
     // MiMU の絵（敵）：EART の番号ごとに素材を当てる。足は 168 の高さ。高さは雑魚 150・章の主 160 前後・最後の主 168（v5.10 試作）
     //   9 は糸縛りの大蜘蛛（もとは鎖ネズミ＝ネズミの色違い）
-    const MFOE = [[0, 'rat', 150, 204], [1, 'cyclope', 164, 220], [2, 'goblin', 160, 210], [3, 'demon', 168, 228], [4, 'worm', 150, 210], [5, 'ghost', 156, 200], [6, 'orc', 160, 210], [7, 'slime', 118, 190], [8, 'crow', 140, 210], [9, 'spider', 140, 214]];
+    const MFOE = [[0, 'rat', 150, 204], [1, 'cyclope', 164, 220], [2, 'goblin', 160, 210], [3, 'demon', 168, 228], [4, 'worm', 150, 210], [5, 'ghost', 156, 200], [6, 'orc', 160, 210], [7, 'slime', 118, 190], [8, 'crow', 140, 210], [9, 'spider', 140, 214], [10, 'f_statue', 150, 200], [11, 'f_priest', 150, 200], [12, 'f_judge', 150, 200]];
     // 三位一体の3体（人の素材）。像は石の色、祈り手と断罪者は闇の色
     [['statue', 'f_statue'], ['priest', 'f_priest'], ['judge', 'f_judge']].forEach(([id, k]) => { if (MIMU && MIMU.chars[k]) PARTY_ART[id] = mimuSVG(k, 240, 180, 120, 168, 150, 200, 'mimuOLe', '<ellipse cx="120" cy="168" rx="70" ry="8" fill="rgba(5,7,12,.5)"/>'); });
     MFOE.forEach(([i, k, h, w]) => { if (MIMU && MIMU.chars[k]) EART[i] = mimuSVG(k, 240, 180, 120, 168, h, w, 'mimuOLe', '<ellipse cx="120" cy="168" rx="' + Math.round(w * 0.42) + '" ry="9" fill="rgba(5,7,12,.5)"/><ellipse cx="118" cy="168" rx="' + Math.round(w * 0.27) + '" ry="5" fill="rgba(0,0,0,.6)"/>'); else if (i >= EART.length) EART[i] = EART[0]; });
@@ -11193,6 +11273,24 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { id: 'fang', name: '狩人の牙', desc: '亜種の敵への攻撃+3（1回ごと）', atk: 3, tag: ['亜種へ 攻+3'], unlock: { clears: 1 } }
     ],
     up: { atk: 7, guard: 7, heal: 8, teamGuard: 2 },
+    // v5.10.85（2026-12-23 承認・改善提案 第2弾の3）：各章に1体ずつ足す敵。絵は、出さなくなった三位一体の3体。敵は毎回1体のまま
+    //   鎮守の像＝硬くて遅い、大技はHPがいちばん多い仲間へ。祈り手＝3ターン目ごとに自分を回復。断罪者＝3ターンごとに防御無効の大技（自動対戦で負ける割合0〜3%）
+    statue: { name: '鎮守の像', art: 10, voice: 'club', hp: 150, spd: 2, def: 3, par: 10, allowFallen: 0, pattern: [
+      { name: 'なぎはらい', glyph: '薙', rule: 'all', dmg: 9 },
+      { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
+      { name: '断ち下ろし', glyph: '断', rule: 'highhp', dmg: 34 }
+    ] },
+    priest: { name: '祈り手', art: 11, voice: 'bite', hp: 190, spd: 6, def: 0, par: 10, allowFallen: 0, pattern: [
+      { name: '闇の灯', glyph: '灯', rule: 'lowhp', dmg: 15 },
+      { name: '嘆きの光', glyph: '光', rule: 'all', dmg: 12 },
+      { name: '癒しの祈り', glyph: '癒', rule: 'selfheal', rate: 0.12 },
+      { name: '裁きの光', glyph: '裁', rule: 'lowhp', dmg: 20 }
+    ] },
+    judge: { name: '断罪者', art: 12, voice: 'horn', hp: 215, spd: 8, def: 1, par: 12, allowFallen: 1, pattern: [
+      { name: '連なる刃', glyph: '刃', rule: 'random', hits: 2, dmg: 11 },
+      { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
+      { name: '断罪の一閃', glyph: '断', rule: 'lowhp', dmg: 36, pierce: true }
+    ] },
     binder: { name: 'しばりネズミ', art: 9, voice: 'bite', hp: 150, spd: 6, def: 1, par: 10, allowFallen: 0, pattern: [
       { name: 'かみつき', glyph: '牙', rule: 'lowhp', dmg: 15 },
       { name: '糸で縛る', glyph: '縛', rule: 'bind' },
@@ -11255,7 +11353,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { name: '終の刻', glyph: '終', rule: 'all', dmg: 45, pierce: true, doom: true }
     ] },
     deepFoes: [['sentinel'], ['gate'], ['hourglass']],   // 深さ4から各章の候補に加わる敵。章の最初の列の戦闘は、この中から選ぶ（案B）
-    foes: [[0, 'binder'], [1, 'binder'], ['lizard', 'chorus']]
+    foes: [[0, 'binder', 'statue'], [1, 'binder', 'priest'], ['lizard', 'chorus', 'judge']],
+    rw3: true   /* v5.10.85（同承認・第2弾の2）：地点ごとに報酬の種類（レリック・突入技・仲間）を決めておき、勝つとその中身を3つから選ぶ */
   };
   EXP.trinity = { name: TRI.name, party: TRI.foes, par: TRI.par, allowFallen: TRI.allowFallen };   // 三位一体（定数は TRI）。tools/expsim.mjs が EXP を取り出すので、リテラルの外に置く
   const AGE_PH = [
@@ -11611,7 +11710,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         '<circle class="seal" cx="' + x + '" cy="' + y + '" r="' + R + '"/>' + (foe ? '<use class="rtfc" href="#rtF-' + (foe.party ? 'p' : 'a' + foe.art) + '" x="' + (p[0] - R * .92).toFixed(1) + '" y="' + (p[1] - R * .9).toFixed(1) + '" width="' + (R * 1.84).toFixed(1) + '" height="' + (R * 1.7).toFixed(1) + '"' + (foe.vf ? ' style="filter:' + foe.vf + '"' : '') + '/>' : rtaIcon(ic, p[0], p[1], dense ? 25 : 28)) +
         (st === 'done' ? '<circle class="ok" cx="' + (p[0] + R * 0.72).toFixed(1) + '" cy="' + (p[1] - R * 0.72).toFixed(1) + '" r="8"/>' + rtaIcon('check', p[0] + R * 0.72, p[1] - R * 0.72, 12) : '') +
         (st === 'done' || st === 'here' || n.kind === 'start' ? '' : big ? '<text class="lb"' + (innerHeight <= 740 ? ' style="text-anchor:end" x="' + (RT_W - 8) : ' x="' + x) + '" y="' + (p[1] + R + (innerHeight <= 740 ? 19 : 15)).toFixed(1) + '">' + vkeys(foe.variant).reduce((t, k) => t.replace(VARIANTS[k].pre, ''), foe.name) + '</text>'
-          : '<text class="lb s' + (st === 'avail' && foe ? ' rw' : '') + '" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + (!foe ? inf.t : st === 'avail' ? (rtElite(id) ? '強敵 報酬2つ' : '報酬1つ') : inf.s) + '</text>') + '</g>';
+          : '<text class="lb s' + (st === 'avail' && foe ? ' rw' : '') + '" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + (!foe ? inf.t : st === 'avail' ? (rwOf(id) ? (rtElite(id) ? '強敵 ' + RW_NM[rwOf(id)] + '2つ' : RW_NM[rwOf(id)]) : rtElite(id) ? '強敵 報酬2つ' : '報酬1つ') : inf.s) + '</text>') + (st !== 'done' && st !== 'here' && foe ? rtSign(id, Math.min(RT_W - 15, p[0] + R * .8), Math.max(15, p[1] - R * .74)) : '') + '</g>';
       // 分類の文字ラベルは付けない（UI監査 C10）。v5.10.79：次に行ける＝金で脈打つ、現在地＝白い二重の輪（明るさは次に行ける地点がいちばん。指示書 2026-12-22 項目3）
       ROUTE.nodes[id].next.forEach((t) => {
         if (G.all.indexOf(t) < 0) return;
@@ -11625,6 +11724,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     return '<svg class="route rt-a" viewBox="0 0 ' + RT_W + ' ' + H + '" role="group" aria-label="遠征地図（' + chName(ch) + '）。' + (here === 'start' ? '出陣前' : '現在地は地点' + ROUTE.nodes[here].step) + '。光っているメダルへ進める">' +
       rtaBack(ch, H) + '<g class="rt-roads">' + road + '</g>' + glow + land + mark + '</svg>';
   }
+  // v5.10.85（第2弾の2）：地点の報酬の種類。地図の印・札・報酬の画面で同じ言葉と絵を使う。前の版で始めた遠征（rw なし）は今までどおり4種類から1つ
+  const RW_NM = { relic: 'レリック', up: '突入技', ally: '仲間' }, RW_IC = { relic: '<path d="M12 3l6 4v7l-6 7-6-7V7z"/><path d="M6 7l6 4 6-4M12 11v10"/>', up: '<path d="M5 19L18 6M12.500 5H19v6.500"/><path d="M6 14l4 4"/>', ally: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.5-5 3.500-7 7.500-7s7 2 7.500 7"/>' };
+  const rwOf = (id) => (EXPM() && run.map && run.map[id] && RW_NM[run.map[id].rw] ? run.map[id].rw : null);
+  const rtSign = (id, x, y) => { const k = rwOf(id); return k ? '<g class="rw-s" aria-hidden="true"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="13"/><g transform="translate(' + (x - 8.5).toFixed(1) + ' ' + (y - 8.5).toFixed(1) + ') scale(.71)">' + RW_IC[k] + '</g></g>' : ''; };
   const rtFight = (id) => isFightKind(ROUTE.nodes[id].kind) || rtElite(id);
   function trackHTML() {
     const here = routeCur(), done = new Set(['start'].concat(run.path || []));
@@ -12062,7 +12165,36 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // 強敵（v5.10.83）：章の2つ目の列の休息を「強敵」に。倒れた仲間がいるときは、着いたときに休息（呼び戻し）になる。初めての遠征の第1章では出さない
     Object.keys(ROUTE.nodes).forEach((id) => { const n = ROUTE.nodes[id]; if (n.kind !== 'camp' || !EXP.elite.steps.includes(n.step) || (n.step <= 2 && firstRun())) return;
       m[id] = { camp: 'elite', foe: pick(expPool(expCh(n.step))), variant: n.step !== EXP_CALM_STEP && rnd() < xVariantRate() ? (run && run.depth >= 3 && rnd() < (EXP.pairRate[run.depth] || 0) ? pair() : pick(VK)) : null }; });
+    expArrange(m);
     return m;
+  }
+  /* v5.10.85（2026-12-23 承認・第2弾の2と3）：出発のときに地図の中身を並べ直す
+     敵：道をたどって直前に戦うかもしれない敵（章の主も）は置かない。次に、同じ地点の別の道・それまでに会った敵とも、できるだけ重ねない
+     報酬の種類：同じ地点の道どうしで重ならないように。章の主は必ずレリック。最後の主は報酬なし
+     出来事：章の最初の3回は、3種類を1回ずつ。第3章の後半に出るときは、いちばん前（第1章）と同じもの */
+  function expArrange(m) {
+    const N = ROUTE.nodes, ids = Object.keys(N).filter((id) => m[id]).sort((a, b) => N[a].step - N[b].step || (a < b ? -1 : 1)), shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const last = {}, seen = {}, key = (id) => { const f = m[id].foe; return f === 'chief' ? EXP.chiefFoe[expCh(N[id].step)] : f === 'first' ? 0 : f; };
+    const fights = (id) => isFightKind(N[id].kind) || m[id].camp === 'elite';
+    const evs = shuf(EV_KEYS);
+    for (let st = 1; st <= EXP.nodes; st++) {
+      const L = shuf(ids.filter((id) => N[id].step === st)), at = {}, types = shuf(['relic', 'up', 'ally']); let ti = 0;
+      L.sort((a, b) => (m[a].camp === 'elite' ? 1 : 0) - (m[b].camp === 'elite' ? 1 : 0));   // 戦闘を先に決め、強敵はそれと違う敵に
+      L.forEach((id) => {
+        const pre = Object.keys(N).filter((o) => N[o].next.includes(id)), la = new Set(), se = new Set();
+        pre.forEach((o) => { (last[o] || []).forEach((x) => la.add(x)); (seen[o] || []).forEach((x) => se.add(x)); });
+        if (fights(id)) {
+          if (m[id].foe !== 'chief' && m[id].foe !== 'first' && m[id].foe !== 'trinity') {
+            const sib = Object.keys(at).filter((o) => pre.some((q) => N[q].next.includes(o))).map((o) => at[o]), ch = expCh(st), deep = run && run.depth >= 4 && N[id].kind === 'battle' && st === [1, 4, 7][ch], early = st <= 2 && firstRun(), P = (deep ? EXP.deepFoes[ch] : expPool(ch)).filter((x) => !(early && x === 'statue'));
+            const t = [P.filter((x) => !la.has(x) && !sib.includes(x) && !se.has(x)), P.filter((x) => !la.has(x) && !sib.includes(x)), P.filter((x) => !la.has(x)), P].find((a) => a.length);
+            m[id].foe = pick(t);
+          }
+          const k = key(id); at[id] = k; if (m[id].camp === 'elite') la.add(k); else { la.clear(); la.add(k); } se.add(k);
+          if (EXP.rw3 && st < EXP.nodes) m[id].rw = expIsChief(st) ? 'relic' : types[ti++ % 3];
+        } else if (m[id].camp === 'event') { const i = EXP.event.steps.indexOf(st); m[id].ev = evs[i >= 0 ? i % evs.length : 0]; }
+        last[id] = [...la]; seen[id] = [...se];
+      });
+    }
   }
   const EV_KEYS = ['ember', 'shrine', 'cask'];
   const EV_NAME = { ember: '倒れた者の灯', shrine: '道端の祠', cask: '灯油の樽' };
@@ -12157,8 +12289,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       d: '敵は3体（' + e.party.map((f) => f.name + ' HP' + f.hp + '・防御' + f.def + '・素早さ' + f.spd).join('／') + '）。倒す順番を考えるパズル戦。3体は毎ターン同じ技だけを使う。勝てば報酬を4つから1つ。',
       k: [['敵', '3体'], ['HP', e.party.reduce((a, f) => a + f.hp, 0)], ['報酬', '4択']] };   // 本文と同じ数字のピルは付けない（v5.1.57）。いつも見せるのは数字の1行だけ（v5.1.60）
     return { ico: '<span class="ev-var" style="--vf:' + (e.vf || 'none') + '">' + EART[e.art] + '</span>', el: !!c.elite, t: (chief ? '章の主　' : c.elite ? '強敵　' : '戦闘　') + e.name,
-      d: (c.elite ? 'HPも技も強い敵。勝つと、報酬を2回選べる。' : '') + vkeys(e.variant).map((k) => { const V = VARIANTS[k]; return (V.def && !V.layer ? '防御は亜種で+' + V.def + '。' : '') + '亜種「' + V.pre.replace(/の$/, '') + '」：' + V.desc.replace(/^防御\+\d+。/, '') + (V.layer ? '（防御+' + V.def + '）' : ''); }).join('') + (binds ? '「縛る」と、次のターンは隊列を回せない。' : '') + (chief ? (e.restUp ? '休んだぶん強くなっている（HP+' + Math.round(EXP.restPen.hp * e.restUp * 100) + '%）。' : '') + (last ? '最後の戦い。勝てば遠征を踏破。' : '勝てば報酬のあと第' + (e.ch + 2) + '章「' + chName(e.ch + 1) + '」へ（全員全快・欠けた仲間の代わりが合流）。') : c.elite ? '' : '勝てば報酬を4つから1つ。'),
-      k: [['HP', e.hp]].concat(chief ? [['', '章の主']] : last ? [] : [['報酬', c.elite ? '2つ' : '1つ']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ。v5.10.26：防・速は地図の札に出さない（戦闘の札と詳細で見る）（v5.1.60）
+      d: (c.elite ? 'HPも技も強い敵。勝つと、報酬を2回選べる。' : '') + vkeys(e.variant).map((k) => { const V = VARIANTS[k]; return (V.def && !V.layer ? '防御は亜種で+' + V.def + '。' : '') + '亜種「' + V.pre.replace(/の$/, '') + '」：' + V.desc.replace(/^防御\+\d+。/, '') + (V.layer ? '（防御+' + V.def + '）' : ''); }).join('') + (binds ? '「縛る」と、次のターンは隊列を回せない。' : '') + (chief ? (e.restUp ? '休んだぶん強くなっている（HP+' + Math.round(EXP.restPen.hp * e.restUp * 100) + '%）。' : '') + (last ? '最後の戦い。勝てば遠征を踏破。' : '勝てば報酬のあと第' + (e.ch + 2) + '章「' + chName(e.ch + 1) + '」へ（全員全快・欠けた仲間の代わりが合流）。') : c.elite ? '' : rwOf(c.rid) ? '勝てば、' + RW_NM[rwOf(c.rid)] + 'を3つから1つ選べる。' : '勝てば報酬を4つから1つ。'),
+      k: [['HP', e.hp]].concat(chief ? [['', '章の主']] : last ? [] : [rwOf(c.rid) ? ['勝つと', RW_NM[rwOf(c.rid)] + (c.elite ? ' 2つ' : '')] : ['報酬', c.elite ? '2つ' : '1つ']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ。v5.10.26：防・速は地図の札に出さない（戦闘の札と詳細で見る）（v5.1.60）
   }
   // v5.10.73（2026-12-21 承認）：休息は「最後に倒れた仲間を呼び戻す」だけ。呼び戻せる（倒れた仲間がいて、空きマスがある）ときだけ選べる
   function restBack() { const gi = EXP.recall && run.members.length < EXP.party.length ? run.gone.map((x) => x.fate).lastIndexOf('fallen') : -1; return gi >= 0 ? { gi, m: run.gone[gi] } : null; }
@@ -12254,7 +12386,23 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     m.up = m.up || {}; m.up[k] = (m.up[k] || 0) + U[k];
     applyAge(m, false);
   }
+  // v5.10.85（第2弾の2）：地点で見えていた種類の中身を3つと、いつでも選べる「鍛錬」（仲間が欠けていて種類が仲間でないときは「補充」）
+  function expReward3(pre, type) {
+    const O = {}, tags = new Set(), all = []; let ty = type; if (ty === 'relic' && !relFree().length) ty = 'up';
+    const get = (pred, n, key) => { const L = []; for (let g = 0; g < 60 && L.length < n; g++) for (const c of expRewardCards()) if (pred(c) && !tags.has(key(c)) && L.length < n) { tags.add(key(c)); L.push(c); } return L; };
+    const lack = run.members.length < EXP.party.length;
+    if (ty === 'relic') all.push(...get((c) => c.kind === 'relic', Math.min(3, relFree().length), (c) => 'r' + c.rid));
+    else if (ty === 'up') all.push(...get((c) => c.kind === 'up', Math.min(3, Math.max(1, run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)).length)), (c) => 'u' + c.m.uid));
+    else all.push(...get((c) => c.kind === 'swap' || c.kind === 'refill', 3, (c) => 's' + (c.swap || c.m).job));
+    all.push(...(lack && ty !== 'ally' ? get((c) => c.kind === 'refill', 1, () => 'x') : get((c) => c.kind === 'heal', 1, () => 'h')));
+    all.rwType = ty; expRewardShow(pre, all);
+  }
+  const RW_T = { relic: 'レリックを1つ選ぶ', up: '鍛える突入技を選ぶ', ally: '迎える仲間を選ぶ' };
   function expReward(pre) {
+    const t = run.pendId && rwOf(run.pendId); if (t) { expReward3(pre, t); return; }
+    expRewardShow(pre, expRewardCards());
+  }
+  function expRewardCards() {
     const cards = [], free = relFree();
     if (free.length) { const r = pick(free); cards.push({ kind: 'relic', rid: r.id, nm: r.name, ico: rlIco(r.id), t: '回転レリック　' + r.name, d: r.desc, tags: (r.tag || { shield: ['回すと 被ダメ-2'], incense: ['回すと 後ろへ HP+6'], bell: ['突入技 攻+4'], stance: ['回さないと 攻+2', '最大+6'] }[r.id] || []).map((x) => ({ k: 'st', t: x })), hideD: !!(r.tag || { shield: 1, incense: 1, bell: 1, stance: 1 }[r.id]) /* v5.9.8：札が出せるレリックは札だけ（説明の文は長押し） */, act: () => { const msg = relGet(r.id); SFX.buff(); return msg; } }); }
     // 上限に届いた突入技（踏み込み）は、強化の候補から外す（効かない報酬を出さない。v5.4.3）
@@ -12276,13 +12424,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
           d: (EXP.refillMax != null ? '見習い（HP' + nm.max + '）' : 'HP' + nm.max) + '・突入技「' + nm.entry.name + '」' + (EXP.refillBonus !== false ? '（強化済み）' : '') + '。誰も抜けずに、空いたマスへ加わる（空き' + gap + '人分）。',
           hideD: true, tags: [{ k: 'st', t: 'HP' + nm.max }, { k: 'st', t: '突入技 ' + nm.entry.name }, { k: 'st', t: '空き' + gap + '人分' }],
           act: () => { nm.r = null; nm.c = null; run.members.push(nm); roster = run.members; run.events.push('地点' + (run.node + 1) + '　' + nm.name + '（' + nm.jname + '）が加わった'); SFX.recruit(); return nm.name + '（' + nm.jname + '）が隊に加わった。'; } });
-        expRewardShow(pre, cards); return;
+        return cards;
       }
       nm.bonus.hp = (nm.bonus.hp || 0) + EXP.swapBonus.hp; for (let k = 0; k < EXP.swapBonus.ups; k++) expUpgrade(nm); applyAge(nm, true);
       cards.push({ kind: 'swap', m: nm, ico: '<span class="uc-disc c-' + nm.cls + '">' + face(nm) + '</span>', t: '仲間の入れ替え　' + nm.name + '（' + nm.jname + '）', swap: nm, hideD: true, tags: [{ k: 'st', t: 'HP' + nm.max }, { k: 'st', t: '突入技 ' + nm.entry.name }, { k: 'st', t: '強化済み' }],
         d: 'HP' + nm.max + '・突入技「' + nm.entry.name + '」（強化済み）。いまの仲間1人と入れ替える。' });
     }
-    expRewardShow(pre, cards);
+    return cards;
   }
   let expWin = null;   // 勝利のあとの2枚（勝利まとめ→報酬選択）の途中かどうか（v5.10.74）。地図へ進むと消す
   // v5.10.70（報酬4択の縦リスト・指示書 2026-12-20）：1行＝アイコン／名前（＋新規・重ねの印）／効果1行／右端の数字。数字は既にある効果量から出すだけ（新しい数値は作らない）。
@@ -12371,7 +12519,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!EN) cards.forEach((c) => { c.row = rwRow(c); });
     if (expWin && !expWin.shown) { expWinShow(pre, cards); return; }
     // 2枚目「報酬選択」（v5.10.74）：報酬の4つだけ。勝利・仲間・回復の札は1枚目で読んだので出さない
-    if (expWin) { rvShow({ small: '', title: run.enemy && run.enemy.elite ? (elWait ? '2つ目の報酬を選ぶ' : '1つ目の報酬を選ぶ') : '報酬を1つ選ぶ', pick: true, pickNote: true, flow: true, still: true, sub: '', noRoster: true, events: [], cards, rw: rwTwo(), on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } }); return; }
+    if (expWin) { rvShow({ small: '', title: (run.enemy && run.enemy.elite ? (elWait ? '2つ目　' : '1つ目　') : '') + (RW_T[cards.rwType] || (run.enemy && run.enemy.elite ? '報酬を選ぶ' : '報酬を1つ選ぶ')), pick: true, pickNote: true, flow: true, still: true, sub: '', noRoster: true, events: [], cards, rw: rwTwo(), on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } }); return; }
     rvShow({ small: expSmall(), title: '報酬を1つ選ぶ', pick: false, sub: enemy.name + 'を倒した。選んだものは、この遠征のあいだ隊に残る。', heal: lastHeal, events: pre || [], cards, on: (i) => { if (cards[i].swap) expSwapPick(pre, cards, cards[i].swap); else expAdvance([cards[i].act()]); } });
   }
   // 1枚目「勝利まとめ」（v5.10.74 指示書 2026-12-21）：仲間ごとに「顔・名前（強化N）」と「HP 前→後・回復+N」だけ。倒れた仲間は下に一言。押すのは「報酬を選ぶ」だけ
@@ -12873,21 +13021,21 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { sec: '第1章　祈りの間' },
     { k: 'rat', art: 'rat', def: () => ENEMIES[0], where: '第1章の戦闘', gim: 'ためてから大技を出す。いちばん最初に戦う敵。', note: '初めての遠征の地点1では、『かみつき』はサムライを狙う。' },   // v5.10.1：firstFoe() の かみつき は job:サムライ（通常は戦士）
     { k: 'binder', art: 'spider', def: () => Object.assign({}, EXP.binder, { name: BINDER_NAME }), where: '第1章・第2章の戦闘', gim: '糸で縛られた仲間は、次のターンに回せない。' },
+    { k: 'statue', art: 'f_statue', def: () => EXP.statue, where: '第1章の戦闘', gim: '遅くて硬い。大技は、HPがいちばん多い仲間を狙う。' },
     { k: 'giant', art: 'cyclope', def: () => ENEMIES[1], where: '第1章の主', gim: '騎士を狙う。ためたあとの大技をしのぐ。' },
     { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・第1章', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
     { sec: '第2章　貝殻の書庫' },
     { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '第2章の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
-    { k: 'statue', art: 'f_statue', tri: 0, where: 'かつての第2章の三位一体', gim: () => '毎ターン、なぎはらいで攻撃列の全員を攻撃する。' },   // v5.10.8：肩代わりは v5.6.5 でやめた（share 1）。実際の行動に合わせる
-    { k: 'priest', art: 'f_priest', tri: 1, where: 'かつての第2章の三位一体', gim: '放っておくと、ほかの2体を癒す。' },
-    { k: 'judge', art: 'f_judge', tri: 2, where: 'かつての第2章の三位一体', gim: 'いちばん弱った仲間を狙う。' },
+    { k: 'priest', art: 'f_priest', def: () => EXP.priest, where: '第2章の戦闘', gim: '3ターン目ごとに、自分のHPを回復する。' },   // v5.10.85：三位一体だった3体を、1体ずつの敵として第1〜3章へ
     { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うとき、' + (EXP.gate.bindTurn || 2) + 'ターン目は隊列を回せない（縛り）。' },
     { sec: '第3章　' + EXP_CH[2] },
     { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: '回復列の全員を払う。' },
     { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '第3章の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
+    { k: 'judge', art: 'f_judge', def: () => EXP.judge, where: '第3章の戦闘', gim: '3ターンごとに、防御を無視する大技でいちばん弱った仲間を狙う。' },
     { k: 'hourglass', art: 'crow', def: () => EXP.hourglass, where: '深さ4から・第3章', gim: '8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。' },
     { k: 'dragon', art: 'demon', def: () => BOSS, where: '第3章の主・最後の戦い', gim: '防御を無視する息吹の前に、元気な列を前へ出す。' }];
-  const zkAim = (a) => ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復', job: '' })[a.rule] != null
-    ? (a.rule === 'job' ? a.job + 'を狙う' : ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', mend: 'ほかの敵を回復' })[a.rule]) : '';
+  const zkAim = (a) => ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', selfheal: '自分のHPを回復', mend: 'ほかの敵を回復', job: '' })[a.rule] != null
+    ? (a.rule === 'job' ? a.job + 'を狙う' : ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', selfheal: '自分のHPを回復', mend: 'ほかの敵を回復' })[a.rule]) : '';
   const zkFoeDef = (f) => (f.tri != null ? TRI.foes[f.tri] : f.def());
   const zkArt = (key, big) => (MIMU && MIMU.chars[key] ? mimuSVG(key, 240, 180, 120, 172, big ? 160 : 150, big ? 220 : 210, 'mimuOLe', '') : '');
   let zkTab = 0;
@@ -13148,7 +13296,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     d.style.minHeight = '0px'; let h = 0;
     const meas = (ids) => { kids.forEach((e) => { e.hidden = !ids.includes(e.id); }); h = Math.max(h, d.getBoundingClientRect().height); };
     if (!os.innerHTML) os.innerHTML = fake; if (!orr.innerHTML) orr.innerHTML = fake; if (!ost.innerHTML) ost.innerHTML = fake;
-    meas(['btnRotate', 'btnStay']); if (!tut) meas(['btnPrepRot', 'btnStart']);
+    meas(['btnRotate', 'btnStay']); if (!tut) meas(['prCol', 'btnStart']);
     kids.forEach((e, i) => { e.hidden = sv[i]; }); os.innerHTML = so[0]; orr.innerHTML = so[1]; ost.innerHTML = so[2];
     if (h >= 60) { d.style.minHeight = Math.ceil(h) + 'px'; dockKey = key; } else d.style.minHeight = mh;
   }
