@@ -1,5 +1,5 @@
 // v5.10.82：地図の顔・報酬の前と後（2段で決める）。予告した「後」の数字が、取ったあとの実際と同じか
-process.env.RB_PHASE_HOLD = '1';
+process.env.RB_PHASE_HOLD = '1'; process.env.RB_RW2 = '1';
 const { launch, testPage } = require('./_env');
 (async () => {
   const b = await launch({ files: true }), url = testPage({ name: 't51082.html' }); let ng = 0;

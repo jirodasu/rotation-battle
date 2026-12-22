@@ -51,7 +51,8 @@ const launch = async (opt) => {
   // 端末の言語（v5.10.31）：日本語の端末として開く（言語を選んでいなければ端末の言語で決まるため）。locale を渡せば、そちらを使う
   // 段階的開示（v5.8.17）：結果の画面などはタップで1段ずつ出る。ほかのテストは、すぐ全部見える・押せるように外す（読み込みのたびに入れる）。
   //   RB_PHASE_HOLD=1 のときだけ本来の動き（tests/v5816.js・v5817.js が確かめる）
-  const free = async (c) => { if (!process.env.RB_PHASE_HOLD) await c.addInitScript(() => { window.__rbPhaseFree = true; }); return c; };
+  // v5.10.82：報酬は「行を押す→下のボタンで決める」の2段。ほかのテストは行を押したら決まる形で流す（2段は RB_RW2=1 の tests/v51082.js が確かめる）
+  const free = async (c) => { if (!process.env.RB_RW2) await c.addInitScript(() => { window.__rbRw1 = true; }); if (!process.env.RB_PHASE_HOLD) await c.addInitScript(() => { window.__rbPhaseFree = true; }); return c; };
   { const nc0 = b.newContext.bind(b), np0 = b.newPage.bind(b); b.newContext = async (o) => guardCtx(await free(await nc0(Object.assign({ locale: 'ja-JP' }, o)))); b.newPage = async (o) => { const pg = await np0(Object.assign({ locale: 'ja-JP' }, o)); await free(pg); return guardPage(pg); }; }
   if (process.env.RB_STORY) return b;
   // ページの読み込みが終わってから書く（goto・reload のあと）。読み込みの最初（addInitScript）で書くと、file:// では
