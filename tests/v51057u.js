@@ -55,7 +55,7 @@ async function cardBg(p, id) {
     await p.click('#btnStay');
     let logs = [];
     for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => { const e = document.getElementById('skLog'); return e && !document.getElementById('btnSkip').hidden ? e.textContent : null; }); if (t != null && t && logs[logs.length - 1] !== t) logs.push(t); await p.waitForTimeout(100); }
-    const one = await p.evaluate(() => document.getElementById('skLog').childNodes.length <= 1);
+    const one = await p.evaluate(() => { const e = document.getElementById('skLog'); return e.classList.contains('sum') ? e.querySelectorAll('.sm-h').length === 1 && e.children.length === 2 : e.childNodes.length <= 1; });
     ok(logs.length >= 1 && one, 'C1 演出中の枠に、いま起きたことが1件だけ出る ' + JSON.stringify(logs.slice(0, 4)));
     const boxes1 = await p.evaluate(() => ['eart', 'board'].map((id) => { const e = document.getElementById(id) || document.querySelector('.' + id); if (!e) return null; let x = 0, y = 0; for (let q = e; q; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } return [x, y, e.offsetWidth, e.offsetHeight].join(','); }));   // 揺れの動き（transform）は除いて、置き場所と大きさ
     ok(JSON.stringify(boxes0) === JSON.stringify(boxes1), 'C1 決断と演出で敵・盤面の位置と大きさが同じ ' + JSON.stringify([boxes0, boxes1]));

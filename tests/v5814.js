@@ -9,7 +9,7 @@
 //  7 320幅でも、レリックの札は画面の中に収まる。どれもページのエラーなし
 const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
-const HOOK = () => { window.__rel = []; const go = () => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('pop')) { const r = n.getBoundingClientRect(); window.__rel.push({ rel: n.classList.contains('rel'), sub: n.classList.contains('sub'), t: n.textContent, l: r.left, r: r.right, vw: document.documentElement.clientWidth }); } }).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
+const HOOK = () => { window.__rel = []; window.__sum = []; setInterval(() => { const e = document.querySelector('#skLog.sum'); if (e) { const x = [...e.querySelectorAll('.sm-c')].map((c) => c.textContent).join(' '); if (!window.__sum.includes(x)) window.__sum.push(x); } }, 60); const go = () => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('pop')) { const r = n.getBoundingClientRect(); window.__rel.push({ rel: n.classList.contains('rel'), sub: n.classList.contains('sub'), t: n.textContent, l: r.left, r: r.right, vw: document.documentElement.clientWidth }); } }).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
 async function open(b, rel, w) {
   const ctx = await b.newContext({ viewport: { width: w || 390, height: 844 } });
   await ctx.addInitScript(HOOK);
@@ -40,7 +40,8 @@ const logs = (p) => p.evaluate(() => [...document.querySelectorAll('#log p, #log
     await p.waitForTimeout(150); await waitChoose(p); await p.waitForTimeout(400);
     const hit = await p.evaluate(() => window.__rel.slice());
     const rp = hit.filter((x) => x.rel), sub = hit.filter((x) => x.sub && !x.rel).map((x) => x.t);
-    ok(rp.some((x) => /研ぎ石 \+2/.test(x.t)) && sub.some((x) => /＋研ぎ石2/.test(x)), '3 攻撃の瞬間：札「' + rp.map((x) => x.t).join(' / ') + '」・内訳「' + sub.filter((x) => /研ぎ石/.test(x)).join(' / ') + '」');
+    const sm = await p.evaluate(() => window.__sum || []);   // v5.10.84：攻撃の内訳は、仲間の上の札ではなく下の枠の足し算に出る
+    ok(sm.some((x) => /\+2研ぎ石/.test(x)), '3 攻撃の瞬間：足し算「' + sm.join(' / ') + '」・札「' + rp.map((x) => x.t).join(' / ') + '」・内訳「' + sub.filter((x) => /研ぎ石/.test(x)).join(' / ') + '」');
     const lg1 = await p.evaluate(() => (window.__rb.log || []).join('\n'));
     const s2 = await board(p);
     const tgt = s2.inc.filter((x) => x.t !== undefined);
