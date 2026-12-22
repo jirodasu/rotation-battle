@@ -346,11 +346,7 @@ body.boss-stage #ename::after { color: #e4a8ff; box-shadow: inset 0 0 0 1px #e4a
 .board {
   position: relative; display: grid; grid-template-columns: 30px repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px 6px; padding: 4px 12px 10px; margin: 0 -12px; isolation: isolate;
 }
-.ctag {
-  grid-row: 1; justify-self: center; align-self: center; min-width: 26px; height: 22px; padding: 0 8px; border-radius: 11px;
-  background: var(--paper); color: var(--ink); font-size: 13px; line-height: 22px; text-align: center; box-shadow: 0 2px 0 var(--paper-line); transition: background 0.2s, color 0.2s;
-}
-.ctag.hit { background: var(--danger); color: var(--on-danger); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+.b-top { height: 2px; }
 .strip { grid-column: 1 / -1; margin: 0 -2px; border-radius: 22px; box-shadow: 0 4px 0 rgba(35, 49, 74, 0.2); z-index: 0; }
 .strip.r0 { background: var(--row0); }
 .strip.r1 { background: var(--row1); }
@@ -1200,7 +1196,6 @@ body.opd-on #btnSkip { display: none !important; }
   .t-main span { font-size: 11px; }
   .t-dmg b { font-size: 21px; }
   .board { gap: 3px 6px; padding-top: 0; padding-bottom: 4px; }
-  .ctag { height: 20px; line-height: 20px; font-size: 12px; }
   .slot { padding-bottom: 7px; }
   /* v5.10.52：ここにあった .tok { transform: scale(0.94) } を外した。陣立ての揺れや行動の動き（transform）が出るたびに 0.94 が外れ、仲間の大きさが
      陣立て（1倍）と戦闘（0.94倍）で変わって見えていた。陣立てと同じ 1倍にそろえる（補助の円の位置も 1倍を前提に置いている） */
@@ -1550,7 +1545,6 @@ body.tip-on .tip-veil { display: block; } body.tip-on .tip { left: 16px; right: 
   .t-dmg small { font-size: 12px; }
   .book p { font-size: 17px; }
   .od { width: 32px; height: 32px; }
-  .ctag { height: 28px; line-height: 28px; font-size: 15px; min-width: 32px; }
   .rail svg { width: 26px; height: 26px; }
   .rail em { font-size: 13px; }
   .tok .nm b, .tok .nm u { font-size: 14px; }
@@ -1718,8 +1712,6 @@ body { font-family: var(--sans); background: var(--vellum); font-feature-setting
 .strip.r1 { background: linear-gradient(180deg, var(--row1), color-mix(in srgb, var(--row1) 88%, #5a4a6a)); }
 .strip.r2 { background: linear-gradient(180deg, var(--row2), color-mix(in srgb, var(--row2) 88%, #4a5a3a)); }
 .rail em { font-family: var(--serif); font-weight: 800; letter-spacing: 0.1em; }
-.ctag { border-radius: 50%; min-width: 24px; height: 24px; padding: 0; line-height: 24px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule-a); font-family: var(--serif); font-weight: 800; }
-.ctag.hit { background: var(--danger-strong); color: #fff3e0; box-shadow: 0 0 0 2px rgba(150, 44, 28, 0.25); }
 .beam { border-radius: 10px; background: repeating-linear-gradient(135deg, var(--danger-a) 0 3px, transparent 3px 10px); box-shadow: inset 0 0 0 1.5px var(--danger-strong); }
 @keyframes beam { to { background-position: 0 28.3px; } }
 /* 重さの対策（v5.10 試作）：狙いの帯の縞は、背景の位置を毎こま描き直すのをやめ、縞の層を transform で流す（描き直しなし）。帯が出ていない間は止める */
@@ -2471,7 +2463,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
   radial-gradient(70% 55% at 50% 40%, rgba(159, 200, 240, 0.12), transparent 70%),
   radial-gradient(140% 120% at 50% 50%, #1a2234 30%, #0a0e16 100%); }
 /* 夜の配色での文字の読みやすさ：熾火色の札は濃い文字、使い終えた補助の印は霧色の文字 */
-:root[data-skin="goth"] .rv-tags .tg-var, :root[data-skin="goth"] .rv-tags .tg-bt, :root[data-skin="goth"] .rv-tags .tg-warn, :root[data-skin="goth"] .ctag.hit { color: #1a0c06; }
+:root[data-skin="goth"] .rv-tags .tg-var, :root[data-skin="goth"] .rv-tags .tg-bt, :root[data-skin="goth"] .rv-tags .tg-warn { color: #1a0c06; }
 :root[data-skin="goth"] .seal.off { color: var(--ink-soft); }
 :root[data-skin="goth"] .btn .tag { color: #1a0c06; }
 
@@ -3528,6 +3520,62 @@ html.kuso .set-row input[type=range]::-webkit-slider-runnable-track { height: 4p
 html.kuso .set-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 33px; margin-top: -15px; border: 0; background: var(--ku-knob) center / 100% 100% no-repeat; }
 html.kuso .set-row input[type=range]::-moz-range-track { height: 4px; background: var(--ku-bar2) 0 0 / 100% 100%; }
 html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33px; border: 0; border-radius: 0; background: var(--ku-knob) center / 100% 100% no-repeat; }
+/* ---------- v5.10.81 改善提案1・2：敵の舞台（いま・次・その次）・減る量の棒・倒せる札の灯・並べ替えの手本 ---------- */
+.stage.q3 .plate { top: 0; max-width: 62%; z-index: 4; }
+.stage.q3 .espd { display: flex; gap: 14px; left: 3px; top: 32px; z-index: 4; font-family: var(--sans, sans-serif); letter-spacing: 0; line-height: 1.2; }
+.stage.q3 .espd small { opacity: .8; margin-right: 4px; font-weight: 500; } .stage.q3 .espd b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stage.q3 .ehp { top: 54px; width: 58%; flex-wrap: wrap; gap: 5px 5px; z-index: 4; }
+.stage.q3 .ehp .ebar { order: 5; flex: 1 0 100%; height: 14px; }
+.stage.q3 .ehpn { min-width: 0; font: 800 22px/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.stage.q3 .ehpm { margin-left: 0; font-size: 15px; line-height: 1; }
+.stage.q3 .e-ord { position: static; transform: none; margin-left: auto; }
+.stage.q3 .eart { top: -6px; bottom: 68px; right: -4px; max-width: 45%; }
+.ticket.q3:not(.p) { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1.12fr) minmax(0, 1.06fr) !important; gap: 4px; padding: 0 !important; background: none; filter: none; align-items: stretch; bottom: 2px; }
+.ticket.q3.tip-ping { animation: none; }
+.tq { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 62px; padding: 4px 7px; overflow: hidden; box-sizing: border-box; border-radius: 4px; background: rgba(27, 39, 64, .94); box-shadow: inset 0 0 0 1px #3d5273; color: #f3ead6; }
+.tq.now { background: rgba(34, 50, 80, .96); box-shadow: inset 0 0 0 2px #d8b56a; }
+.tq.big { background: rgba(74, 22, 24, .95); box-shadow: inset 0 0 0 2px #d2433c; }
+.tq-k { display: flex; align-items: center; gap: 4px; font: 700 12px/1 var(--sans, sans-serif); color: #aab8d0; white-space: nowrap; } .tq-k s { text-decoration: none; }
+.tq.now .tq-k { color: #f0cf86; } .tq.big .tq-k { color: #ffb09c; }
+.tq-f { position: relative; width: 17px; height: 17px; margin: -4px 0 -2px -2px; flex: none; } .tq-f svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tq .t-main { display: contents; }
+.tq b.disp:not(.tq-n) { display: block; font: 800 16px/1.15 var(--serif); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; }
+.tq.now .t-main > b.disp { font-size: 18px; }
+.tq .t-aim { display: block; font: 600 12px/1 var(--sans, sans-serif); color: #d3dcec; white-space: nowrap; overflow: hidden; letter-spacing: -.02em; }
+.tq .pierce { font-size: 11px; padding: 1px 3px; margin-left: 4px; vertical-align: 1px; }
+.tq .tq-n, .tq .t-dmg { position: absolute; right: 6px; top: 3px; } .tq .tq-n { font: 800 20px/1 var(--serif); color: #ef7a4e; font-variant-numeric: lining-nums; }
+.tq .t-dmg { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 4px; } .tq .t-dmg b { font: 800 22px/1 var(--serif) !important; color: #ff8a62; } .tq .t-dmg small { font-size: 12px; color: #d3dcec; white-space: nowrap; } .tq .t-dmg b small, .tq-n small { font-size: 12px; color: inherit; }
+.tq .t-dmg .rl-g, .tq .t-dmg small svg { width: 12px; height: 12px; }
+@media (max-height: 700px), (max-width: 359px) {
+  .tq { height: 46px; gap: 2px; padding: 3px 5px; } .tq > .t-aim, .tq .t-main .t-aim:not(.t-doom) { display: none; } .tq b.disp:not(.tq-n) { font-size: 14px; } .tq.now .t-main > b.disp { font-size: 15px; } .tq .tq-n { font-size: 17px; right: 4px; } .tq .t-dmg b { font-size: 18px !important; }
+  .stage.q3 .espd { display: none; } .app.fit .stage.q3 .ehp, .stage.q3 .ehp { top: 27px; width: 60%; } .stage.q3 .ehpn { font-size: 18px; } .stage.q3 .ehp .ebar { height: 11px; } .stage.q3 .eart, .app.fit .stage.q3 .eart { top: -8px; bottom: 50px; max-width: 38%; }
+}
+@media (max-width: 359px) { .tq-f { width: 13px; height: 13px; } .tq.big:not(.now) .tq-k s:first-of-type { display: none; } }
+.oc-r[data-k="foe"] { position: relative; }
+.oc-r .oc-bar { position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; border-radius: 2px; background: rgba(8, 12, 24, .72); overflow: hidden; text-decoration: none; }
+.oc-bar i { display: block !important; position: absolute; left: 0; top: 0; bottom: 0; max-width: none !important; background: #d5475f; opacity: 1 !important; } .oc-bar s { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #ffd9a0 0 3px, #c98a3c 3px 6px); }
+.oc-r[data-k="foe"] { margin-bottom: 4px; }
+.dock .btn.oc.lit, html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { background-image: radial-gradient(120% 90% at 50% 112%, rgba(255, 178, 60, .72), rgba(255, 170, 60, .22) 52%, transparent 78%), var(--b); }
+.dock .btn.oc.lit { box-shadow: 0 0 0 2px #ffcf6a, 0 0 20px 5px rgba(255, 178, 60, .6); animation: ocLit 1.8s ease-in-out infinite; }
+html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: none; border-radius: 9px; box-shadow: 0 0 0 2px #ffcf6a, 0 0 20px 5px rgba(255, 178, 60, .6); }
+@keyframes ocLit { 50% { filter: brightness(1.13); } }
+@media (prefers-reduced-motion: reduce) { .dock .btn.oc.lit { animation: none; } }
+.tip:has(.sw-demo:not([hidden])) { grid-template-columns: 1fr; gap: 8px; padding: 14px 14px 14px; text-align: center; }
+.tip:has(.sw-demo:not([hidden])) p { grid-column: 1; font-size: 14px; } .tip:has(.sw-demo:not([hidden])) button { grid-row: auto; grid-column: 1; justify-self: center; min-width: 160px; }
+.sw-demo { --sw: 84px; --sh: 74px; --sx: calc(50% - 74px); } .sw-demo[hidden] { display: none; }
+.sw-b { position: relative; width: 100%; max-width: 300px; height: calc(var(--sh) * 3); margin: 0 auto; }
+.sw-r { position: absolute; left: 0; right: 0; height: calc(var(--sh) - 5px); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(217, 180, 105, .4); } .sw-r.r0 { background: #4a1f1f; } .sw-r.r1 { background: #1f2c48; } .sw-r.r2 { background: #1d3a2c; }
+.sw-r em { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font: 700 13px/1.15 var(--serif); font-style: normal; writing-mode: vertical-rl; color: #f3ead6; }
+.sw-s, .sw-u { position: absolute; width: var(--sw); height: calc(var(--sh) - 5px); }
+.sw-s::before { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 1.5px dashed rgba(243, 234, 214, .25); } .sw-s.goal::before { border: 2px solid #ffcf6a; background: rgba(255, 207, 106, .2); }
+.sw-u { transition: left .48s cubic-bezier(.3, .8, .3, 1), top .48s cubic-bezier(.3, .8, .3, 1); z-index: 2; } .sw-u svg { position: absolute; left: 50%; top: -3px; height: 60px; width: 48px; margin-left: -24px; overflow: visible; } .sw-u.sel { z-index: 3; } .sw-u.sel svg { filter: drop-shadow(0 0 5px #ffcf6a) drop-shadow(0 0 2px #ffcf6a); }
+.sw-u b { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); font: 700 12px/1.3 var(--sans, sans-serif) !important; padding: 0 5px; border-radius: 3px; background: rgba(12, 18, 32, .86); color: #f3ead6; white-space: nowrap; } .sw-u b::before { display: none !important; } .sw-u.safe b { background: #2f6b48; }
+.sw-hand { position: absolute; width: var(--sw); height: calc(var(--sh) - 5px); z-index: 5; opacity: 0; transition: left .5s cubic-bezier(.45, 0, .2, 1), top .5s cubic-bezier(.45, 0, .2, 1), opacity .25s; pointer-events: none; } .sw-hand.on { opacity: 1; } .sw-hand svg { position: absolute; left: 52%; top: 46%; width: 34px; height: 34px; } .sw-hand.tap svg { animation: swTap .3s ease-out; }
+@keyframes swTap { 40% { transform: scale(.76); } }
+.sw-demo.cut * { transition: none !important; }
+.sw-demo .sw-cap { margin: 8px 0 0 !important; font: 700 15px/1.5 var(--serif) !important; color: #ffd98a !important; min-height: 1.5em; }
+@media (prefers-reduced-motion: reduce) { .sw-u, .sw-hand { transition: none; } .sw-hand.tap svg { animation: none; } }
+@media (max-height: 640px) { .sw-demo { --sh: 62px; } .sw-u svg { height: 48px; } }
 </style>
 </head>
 <body class="is-cover" data-ch="0">
@@ -3654,7 +3702,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.80</p>
+    <p class="c-ver" id="cVer">ver 5.10.81</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3814,7 +3862,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   <p class="en-skip" id="enSkip">タップで早送り</p>
 </div>
 
-<div class="tip-veil" id="tipVeil" aria-hidden="true"></div><div class="tip" id="tip" role="status" hidden><b class="disp" id="tipT"></b><p id="tipB" class="jw"></p><button class="btn" id="tipOk" type="button">わかった</button></div>
+<div class="tip-veil" id="tipVeil" aria-hidden="true"></div><div class="tip" id="tip" role="status" hidden><b class="disp" id="tipT"></b><p id="tipB" class="jw"></p><div class="sw-demo" id="tipDemo" hidden></div><button class="btn" id="tipOk" type="button">わかった</button></div>
 <div class="result runv" id="runv" role="dialog" aria-live="polite" hidden>
   <div class="r-card rv-card">
     <small class="disp" id="rvSmall"></small>
@@ -5314,6 +5362,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     i18nRule(/^(.+?)の溜め(\d+)$/, (m) => tr(m[1]) + ': Charge ' + m[2]);
     i18nRule(/^(.+?)が溜め(\d+)を使う$/, (m) => tr(m[1]) + ' uses Charge ' + m[2]);
     i18nAdd({ '攻撃列の全員に': 'All in Attack row', '回復列の全員に': 'All in Heal row', '補助列の全員に': 'All in Support row', 'ランダムに': 'Random', 'HP最低の1人に': 'Lowest HP', 'HP最多の1人に': 'Highest HP', '各': 'each ', 'ダメ': ' dmg', '力をためる': 'Charges up', '隊列を縛る': 'Binds the formation', '敵を回復': 'Heals a foe', '敵の防御': 'Foe DEF', '行ける': 'Next' });
+    i18nAdd({ 'いま': 'Now', '次': 'Next', 'その次': 'Then', '次は回せない': 'No rotate next', 'HP最低の1人': 'Lowest HP', 'HP最多の1人': 'Highest HP', 'ランダム': 'Random', '仲間をタップして、入れ替え先をタップ。': 'Tap an ally, then tap where to move them.', 'いまの並び': 'Current formation', '1. オリを、ネムリの後ろへ': '1. Move Ori behind Nemuri', '2. サギリを、オリの隣へ': '2. Move Sagiri next to Ori', '攻撃を受けるのは、前のトワだけになる': 'Now only Towa in front takes hits' });
+    i18nRule(/^(騎士|戦士|サムライ|魔女|アーチャー|神官|僧侶|盾)を狙う$/, (m) => 'Aims: ' + tr(m[1]));
     i18nRule(/^計(\d+)$/, (m) => 'total ' + m[1]);
     i18nRule(/^1人計(\d+)$/, (m) => 'total ' + m[1] + ' each');
     i18nRule(/^(騎士|戦士|サムライ|魔女|アーチャー|神官|僧侶|盾)に$/, (m) => tr(m[1]));
@@ -5766,7 +5816,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.80';
+  const APP_VERSION = '5.10.81';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6860,8 +6910,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   /* ============ 盤の構築 ============ */
   function buildBoard() {
     const rows = [['sword', '攻撃'], ['star', '補助'], ['plus', '回復']];
-    let h = '<span style="grid-row:1;grid-column:1"></span>';
-    for (let c = 0; c < COLS; c++) h += '<span class="ctag disp" data-c="' + c + '" style="grid-column:' + (c + 2) + '">' + colN(c) + '</span>';
+    let h = '<span class="b-top" style="grid-row:1;grid-column:1"></span>';   // v5.10.81：盤の上の「左」「右」の印はなくした（見れば分かり、押せそうに見えた）。行の番号は変えないよう、すき間だけの行を残す
     rows.forEach((x, r) => { h += '<span class="strip r' + r + '" style="grid-row:' + (r + 2) + '">' + stoneHTML(r) + '</span>'; });
     rows.forEach((x, r) => { h += '<span class="rail r' + r + '" style="grid-row:' + (r + 2) + '">' + ICON[x[0]] + '<em>' + x[1] + '</em></span>'; });
     for (let c = 0; c < COLS; c++) h += '<span class="beam" data-c="' + c + '" style="grid-column:' + (c + 2) + '"></span>';
@@ -7438,7 +7487,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       const pre = vkeys(enemy.variant).map((k) => VARIANTS[k].pre).join('');
       $('ename').innerHTML = '<span class="e-pre">' + pre + '</span>' + enemy.name.slice(pre.length); $('ename').classList.remove('long');
     } else $('ename').textContent = enemy.name;
-    $('espd').innerHTML = tut ? '素早さ ' + enemy.spd + '　防御 ' + enemy.def : '<span title="素早さ" aria-label="素早さ' + enemy.spd + '"><i class="sic">' + ICON.spd + '</i>' + enemy.spd + '</span><span title="防御" aria-label="防御' + enemy.def + '"><i class="sic">' + ICON.shield + '</i>' + enemy.def + '</span>';
+    $('espd').innerHTML = tut ? '素早さ ' + enemy.spd + '　防御 ' + enemy.def : '<span><small>素早さ</small><b>' + enemy.spd + '</b></span><span><small>防御</small><b>' + enemy.def + '</b></span>';   // v5.10.81：印だけ（稲妻・盾）では何の数字か分からないので、字にする
     $('espd').setAttribute('aria-label', '素早さ ' + enemy.spd + '　防御 ' + enemy.def);
     const pctNow = Math.round(enemy.hp / enemy.max * 100) + '%';
     if (enter) {
@@ -7523,7 +7572,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     gauge19: () => ['気力', '<em>●は毎ターン' + EXP.rot.gain + 'つ</em>たまる。'],
     res20: () => ['結果の予告', 'ボタンに、<em>押したときの結果</em>が出る。'],
     cut21: () => ['予告の数字', '減ったあとの数字が、<em>本当に受けるダメージ</em>。'],
-    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>すると、並べ替えられる。'],
+    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>。', swDemoHTML()],   // v5.10.81：言葉だけでは「並べ替えられる」も「どう置くと良いか」も伝わらないので、動く手本を付けた（Jiro さんの指示）
     spd24: () => ['速さ', '<em>速い仲間</em>は、敵より先に動く。'],
     bind: () => ['縛り', 'このターンは<em>回せない</em>。'],
     fall27: () => ['倒れた仲間', '<em>全員倒れたら</em>負け。'],
@@ -7546,8 +7595,45 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   // v5.10.36：前の「気力」のヒントを見た人（もう遊び方を知っている人）には、段階的開示の新しいヒント（17〜27）を出さない
   const TIPS36 = ['sup17', 'gauge18', 'gauge19', 'res20', 'cut21', 'swap23', 'spd24', 'entry26', 'fall27'];
   function tipSeen() { let o = {}; try { o = JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { o = {}; } if (o.gauge) TIPS36.forEach((k) => { o[k] = 1; }); return o; }
-  function tipMark(k) { const o = tipSeen(); o[k] = 1; try { localStorage.setItem('rb-tips', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
+  function tipMark(k) { const o = tipSeen(); o[k] = 1; if (k === 'swap23') o.swapmv = 1; try { localStorage.setItem('rb-tips', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
   const tipSession = {};
+  /* 並べ替えの手本（v5.10.81）：小さな盤で、①オリをネムリの後ろへ ②サギリをオリの隣へ、の2手を指が見せて、くり返す。
+     並びは標準の隊の決まった見本（いまの隊・並びは変えない）。動きを減らす設定では、動かさずに1手ずつ切り替える */
+  const SW = [['warrior', 'トワ', 0, 0], ['samurai', 'サギリ', 0, 1], ['witch', 'ネムリ', 1, 0], ['cleric', 'オリ', 2, 1]];
+  const SW_CAP = ['いまの並び', '1. オリを、ネムリの後ろへ', '2. サギリを、オリの隣へ', '攻撃を受けるのは、前のトワだけになる'];
+  function swDemoHTML() {
+    const x = (c) => 'calc(var(--sx) + var(--sw) * ' + c + ')', y = (r) => 'calc(var(--sh) * ' + r + ')';
+    const art = (j) => (MIMU ? mimuSVG(j, 100, 124, 50, 116, 112, 90, 'mimuOL', '<ellipse cx="50" cy="116" rx="24" ry="5" fill="rgba(0,0,0,.5)"/>') : '');
+    let h = '<div class="sw-b">';
+    ['攻撃', '補助', '回復'].forEach((n, r) => { h += '<span class="sw-r r' + r + '" style="top:' + y(r) + '"><em>' + n + '</em></span>'; for (let c = 0; c < 2; c++) h += '<span class="sw-s" data-k="' + r + c + '" style="left:' + x(c) + ';top:' + y(r) + '"></span>'; });
+    SW.forEach(([j, n, r, c]) => { h += '<span class="sw-u" data-j="' + j + '" style="left:' + x(c) + ';top:' + y(r) + '">' + art(j) + '<b>' + n + '</b></span>'; });
+    return h + '<span class="sw-hand" aria-hidden="true">' + HAND + '</span></div><p class="sw-cap" id="swCap" role="note">' + SW_CAP[0] + '</p>';
+  }
+  let swT = [];
+  function swDemoStop() { swT.forEach(clearTimeout); swT = []; }
+  function swDemoRun() {
+    swDemoStop();
+    const bx = $('tipDemo'), q = (s) => bx.querySelector(s), hand = q('.sw-hand'); if (!hand) return;
+    const at = (el, r, c) => { el.style.left = 'calc(var(--sx) + var(--sw) * ' + c + ')'; el.style.top = 'calc(var(--sh) * ' + r + ')'; };
+    const U = (j) => q('.sw-u[data-j="' + j + '"]'), S = (r, c) => q('.sw-s[data-k="' + r + c + '"]');
+    const cap = (i) => { q('#swCap').textContent = SW_CAP[i]; }, wait = (ms, f) => swT.push(setTimeout(() => { if (hand.isConnected && !$('tip').hidden) f(); }, ms));
+    const tap = () => { hand.classList.remove('tap'); void hand.offsetWidth; hand.classList.add('tap'); };
+    const loop = () => {
+      swT = []; bx.classList.add('cut'); SW.forEach(([j, , r, c]) => at(U(j), r, c)); at(hand, 2, .5); hand.classList.remove('on'); bx.querySelectorAll('.sel, .goal, .safe').forEach((e) => e.classList.remove('sel', 'goal', 'safe')); cap(0); void bx.offsetWidth; bx.classList.remove('cut');
+      let t = 900;
+      [['cleric', 2, 1, 2, 0, 1], ['samurai', 0, 1, 2, 1, 2]].forEach(([j, r1, c1, r2, c2, k]) => {
+        wait(t, () => { cap(k); hand.classList.add('on'); at(hand, r1, c1); });
+        wait(t += 650, () => { tap(); U(j).classList.add('sel'); S(r2, c2).classList.add('goal'); });
+        wait(t += 550, () => at(hand, r2, c2));
+        wait(t += 600, () => { tap(); at(U(j), r2, c2); });
+        wait(t += 500, () => { U(j).classList.remove('sel'); S(r2, c2).classList.remove('goal'); });
+        t += 550;
+      });
+      wait(t, () => { cap(3); hand.classList.remove('on'); ['witch', 'cleric', 'samurai'].forEach((j) => U(j).classList.add('safe')); });
+      wait(t += 2900, loop);
+    };
+    loop();
+  }
   // 画面上端の安全域（iPhone の時計・ノッチ）。CSS の env() を、見えない要素で px に直して読む
   let satEl = null;
   function safeTop() {
@@ -7602,7 +7688,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   setTimeout(coverStage, 0);
   try { const tro = new ResizeObserver(() => placeTip()); ['ticket', 'board', 'dock'].forEach((id) => { const e = document.getElementById(id); if (e) tro.observe(e); }); } catch (e) { /* 古い端末 */ }
   $('tipVeil').addEventListener('click', (ev) => { ev.stopPropagation(); if (!$('tip').hidden) $('tipOk').click(); });   // v5.10.58：暗い所のタップでも閉じる
-  function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } $('tip').hidden = true; document.body.classList.remove('tip-on');
+  function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } swDemoStop(); $('tip').hidden = true; document.body.classList.remove('tip-on');
     if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
@@ -7626,7 +7712,8 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     else if (chooseNow && used.rot && used.stay && !seen.res20) k = 'res20';   // 20
     else if (cutNow && !seen.cut21) k = 'cut21';   // 21
     else if (!tut && EXPM() && run && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && phase === 'prep' && !seen.einfo) k = 'einfo';   // v5.10.44（検証の指摘：章の主の案内が出ない）：深さ1の章の主では、並べ替えより先に「敵の先の行動」を出す（並べ替えは次の戦闘で）
-    else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && !seen.swap23) k = 'swap23';   // 23（初戦は「戦闘開始」だけにする）
+    else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && (!seen.swap23 || (!seen.swapmv && !window.__rbPhaseFree))) k = 'swap23';   // v5.10.81：前の文だけの説明を見た人にも、動く手本を1回だけ見せる
+    //   // 23（初戦は「戦闘開始」だけにする）
     else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
     else if (enemy.party && !seen.trinity) k = 'trinity';
     else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の章の主（初めて）で、敵の i をもう一度教える
@@ -7643,8 +7730,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (k === 'res20') document.body.classList.remove('no-oc');
     if (k === 'gauge18') document.body.classList.remove('no-meter');
     { const g = document.getElementById('firstGuide'); if (g && !g.hidden && fgShow) { hideBubble('firstGuide'); fgPend = fgShow; } }   // 初戦の案内（v5.8.7）と重ねない
-    const [ti, bo] = TIPS[k]();
+    const [ti, bo, dm] = TIPS[k]();
     $('tipT').textContent = ti; $('tipB').innerHTML = jaWrap(bo);
+    swDemoStop(); $('tipDemo').innerHTML = dm || ''; $('tipDemo').hidden = !dm; if (dm) swDemoRun();
     // 置き場所：ヒントが指す予告札（三位一体は3体のパネルも）を隠さない所。v5.1.43
     //   ①下の行動順カードの上に重ねる（縦画面はほぼここ）②敵の絵の上 ③横画面は右の盤の上。重なりがいちばん少ない所を選ぶ
     const el = $('tip');
@@ -7787,7 +7875,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       b.classList.toggle('on', showBeam && has && cols.has(c));
       b.classList.toggle('maybe', showBeam && has && maybe && !cols.has(c));
     });
-    document.querySelectorAll('.ctag').forEach((g) => g.classList.remove('hit'));   // 赤は「当たる仲間」だけに出す。列の札（一・二）は光らせない（v5.3.0：「2列目まで来る」と読まれたため）
   }
   // 敵の頭の上の予告（v5.10.36。いまはチュートリアルだけ）：記号と、実際に受けるダメージの数字だけ。ためのターンは「…」
   function renderIntent() {
@@ -7810,7 +7897,16 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     '<path d="M28 46 C22 46 18 42 18 36 C18 31 22 28 24 23 C25 28 28 30 30 30 C30 27 32 25 33 23 C35 28 38 31 38 37 C38 42 34 46 28 46 Z" fill="#ff9a5a" opacity=".55"/></g>' +
     '<g fill="#ffb27a"><circle cx="9" cy="17" r="1.2" opacity=".8"/><circle cx="47" cy="12" r="1" opacity=".7"/><circle cx="50" cy="24" r=".9" opacity=".6"/><circle cx="6" cy="29" r=".8" opacity=".6"/></g></svg>';
   const cdIco = (n) => '<span class="t-ico disp t-cd kf" aria-hidden="true">' + KF_SVG + '<b>' + n + '</b><small>大技まで</small></span>';
+  // v5.10.81（改善提案1）：本番の予告は「いま・次・その次」の3枠。いつも同じ場所に並べ、大技の枠だけ赤と鬼火にする。
+  //   次から先は、当たる仲間の名前を出さず、狙い方だけを書く（並びが変わると当たる人も変わるため。2026-11-22 の決定）
+  const aimS = (a) => (a.rule === 'charge' ? '攻撃なし' : a.rule === 'bind' ? '次は回せない' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? 'HP最多の1人' : 'HP最低の1人');
+  function tqCell(k) {   // k：1＝次、2＝その次
+    const a = actOf(enemy, turn + k), big = !!a.dmg && (!!a.big || !!a.doom || actOf(enemy, turn + k - 1).rule === 'charge');
+    return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim">' + aimS(a) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
+  }
+  function tqFit() { $('ticket').querySelectorAll('.tq b.disp:not(.tq-n)').forEach((b) => { b.style.fontSize = ''; if (!b.clientWidth) return; let f = parseFloat(getComputedStyle(b).fontSize); while (f > 11 && b.scrollWidth > b.clientWidth + 1) { f -= .5; b.style.fontSize = f + 'px'; } }); }   // 長い技の名前は、枠に入るまで小さくする
   function renderTicket() {
+    $('stage').classList.toggle('q3', !tut && !enemy.party); $('ticket').classList.toggle('q3', !tut && !enemy.party);
     if (enemy.party) { const g = showGhost(); renderPartyTicket(g, g ? previewGrid() : grid); return; }
     $('ticket').classList.remove('p', 'off'); $('stage').classList.remove('noticket'); $('foeMore').hidden = true;
     const act = curAct(), gh = showGhost(), info = targetInfo(act, gh ? previewGrid() : grid);
@@ -7826,17 +7922,16 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     t.dataset.why = act.name + '　' + info.desc;
     t.dataset.cd = ''; t.dataset.warn = '';
     t.classList.toggle('noico', !(slim && chg && !bnd && nx && nx.dmg));
-    if (slim && chg && !bnd && nx && nx.dmg) {
-      t.dataset.cd = '1';
-      t.innerHTML = cdIco(1) +
-        '<span class="t-main"><b class="disp">' + act.name + '</b>' + (aimOf(nx) ? '<span class="t-aim">狙い ' + aimOf(nx) + '</span>' : '') + '</span>' +
-        '<span class="t-dmg nx"><b class="disp">' + nx.dmg * (nx.hits || 1) + '</b><small>次に大技</small></span>';
-    } else t.innerHTML = '' +   // 印は出さない（v5.3.6）
-      '<span class="t-main"><b class="disp">' + act.name + (act.pierce ? '<em class="pierce">防無効</em>' : '') + (enemy.charged && !chg ? '<em class="pierce">大技</em>' : '') + '</b>' + (slim ? '' : '<span>' + info.desc + '</span>') + (doomIn(enemy) ? '<span class="t-aim t-doom">終の刻まで あと' + doomIn(enemy) + 'ターン</span>' : '') + '</span>' +
-      (chg ? '<span class="t-dmg"><b class="disp" style="font-size:18px">' + (bnd ? '縛り' : 'ため') + '</b><small>攻撃なし</small></span>'
+    if (slim && chg && !bnd && nx && nx.dmg) t.dataset.cd = '1';
+    const nowMain = '<span class="t-main"><b class="disp">' + act.name + (act.pierce ? '<em class="pierce">防無効</em>' : '') + (enemy.charged && !chg ? '<em class="pierce">大技</em>' : '') + '</b>' + (slim ? (doomIn(enemy) ? '' : '<span class="t-aim">' + aimS(act) + '</span>') : '<span>' + info.desc + '</span>') + (doomIn(enemy) ? '<span class="t-aim t-doom">終の刻まで あと' + doomIn(enemy) + 'ターン</span>' : '') + '</span>';   // 印は出さない（v5.3.6）
+    const nowDmg = (chg ? '<span class="t-dmg"><b class="disp" style="font-size:18px">' + (bnd ? '縛り' : 'ため') + '</b><small>攻撃なし</small></span>'
         : (() => { const fr2 = frontRow(gh ? previewGrid() : grid), dbl = fr2 > 0 && act.rule !== 'random', raw = (dbl ? act.dmg * 2 : act.dmg) * (act.hits || 1), h = act.rule === 'random' ? null : actHit(enemy, act), cut = !!h && h.hi < raw;   // 味方ごとに違うときは範囲を出さない（味方カードの個別の予測に一本化）。全員が軽くなるとき（静けさの衣など。v5.8.0）は、いちばん大きい数字を「軽減後」で出す
           return '<span class="t-dmg' + (dbl ? ' dbl' : '') + (cut ? ' cut' : '') + '"><b class="disp">' + (cut ? String(h.hi) : (dbl ? act.dmg * 2 : act.dmg) + (act.hits > 1 ? '<small>×' + act.hits + '</small>' : '')) + '</b><small>' + (cut && h && h.rel ? gemI([1], 'tk') : '') + (cut ? (slim ? '元' + raw : '軽減後（元' + raw + '）') : dbl ? (slim ? '2倍' : '2倍ダメージ') : slim ? '' : 'ダメージ') + '</small></span>'; })());
-    t.setAttribute('aria-label', '敵の予告：' + act.name + '。' + info.desc + (doomIn(enemy) ? '。終の刻まであと' + doomIn(enemy) + 'ターン' : ''));
+    const q = slim ? [tqCell(1), tqCell(2)] : [];
+    if (slim) t.innerHTML = '<span class="tq now' + (enemy.charged && !chg ? ' big' : '') + '"><span class="tq-k">' + (enemy.charged && !chg ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>いま</s></span>' + nowMain + (chg ? '' : nowDmg) + '</span>' + q.map((x) => x.html).join('');
+    else t.innerHTML = nowMain + nowDmg;
+    if (slim) tqFit();
+    t.setAttribute('aria-label', '敵の予告：' + act.name + '。' + info.desc + (doomIn(enemy) ? '。終の刻まであと' + doomIn(enemy) + 'ターン' : '') + q.map((x, i) => '。' + (i ? 'その次' : '次') + '：' + x.a.name + (x.big ? '（大技）' : '') + (x.a.dmg ? ' ' + x.a.dmg * (x.a.hits || 1) : '')).join(''));
     dangerEdge(!!enemy.charged && !chg && (phase === 'prep' || phase === 'choose'));
     tipsCheck(act);
     const showBeam = phase === 'prep' || phase === 'choose';
@@ -7848,7 +7943,6 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       b.classList.toggle('on', showBeam && has && !!info.cols && info.cols.includes(c));
       b.classList.toggle('maybe', showBeam && has && !info.cols);
     });
-    document.querySelectorAll('.ctag').forEach((g) => g.classList.remove('hit'));   // 赤は「当たる仲間」だけ（v5.3.0）
   }
 
   const ROLE = { tank: '前衛タンク', atk: 'アタッカー', sup: 'サポート', heal: 'ヒーラー' };
@@ -8310,10 +8404,14 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   const ocIco = (html, c) => '<span class="oc-ico uc-disc' + (c ? ' c-' + c : '') + '" aria-hidden="true">' + html + '</span>';
   const OC_LUCK = '<span class="oc-luck" title="運しだい">' + ICON.dice + '<s>運</s></span>';   // 見込みが運しだい：小さなサイコロと「運」（v5.6.4）
   const ocNum = (a, b, g) => '<small>HP</small>' + a + (g ? '<small class="oc-hl">+' + g + '</small>' : '') + '<em>→</em>' + b;   // g：敵より先に入る回復（v5.10.57。差し引きで消さず、内訳として小さく添える）
+  // v5.10.81（改善提案1）：敵のHPがどれだけ減るかの棒。残る分は赤、減る分は斜線
+  const ocBar = (a, b, m) => { const w = (v) => Math.max(0, Math.min(100, v / (m || a || 1) * 100)).toFixed(1); return '<u class="oc-bar" aria-hidden="true"><i style="width:' + w(b) + '%"></i><s style="left:' + w(b) + '%;width:' + w(Math.max(0, a - b)) + '%"></s></u>'; };
+  // v5.10.81（改善提案2）：選ぶと敵を必ず倒せる札だけ、灯の色に光らせる（運しだいのとき・3体の戦い・練習では光らせない）
+  const ocLit = (L) => !!L && !tut && !enemy.party && !!L.T && L.dealt > 0 && L.left <= 0 && !L.foeMaybe;
   function outlookHTML(L) {
     const T = L.T, kill = T && L.dealt > 0 && L.left <= 0;
     const fq = L.foeMaybe ? '?' : '';   // ランダムの技で、攻撃する仲間が先に倒れうる（v5.5.6）
-    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + L.left + (L.mended ? '（祈り手の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, L.left) + (fq ? OC_LUCK : '') + '</b></span>';
+    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + L.left + (L.mended ? '（祈り手の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, L.left) + (fq ? OC_LUCK : '') + '</b>' + ocBar(T.hp, L.left, T.max) + '</span>';
     const h = L.hurt[0], more = L.hurt.length - 1;
     let ally;
     const hl = L.heals || [], hTop = hl[0], hMore = hl.length - 1;
@@ -8357,13 +8455,16 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
     [rb, sb, st].forEach((b) => b.classList.add('oc'));
     rb.classList.toggle('chgmax', ch && chargeOn() && enterChg() >= CHARGE.cap);   // v5.10.57（UI指示書v2 A1）：回す札の金は、溜めが最大のときの枠だけ
-    let hs = '', hr = '', hp = '';
+    let hs = '', hr = '', hp = '', lit = [false, false, false];
     if (ch) {
-      hs = outlookHTML(outlook(grid, false, false));
-      hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(outlook(previewGrid(), true, true));
+      const Ls = outlook(grid, false, false), Lr = rb.disabled ? null : outlook(previewGrid(), true, true);
+      lit = [ocLit(Lr), ocLit(Ls), false];
+      hs = outlookHTML(Ls);
+      hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(Lr);
       if (chargeOn()) { hs += chgRow(false); if (!rb.disabled) hr += chgRow(true); }
     }
-    if (pr) hp = outlookHTML(outlook(grid, true, false));
+    if (pr) { const Lp = outlook(grid, true, false); lit = [false, false, ocLit(Lp)]; hp = outlookHTML(Lp); }
+    [rb, sb, st].forEach((b, i) => b.classList.toggle('lit', lit[i]));
     if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     // v5.10.79：受ける仲間と溜めを1人1行にしたので、行の数で札の高さが変わり、盤がターンごとに上下しないよう、
     //   見えない行（.oc-pad）で「受ける」2行・「溜め」2行ぶんを確保する（3人以上のときだけ伸びる）。2枚の札は同じ行数にそろえる
@@ -9237,9 +9338,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   }
   function sweepColumn(col) {
     if (RM) return Promise.resolve();
-    const tag = document.querySelector('.ctag[data-c="' + col + '"]'), top = slotEl(0, col), bot = slotEl(2, col);
-    if (!tag || !top || !bot) return Promise.resolve();
-    const T = tag.getBoundingClientRect(), A = top.getBoundingClientRect(), B = bot.getBoundingClientRect();
+    const top = slotEl(0, col), bot = slotEl(2, col);
+    if (!top || !bot) return Promise.resolve();
+    const T = top.getBoundingClientRect(), A = top.getBoundingClientRect(), B = bot.getBoundingClientRect();
     const s = document.createElement('i');
     s.className = 'sweep';
     s.style.left = A.left + 'px'; s.style.width = A.width + 'px'; s.style.top = T.top + 'px'; s.style.height = (B.bottom - T.top) + 'px';
