@@ -3622,6 +3622,32 @@ html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: 
 html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { display: none !important; }
 .dp-w { flex: none; display: grid; grid-template-columns: auto auto; gap: 3px; margin: 0 16px 0 auto; } .dp-w .uc-disc { width: 28px !important; height: 28px !important; border-radius: 50%; overflow: hidden; } .dp-w .no { filter: grayscale(1) brightness(.42); }
 @media (max-height: 740px) { .sq-f .uc-disc { width: 28px !important; height: 28px !important; } .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-txt > b { font-size: 16px; } .sq-r { padding: 3px 6px; margin-top: 3px; } .sq-r .rli { width: 24px; height: 24px; } .dp-w .uc-disc { width: 22px !important; height: 22px !important; } }
+/* ---------- v5.10.84 改善提案 第2弾：札の灯の区別・レリックの光・一撃の足し算・結果の道のり ---------- */
+.btn.skip { min-width: 0; } .btn.skip .sk-log { white-space: normal; line-break: strict; box-sizing: border-box; width: 100%; } html[lang="en"] .btn.skip .sk-log { font-size: 14px; }
+.oc-tag { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 8px 2px; border-radius: 4px; background: #7a2d22; color: #ffe2cf; font: 700 13.5px/1.1 var(--sans, sans-serif); text-align: center; letter-spacing: -.02em; }
+.oc-tag s, .oc-tag i { text-decoration: none; font-style: normal; } .dock .btn.oc { position: relative; } .dock .btn.oc.cost .oc-chg { visibility: hidden; } .dock .btn.oc.cost, html.kuso .dock .btn.oc.cost { box-shadow: 0 0 0 2px #c98348; }
+.lrel { z-index: 3; pointer-events: none; justify-self: end; align-self: center; display: flex; flex-direction: column; gap: 4px; }
+.lrel.two, .lrel:has(> :nth-child(3)) { align-self: start; margin-top: 7px; } .lrel.two { display: grid; grid-template-columns: auto auto; gap: 2px; } .lr { width: 30px; height: 30px; border-radius: 50%; opacity: .82; } .lrel.two .lr { width: 20px; height: 20px; } .lr .rli { width: 100%; height: 100%; }
+.lr.on { opacity: 1; animation: lrOn .9s ease-out; border-radius: 50%; } .lr.on .rli { background: #6d4a14; color: #fff3c4; box-shadow: inset 0 0 0 2px #ffe08a; }
+@keyframes lrOn { 0% { transform: scale(1); box-shadow: none; } 18% { transform: scale(1.25); box-shadow: 0 0 0 3px rgba(255, 201, 92, .45), 0 0 18px 6px rgba(255, 181, 62, .8); } 60% { transform: scale(1.06); box-shadow: 0 0 0 2px rgba(255, 201, 92, .35), 0 0 12px 4px rgba(255, 181, 62, .55); } 100% { transform: scale(1); box-shadow: none; } }
+.btn.skip .sk-log.sum { display: flex; flex-direction: column; gap: 9px; width: 100%; padding: 0; overflow: visible; -webkit-line-clamp: unset; }
+.sm-h { display: flex; align-items: center; gap: 7px; font: 800 17px/1.2 var(--serif); } .sm-h .uc-disc { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex: none; }
+.sm-q { display: flex; gap: 4px; align-items: stretch; } .sm-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 0 5px; border-radius: 5px; background: #2a3350; animation: smIn .16s ease-out both; }
+.sm-c b { font: 800 22px/1.1 var(--serif); color: #f7eeda; font-variant-numeric: lining-nums; } .sm-c i { font: 600 12px/1.25 var(--sans, sans-serif); color: #cdd3e6; white-space: nowrap; letter-spacing: -.06em; }
+.sm-c.r, .sm-c.c { background: #6d4a14; } .sm-c.r b, .sm-c.c b { color: #ffe08a; } .sm-c.r i, .sm-c.c i { color: #ffe6ae; } .sm-c.d b { color: #ff9d7d; } .sm-c.t { flex-grow: 1.3; background: #f0dfbf; } .sm-c.t b { color: #8e1f16; font-size: 28px; line-height: .95; } .sm-c.t i { color: #4a321a; }
+@keyframes smIn { from { opacity: 0; transform: translateY(6px); } }
+@media (max-height: 700px) { .lr { width: 24px; height: 24px; } .lrel { gap: 2px; } .lrel.two .lr { width: 18px; height: 18px; } .btn.skip .sk-log.sum { gap: 4px; } .btn.skip:has(.sum) .sk-h { display: none; } .sm-h { font-size: 14px; } .sm-h .uc-disc { width: 20px; height: 20px; } .sm-c { padding: 3px 0; } .sm-c b { font-size: 18px; } .sm-c.t b { font-size: 22px; } .oc-tag { left: auto; right: 6px; top: 7px; bottom: auto; padding: 4px 7px; font-size: 12px; } .oc-tag i { display: none; } .dock .btn.oc.cost .oc-r:has(b.ko) { background: #7a2d22; border-radius: 3px; } }
+@media (max-width: 340px) { .sm-c i { font-size: 11px; } .oc-tag { font-size: 11.5px; padding: 4px 4px; right: 4px; letter-spacing: -.06em; } .dock .btn.oc.cost .oc-h { font-size: 15px !important; letter-spacing: -.06em; margin-right: 34px; } .dock .btn.oc.cost .oc-h svg { width: 15px; height: 15px; } }
+@media (prefers-reduced-motion: reduce) { .lr.on, .sm-c { animation: none; } }
+.runv.is-end .er { list-style: none; margin: 8px 0; padding: 9px 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 4px; border-radius: 6px; background: #1b1826; }
+.er-n { width: 46px; height: 46px; margin: auto; border-radius: 50%; display: grid; place-items: center; overflow: hidden; box-sizing: border-box; background: #3a3f78; border: 2px solid #8b8fc4; color: #cfd2ff; font: 800 15px/1 var(--serif); } .er-n svg { width: 50px; height: 38px; } .er-n svg.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.er-n.ch { background: #6a4a1c; border-color: #ffd06a; } .er-n.x { background: #6b2229; border: 3px solid #ff6a4a; box-shadow: 0 0 12px rgba(255, 106, 74, .55); } .er-n.off { background: none; border: 2px dashed #5a5468; color: #a59eb3; }
+.tp { padding: 10px; border-radius: 6px; background: #1a2336; box-shadow: inset 0 0 0 1.5px #46597b; text-align: left; } .tp h3 { margin: 0; font: 800 17px/1.35 var(--serif); color: #ffd77a; } .runv .r-card .tp p { margin: 2px 0 8px; font-size: 13.5px; line-height: 1.4; color: #d3d8e8; text-align: left; }
+.tp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .tp-2 > div { min-width: 0; padding: 8px 9px; border-radius: 5px; background: #24483a; } .tp-2 > .bad { background: #53202a; } .tp-2 small { display: block; font: 600 12.5px/1.3 var(--sans, sans-serif); letter-spacing: 0; color: #e6dfe4; } .tp-2 b { display: block; font: 800 16px/1.4 var(--serif); color: #fff6e4; }
+.tp-f { display: flex; gap: 3px; margin-top: 4px; } .tp-f .uc-disc { width: 28px !important; height: 28px !important; border-radius: 50%; overflow: hidden; flex: none; } .tp-f .k { filter: grayscale(1) brightness(.5); }
+.runv.is-end #rvRoster { display: none; }
+@media (max-height: 760px) { .runv.is-end .er { grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 5px 4px; margin: 5px 0; } .er-n { width: 29px; height: 29px; font-size: 12px; border-width: 1.5px; } .er-n.x { border-width: 2px; } .er-n svg { width: 32px; height: 24px; } .er-n svg.ic { width: 16px; height: 16px; } .tp { padding: 7px 8px; } .tp h3 { font-size: 15px; } .runv .r-card .tp p { margin: 0 0 4px; font-size: 12.5px; } .tp-2 > div { padding: 4px 7px; } .tp-2 b { font-size: 14.5px; line-height: 1.25; } .tp-f { margin-top: 2px; } .tp-f .uc-disc { width: 22px !important; height: 22px !important; } }
+@media (max-width: 340px) { .er-n { width: 22px; height: 22px; } .er-n svg { width: 25px; height: 19px; } .runv.is-end .er { padding: 5px 2px; gap: 1px; } }
 </style>
 </head>
 <body class="is-cover" data-ch="0">
@@ -3748,7 +3774,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.83</p>
+    <p class="c-ver" id="cVer">ver 5.10.84</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4634,7 +4660,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "誰と入れ替える？": "Swap with whom?",
 "やめる（報酬を選び直す）": "Cancel (choose a different reward)",
 "最初の灯": "The First Flame",
-"灯は、ここで途絶えた": "The flame went out here",
+"灯は、ここで途絶えた": "The flame went out here", "通った道": "Your road", "回した": "You rotated", "回さなかった": "You held", "回さなければ": "If you had held", "回していたら": "If you had rotated", "全員無事": "Everyone safe",
 "育ちなし": "No growth",
 "育ち：": "Growth: ",
 "もう一度、環廊へ": "Back to the Cloister",
@@ -5333,6 +5359,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const grow = (x) => x.split('・').map((y) => tr(y)).join(' · ');
     i18nRule(/^隊の育ち：(.+)$/, (m) => 'Squad growth: ' + grow(m[1]));
     i18nRule(/^育ち：(.+)$/, (m) => 'Growth: ' + grow(m[1]));
+    i18nRule(/^(見せ場|分かれ目)は、地点(\d+)の(\d+)ターン目$/, (m) => (m[1] === '見せ場' ? 'Finest moment' : 'Turning point') + ': Stop ' + m[2] + ', Turn ' + m[3]);
+    i18nRule(/^(\d)人が倒れた$/, (m) => m[1] + ' fell'); i18nRule(/^(\d)人が倒れる$/, (m) => m[1] + ' would fall');
+    i18nRule(/^([^「」。]+)「([^「」]+)」$/, (m) => tr(m[1]) + ' · ' + tr(m[2]));
     // 亜種「鎧」：そのぶんHPは少なめ。
     const VAR = { '群れ': 'Swarming', '毒': 'Poisonous', '鎧': 'Armored', '灯喰い': 'Flame-Eating', '飢え': 'Starving', '重ね鎧': 'Double-Armored', '飢えた': 'Starving' };
     i18nRule(/^亜種「(.+?)」：(.+)$/, (m) => 'Variant "' + (VAR[m[1]] || tr(m[1])) + '": ' + tr(m[2]));
@@ -5867,7 +5896,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.83';
+  const APP_VERSION = '5.10.84';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6894,7 +6923,15 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const relTxt = (o, sign) => o.map((x) => relD(x.id).name + ' ' + (sign || (x.id === 'lens' ? '防-' : '+')) + x.n).join('・');
   const gemI = (o, cls) => (o && o.length ? '<i class="rl' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + ICON.gem + '</i>' : '');
   // 効いた瞬間：持ち主（恩恵を受けた仲間）の上に、印とレリックの名前を一瞬だけ出す
-  const relPop = (el, o, sign, dy) => { if (el && o && o.length) popAt(el, ICON.gem + relTxt(o, sign), 'sub rel', dy == null ? -48 : dy); };
+  // v5.10.84（改善提案 第2弾の4）：持っているレリックを、効く列の左に並べ、効いた瞬間だけ光らせる。戦闘に効かないもの（古い地図・灯の石）は出さない
+  const RL_ROW = { whet: 0, stance: 0, bell: 0, lens: 0, fang: 0, shield: 0, veil: 0, cloak: 1, incense: 2, cup: 2 };
+  function renderLaneRel() {
+    const L = EXPM() && run.relics ? run.relics.filter((id) => RL_ROW[id] != null) : [], k = L.join(), b = $('board'); if (!b || (b.__lr === k && (!k || b.querySelector('.lrel')))) return;
+    b.__lr = k; b.querySelectorAll('.lrel').forEach((e) => e.remove());
+    [0, 1, 2].forEach((r) => { const R = L.filter((id) => RL_ROW[id] === r); if (R.length) b.insertAdjacentHTML('beforeend', '<span class="lrel' + (R.length > 3 ? ' two' : '') + '" aria-hidden="true" style="grid-row:' + (r + 2) + ';grid-column:1">' + R.map((id) => '<span class="lr" data-rl="' + id + '">' + rlIco(id) + '</span>').join('') + '</span>'); });
+  }
+  const relLit = (o) => { const b = $('board'); if (b && o) o.forEach((x) => { const e = b.querySelector('.lr[data-rl="' + x.id + '"]'); if (!e) return; e.classList.add('on'); clearTimeout(e.__t); e.__t = setTimeout(() => e.classList.remove('on'), 900 / SPD); }); };
+  const relPop = (el, o, sign, dy) => { relLit(o); if (el && o && o.length) popAt(el, ICON.gem + relTxt(o, sign), 'sub rel', dy == null ? -48 : dy); };
   let stats = null, order = [], orderIdx = -1, savedN = 0;
   let camp = { turns: 0, fallen: 0, rec: [] };
   let tut = null;
@@ -6954,7 +6991,23 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const jwEsc = (t) => jaWrap(String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])));
   const say = (t) => { logLines.push(t); if (logLines.length > 60) logLines.shift(); skLogSet(t); };
   // v5.10.57（UI指示書v2 C1）：演出中の下の枠に、いま起きたことを1件だけ文字で残す（過去の分は積まない。読み上げは記録の画面が担うので aria-hidden）
-  const skLogSet = (t) => { const e = document.getElementById('skLog'); if (e && phase === 'resolve') e.textContent = t ? (EN ? tr(t) : t) : ''; };
+  const skLogSet = (t) => { const e = document.getElementById('skLog'); if (e && phase === 'resolve') { e.classList.remove('sum'); e.textContent = t ? (EN ? tr(t) : t) : ''; } };
+  // v5.10.84：一撃の足し算を、演出中の下の枠に左から順に出す。計算はしない（playerAttack が使った数字を並べるだけ）。合わないときは今までどおり文だけ
+  const SK_EN = { '攻撃': 'ATK', '突入技': 'Skill', '補助': 'Sup', '敵の防御': 'DEF', 'ダメージ': 'Damage', 'レリック': 'Relic', '研ぎ石': 'Stone', '不動の構え': 'Stance', '勢いの鐘': 'Bell', '狩人の牙': 'Fang', '構え': 'Stance', '鐘': 'Bell', '牙': 'Fang' };
+  function skSum(u, C, ms) {
+    const e = document.getElementById('skLog'); if (!e || phase !== 'resolve' || $('btnSkip').hidden || SKIP) return false;
+    const lab = (t) => (EN ? SK_EN[t] || t.replace(/^溜め(\d)$/, 'Chg $1').replace(/^(\d)本目$/, 'Shot $1') : t), one = SPD >= 2 || RM ? 0 : Math.max(0, ms - 40) / SPD / Math.max(1, C.length - 1);
+    e.classList.add('sum'); e.innerHTML = '<span class="sm-h"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' + (EN ? tr(u.name) + '’s hit' : u.name + 'の一撃') + '</span><span class="sm-q">' + C.map((c, i) => '<span class="sm-c ' + (c.k || '') + '" style="animation-delay:' + Math.round(one * i) + 'ms"><b>' + c.v + '</b><i>' + lab(c.t) + '</i></span>').join('') + '</span>';
+    return true;
+  }
+  function sumCells(u, r, en, rp, sup, dfn, half, hs, total, cn) {
+    if (hs.length > 1) return hs.slice(0, 5).map((d, i) => ({ v: (i ? '+' : '') + d, t: (i + 1) + '本目' })).concat([{ v: total, t: 'ダメージ', k: 't' }]);
+    const base = r === 0 ? u.atk : u.ranged, add = rp.filter((x) => !x.hit), fg = rp.find((x) => x.id === 'fang'), ea = en && en.atk ? en.atk : 0, rs = add.reduce((a, x) => a + x.n, 0);
+    let raw = base + rs + ea, v = (cn ? Math.ceil(raw * (1 + CHARGE.per * cn)) : raw) + sup + (fg ? fg.n : 0) - dfn; if (half || v !== total) return null;
+    const mk = (m) => [{ v: base, t: '攻撃' }].concat(m ? (rs ? [{ v: '+' + rs, t: 'レリック', k: 'r' }] : []) : add.map((x) => ({ v: '+' + x.n, t: relD(x.id).name, k: 'r' })), ea ? [{ v: '+' + ea, t: '突入技' }] : [], cn ? [{ v: '×' + (1 + CHARGE.per * cn), t: '溜め' + cn, k: 'c' }] : [], sup ? [{ v: '+' + sup, t: '補助' }] : [], fg ? [{ v: '+' + fg.n, t: '狩人の牙', k: 'r' }] : [], dfn ? [{ v: '-' + dfn, t: '敵の防御', k: 'd' }] : [], [{ v: total, t: 'ダメージ', k: 't' }]);
+    const C = mk(false); if (C.length > 6 || (innerWidth < 360 && C.length > 5)) return mk(true);
+    if (C.length > 5) C.forEach((c) => { if (c.k === 'r') { const x = rp.find((y) => relD(y.id).name === c.t); if (x) c.t = RSN[x.id]; } }); return C;   // 6枠のときは、ほかの所と同じ短い名前（構え・鐘）
+  }
   const slotEl = (r, c) => $('board').querySelector('.slot[data-r="' + r + '"][data-c="' + c + '"]');
   const tokEl = (r, c) => { const s = slotEl(r, c); return s && s.querySelector('.tok'); };
 
@@ -8435,7 +8488,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const acts = enemy.party ? enemy.party.filter(foeAlive).map((F) => actOf(F).name) : [actOf(enemy).name];
     // 回復（v5.10.57・指示書 A1）：敵が動く前に入る回復（回復列で休む・回復列の仲間の回復・祝福・休息の香）。回したら／このままで、それぞれ違う
     const heals = inc.start ? units(src).map(({ u }) => ({ u, n: u.name, from: u.hp, g: inc.start.get(u) - u.hp })).filter((x) => x.g > 0).sort((a, b) => b.g - a.g) : [];
-    return { o, hurt, dealt, who, T, left, acts, foeMaybe, mended, heals };
+    const koMaybe = AL.some((a) => a.kind === 'e' && a.rnd && src[fr].some((u) => u && (inc.start ? inc.start.get(u) : u.hp) <= a.rnd));   // v5.10.84：運しだいの技で、誰かが倒れうる
+    return { o, hurt, dealt, who, T, left, acts, foeMaybe, koMaybe, mended, heals };
   }
   const ocRow = (k, v, cls, x) => '<span class="oc-r' + (x ? ' x' : '') + '"><i>' + k + '</i><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></span>';
   /* 札は2行（v5.5.1）：「敵 HP いま → 次」と「いちばん危ない仲間 HP いま → 次」。顔のアイコンと数字だけで、左右の札を同じ場所で見比べる。
@@ -8461,7 +8515,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.81（改善提案1）：敵のHPがどれだけ減るかの棒。残る分は赤、減る分は斜線
   const ocBar = (a, b, m) => { const w = (v) => Math.max(0, Math.min(100, v / (m || a || 1) * 100)).toFixed(1); return '<u class="oc-bar" aria-hidden="true"><i style="width:' + w(b) + '%"></i><s style="left:' + w(b) + '%;width:' + w(Math.max(0, a - b)) + '%"></s></u>'; };
   // v5.10.81（改善提案2）：選ぶと敵を必ず倒せる札だけ、灯の色に光らせる（運しだいのとき・3体の戦い・練習では光らせない）
-  const ocLit = (L) => !!L && !tut && !enemy.party && !!L.T && L.dealt > 0 && L.left <= 0 && !L.foeMaybe;
+  const ocWin = (L) => !!L && !tut && !enemy.party && !!L.T && L.dealt > 0 && L.left <= 0 && !L.foeMaybe, ocKo = (L) => L.hurt.filter((h) => h.ko);
+  // v5.10.84（改善提案 第2弾の6）：灯は「誰も倒れずに勝てる」札だけ。勝てても倒れる仲間がいる札は光らせず、下の帯に名前を出す
+  const ocLit = (L) => ocWin(L) && !ocKo(L).length && !L.koMaybe, ocCost = (L) => ocWin(L) && !!(ocKo(L).length || L.koMaybe);
+  const ocTag = (L) => { const k = ocKo(L), t = k.length === 1 ? k[0].n + '倒れる' : k.length ? k.length + '人倒れる' : '誰か倒れるかも'; return '<span class="oc-tag" data-say="勝てるが、' + (k.length ? k.map((h) => h.n).join('・') + 'が倒れる' : '誰か倒れるかもしれない') + '">' + (EN ? '<s>Win</s><i>, but ' + (k.length === 1 ? tr(k[0].n) + ' falls' : k.length ? k.length + ' fall' : 'someone may fall') + '</i>' : '<s>勝てる</s><i>・' + t + '</i>') + '</span>'; };
   function outlookHTML(L) {
     const T = L.T, kill = T && L.dealt > 0 && L.left <= 0;
     const fq = L.foeMaybe ? '?' : '';   // ランダムの技で、攻撃する仲間が先に倒れうる（v5.5.6）
@@ -8481,7 +8538,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     }
     return foe + ally;
   }
-  const ocSay = (el) => [...el.querySelectorAll('.oc-r:not(.oc-pad)')].map((r) => r.dataset.say || (r.querySelector('i').textContent + ' ' + r.querySelector('b').textContent)).join('、');
+  const ocSay = (el) => [...el.querySelectorAll('.oc-r:not(.oc-pad), .oc-tag')].map((r) => r.dataset.say || (r.querySelector('i').textContent + ' ' + r.querySelector('b').textContent)).join('、');
   let ocKey = '';
   // 見通しの札の数字が新しくなったら、その行だけ下から回して入れ替える（テキストロール。v5.4.1）。
   //   比べる相手は、同じ札・同じ行の直前の中身（演出中は札が空になるので、その前と比べる）。「倒れる」が新しく出たときは強めに知らせる
@@ -8509,16 +8566,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
     [rb, sb, st].forEach((b) => b.classList.add('oc'));
     rb.classList.toggle('chgmax', ch && chargeOn() && enterChg() >= CHARGE.cap);   // v5.10.57（UI指示書v2 A1）：回す札の金は、溜めが最大のときの枠だけ
-    let hs = '', hr = '', hp = '', lit = [false, false, false];
+    let hs = '', hr = '', hp = '', lit = [false, false, false], cost = [null, null, null];
     if (ch) {
       const Ls = outlook(grid, false, false), Lr = rb.disabled ? null : outlook(previewGrid(), true, true);
-      lit = [ocLit(Lr), ocLit(Ls), false];
+      lit = [ocLit(Lr), ocLit(Ls), false]; cost = [ocCost(Lr) ? Lr : null, ocCost(Ls) ? Ls : null, null];
       hs = outlookHTML(Ls);
       hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(Lr);
       if (chargeOn()) { hs += chgRow(false); if (!rb.disabled) hr += chgRow(true); }
     }
-    if (pr) { const Lp = outlook(grid, true, false); lit = [false, false, ocLit(Lp)]; hp = outlookHTML(Lp); }
-    [rb, sb, st].forEach((b, i) => b.classList.toggle('lit', lit[i]));
+    if (pr) { const Lp = outlook(grid, true, false); lit = [false, false, ocLit(Lp)]; cost = [null, null, ocCost(Lp) ? Lp : null]; hp = outlookHTML(Lp); }
+    [rb, sb, st].forEach((b, i) => { b.classList.toggle('lit', lit[i]); b.classList.toggle('cost', !!cost[i]); });
     if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     // v5.10.79：受ける仲間と溜めを1人1行にしたので、行の数で札の高さが変わり、盤がターンごとに上下しないよう、
     //   見えない行（.oc-pad）で「受ける」2行・「溜め」2行ぶんを確保する（3人以上のときだけ伸びる）。2枚の札は同じ行数にそろえる
@@ -8531,6 +8588,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k); return pad(a, 'hurt', nh) + (nc ? pad(b, 'chg', nc, true) : b); })());
       hs = fix(hs); hr = fix(hr); hp = fix(hp);
     }
+    if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
     const key = hs + '|' + hr + '|' + hp; if (key === ocKey) { ocAria(ch, pr); return; } ocKey = key;
     $('ocStay').innerHTML = hs; $('ocRot').innerHTML = hr; $('ocStart').innerHTML = hp;
     ocRollIn();
@@ -8752,7 +8810,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     renderBoard();
     hmLamps();
     renderTicket();
-    renderParty();
+    renderParty(); renderLaneRel();
     renderBook();
     { const e = !$('book').innerHTML; if (e !== bookWasEmpty) { bookWasEmpty = e; requestAnimationFrame(() => { fitBoard(); setBleed(); }); } }   // 枠が消えた・戻ったら盤を合わせ直す（v5.3.6）
     $('btnStart').hidden = phase !== 'prep' || !!tut;   // チュートリアルは「維持」で始める（v5.10.36）
@@ -9684,6 +9742,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const tok = tokEl(r, c), arc = !!(tok && tok.querySelector('.disc svg [data-p="bowU"]'));
     const em = r === 0 && en && entryAnim(u.id), emAtk = em && em.kind === 'atk' && !RM ? em : null;   // 攻撃系の突入技の動き（v5.10.21）
     const t0 = performance.now(), lw = lunge(tok, r === 1 ? 14 : emAtk ? emAtk.dist : 24, emAtk ? emAtk.anim : null);
+    const sc = tut ? null : sumCells(u, r, en, rp, sup, dfn, half, hs, total, cn), summed = !!sc && skSum(u, sc, lw);   // v5.10.84：動きの命中と同時に合計が出そろう
     // 命中の演出（音・光・数字）は動きの命中に合わせる。ふつうは0.17秒。アーチャーは放つ瞬間（動きの0.50秒）を、
     //   タイマーではなく動きそのものの時計で待つ（v5.8.11。タイマーだと描画のすき間で16〜25ms遅れて見えた）
     const eSnd = emAtk && u.id !== 'archer' ? SFX.entryHit(u.id, lw / SPD / 1000) : false;   // v5.10.28 突入技の音を命中に合わせて予約（鳴らせたら攻撃の音は鳴らさない）
@@ -9706,8 +9765,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     weaponFX(emAtk && u.id === 'witch' ? 'witchBolt' : u.id, tok); shake(ea, 8);   // 雷撃のときは杖の星と「ボカッ」の代わりに「バリバリッ」（v5.10.24） flashBright(ea.firstElementChild); mimuPlay(ea && ea.querySelector('svg.mimu'), 'hurt', 300);
     const jx = (hitSeq++ % 2 ? 1 : -1) * (34 + Math.random() * 16);
     const pb = popAt(ea, '-' + total, 'dmg big', null, jx), ec0 = center(ea);
-    popAt(ea, hitText(u, power, sup, dfn, half, hs, total, rp), 'sub', hitSeq % 2 ? 10 : 40, pb && pb.dataset.x ? +pb.dataset.x - ec0.x : jx * 1.2);   // 内訳は、ずらした数字の真下に
-    relPop(tok, rp, null, 30);   // 胸もとの高さ（上は「突入！」「速射」の札が出るので重ねない）
+    if (!summed) popAt(ea, hitText(u, power, sup, dfn, half, hs, total, rp), 'sub', hitSeq % 2 ? 10 : 40, pb && pb.dataset.x ? +pb.dataset.x - ec0.x : jx * 1.2);   // 内訳は、ずらした数字の真下に
+    if (summed) relLit(rp); else relPop(tok, rp, null, 30);   // 胸もとの高さ（上は「突入！」「速射」の札が出るので重ねない）
     const ec = center(ea); sparks(ec.x, ec.y, '#fff3d6', 9);
     if (!enemy.party) renderEnemy(false);
     const fin = T.hp <= 0 && foeList().every((f) => f === T || f.hp <= 0);   // これが最後の一撃（とどめ）
@@ -9899,9 +9958,45 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     vib(20);
   }
 
+  /* 分かれ目のターン（v5.10.84・改善提案 第2弾の5）：選んだ手で実際に倒れた人数と、選ばなかった手の予告で倒れる人数を比べ、差がいちばん大きいターンを覚える。
+     保存の形は変えない（閉じて再開すると、閉じる前の分は忘れる）。運しだいの技・回せないターンは比べない */
+  let tpNow = null, tpBest = { lose: null, save: null };
+  function tpPick(rot) {
+    tpNow = null; if (!EXPM() || $('btnRotate').disabled || enemy.party) return;
+    try {
+      const Ls = outlook(grid, false, false), Lr = outlook(previewGrid(), true, true), A = rot ? Lr : Ls, B = rot ? Ls : Lr; if (A.o.maybe || B.o.maybe) return;
+      const a = curAct(), us = units().map((x) => x.u);
+      tpNow = { step: run.node + 1, turn, rot, foe: enemy.name, act: a && a.name, n: us.length, us: us.map((u) => ({ uid: u.uid, name: u.name, cls: u.cls, f: face(u) })), f0: stats ? stats.fallen : 0, live: us, other: B.hurt.filter((h) => h.ko).map((h) => h.u.uid), plan: A.hurt.filter((h) => h.ko).map((h) => h.u.uid) };
+    } catch (e) { tpNow = null; }
+  }
+  function tpDone() {
+    const t = tpNow; tpNow = null; if (!t || !EXPM()) return;
+    t.mine = t.live.filter((u) => u.hp <= 0).map((u) => u.uid); delete t.live;
+    if (t.mine.length !== t.plan.length) return;   // 予告と違う結果（敵が先に倒れたなど）は使わない
+    const d = t.mine.length - t.other.length, k = d > 0 ? 'lose' : d < 0 ? 'save' : null; if (!k) return;
+    t.d = Math.abs(d); if (!tpBest[k] || t.d > tpBest[k].d || (t.d === tpBest[k].d && t.step >= tpBest[k].step)) tpBest[k] = t;
+  }
+  // 遠征の終わりの画面に出す「通った道」と「分かれ目」（踏破は「見せ場」）
+  function endRoadHTML(clear) {
+    const ids = (run.path || []).slice(); if (clear ? ids.length < EXP.nodes : true) if (run.pendId && !ids.includes(run.pendId)) ids.push(run.pendId);
+    let h = '';
+    for (let i = 0; i < EXP.nodes; i++) {
+      const id = ids[i], n = id && ROUTE.nodes[id], ht = run.hist[i], bad = !clear && id && i === ids.length - 1; let c = 'off', in_ = i === EXP.nodes - 1 ? '主' : '', say_ = '';
+      if (n) { if (ht === 'event' || ht === 'rest') { c = 'ev'; in_ = '<svg viewBox="0 0 24 24" class="ic">' + RTA_IC[ht === 'rest' ? 'rest' : 'event'] + '</svg>'; say_ = ht === 'rest' ? '休息' : '出来事'; } else { const e = rtFoe(id); c = expIsChief(n.step) ? 'ch' : ''; in_ = (e.party ? PARTY_ART.statue : EART[e.art]) || ''; say_ = e.name; } }
+      h += '<li class="er-n ' + c + (bad ? ' x' : '') + '"' + (say_ ? ' aria-label="地点' + (i + 1) + '　' + say_ + '"' : ' aria-hidden="true"') + '>' + in_ + '</li>';
+    }
+    const t = tpBest[clear ? 'save' : 'lose']; let tp = '';
+    if (t) {
+      const who = (ko) => '<span class="tp-f">' + t.us.map((u) => '<span class="uc-disc c-' + u.cls + (ko.includes(u.uid) ? ' k' : '') + '">' + u.f + '</span>').join('') + '</span>', res = (ko) => (ko.length ? ko.length + '人が倒れた' : '全員無事'), if_ = (ko) => (ko.length ? ko.length + '人が倒れる' : '全員無事');
+      const nm = (rot) => (rot ? '回した' : '回さなかった'), alt = (rot) => (rot ? '回さなければ' : '回していたら');
+      tp = '<div class="tp"><h3>' + (clear ? '見せ場は、' : '分かれ目は、') + '地点' + t.step + 'の' + t.turn + 'ターン目</h3><p>' + t.foe + (t.act ? '「' + t.act + '」' : '') + '</p><div class="tp-2"><div class="' + (t.mine.length > t.other.length ? 'bad' : 'ok') + '"><small>' + nm(t.rot) + '</small><b>' + res(t.mine) + '</b>' + who(t.mine) + '</div><div class="' + (t.other.length > t.mine.length ? 'bad' : 'ok') + '"><small>' + alt(t.rot) + '</small><b>' + if_(t.other) + '</b>' + who(t.other) + '</div></div></div>';
+    }
+    return '<ol class="er" aria-label="通った道">' + h + '</ol>' + tp;
+  }
+
   let saveMark = null, saveN = 0;   // 回して救った仲間と、回す前の盤の人数（v5.7.0）
   async function runTurn() {
-    previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) e.textContent = ''; }
+    previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) { e.classList.remove('sum'); e.textContent = ''; } }
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });   // 飢えた：そのターンの技は、ターンの始まりのHPで決める（見込みと食い違わないように）
     phase = 'resolve';
     Music.set('resolve');
@@ -9923,6 +10018,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (tut && tut.stage === 0) await tutBand('foeHit', '敵も攻撃してくる');   // 5（4 は減るのを見せるだけ）
     if (phase === 'over') return;
     if (enemy.party) enemy.party.forEach((f) => { f.defUp = f.defNext || 0; f.defNext = 0; });   // 構え・補助は、次のターンに働く
+    tpDone();
     turn += 1;
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
     if (!tut && enemy.bindTurn === turn) { enemy.bound = true; try { SFX.charge(); } catch (e) { /* 音なし */ } popAt($('eart'), '縛り！', 'sub', -30, 0); say(enemy.name + 'のねばつく体。このターンは隊列を回せない。'); }   // 粘りつく大スライム（v5.10.55）：2ターン目だけ縛り
@@ -10097,6 +10193,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     actx();
     Object.keys(COACH).forEach((k) => { if (bubOn(k)) hideBubble(k); });   // v5.10.42：選ぶ場面の吹き出し（回せば倒れずにすむ など）は、押したら閉じる（残ると演出中に回復列の名前・HPを隠していた）
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
+    tpPick(rot);
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
@@ -10128,7 +10225,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function finish(result) {
     dangerEdge(false);
     if (opd) { phase = 'over'; render(); opdFinish(result); return; }   // v5.10.40：オープニングの実演は結果の画面を出さず、練習へつなぐ
-    phase = 'over';
+    phase = 'over'; tpDone();
     lastResult = result;
     battleSave('over', { result });
     render();
@@ -11620,7 +11717,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rwSel = null; rwCards = o.rw ? o.cards : null; $('runv').classList.toggle('rw2', !!o.rw);   // v5.10.74：勝利まとめの「報酬を選ぶ」
     if (o.map) routeRefresh();
     $('rvCards').__on = o.on;
-    const v = $('runv');
+    const v = $('runv'); v.classList.toggle('is-end', !!o.end); v.classList.toggle('has-tp', !!o.end && /class="tp"/.test(o.win || ''));
     { const A = !!o.map && EXPM(); v.classList.toggle('map-a', A); v.classList.toggle('pick2', A && o.cards.length > 1); v.classList.remove('more');   // 地点選び A（v5.5.7）：読む文字を減らす。目標は「?」、本文は「詳しく」の中
       v.classList.toggle('show-goal', A && !!o.goal); $('rvHelp').hidden = !A || !o.sub; $('rvHelp').setAttribute('aria-expanded', String(A && !!o.goal)); }
     v.hidden = false; v.classList.toggle('is-map', !!o.map); v.classList.toggle('is-squad', !!o.squad); v.classList.toggle('is-clear', !!o.clear); v.classList.toggle('many', !o.map && !o.squad && !o.legacy && o.cards.length >= 4);
@@ -12364,7 +12461,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const nsq = after.sq.filter((id) => before.sq.indexOf(id) < 0)[0];
     const nx = !before.d5 && after.d5 ? { sq, depth: 5, t: '深さ5へ挑む' } : !before.d4 && after.d4 ? { sq, depth: 4, t: '深さ4へ挑む' } : !before.d3 && after.d3 ? { sq, depth: 3, t: '深さ3へ挑む' } : !before.d2 && after.d2 ? { sq, depth: 2, t: '深さ2へ挑む' } : nsq ? { sq: nsq, depth, t: XSQ.find((v) => v.id === nsq).name + 'で挑む' } : null;
     const nq = nx ? XSQ.find((v) => v.id === nx.sq) : q;
-    rvShow({ small: expSmall(), calm: true, clear: !!clear, title: clear ? '最初の灯' : '灯は、ここで途絶えた', sub: '倒れた仲間 ' + fal + '人　·　' + growLine().replace(/^勝つたびに.*$/, '育ちなし').replace('隊の育ち：', '育ち：'), roster: run.members.concat(run.gone), openLog: true, stage: un.length || relLn.length ? 'each' : 'all', stageDefer: firstEnd,   // v5.8.17 結果→実績→開いたもの→次の行動、の順に1段ずつ
+    rvShow({ small: expSmall(), win: endRoadHTML(!!clear), end: true, calm: true, clear: !!clear, title: clear ? '最初の灯' : '灯は、ここで途絶えた', sub: '倒れた仲間 ' + fal + '人　·　' + growLine().replace(/^勝つたびに.*$/, '育ちなし').replace('隊の育ち：', '育ち：'), roster: run.members.concat(run.gone), openLog: true, stage: un.length || relLn.length ? 'each' : 'all', stageDefer: firstEnd,   // v5.8.17 結果→実績→開いたもの→次の行動、の順に1段ずつ
      
       // 倒れた仲間は「帰らなかった」の行で伝えるので、同じ人の「倒れた」の記録は重ねて出さない
       events: un.concat(relLn, ((ev || []).concat(run.events.slice(-6).filter((t) => !(ev || []).some((e) => /）が倒れた/.test(t) && t.includes(e.split('は帰らなかった')[0] + 'が倒れた'))))).slice(0, un.length || relLn.length ? 0 : 99)),   // 解禁の行が出るときは、ほかの出来事は出さず（名簿と上の行で伝わる）、画面からはみ出させない
@@ -12373,6 +12470,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (firstEnd) openEnding(run.gone.filter((m) => m.fate === 'fallen').map((m) => m.name), () => { confetti(); rvPhaseGo(); const c = document.querySelector('#rvCards .rv-card'); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* */ } });   // 初めての踏破は、結末の物語を重ねて流す。閉じたら紙吹雪
   }
   function beginExp(sqId, depth) {
+    tpNow = null; tpBest = { lose: null, save: null };
     elWait = null; expWin = null;   // 前の遠征の報酬の途中を持ち越さない
     sqId = XSQ.some((q) => q.id === sqId) ? sqId : 'std'; depth = depth >= 3 && xDepthOpen(depth, xmeta()) ? depth : depth === 2 ? 2 : 1;   // 開いていない深さ（3〜）は深さ1。深さ2は今までどおり
     enterRun();
