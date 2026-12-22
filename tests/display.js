@@ -96,7 +96,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
             const m = R.run.map[id]; if (!m.foe) continue;
             const c = R.routeChoice(id); if (c.type !== 'battle') continue;
             const card = R.expCard(c), txt = card.t + ' ' + card.d + ' ' + (card.tags || []).map((x) => x.t).join(' ');
-            R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, m.foe); document.getElementById('runv').hidden = true; R.toPrepForTest();
+            R.run.node = c.step - 1; R.run.enemy = R.expEnemy(c.step, c.variant, m.foe); if (c.elite) { const E = R.EXP.elite; R.run.enemy = Object.assign({}, R.run.enemy, { hp: Math.round(R.run.enemy.hp * E.hp) }); } document.getElementById('runv').hidden = true; R.toPrepForTest();
             seen.n++; if (R.expIsChief(c.step)) seen.chief++; if (c.variant) seen.variant++;
             if (R.enemy.party) {
               seen.trio++;
@@ -107,7 +107,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
             }
             const st = { name: document.getElementById('ename').textContent, hp: +document.getElementById('ehpn').textContent, spd: num(document.getElementById('espd').getAttribute('aria-label'), /素早さ (\d+)/), def: num(document.getElementById('espd').getAttribute('aria-label'), /防御 (\d+)/) };
             const K = Object.fromEntries((card.k || []).map((x) => [x[0], +x[1]]));   // v5.5.7：HP・防・速は数字の札（k）にだけ書く（本文には書かない）
-            const cd = { name: card.t.replace(/^(章の主|戦闘)\s+/, ''), hp: K.HP, def: K['防'], spd: K['速'], tag: (card.tags || []).map((x) => x.t).find((t) => /^HP\d+ 防\d+$/.test(t)) };
+            const cd = { name: card.t.replace(/^(章の主|戦闘|強敵)\s+/, ''), hp: K.HP, def: K['防'], spd: K['速'], tag: (card.tags || []).map((x) => x.t).find((t) => /^HP\d+ 防\d+$/.test(t)) };
             if (cd.name !== st.name || cd.hp !== st.hp || cd.def !== undefined || cd.spd !== undefined) bad.push([id, rests, JSON.stringify(cd), JSON.stringify(st)]);
           }
         }

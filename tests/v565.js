@@ -24,7 +24,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   const aim = await p.evaluate(() => { const R = window.__rb; const e = R.expEnemy(3, null, 0); const i = e.pattern.findIndex((a) => a.rule === 'charge'); if (i < 0) return { none: true }; e.pattern = e.pattern.slice(i).concat(e.pattern.slice(0, i)); R.run.enemy = e; document.getElementById('runv').hidden = true; R.toPrepForTest(); return { txt: document.getElementById('ticket') ? document.getElementById('ticket').textContent : '' }; });
   await p.waitForTimeout(400);
   const tk = await p.evaluate(() => (document.getElementById('ticket') || {}).textContent || '');
-  ok(aim.none || /狙い/.test(tk), '1 ためのターンの予告に狙い：' + tk);
+  ok(aim.none || /次大技.+(HP最低の1人|HP最多の1人|攻撃列の全員|を狙う|ランダム)/.test(tk), '1 ためのターンの予告に、次の大技の狙い（v5.10.81 から「次」の枠）：' + tk);
   // 2〜5 戦う
   let rotDeny = '', sawQ = false, warns = 0;
   for (let i = 0; i < 400; i++) {
