@@ -73,7 +73,7 @@ async function fight(p, seq) {
   await fight(p, [false, true]);
   const r1 = await p.evaluate(() => document.getElementById('rTitle').textContent);
   await nextIf(p); await sleep(p, 500);
-  const after = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => (c.querySelector('.gemc') ? '回転レリック　' : '') + c.querySelector('.rv-txt b').textContent) }));   // v5.10.70：縦リストでは名前からレリックの区分を外し、宝石のアイコンで示す
+  const after = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => (c.querySelector('.gemc, .rli') ? '回転レリック　' : '') + c.querySelector('.rv-txt b').textContent) }));   // v5.10.70：縦リストでは名前からレリックの区分を外し、宝石のアイコンで示す
   if (/勝利/.test(r1)) {
     ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /鍛錬/.test(t)) && after.cards.some((t) => /入れ替え/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・手当て・仲間の入れ替え。v5.10.70：縦リストの名前は「入れ替え　名前」）' + JSON.stringify(after.cards));
     // 仲間の入れ替え：「やめる」で報酬に戻れる。選ぶと、隊にいなかった職業の仲間が同じマスに入り、去った仲間は「離隊」
