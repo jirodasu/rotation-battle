@@ -3156,7 +3156,7 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 #rvCards .rv-card.rw .rv-txt b { display: block; font-size: 13.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
 #rvCards .rv-card.rw .rw-line { display: block; margin: 0; font-size: 12px; line-height: 1.3; color: var(--ink-soft); max-height: 5.2em; overflow: hidden; }   /* 効果は最後まで（v5.10.79：行を高くしたので4行まで。文字は小さくしない） */
 #rvCards .rv-card.rw .rv-d { display: none; }
-#rvCards .rv-card.rw .rw-line .fi-ph { display: inline; margin: 0; font-size: inherit; line-height: inherit; color: inherit; }   /* 文節で折る印の箱に、札の本文の決まり（.rv-txt span）がかからないように */
+#rvCards .rv-card.rw .rw-line .fi-ph, #rvCards .rv-card.rw .rw-line .nw { display: inline; margin: 0; font-size: inherit; line-height: inherit; color: inherit; }   /* 文節で折る印の箱に、札の本文の決まり（.rv-txt span）がかからないように */
 #rvCards .rv-card.rw .rw-r { flex: 0 0 auto; width: auto; min-width: 60px;   /* v5.10.78：中身が 60px より広い行（「攻撃 +7」を1行に並べる行など）も、右端は同じ所にそろえる */ margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 #rvCards .rv-card.rw .rw-lab { display: block; margin: 0; font-size: 12px; line-height: 1.15; text-align: right; color: var(--ink-soft); white-space: nowrap; }
 #rvCards .rv-card.rw .rw-num { display: block; font-size: 18px; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -3654,7 +3654,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.79</p>
+    <p class="c-ver" id="cVer">ver 5.10.80</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5766,7 +5766,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.79';
+  const APP_VERSION = '5.10.80';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6896,7 +6896,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     requestAnimationFrame(() => { fitBoard(); setBleed(); });
   }
 
-  function expDmg(u, r, c, src, fresh, entering, F) {
+  function expDmg(u, r, c, src, fresh, entering, F, hpAt) {   // hpAt：その仲間が動く時点のHP（v5.10.80）。敵の攻撃で先に倒れた補助役の攻撃補助は数えない（実際の戦闘と同じ）
     if (!(r === 0 || (r === 1 && u.ranged > 0))) return null;
     const R = RX();
     let power = r === 0 ? u.atk : u.ranged;
@@ -6907,7 +6907,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
     if (r === 0) power += stanceAtk(entering ? 0 : stayFc()) + relN('whet', 'atk');
     const hitsN = (u.hits || 1) + ((r === 0 && entering && R.entry && ue && ue.hits) || 0);
     let sup = 0;
-    if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady)) sup = m.atkSup; }
+    if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady) && !(hpAt && hpAt.get(m) <= 0)) sup = m.atkSup; }
     let t = 0;
     const T = F || targetFoe(), cn = r === 0 && entering && chargeOn() ? chgOf(u) : 0;
     for (let i = 0; i < hitsN; i++) t += foeHit(i === 0 ? chgFirst(power + ue1, sup, cn) : power, T, r === 0 && entering);
@@ -6979,7 +6979,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
       if (!isRnd && act.vsStayed && row === 0 && !entering && turn > 1) { d = Math.round(d * act.vsStayed); why = '×' + act.vsStayed; }   // 影縫い：維持すると居続けになる（実際の hitColumn と同じ条件）
       const rg = [];   // この1回で効いたレリック（表示だけ。v5.8.14）
       if (row > 0) { d *= 2; why = '×2'; }
-      else if (!act.pierce) { const m = src[1][c]; if (m && m.defSup > 0 && (fresh || m.defReady) && !used[c]) { d -= m.defSup + relN('cloak', 'def'); used[c] = 1; why = '防'; if (relOn('cloak')) rg.push({ id: 'cloak', n: relD('cloak').def }); }  }
+      else if (!act.pierce) { const m = src[1][c]; if (m && m.defSup > 0 && (fresh || m.defReady) && !used[c] && hpNow.get(m) > 0) {   /* v5.10.80：先に倒れた補助役の防御補助は数えない */ d -= m.defSup + relN('cloak', 'def'); used[c] = 1; why = '防'; if (relOn('cloak')) rg.push({ id: 'cloak', n: relD('cloak').def }); }  }
       if (row === 0 && entering && RX().entry) { src[0].forEach((x) => { const xe = entryFor(x, true); if (xe && xe.teamGuard) d -= xe.teamGuard; }); const ue = entryFor(u, true); if (ue && ue.guard) d -= ue.guard; }
       if (row === 0 && entering && relOn('shield')) { d -= relD('shield').guard; rg.push({ id: 'shield', n: relD('shield').guard }); }
       if (row === 0 && !entering && relOn('veil')) { d -= relD('veil').guard; rg.push({ id: 'veil', n: relD('veil').guard }); }   // 静けさの衣（v5.8.0）：回さなかったターン
@@ -8279,7 +8279,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
         continue;
       }
       if (hp.get(a.u) <= 0) continue;
-      const d = expDmg(a.u, a.r, a.c, src, fresh, ent);
+      const d = expDmg(a.u, a.r, a.c, src, fresh, ent, null, hp);
       if (d && d.val > 0) { dealt += d.val; foeHp -= d.val; who.push(a.u.name + d.val); }
     }
     { const L = AL; L.forEach((a, i) => { if (a.kind !== 'e' || !a.rnd) return; if (L.slice(i + 1).some((b) => b.kind === 'p' && b.r === fr && hp.get(b.u) > 0 && hp.get(b.u) <= a.rnd)) foeMaybe = true; }); }
