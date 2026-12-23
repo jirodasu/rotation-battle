@@ -103,7 +103,7 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     await p.click('#zukanBtn'); await p.waitForTimeout(300); await p.click('#zkT1'); await p.waitForTimeout(300);
     const i = await p.$$eval('#zkGrid .zk-card', (a) => { const c = a.find((x) => /鎮守の像/.test(x.textContent)); return c ? c.dataset.i : null; });
     await p.click('#zkGrid .zk-card[data-i="' + i + '"]'); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => { const d = document.getElementById('zkDetail'), t = d.innerText; const els = [...d.querySelectorAll('*')].filter((e) => /なぎはらいで攻撃列/.test(e.textContent) && !e.children.length);
+    const r = await p.evaluate(() => { const d = document.getElementById('zkDetail'), t = d.innerText; const els = [...d.querySelectorAll('*')].filter((e) => /遅くて硬い/.test(e.textContent) && !e.children.length);
       const e = els[0], rr = e ? e.getBoundingClientRect() : null; return { t, fit: !!e && e.scrollWidth <= e.clientWidth + 1 && rr.right <= innerWidth && rr.left >= 0, old: /ほかの2体が受けるダメージ/.test(t) }; });
     await p.screenshot({ path: path.join(__dirname, 'out', 'v5108-zk-' + w + '.png') });
     ok(/遅くて硬い。大技は、HPがいちばん多い仲間を狙う。/.test(r.t) && !r.old && /第1章の戦闘/.test(r.t) && r.fit, 'D ' + w + '幅：鎮守の像の説明が新しい文で、見切れない');
