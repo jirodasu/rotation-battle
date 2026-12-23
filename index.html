@@ -7020,7 +7020,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let raw = base + rs + ea, v = (cn ? Math.ceil(raw * (1 + CHARGE.per * cn)) : raw) + sup + (fg ? fg.n : 0) - dfn; if (half || v !== total) return null;
     const mk = (m) => [{ v: base, t: '攻撃' }].concat(m ? (rs ? [{ v: '+' + rs, t: 'レリック', k: 'r' }] : []) : add.map((x) => ({ v: '+' + x.n, t: relD(x.id).name, k: 'r' })), ea ? [{ v: '+' + ea, t: '突入技' }] : [], cn ? [{ v: '×' + (1 + CHARGE.per * cn), t: '溜め' + cn, k: 'c' }] : [], sup ? [{ v: '+' + sup, t: '補助' }] : [], fg ? [{ v: '+' + fg.n, t: '狩人の牙', k: 'r' }] : [], dfn ? [{ v: '-' + dfn, t: '敵の防御', k: 'd' }] : [], [{ v: total, t: 'ダメージ', k: 't' }]);
     const C = mk(false); if (C.length > 6 || (innerWidth < 360 && C.length > 5)) return mk(true).map((c) => (c.t === '敵の防御' ? Object.assign(c, { t: '防御' }) : c.t === '狩人の牙' ? Object.assign(c, { t: '牙' }) : c));
-    if (C.length > 5) C.forEach((c) => { if (c.k === 'r') { const x = rp.find((y) => relD(y.id).name === c.t); if (x) c.t = RSN[x.id]; } }); return C;   // 6枠のときは、ほかの所と同じ短い名前（構え・鐘）
+    if (C.length > (innerWidth < 360 ? 4 : 5)) C.forEach((c) => { if (c.k === 'r') { const x = rp.find((y) => relD(y.id).name === c.t); if (x) c.t = RSN[x.id]; } }); return C;   // 枠が多いときは、ほかの所と同じ短い名前（構え・鐘）
   }
   const slotEl = (r, c) => $('board').querySelector('.slot[data-r="' + r + '"][data-c="' + c + '"]');
   const tokEl = (r, c) => { const s = slotEl(r, c); return s && s.querySelector('.tok'); };
