@@ -17,7 +17,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   // 1
   { const { ctx, p } = await open();
     const r = await p.evaluate(() => { const E = window.__rb.EXP; return { f: E.foes.map((x) => x.join('/')), l: !!E.lizard, c: !!E.chorus }; });
-    ok(r.f[2] === 'lizard/chorus' && !r.f[0].includes('lizard') && !r.f[1].includes('chorus') && r.l && r.c, '1 第3章だけに新しい2体 ' + r.f.join(' | '));
+    ok(r.f[2] === 'lizard/chorus/judge' /* v5.10.85：断罪者を足した */ && !r.f[0].includes('lizard') && !r.f[1].includes('chorus') && r.l && r.c, '1 第3章だけに新しい2体 ' + r.f.join(' | '));
     // 2・3 尾払い
     await foeAt(p, 'lizard', 0); await p.waitForTimeout(300);
     const s = await p.evaluate(() => { const R = window.__rb, inc = R.incoming(R.grid, false, false), act = R.enemy.pattern[0]; const back = [], front = [];
