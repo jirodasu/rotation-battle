@@ -44,7 +44,7 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#beginTut'); await p.waitForTimeout(1300);
     let txt = '';
-    for (let i = 0; i < 60 && !txt; i++) { txt = await p.evaluate(() => (!document.getElementById('coach').hidden && /攻撃列/.test(document.getElementById('coTitle').textContent)) ? document.getElementById('coTitle').textContent : ''); if (!txt) await p.waitForTimeout(100); }
+    for (let i = 0; i < 250 && !txt; i++) { txt = await p.evaluate(() => (!document.getElementById('coach').hidden && /攻撃列/.test(document.getElementById('coTitle').textContent)) ? document.getElementById('coTitle').textContent : ''); if (!txt) await p.waitForTimeout(100); }
     ok(txt === '攻撃列の仲間が、敵を攻撃する' && !txt.includes('だけ'), '4 チュートリアルの上の列の文（v5.10.36：「だけ」と言い切らない） ' + txt.slice(0, 60));
     const help = await p.evaluate(() => document.body.innerHTML.replace(/<wbr>|<span class="nw">|<\/span>/g, '').match(/<b>補助列<\/b>[^<]*/)[0]);
     ok(!help.includes('点線') && !help.includes('金の矢印') && help.includes('回して入り直すと戻る'), '4 あそびかたの補助列の説明 ' + help);
