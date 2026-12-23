@@ -78,6 +78,7 @@ export function battle(en, party, policy, o) {
     for (const a of actors) {
       if (a.kind === 'e') {
         if (act.rule === 'charge') { e.charged = true; continue; }
+        if (act.rule === 'selfheal') { e.hpNow = Math.min(e.hp, e.hpNow + Math.round(e.hp * act.rate)); continue; }   // v5.10.85：祈り手の自分の回復
         if (act.rule === 'bind') { bound = true; continue; }
         e.charged = false;
         const hit = (col) => {
@@ -173,6 +174,12 @@ export function battle(en, party, policy, o) {
 
 // ---- 戦い方 ----
 export const STAY = () => false;
+// v5.10.85：考えて選ぶ人（報酬）。レリックを4つまで先に、次に突入技。欠けていれば仲間
+const RL_RANK = ['incense', 'shield', 'cup', 'lens', 'bell', 'stance', 'whet', 'veil', 'fang', 'chart', 'cloak', 'stone'];
+export const THINK = {
+  type: (T, s) => (s.members.length < s.party ? ['ally', 'relic', 'up'] : s.relics.length < 4 ? ['relic', 'up', 'ally'] : ['up', 'relic', 'ally']).find((t) => T.includes(t)),
+  item: (L, s) => L.find((x) => x.k === 'refill') || L.filter((x) => x.k === 'relic').sort((a, b) => RL_RANK.indexOf(a.r.id) - RL_RANK.indexOf(b.r.id))[0] || L.filter((x) => x.k === 'up').sort((a, b) => (a.m.ups || 0) - (b.m.ups || 0))[0] || L.find((x) => x.k === 'heal') || L[0]
+};
 export const SMART = (s) => {
   const g = s.grid, e = s.enemy, act = e.pattern[s.turn % e.pattern.length];
   if (s.buddy) {   // バディ：前が次の攻撃で倒れそうで、後ろのほうがHPが多いなら交代。前のHPが半分を切り、後ろが十分なら交代
@@ -246,7 +253,25 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   let members = form.map(([j, r, c], i) => member(j, r, c, 'm' + i, cfg));
   const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0, recalls = 0;
   const lost = [];   // v5.10.69：倒れた仲間（倒れた順）。休息で最後に倒れた1人を呼び戻せる（cfg.recall：戻るときの最大HPの割合）
+  const met = [];   // 戦った敵の順（v5.10.85）
+  // v5.10.85：報酬の3択（ゲームの expReward3）。道で見える2種類から1つ（strat.type(types, 状況)）、中身3つと鍛錬（欠けていれば補充）から1つ（strat.item(候補, 状況)）。どちらも渡さなければでたらめ
+  const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const giveReward3 = (step, ty) => {
+    const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock)), lack = members.length < cfg.party.length, L = [];
+    if (ty === 'relic' && !free.length) ty = 'up';
+    if (ty === 'relic') shuf(free).slice(0, 3).forEach((x) => L.push({ k: 'relic', r: x }));
+    else if (ty === 'up') shuf(members).slice(0, 3).forEach((m) => L.push({ k: 'up', m }));
+    else { const have = new Set(members.map((m) => m.job)); shuf(JOBS.filter((j) => !have.has(j.id))).slice(0, 3).forEach((j) => L.push({ k: lack ? 'refill' : 'swap', job: j.id })); }
+    if (lack && ty !== 'ally') { const have = new Set(members.map((m) => m.job)); L.push({ k: 'refill', job: pick(JOBS.filter((j) => !have.has(j.id))).id }); } else L.push({ k: 'heal' });
+    const c = strat.item ? strat.item(L, { members, relics, party: cfg.party.length }) : pick(L);
+    if (c.k === 'relic') { relics.push(c.r.id); if (c.r.hp) members.forEach((m) => { m.max += c.r.hp; m.hp += c.r.hp; }); }
+    else if (c.k === 'up') { const m = c.m; upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }
+    else if (c.k === 'heal') members.forEach((m) => { m.max += cfg.healMax || 0; });
+    else if (c.k === 'refill') { const used = new Set(members.map((m) => m.r + ',' + m.c)); let pos = null; for (const r of [2, 1, 0]) for (let q = 0; q < cols; q++) if (!pos && !used.has(r + ',' + q)) pos = [r, q]; const nm = member(c.job, pos[0], pos[1], 'f' + step, cfg); nm.max = Math.round(nm.max * (cfg.refillMax || 1)); nm.hp = nm.max; members.push(nm); }
+    else { const pw = (m) => m.hp * (m.atk + (m.heal || 0) * 2 + (m.defSup || 0) + 4), out = strat.swapOut ? strat.swapOut(members, c.job, R) : members.reduce((a, b) => (pw(b) < pw(a) ? b : a)), nm = member(c.job, out.r, out.c, 'w' + step, cfg); for (let k = 0; k < cfg.swapBonus.ups; k++) upgrade(nm, cfg.up); nm.ups = cfg.swapBonus.ups; members[members.indexOf(out)] = nm; }
+  };
   const giveReward = (step) => {
+      if (cfg.rw3 && !strat.reward && !BD) { const T = cfg.chiefs.includes(step) ? ['relic'] : shuf(['relic', 'up', 'ally']).slice(0, 2); giveReward3(step, T.length < 2 ? T[0] : strat.type ? strat.type(T, { members, relics, party: cfg.party.length }) : pick(T)); return; }
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
       const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
       let t = strat.reward ? strat.reward(tags, { members }) : pick(tags); if (!tags.includes(t)) t = pick(tags);
@@ -295,7 +320,10 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     // v5.10.83：強敵（章に1回。呼び戻せる仲間がいるときは休息になるので選べない）。strat.elite を渡したときだけ選ぶ
     const elite = !chief && cfg.elite && cfg.elite.steps.includes(step) && !(cfg.recall && lost.length && members.length < cfg.party.length) && !!strat.elite && strat.elite({ step, members, party: cfg.party.length });
     battles++;
-    const fk = pick(cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : [])), last = step === cfg.nodes;   // v5.10.14：深さ4の新しい敵も候補に（ゲームは章の最初の列に必ず出す。ここでは候補に混ぜるだけ）
+    // v5.10.85：直前に戦った敵は出さず、できるだけまだ会っていない敵を選ぶ（ゲームの expArrange。cfg.rw3 のとき）。深さ4の章の最初は深さ4の敵
+    const pool0 = cfg.rw3 && (cfg.depth || 1) >= 4 && cfg.deepFoes && [1, 4, 7].includes(step) ? cfg.deepFoes[ch] : cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : []);
+    const pool1 = cfg.rw3 ? [pool0.filter((x) => !met.includes(x)), pool0.filter((x) => x !== met[met.length - 1]), pool0].find((a) => a.length) : pool0;
+    const fk = pick(pool1), last = step === cfg.nodes; met.push(chief ? cfg.chiefFoe[ch] : fk);   // v5.10.14：深さ4の新しい敵も候補に（ゲームは章の最初の列に必ず出す。ここでは候補に混ぜるだけ）
     const dp = cfg.depth || 1, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS);
     const pairV = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !['armor+layer', 'layer+armor', 'swarm+starve', 'starve+swarm'].includes(a + '+' + b)) return a + '+' + b; } };
     const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
