@@ -3512,6 +3512,10 @@ html.kuso .icon-btn { background: var(--ku-circ) center / 100% 100% no-repeat; b
 /* 窓：紺の可変ウィンドウ。枠の太さで中身の位置が変わらないよう、枠の幅は0のまま絵だけ重ねる（border-image-width を数で指定） */
 html.kuso .tip, html.kuso .sheet, html.kuso .r-card, html.kuso .rv-card { border: 0 solid transparent; border-image: var(--ku-win) 44 fill / 18px stretch; border-radius: 0; background: #2f303e; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
 html.kuso .r-card::before { display: none; }
+/* v5.10.86：下の「閉じる」の段を枠の底まで付ける（余白の分だけ下が空き、後ろの文字が見えていた）。段の色は枠と同じにし、隠れる枠の線は段の上に描き直す */
+html.kuso .h-card:has(> .h-foot) { padding-bottom: 0; }
+html.kuso .h-card > .h-foot { margin-bottom: 0; padding-bottom: 24px; background: linear-gradient(180deg, rgba(47, 48, 62, 0), #2f303e 26%); }
+html.kuso .h-card > .h-foot::after { content: ""; position: absolute; inset: -30px 0 0; clip-path: inset(30px 0 0); pointer-events: none; border: 0 solid transparent; border-image: var(--ku-win) 44 / 18px stretch; }
 /* 設定のスイッチ（オン＝金の菱形・右、オフ＝暗い菱形・右）。白丸（i）は使わない */
 html.kuso .set-sw { min-width: 100px; padding: 0 44px 0 16px; border-radius: 0; background: var(--ku-tgoff) center / 100% 100% no-repeat; box-shadow: none; color: #b9ad97; }
 html.kuso .set-sw[aria-checked="true"] { padding: 0 44px 0 16px; background-image: var(--ku-tgon); color: #f1e1bc; }
