@@ -4672,7 +4672,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "誰と入れ替える？": "Swap with whom?",
 "やめる（報酬を選び直す）": "Cancel (choose a different reward)",
 "最初の灯": "The First Flame",
-"並びの見本": "Layouts", "レリック": "Relic", "3ターン先までの見込み": "Next 3 turns, forecast", "今の並び": "Current", "1人で受ける": "One takes it", "2人で攻める": "Two attack", "敵へ": "Dealt", "このままにする": "Keep current", "勝つと": "Win:", "レリック 2つ": "2 Relics", "突入技 2つ": "2 Skills", "仲間 2つ": "2 Allies", "強敵 レリック2つ": "Elite · 2 Relics", "強敵 突入技2つ": "Elite · 2 Skills", "強敵 仲間2つ": "Elite · 2 Allies", "レリックを1つ選ぶ": "Choose a Relic", "鍛える突入技を選ぶ": "Choose a Skill to train", "迎える仲間を選ぶ": "Choose an Ally", "勝てば、レリックを3つから1つ選べる。": "Win to choose 1 of 3 Relics.", "勝てば、突入技を3つから1つ選べる。": "Win to train 1 of 3 Vanguard Skills.", "勝てば、仲間を3つから1つ選べる。": "Win to choose 1 of 3 Allies.", "断ち下ろし": "Falling Blade", "闇の灯": "Dark Flame", "嘆きの光": "Wailing Light", "裁きの光": "Light of Judgment", "連なる刃": "Chained Blades", "自分を回復": "Heals itself", "自分のHPを12%回復する": "Restores 12% of its own HP", "自分のHPを回復": "Restores its own HP", "3ターン目ごとに、自分のHPを回復する。": "Restores its own HP every third turn.", "遅くて硬い。大技は、HPがいちばん多い仲間を狙う。": "Slow and hard. Its big attack targets the ally with the most HP.", "3ターンごとに、防御を無視する大技でいちばん弱った仲間を狙う。": "Every third turn, a DEF-piercing blow at the weakest ally.", "第2章の戦闘": "Chapter 2 battles", "灯は、ここで途絶えた": "The flame went out here", "通った道": "Your road", "回した": "You rotated", "回さなかった": "You held", "回さなければ": "If you had held", "回していたら": "If you had rotated", "全員無事": "Everyone safe",
+"並びの見本": "Layouts", "レリック": "Relic", "3ターン先までの見込み": "Next 3 turns, forecast", "今の並び": "Current", "1人で受ける": "One takes it", "交代で攻める": "Take turns", "2人で攻める": "Two attack", "敵へ": "Dealt", "このままにする": "Keep current", "勝つと": "Win:", "レリック 2つ": "2 Relics", "突入技 2つ": "2 Skills", "仲間 2つ": "2 Allies", "強敵 レリック2つ": "Elite · 2 Relics", "強敵 突入技2つ": "Elite · 2 Skills", "強敵 仲間2つ": "Elite · 2 Allies", "レリックを1つ選ぶ": "Choose a Relic", "鍛える突入技を選ぶ": "Choose a Skill to train", "迎える仲間を選ぶ": "Choose an Ally", "勝てば、レリックを3つから1つ選べる。": "Win to choose 1 of 3 Relics.", "勝てば、突入技を3つから1つ選べる。": "Win to train 1 of 3 Vanguard Skills.", "勝てば、仲間を3つから1つ選べる。": "Win to choose 1 of 3 Allies.", "断ち下ろし": "Falling Blade", "闇の灯": "Dark Flame", "嘆きの光": "Wailing Light", "裁きの光": "Light of Judgment", "連なる刃": "Chained Blades", "自分を回復": "Heals itself", "自分のHPを12%回復する": "Restores 12% of its own HP", "自分のHPを回復": "Restores its own HP", "3ターン目ごとに、自分のHPを回復する。": "Restores its own HP every third turn.", "遅くて硬い。大技は、HPがいちばん多い仲間を狙う。": "Slow and hard. Its big attack targets the ally with the most HP.", "3ターンごとに、防御を無視する大技でいちばん弱った仲間を狙う。": "Every third turn, a DEF-piercing blow at the weakest ally.", "第2章の戦闘": "Chapter 2 battles", "灯は、ここで途絶えた": "The flame went out here", "通った道": "Your road", "回した": "You rotated", "回さなかった": "You held", "回さなければ": "If you had held", "回していたら": "If you had rotated", "全員無事": "Everyone safe",
 "育ちなし": "No growth",
 "育ち：": "Growth: ",
 "もう一度、環廊へ": "Back to the Cloister",
@@ -5371,6 +5371,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const grow = (x) => x.split('・').map((y) => tr(y)).join(' · ');
     i18nRule(/^隊の育ち：(.+)$/, (m) => 'Squad growth: ' + grow(m[1]));
     i18nRule(/^育ち：(.+)$/, (m) => 'Growth: ' + grow(m[1]));
+    i18nRule(/^HPも技も強い敵。勝つと、報酬を2回選べる。(.*)$/, (m) => 'A tougher foe with stronger moves. Win to choose 2 rewards.' + (m[1] ? ' ' + tr(m[1]) : ''));
     i18nRule(/^(1つ目|2つ目)　(.+)$/, (m) => (m[1] === '1つ目' ? '1st' : '2nd') + ' · ' + tr(m[2]));
     i18nRule(/^(.+?)は祈り、HPを(\d+)回復した。$/, (m) => tr(m[1]) + ' prays and restores ' + m[2] + ' HP.'); i18nRule(/^(.+?)は祈っている。$/, (m) => tr(m[1]) + ' is praying.');
     i18nRule(/^(見せ場|分かれ目)は、地点(\d+)の(\d+)ターン目$/, (m) => (m[1] === '見せ場' ? 'Finest moment' : 'Turning point') + ': Stop ' + m[2] + ', Turn ' + m[3]);
@@ -10211,12 +10212,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     prepRotBusy = false;
   }
   /* 並びの見本（v5.10.85・第2弾の1）：今の並びと2つの見本を、3ターン先までの見込みで比べて選ぶ。戦闘の決まり・数値は変えない
-     見本は決まりで作る。1人で受ける＝HPがいちばん多い仲間だけを攻撃列に。2人で攻める＝攻撃の高い2人を攻撃列に
+     見本は決まりで作る。1人で受ける＝HPがいちばん多い仲間だけを攻撃列に。2人で攻める＝攻撃の高い2人を攻撃列に、残りは補助列に
+     受け役（最大HP30以上）がいない隊（速攻の隊など）は「1人で受ける」を出さない（自動対戦の踏破率 19.7%）。代わりに「交代で攻める」＝1人を回復列で休ませる
      見込みは、予告と同じ計算（outlook）を写しの盤で3ターン続け、回す・回さないの4通りのうち、倒れる人数・傷がいちばん少ないもの */
   const formsOn = () => phase === 'prep' && EXPM() && !(run.node === 0 && firstRun()) && !enemy.party && units().length >= 2;
   function formOf(kind) {
     const us = units().map((x) => x.u), g = emptyGrid(), rest = new Set(us), take = (f) => { const u = [...rest].sort((a, b) => f(b) - f(a))[0]; if (u) rest.delete(u); return u || null; }, sup = (u) => u.atkSup + u.defSup;
-    if (kind === 'one') { g[0][0] = take((u) => u.hp * 100 + u.max); const h = rest.size > 1 ? take((u) => (u.heal || 0) * 100 - u.atk) : null; g[1][0] = take(sup); g[1][1] = take((u) => u.atk); g[2][0] = h; }
+    if (kind === 'relay') { g[0][0] = take((u) => u.atk * 10 + u.hp); g[0][1] = take((u) => u.atk * 10 + u.hp); g[1][0] = take((u) => u.max); g[2][0] = take((u) => u.max); }
+    else if (kind === 'one') { g[0][0] = take((u) => (u.max >= 30 ? 1e5 : 0) + u.hp * 100 + u.max); const h = rest.size > 1 ? take((u) => (u.heal || 0) * 100 - u.atk) : null; g[1][0] = take(sup); g[1][1] = take((u) => u.atk); g[2][0] = h; }
     else { const s_ = us.length > 2 ? take((u) => sup(u) * 100 - u.atk) : null; g[0][0] = take((u) => u.atk * 10 + u.hp); g[0][1] = take((u) => u.atk * 10 + u.hp); g[1][0] = s_; g[1][1] = take(sup); }
     return g;
   }
@@ -10248,7 +10251,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   let formSel = 0, formL = [];
   function formsOpen() {
     if (!formsOn()) return; if (tipKey) hideTip(); sel = null; inspect = null; demoStop(false);
-    formL = [{ t: '今の並び', g: grid.map((R) => R.slice()) }, { t: '1人で受ける', g: formOf('one') }, { t: '2人で攻める', g: formOf('two') }].map((f) => Object.assign(f, { r: form3(f.g) })); formSel = 0;
+    formL = [{ t: '今の並び', g: grid.map((R) => R.slice()) }, units().some(({ u }) => u.max >= 30) ? { t: '1人で受ける', g: formOf('one') } : { t: '交代で攻める', g: formOf('relay') }, { t: '2人で攻める', g: formOf('two') }].map((f) => Object.assign(f, { r: form3(f.g) })); formSel = 0;
     $('formSheet').innerHTML = '<div class="fs-c" role="dialog" aria-label="並びの見本"><div class="fs-h"><b>並びの見本</b><small>3ターン先までの見込み</small><button type="button" class="fs-x" id="fsX" aria-label="閉じる">×</button></div><div class="fs-g">' + formL.map((f, i) => {
       const q = f.r.maybe ? '?' : ''; return '<button type="button" class="fs-k' + (i ? '' : ' on') + '" data-f="' + i + '" aria-pressed="' + !i + '" aria-label="' + f.t + '。敵へ' + f.r.deal + '、受ける' + f.r.lost + '、倒れる' + f.r.ko + '人"><b>' + f.t + '</b><span class="fs-m">' + f.g.map((R, r) => R.map((u) => '<i class="r' + r + '">' + (u ? '<span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' : '') + '</i>').join('')).join('') + '</span>' +
         '<span><span class="fs-n"><span>敵へ</span><b>' + f.r.deal + '</b></span><span class="fs-n"><span>受ける</span><b>' + f.r.lost + q + '</b></span><span class="fs-n"><span>倒れる</span><b class="' + (f.r.ko ? 'bad' : 'ok') + '">' + f.r.ko + (EN ? '' : '人') + q + '</b></span></span></button>'; }).join('') + '</div><button type="button" class="btn primary" id="fsGo">このままにする</button></div>';
