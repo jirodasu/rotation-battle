@@ -7812,6 +7812,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
     if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
   function tipsCheck(act) {
+    if ($('formSheet') && !$('formSheet').hidden) return;   // v5.10.85：並びの見本を開いているあいだは、ヒントを重ねない（閉じて描き直したときに出る）
     if ((tut && !tut.free) || opd || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
     if (phase !== 'prep' && phase !== 'choose') { if (tipKey) hideTip(); return; }
     if (tipKey) return;
@@ -10263,9 +10264,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!RM) $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const o = old[t.dataset.id], n = t.getBoundingClientRect(); if (!o || (o.x === n.left && o.y === n.top)) return; const sl = t.parentElement; sl.style.zIndex = 9; t.animate([{ transform: 'translate(' + (o.x - n.left) + 'px,' + (o.y - n.top) + 'px)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(() => { sl.style.zIndex = ''; }).catch(() => { sl.style.zIndex = ''; }); });
   }
   $('formSheet').addEventListener('click', (e) => {
-    if (e.target === $('formSheet') || e.target.closest('#fsX')) { $('formSheet').hidden = true; return; }
+    if (e.target === $('formSheet') || e.target.closest('#fsX')) { $('formSheet').hidden = true; tipsCheck(curAct()); return; }
     const k = e.target.closest('.fs-k'); if (k) { formSel = +k.dataset.f; $('formSheet').querySelectorAll('.fs-k').forEach((b, i) => { b.classList.toggle('on', i === formSel); b.setAttribute('aria-pressed', i === formSel); }); $('fsGo').textContent = formSel ? 'この並びにする' : 'このままにする'; SFX.page(); return; }
-    if (e.target.closest('#fsGo')) { $('formSheet').hidden = true; const f = formL[formSel]; if (formSel && f && phase === 'prep' && formKey(f.g) !== formKey(grid)) { SFX.rotate(); vib(12); formsPut(f.g); } }
+    if (e.target.closest('#fsGo')) { $('formSheet').hidden = true; tipMark('swap23'); const f = formL[formSel]; if (formSel && f && phase === 'prep' && formKey(f.g) !== formKey(grid)) { SFX.rotate(); vib(12); formsPut(f.g); } }
   });
   $('btnForms').addEventListener('click', formsOpen);
   $('btnPrepRot').addEventListener('click', () => { if (tipKey) hideTip(); prepRotate(); });
