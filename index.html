@@ -2346,6 +2346,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
 #btnRotate:disabled .rot-meter .pips i { color: #7a1f10; }
 /* v5.3.6：縛られたときの「縛」の印は出さない（理由は押したときの吹き出しで） */
 #btnRotate[data-block="bind"]::before { display: none !important; content: "縛"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--rubric); color: #fff3e0; font-family: var(--serif); font-size: 12px; font-weight: 700; }
+#btnRotate.deny .why { animation: whyHit .7s ease-out; } @keyframes whyHit { 0%, 60% { color: #ffd98a; opacity: 1; } }
 #btnRotate.deny { animation: deny .38s cubic-bezier(.36, .07, .19, .97) both; }
 @keyframes deny { 15%, 85% { translate: -2px 0; } 30%, 70% { translate: 4px 0; } 45%, 55% { translate: -5px 0; } }
 .rb-flash { animation: rbflash .9s ease-out both; }
@@ -3132,6 +3133,7 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 .runv.ev-first .r-card, .runv.goal-first .r-card { padding-bottom: 46px !important; }   /* 「タップで次へ」を枠の下に、文に重ねずに置く */
 .runv.goal-first #rvTrack, .runv.goal-first #rvNext, .runv.goal-first #rvRoster { display: none !important; }
 .runv.ev-first #rvSmall { display: none !important; }   /* v5.10.26：前の出来事だけの段では、章と深さの行を出さない。v5.10.27：地図の段も small: '' で出さない */
+.runv.goal-first .rv-help, .runv.goal-first #rvCards { display: none; }   /* v5.10.87：目標を読む場面では「？」を出さない（目標の枠に重なっていた） */
 .runv.goal-first.map-a.show-goal #rvSub { position: static; margin: 12px 0; font-size: 14px; line-height: 1.6; }
 .runv.ev-first .r-card, .runv.goal-first .r-card { height: auto !important; min-height: 0 !important; }
 #rvEvents.ph-gone { display: none; }   /* 札の場所を先に取っている勝利では、場所は残して見えなくする（名簿を動かさない） */
@@ -3225,7 +3227,6 @@ body.fast #stampOk.on { animation-duration: .5s; }
 .fc-dmg > span:first-child { font-size: 10.5px; opacity: .85; }
 
 @media (max-width: 360px) { .fc-act.slim .fc-g { display: none; } .fc-act.slim { gap: 3px; padding: 0 2px; } .fc-act.slim small { font-size: 10px; } }
-#firstGuide { white-space: pre-line; }   /* 初戦の案内（v5.8.7）：文の切れ目で行を分ける（320px で「休／む」と切れていた） */
 
 /* ---------- v5.9.15 戦闘画面の見直し（案1〜3） ---------- */
 /* 案2：行動順は名前の札の左の番号と、敵のHPの横の「行動順」。いま動く人の番号が光る */
@@ -3633,7 +3634,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 /* ---------- v5.10.84 改善提案 第2弾：札の灯の区別・レリックの光・一撃の足し算・結果の道のり ---------- */
 .btn.skip { min-width: 0; } .btn.skip .sk-log { white-space: normal; line-break: strict; box-sizing: border-box; width: 100%; } html[lang="en"] .btn.skip .sk-log { font-size: 14px; }
 .oc-tag { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 8px 2px; border-radius: 4px; background: #7a2d22; color: #ffe2cf; font: 700 13.5px/1.1 var(--sans, sans-serif); text-align: center; letter-spacing: -.02em; }
-.oc-tag s, .oc-tag i { text-decoration: none; font-style: normal; } .dock .btn.oc { position: relative; } .dock .btn.oc.cost .oc-chg { visibility: hidden; } .dock .btn.oc.cost, html.kuso .dock .btn.oc.cost { box-shadow: 0 0 0 2px #c98348; }
+.oc-tag s, .oc-tag i { text-decoration: none; font-style: normal; } .dock .btn.oc { position: relative; } .dock .btn.oc.cost .oc-chg { visibility: hidden; } .dock .btn.oc.cost, html.kuso .dock .btn.oc.cost { box-shadow: 0 0 0 2px #c98348; } .dock .btn.oc.emp .oc-chg { visibility: hidden; }
 .lrel { z-index: 3; pointer-events: none; justify-self: end; align-self: center; display: flex; flex-direction: column; gap: 4px; }
 .lrel.two, .lrel:has(> :nth-child(3)) { align-self: start; margin-top: 7px; } .lrel.two { display: grid; grid-template-columns: auto auto; gap: 2px; } .lr { width: 30px; height: 30px; border-radius: 50%; opacity: .82; } .lrel.two .lr { width: 20px; height: 20px; } .lr .rli { width: 100%; height: 100%; }
 .lr.on { opacity: 1; animation: lrOn .9s ease-out; border-radius: 50%; } .lr.on .rli { background: #6d4a14; color: #fff3c4; box-shadow: inset 0 0 0 2px #ffe08a; }
@@ -3644,7 +3645,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 .sm-c b { font: 800 22px/1.1 var(--serif); color: #f7eeda; font-variant-numeric: lining-nums; } .sm-c i { font: 600 12px/1.25 var(--sans, sans-serif); color: #cdd3e6; white-space: nowrap; letter-spacing: -.06em; }
 .sm-q.many { gap: 3px; } .sm-q.many .sm-c i { font-size: 11px; letter-spacing: -.09em; } .sm-c.r, .sm-c.c { background: #6d4a14; } .sm-c.r b, .sm-c.c b { color: #ffe08a; } .sm-c.r i, .sm-c.c i { color: #ffe6ae; } .sm-c.d b { color: #ff9d7d; } .sm-c.t { flex-grow: 1.3; background: #f0dfbf; } .sm-c.t b { color: #8e1f16; font-size: 28px; line-height: .95; } .sm-c.t i { color: #4a321a; }
 @keyframes smIn { from { opacity: 0; transform: translateY(6px); } }
-@media (max-height: 700px) { .lr { width: 24px; height: 24px; } .lrel { gap: 2px; } .lrel.two .lr { width: 18px; height: 18px; } .btn.skip .sk-log.sum { gap: 4px; } .btn.skip:has(.sum) .sk-h { display: none; } .sm-h { font-size: 14px; } .sm-h .uc-disc { width: 20px; height: 20px; } .sm-c { padding: 3px 0; } .sm-c b { font-size: 18px; } .sm-c.t b { font-size: 22px; } .oc-tag { left: auto; right: 6px; top: 7px; bottom: auto; padding: 4px 7px; font-size: 12px; } .oc-tag i { display: none; } .dock .btn.oc.cost .oc-r:has(b.ko) { background: #7a2d22; border-radius: 3px; } }
+@media (max-height: 700px) { .lr { width: 24px; height: 24px; } .lrel { gap: 2px; } .lrel.two .lr { width: 18px; height: 18px; } .btn.skip .sk-log.sum { gap: 4px; } .btn.skip:has(.sum) .sk-h { display: none; } .sm-h { font-size: 14px; } .sm-h .uc-disc { width: 20px; height: 20px; } .sm-c { padding: 3px 0; } .sm-c b { font-size: 18px; } .sm-c.t b { font-size: 22px; } .oc-tag { left: auto; right: 6px; top: 7px; bottom: auto; padding: 4px 7px; font-size: 12px; } .oc-tag i { display: none; } #btnStart.emp .oc-h { margin-right: 78px; } html[lang=en] .oc-tag.em { font-size: 11px; padding: 4px 5px; } .dock .btn.oc.cost .oc-r:has(b.ko) { background: #7a2d22; border-radius: 3px; } }
 @media (max-width: 340px) { .sm-c i { font-size: 11px; } .oc-tag { font-size: 11.5px; padding: 4px 4px; right: 4px; letter-spacing: -.06em; } .dock .btn.oc.cost .oc-h { font-size: 15px !important; letter-spacing: -.06em; margin-right: 34px; } .dock .btn.oc.cost .oc-h svg { width: 15px; height: 15px; } }
 @media (prefers-reduced-motion: reduce) { .lr.on, .sm-c { animation: none; } }
 .runv.is-end .er { list-style: none; margin: 8px 0; padding: 9px 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 4px; border-radius: 6px; background: #1b1826; }
@@ -3794,7 +3795,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.86</p>
+    <p class="c-ver" id="cVer">ver 5.10.87</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4416,7 +4417,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "攻撃列が空だと被害2倍。仲間を前へ": "Empty Attack row means ×2 damage. Move someone up front",
 "攻撃列の誰に当たるかは運しだい": "Who in the Attack row gets hit is up to luck",
 "このターンは攻撃が来ない": "No attack this turn",
-"点線は回した後の配置。補助が再び使える。": "Dotted lines show the formation after rotating. Support becomes usable again.",
+"攻撃列が空": "No attackers",
+"・被害2倍": ", ×2 dmg",
+"回したあとの並び": "Your order after rotating",
+"このターンに受けるダメージ。": "Damage you'll take this turn.",
+"剣の数字": "Sword numbers",
+"このターンに与えるダメージ。": "Damage you'll deal this turn.",
+"「倒」の印": "The KO mark",
+"このターンで倒れる仲間。": "This ally will fall this turn.",
+"先読み": "Preview",
+"「回す」を押したままにすると、回したあとの並びが見える。": "Hold down Rotate to see your order after rotating.",
 "攻撃列が空になる。": "The Attack row will be empty.",
 "仲間→入れ替え先の順にタップ": "Tap an ally, then where to move them",
 "（攻撃列が空だと被害2倍）": "(empty Attack row means ×2 damage)",
@@ -4439,15 +4449,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "受ける なし、無傷": "Taken: none, unhurt",
 "味方": "Ally",
 "回せない": "Can't rotate",
-"回せば、倒れずにすむ": "Rotate and no one falls",
-"倒れた仲間は、この遠征のあいだ戻らない": "Fallen allies won't return for the rest of this expedition",
 "。回すと攻撃列が空になり、受けるダメージ2倍": ". Rotating empties the Attack row: ×2 damage taken",
 "まずは「戦闘開始」": "First, \"Start Battle\"",
 "ボタンに、押したあとのHPが出る。比べて選ぼう": "Each button shows HP after pressing it. Compare and choose",
-"赤い数字は、このターンに受けるダメージ": "Red numbers are damage you'll take this turn",
-"剣の数字は、このターンに与えるダメージ": "Sword numbers are damage you'll deal this turn",
-"回すと攻撃列が空になる。攻撃できず、受けるダメージは2倍": "Rotating empties the Attack row. No attacks, and ×2 damage taken",
-"押したままで、回したあとが見える": "Hold the button to preview after rotating",
 "ズバッ": "Slash!",
 "ボカッ": "Thwack!",
 "バリバリッ": "Zap!",
@@ -4998,7 +5002,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "@の「@」が強くなった（先に動き、攻撃+#・最大HP+#）。": "@'s \"@\" grew stronger (acts first, ATK +# · Max HP +#).",
 "灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はなく、章の主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the Chapter Boss grows a little stronger (HP +#%).",
 "灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はない（古い地図：章の主は強くならない）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle (Old Map: the Chapter Boss doesn't grow stronger).",
-"倒れた仲間は戻らない。回せば、倒れずにすむ": "Fallen allies don't return. Rotate and no one falls",
 "章の主が待つ。": "The Chapter Boss awaits.",
 "灯のそばで、@が「@」を鍛えた（攻撃+#・最大HP+#）。": "By the flame, @ trained \"@\" (ATK +# · Max HP +#).",
 "灯のそばで、@が「@」を鍛えた（1本目の攻撃+#・最大HP+#）。": "By the flame, @ trained \"@\" (first arrow ATK +# · Max HP +#).",
@@ -5919,7 +5922,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.86';
+  const APP_VERSION = '5.10.87';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7715,6 +7718,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     mid: () => ['補助列を狙う技', '<em>補助列の全員</em>に当たる。攻撃列がいても届き、防御補助は効かない。HPの少ない仲間を補助列に置かないように。'],
     pierce: () => ['防無効の攻撃（防御補助を無視）', '防御補助では<em>軽くできない</em>。HPの多い仲間で受けよう。'],
     entry: () => ['突入技', '回して攻撃列に入った仲間は、そのターンだけ<em>職業の技</em>を出す。「回す」を長押しした先読みで「突」が付く。'],
+    // v5.10.87：前は盤に重なる吹き出しだった説明。札にして、1ターンに1枚・1戦に2枚までの順番に入れる
+    inc: () => ['赤い数字', 'このターンに<em>受けるダメージ</em>。'],
+    dm: () => ['剣の数字', 'このターンに<em>与えるダメージ</em>。'],
+    ko: () => ['「倒」の印', 'このターンで<em>倒れる仲間</em>。'],
+    hold: () => ['先読み', '「回す」を<em>押したまま</em>にすると、回したあとの並びが見える。'],
     trinity: () => ['敵は3体。攻撃対象を選ぼう', '敵のパネルを<em>タップ</em>して、攻撃する敵を選ぶ。どれから倒すかで戦いが変わる。']   // v5.9.7：3体の技の説明はパネルと敵の詳細にある。ヒントは操作だけ（以前は約200字）
   };
   let tipKey = null;
@@ -7723,7 +7731,20 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function usedSeen() { try { return JSON.parse(localStorage.getItem('rb-used') || '{}') || {}; } catch (e) { return {}; } }
   // v5.10.36：前の「気力」のヒントを見た人（もう遊び方を知っている人）には、段階的開示の新しいヒント（17〜27）を出さない
   const TIPS36 = ['sup17', 'gauge18', 'gauge19', 'res20', 'cut21', 'swap23', 'spd24', 'entry26', 'fall27'];
-  function tipSeen() { let o = {}; try { o = JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { o = {}; } if (o.gauge) TIPS36.forEach((k) => { o[k] = 1; }); return o; }
+  function tipSeen() { let o = {}; try { o = JSON.parse(localStorage.getItem('rb-tips') || '{}') || {}; } catch (e) { o = {}; } if (o.gauge) TIPS36.concat('inc', 'dm', 'hold', 'ko').forEach((k) => { o[k] = 1; });
+    // v5.10.87：前の版の吹き出しで覚えた人・チュートリアルで教わった人・2回以上遊んだ人には、同じ説明を出さない（保存の形は変えず、読むだけ）
+    try { const L = localStorage, T = tutDone(); if (T || +(L.getItem('rb-teach-inc') || 0) > 0) o.inc = 1; if ((JSON.parse(L.getItem('rb-teach-num') || '{}') || {}).dm) o.dm = 1; if (L.getItem('rb-teach-hold') === '1') o.hold = 1; if (T) o.sup17 = 1; if ((+expMeta().runs || 0) >= 2) o.inc = o.dm = o.ko = 1; } catch (e) { /* 保存できない環境 */ }
+    return o; }
+  // v5.10.87：説明は1ターンに1枚、1戦に2枚まで。そのうち「知っておくと便利」な説明（いま困っていないもの）は1戦に1枚だけ。出せなかった分は、次の戦闘で出す
+  const TIP_NOW = ['gate', 'bind', 'ko', 'stayed', 'mid', 'highhp', 'doom', 'pierce', 'fall27', 'trinity'];
+  let tipCnt = { run: null, node: -1, n: 0, turn: -1 };
+  function tipRoom(k) {
+    if (window.__rbPhaseFree) return true;   // テスト用（前からのテストは、枚数の上限なしで流す）
+    const nd = run ? run.node : battleIdx; if (tipCnt.run !== run || tipCnt.node !== nd) tipCnt = { run, node: nd, n: 0, turn: -1 };
+    return tipCnt.turn !== phase + turn && tipCnt.n < (TIP_NOW.includes(k) ? 2 : 1);
+  }
+  function tipBack() { tipCnt.n = Math.max(0, tipCnt.n - 1); tipCnt.turn = -1; }   // 章の帯・敵の紹介で引っ込めた札は、数えない（あとで出し直す）
+  function tipUse() { if (tipRoom('gate')) { tipCnt.n++; tipCnt.turn = phase + turn; } }
   function tipMark(k) { const o = tipSeen(); o[k] = 1; if (k === 'swap23') o.swapmv = 1; try { localStorage.setItem('rb-tips', JSON.stringify(o)); } catch (e) { /* 保存できない環境 */ } }
   const tipSession = {};
   /* 並べ替えの手本（v5.10.81）：小さな盤で、①オリをネムリの後ろへ ②サギリをオリの隣へ、の2手を指が見せて、くり返す。
@@ -7818,8 +7839,20 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   try { const tro = new ResizeObserver(() => placeTip()); ['ticket', 'board', 'dock'].forEach((id) => { const e = document.getElementById(id); if (e) tro.observe(e); }); } catch (e) { /* 古い端末 */ }
   $('tipVeil').addEventListener('click', (ev) => { ev.stopPropagation(); if (!$('tip').hidden) $('tipOk').click(); });   // v5.10.58：暗い所のタップでも閉じる
   function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } swDemoStop(); $('tip').hidden = true; document.body.classList.remove('tip-on');
-    if (fgPend) { const f = fgPend; fgPend = null; setTimeout(f, 250); }
-    if (bubWait.length) { const w = bubWait.splice(0); setTimeout(() => { if (phase !== 'choose' || !$('tip').hidden) return; w.slice(0, 1).forEach((a) => bubble(...a)); }, 450); } }   // v5.10.19：待たせた吹き出しは1つだけ出す（1ターンに1つ）   // v5.10.13：「わかった」は回す・維持の上にある。閉じた直後の2度押しで、下のボタンまで押さないように
+    clearTimeout(tipsCheck.t); }
+  // 前からの候補 k に、数字の説明（倒・赤・剣・先読み）を合わせて、出す1枚を決める。いま要るもの → 数字の読み方 → 便利な使い方 の順
+  function tipPick(k, seen, ch) {
+    const ok = (x) => !seen[x] && !tipSession[x];
+    if (k && (!ok(k) || !tipRoom(k))) k = null;
+    if (ch && ok('ko') && !TIP_NOW.slice(0, 2).includes(k) && document.querySelector('#board .tok .inc.ko, #ocStay b.ko, #ocRot b.ko')) return 'ko';
+    if (k && TIP_NOW.includes(k)) return k;
+    if (ch && ok('inc') && document.querySelector('#board .tok .inc')) return 'inc';
+    if (run && EXPM() && run.node === 0) return null;   // 最初の戦闘は、数字の読み方だけ
+    if (k) return k;
+    if (ch && !ok('inc') && ok('dm') && document.querySelector('#board .tok .dm')) return 'dm';
+    if (ch && turn >= 2 && ok('hold') && !$('btnRotate').disabled) return 'hold';
+    return null;
+  }
   function tipsCheck(act) {
     if ($('formSheet') && !$('formSheet').hidden) return;   // v5.10.85：並びの見本を開いているあいだは、ヒントを重ねない（閉じて描き直したときに出る）
     if ((tut && !tut.free) || opd || !$('result').hidden || document.body.classList.contains('is-cover')) { if (tipKey) hideTip(); return; }
@@ -7855,18 +7888,19 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     else if (doomIn(enemy) && phase === 'choose' && !seen.doom) k = 'doom';
     else if (act.rule === 'charge') k = (seen.einfo || seen.charge) ? null : 'einfo';   // 前の「ためている」のヒントを見た人には出さない   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
     else if (act.pierce) k = 'pierce';
-    if (!k || seen[k] || tipSession[k]) return;
-    tipSession[k] = 1; tipKey = k;
+    if (!window.__rbPhaseFree && !tut) k = tipPick(k, seen, chooseNow);
+    if (!k || seen[k] || tipSession[k] || !tipRoom(k)) return;
+    tipSession[k] = 1; tipKey = k; tipUse();
+    if (k === 'inc' || k === 'ko') document.querySelectorAll('#board .tok .inc').forEach((x) => { x.classList.remove('teach'); void x.offsetWidth; x.classList.add('teach'); });   // 説明している数字を点滅させる
     if (k === 'res20') document.body.classList.remove('no-oc');
     if (k === 'gauge18') document.body.classList.remove('no-meter');
-    { const g = document.getElementById('firstGuide'); if (g && !g.hidden && fgShow) { hideBubble('firstGuide'); fgPend = fgShow; } }   // 初戦の案内（v5.8.7）と重ねない
     const [ti, bo, dm] = TIPS[k]();
     $('tipT').textContent = ti; $('tipB').innerHTML = jaWrap(bo);
     swDemoStop(); $('tipDemo').innerHTML = dm || ''; $('tipDemo').hidden = !dm; if (dm) swDemoRun();
     // 置き場所：ヒントが指す予告札（三位一体は3体のパネルも）を隠さない所。v5.1.43
     //   ①下の行動順カードの上に重ねる（縦画面はほぼここ）②敵の絵の上 ③横画面は右の盤の上。重なりがいちばん少ない所を選ぶ
     const el = $('tip');
-    document.querySelectorAll('.rb-bubble.on').forEach((d) => { const a = bubArgs[d.id]; if (a && !bubWait.some((x) => x[3] === d.id)) bubWait.push(a); clearTimeout(bubbleT[d.id]); d.classList.remove('on'); d.hidden = true; });   // v5.10.19
+    document.querySelectorAll('.rb-bubble.on').forEach((d) => hideBubble(d.id));
     el.dataset.k = k; el.hidden = false; if (!window.__rbPhaseFree) document.body.classList.add('tip-on');   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める
     placeTip();
     $('ticket').classList.remove('tip-ping'); void $('ticket').offsetWidth; $('ticket').classList.add('tip-ping');
@@ -8285,13 +8319,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     showPeek(pu);
     // 枠を出さない戦闘（はじめの数戦より後）：入れ替えの手がかりと警告は、盤の上の吹き出しで（盤の大きさを動かさない。v5.3.6）
     const slimPrep = !tut && !bookOn;
-    if (!(su && slimPrep)) hideBubble('selTip');
-    if (!(phase === 'prep' && slimPrep)) hideBubble('prepWarn');
     if (su) {
       if (slimPrep) {
         const bh0 = run && benchList().length ? benchHTML(su) : '';
         b.innerHTML = bh0; bookFit();
-        hideBubble('prepWarn');
         // 入れ替えの手がかりは、仲間の詳細の中に1行で（吹き出しは盤の下の仲間を隠したため。v5.3.7）
         const pk = $('peek'); if (pk && !pk.hidden && !pk.querySelector('.pk-hint')) pk.insertAdjacentHTML('beforeend', '<p class="pk-hint">' + su.name + 'の入れ替え先をタップ</p>');
         return;
@@ -8310,20 +8341,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let lines = logLines.slice(-2);
     let hint = '';
     if (phase === 'prep' && !tut) {
-      const empty = !grid[0].some(Boolean);
-      const bh = run && benchList().length ? benchHTML(null) : '';
-      // 陣立ての一言（v5.3.4）：いつも出す。攻撃が当たる仲間と受けるダメージ（倒れるなら警告）＋入れ替え方。押せない印なので金の丸にはしない
-      const inc = incoming(grid, true, false), ks = Object.keys(inc), top = ks.map((k) => { const [r, c] = k.split(',').map(Number); return { u: grid[r][c], d: inc[k].d, ko: inc[k].ko }; }).sort((x, y) => (y.ko - x.ko) || (y.d - x.d))[0];
-      const kos = ks.filter((k) => inc[k].ko).length, mb = outcomeOf(grid, true, false).maybe;   // 当たる相手が毎回変わる攻撃（群れなど）は「運しだい」
-      const say = empty ? '攻撃列が空だと被害2倍。仲間を前へ' : kos ? top.u.name + 'が倒れる（-' + top.d + '）' : top ? top.u.name + '（HP' + top.u.hp + '）が' + top.d + 'を受ける' + (mb ? '。ほかは運しだい' : '') : mb ? '攻撃列の誰に当たるかは運しだい' : 'このターンは攻撃が来ない';
+      const bh = run && benchList().length ? benchHTML(null) : '';   // v5.10.87：警告（倒れる・攻撃列が空）は「始める」の札の中に出る
       if (slimPrep) {
-        // 警告（倒れる・攻撃列が空）があるときだけ、「戦闘開始」の上に吹き出しで
         b.innerHTML = bh; bookFit();
-        if (empty || kos) bubble(say, $('btnStart'), 0, 'prepWarn'); else hideBubble('prepWarn');
         return;
       }
       b.innerHTML = (tut ? orderHTML() : '') + bh;   // v5.10.58：陣立ての帯（タップ→タップで入れ替え）は出さない。入れ替え方は、はじめての仕掛けの説明（真ん中）で1回だけ教える
-      if (empty || kos) bubble(say, $('btnStart'), 0, 'prepWarn'); else hideBubble('prepWarn');   // 受けるダメージは「戦闘開始」の札に出るので、ここは警告のときだけ（v5.3.8）
       lockBook();   // 戦闘中に固めた枠の高さを、編成タイムでは外す（外さないと編成タイムの札が下で切れる。v5.1.62）
       return;
     }
@@ -8334,11 +8357,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       markOrder();
       if (phase === 'choose' && previewOn) {
         const pg = previewGrid();
-        bubble('点線は回した後の配置。補助が再び使える。' + (!pg[0].some(Boolean) ? '攻撃列が空になる。' : ''), $('btnRotate'), 0, 'pvTip');
+        bubble('回したあとの並び', $('btnRotate'), 0, 'pvTip');   // 攻撃列が空になる注意は、回す札の中（v5.10.87）
       } else hideBubble('pvTip');
-      if (phase !== 'choose') { hideBubble('incTip'); hideBubble('rotWhy'); hideBubble('foeTip'); hideBubble('tkTip'); hideBubble('holdTip'); hideBubble('numTip'); hideBubble('emptyTip'); }   // 決めたら（解決に入ったら）吹き出しは片付ける
+      if (phase !== 'choose') { hideBubble('foeTip'); hideBubble('tkTip'); }   // 決めたら（解決に入ったら）吹き出しは片付ける
       lockBook();
-      teachLater();
       return;
     }
     if (tut && !tut.free) hint = '';   // チュートリアルの決まった流れでは、下の一言も出さない（1つの場面に1つ。v5.10.36）
@@ -8548,6 +8570,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.84（改善提案 第2弾の6）：灯は「誰も倒れずに勝てる」札だけ。勝てても倒れる仲間がいる札は光らせず、下の帯に名前を出す
   const ocLit = (L) => ocWin(L) && !ocKo(L).length && !L.koMaybe, ocCost = (L) => ocWin(L) && !!(ocKo(L).length || L.koMaybe);
   const ocTag = (L) => { const k = ocKo(L), t = k.length === 1 ? k[0].n + '倒れる' : k.length ? k.length + '人倒れる' : '誰か倒れるかも'; return '<span class="oc-tag" data-say="勝てるが、' + (k.length ? k.map((h) => h.n).join('・') + 'が倒れる' : '誰か倒れるかもしれない') + '">' + (EN ? '<s>Win</s><i>, but ' + (k.length === 1 ? tr(k[0].n) + ' falls' : k.length ? k.length + ' fall' : 'someone may fall') + '</i>' : '<s>勝てる</s><i>・' + t + '</i>') + '</span>'; };
+  const OC_EMP = (rot) => '<span class="oc-tag em" data-say="' + (rot ? '回すと攻撃列が空になり、受けるダメージ2倍' : '攻撃列が空で、受けるダメージ2倍') + '">攻撃列が空<i class="lg">・被害2倍</i></span>';
   function outlookHTML(L) {
     const T = L.T, kill = T && L.dealt > 0 && L.left <= 0;
     const fq = L.foeMaybe ? '?' : '';   // ランダムの技で、攻撃する仲間が先に倒れうる（v5.5.6）
@@ -8571,7 +8594,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   let ocKey = '';
   // 見通しの札の数字が新しくなったら、その行だけ下から回して入れ替える（テキストロール。v5.4.1）。
   //   比べる相手は、同じ札・同じ行の直前の中身（演出中は札が空になるので、その前と比べる）。「倒れる」が新しく出たときは強めに知らせる
-  let ocPrev = {}, koWarnRun = null, saveHint = { run: null, n: 0, turn: -1, ok: false };
+  let ocPrev = {};
   function ocRollIn() {
     ['ocStay', 'ocRot', 'ocStart'].forEach((id) => {
       const rows = [...$(id).querySelectorAll('.oc-r')]; if (!rows.length) return;
@@ -8586,7 +8609,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 読み上げの文（aria-label）は、見えている予告の札から毎回作る（v5.10.57・指示書 A3：中身が変わらないとき早く抜けていて、練習の1ターン目（陣立てで「回さない」に結果を出す）では前の数字のままだった）
   function ocAria(ch, pr) {
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
-    if (ch) { sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot')) + (!rb.disabled && rotEmpties() ? '。回すと攻撃列が空になり、受けるダメージ2倍' : '')); }
+    if (ch) { sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay'))); rb.setAttribute('aria-label', (rb.disabled ? '回せない：' : '回す：') + ocSay($('ocRot'))); }
     if (pr) st.setAttribute('aria-label', $('startLbl').textContent + '：' + ocSay($('ocStart'))); else st.removeAttribute('aria-label');
     if (pr && tut && tut.stayPrep && $('ocStay').innerHTML) sb.setAttribute('aria-label', '回さない：' + ocSay($('ocStay')));
   }
@@ -8604,7 +8627,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (chargeOn()) { hs += chgRow(false); if (!rb.disabled) hr += chgRow(true); }
     }
     if (pr) { const Lp = outlook(grid, true, false); lit = [false, false, ocLit(Lp)]; cost = [null, null, ocCost(Lp) ? Lp : null]; hp = outlookHTML(Lp); }
-    [rb, sb, st].forEach((b, i) => { b.classList.toggle('lit', lit[i]); b.classList.toggle('cost', !!cost[i]); });
+    // v5.10.87：攻撃列が空になる注意は、盤に重なる吹き出しをやめて、押す札の中に書く（溜めの行の場所に重ねるので、札の高さは変わらない）
+    const emp = [ch && !rb.disabled && !tut && rotEmpties(), false, pr && !tut && !grid[0].some(Boolean)];
+    [rb, sb, st].forEach((b, i) => { b.classList.toggle('lit', lit[i]); b.classList.toggle('cost', !!cost[i]); b.classList.toggle('emp', emp[i]); });
     if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     // v5.10.79：受ける仲間と溜めを1人1行にしたので、行の数で札の高さが変わり、盤がターンごとに上下しないよう、
     //   見えない行（.oc-pad）で「受ける」2行・「溜め」2行ぶんを確保する（3人以上のときだけ伸びる）。2枚の札は同じ行数にそろえる
@@ -8617,26 +8642,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k); return pad(a, 'hurt', nh) + (nc ? pad(b, 'chg', nc, true) : b); })());
       hs = fix(hs); hr = fix(hr); hp = fix(hp);
     }
-    if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
+    if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]); if (emp[0]) hr += OC_EMP(true); if (emp[2]) hp += OC_EMP(false);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
     const key = hs + '|' + hr + '|' + hp; if (key === ocKey) { ocAria(ch, pr); return; } ocKey = key;
     $('ocStay').innerHTML = hs; $('ocRot').innerHTML = hr; $('ocStart').innerHTML = hp;
     ocRollIn();
-    firstGuide();
-    // 遠征で初めて「倒れる」見込みが出たとき、一度だけ念を押す（v5.6.4：地点1で倒れやすいのに、戻らないことが伝わっていなかった）
-    // 「回せば、倒れずにすむ」（v5.7.2）：回さないと誰かが倒れる見込みで、回せば誰も倒れない見込みのとき、回すボタンの上で教える。
-    //   初めての遠征と2回目だけ、1回の遠征で2回まで（覚えたら出さない）。その遠征で初めての「倒れる」の場面なら、倒れる注意と1つの吹き出しにまとめる
-    if (EXPM() && !tut && run) {
-      if (phase === 'choose' && !rb.hidden && !rb.disabled && $('ocStay').querySelector('b.ko') && !$('ocRot').querySelector('b.ko')) {
-        if (saveHint.run !== run) saveHint = { run, n: 0, turn: -1, ok: (+expMeta().runs || 0) < 2 };
-        if (saveHint.ok && saveHint.n < 2 && saveHint.turn !== turn) {
-          const txt = (koWarnRun !== run ? '倒れた仲間は戻らない。' : '') + '回せば、倒れずにすむ';
-          saveHint.n += 1; saveHint.turn = turn; koWarnRun = run;
-          setTimeout(() => { if (phase !== 'choose') return; const k = document.getElementById('koWarn'); if (k) k.hidden = true; bubble(txt, rb, 3400, 'saveHint'); }, 350);
-        }
-      }
-      if (koWarnRun !== run) { const kb = [[st, 'ocStart'], [sb, 'ocStay'], [rb, 'ocRot']].find(([b, id]) => !b.hidden && $(id).querySelector('b.ko')); if (kb) { koWarnRun = run; setTimeout(() => bubble('倒れた仲間は、この遠征のあいだ戻らない', kb[0], 3200, 'koWarn'), 350); } }
-    }
-    if (ch) teachEmpty(rb);
     ocAria(ch, pr);
     requestAnimationFrame(() => { dockLock(); fitBoard(); setBleed(); placeTip(); });   // 念のためもう一度。盤の大きさを合わせ直したら、案内も置き直す（v5.4.8：先に置いた案内が、後から伸びた予告の札に重なっていた。v537 が時々落ちる原因）
   }
@@ -8649,7 +8658,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     try { SFX.nope(); } catch (e) { /* 音なし */ }
     vib(25);
     b.classList.remove('deny'); void b.offsetWidth; b.classList.add('deny');
-    if (b.dataset.why) bubble(b.dataset.why, b, 1600, 'rotWhy');   // v5.10.1：横持ちの案内（#rotTip）と同じIDだったので、理由が出ず案内の中身を書き換えていた
+    /* v5.10.87：理由は札の中に書いてある（.why）。吹き出しは重ねず、その行を光らせる（.deny） */
   }
   /* 吹き出し（v5.1.58）：押した・触ったものの上に、短い一言を重ねて出す。レイアウトは動かさない（上に重ねるだけ）。
      ms=0 なら出しっぱなし（同じ id で hideBubble するまで） */
@@ -8662,80 +8671,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     edgeOn = !!on; d.classList.toggle('on', edgeOn);
   }
   const bubbleT = {};
-  // 初めての遠征の初戦（v5.8.7）：金のボタンから入っても、戦闘の中で短く教える。隊列の画面で1つ、最初に選ぶときに1つ。
-  //   3ターン目の大技は「回せば、倒れずにすむ」（v5.7.2）、救えたら「しのいだ！」（v5.7.0）がそのまま続く
-  let fgRun = null, fgDone = {}, fgPend = null, fgShow = null;   // fgPend：説明（tip）が閉じたら出す。fgShow：出ている案内（説明が開いたら隠して、閉じたら出し直す）
-  function firstGuide() {
-    if (tut || !EXPM() || !run || run.node !== 0 || !firstRun()) return;
-    if (fgRun !== run) { fgRun = run; fgDone = {}; }
-    if (phase !== 'prep' && fgDone.prep === 1) { fgDone.prep = 2; hideBubble('firstGuide'); }   // 戦闘が始まったら、隊列の案内は消す
-    if (phase === 'prep' && !fgDone.prep) { fgDone.prep = 1; const fgP = () => { const w = chapLeft(); if (w) { setTimeout(fgP, w + 150); return; } if (phase === 'prep' && $('tip').hidden) bubble(innerWidth > 360 ? 'まずは「この並びで始める」' : 'まずは「始める」', $('btnStart'), 4500, 'firstGuide'); }; setTimeout(fgP, 500); }   // 帯が消えてから（v5.9.6）
-    else if (phase === 'choose' && !fgDone.ch) {
-      fgDone.ch = 1; hideBubble('firstGuide');
-      // 気力などの説明（tip）が開いているあいだは出さず、閉じてから出す（説明は少し遅れて開くので、出す前にもう一度確かめる）
-      // v5.10.36：「ボタンに、押したあとのHPが出る」は、回す・維持の両方を使ったあとのヒント（20）に移した
-    }
-  }
-  /* v5.9.15 判断の場面の吹き出し（初めての人への案内）は、同時に1つだけ。あとから来たものは順番待ちにして、前のが消えてから出す。
-     置き場所は、剣の数字・赤い数字・予告の札・回す/維持の欄に重ならない所を選ぶ（重ならない所がなければ、重なりがいちばん少ない所）。戦闘の計算には触れない */
-  const COACH = { emptyTip: 0, koWarn: 1, saveHint: 1, incTip: 2, numTip: 3, holdTip: 4, firstGuide: 5 };
-  let coachQ = []; const coachLast = {};
-  const bubOn = (id) => { const d = document.getElementById(id); return !!d && !d.hidden && d.classList.contains('on'); };
-  function coachNext() {
-    if (phase !== 'choose') { coachQ = []; return; }
-    if (Object.keys(COACH).some(bubOn)) return;
-    coachQ = coachQ.filter((q) => q.turn === turn);
-    if (!coachQ.length) return;
-    coachQ.sort((a, b) => COACH[a.id] - COACH[b.id]);
-    const q = coachQ.shift();
-    let el = q.el;
-    if (!el.isConnected) el = q.cls ? document.querySelector('#board .tok .' + q.cls) : null;
-    if (el) bubble(q.text, el, q.ms, q.id);
-  }
-  function coachSpot(d, r, w, h) {
-    // 候補：①anchor の上 ②下 ③敵の絵の上（矢印なし）。重さ：剣・赤い数字・予告・下の欄は10、名前の札は1、敵の名前とHPは1
-    const hard = [...document.querySelectorAll('#board .tok .dm, #board .tok .inc, #board .tok .nm, #ticket, #dock')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0).map((q) => ({ left: q.left - 1, right: q.right + 1, top: q.top - 1, bottom: q.bottom + 1, width: q.width + 2 }));   // v5.10.52：1px の余白（盤の位置が小数のとき、ちょうど接して1px²重なっていた）
-    const soft = [...document.querySelectorAll('#stage .plate, #stage .ehp')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0);
-    const sw = (c) => (c.k === 'up' && c.x !== x ? 0.5 : 0);   // 矢印が回す・維持の真上から少しずれるので、同じ重なりなら真上を選ぶ
-    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-    const stTop = Math.max(4, $('stage').getBoundingClientRect().top + 4);
-    const dk = $('dock').getBoundingClientRect(), inDock = dk.height > 0 && r.top >= dk.top - 1 && r.bottom <= dk.bottom + 1;   // 回す・維持の上に出すときは、欄の上の端より上に（ボタンの上だと欄の縁に7px重なった）
-    const uy = (inDock ? dk.top : r.top) - h - 10;
-    const cands = [{ x, y: uy, k: 'up' }, { x: 8, y: uy, k: 'up' }, { x: Math.max(8, innerWidth - w - 8), y: uy, k: 'up' }, { x, y: r.bottom + 10, k: 'below' }, { x: Math.round((innerWidth - w) / 2), y: stTop, k: 'free' }];
-    // v5.10.79（指示書 2026-12-22 項目10）：回す・維持の真上だと、いちばん下の列の名前とHPに重なる画面がある。名前の札の上の端より上にも候補を置く（盤は動かさない）
-    { const nt = [...document.querySelectorAll('#board .tok .nm')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0 && q.bottom > uy && q.top < uy + h);
-      if (nt.length) { const y2 = Math.min(...nt.map((q) => q.top)) - h - 4; [x, 8, Math.max(8, innerWidth - w - 8)].forEach((xx) => cands.splice(cands.length - 1, 0, { x: xx, y: y2, k: 'up' })); } }   // v5.10.38（B3）：上に出すときは左寄せ・右寄せも試し、仲間の名前・HPの札を避ける
-    const ov = (c, q) => Math.max(0, Math.min(c.x + w, q.right) - Math.max(c.x, q.left)) * Math.max(0, Math.min(c.y + h, q.bottom) - Math.max(c.y, q.top));
-    let best = null, bv = Infinity;
-    for (const c of cands) {
-      if (c.y < 2 || c.y + h > innerHeight - 2) continue;
-      const v = hard.reduce((a, q) => a + ov(c, q) * 10, 0) + soft.reduce((a, q) => a + ov(c, q), 0) + (c.k === 'free' ? 1 : 0) + sw(c);
-      if (v < bv) { bv = v; best = c; }
-    }
-    // v5.10.52：選んだ場所が剣・赤い数字などに数px だけ接しているときは、その分だけ離す（盤の位置が小数のとき、ちょうど接して1px²重なっていた）
-    if (best) hard.forEach((q) => { if (Math.min(best.x + w, q.right) - Math.max(best.x, q.left) <= 0) return;
-      if (q.bottom > best.y && q.bottom - best.y <= 4) best = { ...best, y: Math.ceil(q.bottom) + 1 };
-      else if (best.y + h > q.top && best.y + h - q.top <= 4) best = { ...best, y: Math.floor(q.top - h) - 1 }; });
-    return best;
-  }
-  // v5.10.19 段階的開示：ヒントの札が開いているあいだは吹き出しを出さない。札を閉じてから出す（札が開いたときに出ていた吹き出しも、いったん下げて閉じたあとに出し直す）
-  const bubWait = [], bubArgs = {};
+  /* v5.10.87：吹き出しは「押して聞いたときの答え」だけに使う（予告の札・持ち物・報酬の i・先読み・3体の技）。自動では出さない。
+     説明は「はじめての仕掛け」の札（#tip。タップで閉じる）、注意は押す札の中（.oc-tag）に出す。次に画面のどこかを押したら消える */
   function bubble(text, el, ms, id) {
-    if (!el || !text || opd) return;
-    bubArgs[id] = [text, el, ms, id];
-    if (document.body.classList.contains('tip-on')) { if (!bubWait.some((a) => a[3] === id)) bubWait.push([text, el, ms, id]); return; }
-    if (id in COACH && phase === 'choose') {
-      const others = Object.keys(COACH).filter((k) => k !== id && bubOn(k));
-      // 大事な方（数の小さい方：攻撃列が空・倒れる注意・回せば助かる）が来たら、出ている軽い案内を下げて順番待ちに戻す。同じか軽いものは順番待ち
-      if (others.length && others.every((k) => COACH[k] > COACH[id])) {
-        others.forEach((k) => { const L = coachLast[k]; hideBubble(k); if (L) { coachQ = coachQ.filter((q) => q.id !== k); coachQ.push(Object.assign({}, L, { turn })); } });
-      } else if (others.length) {
-        coachQ = coachQ.filter((q) => q.id !== id);
-        coachQ.push({ text, el, ms, id, turn, cls: el.closest('#board') ? el.classList[0] : '' });
-        return;
-      }
-      coachLast[id] = { text, el, ms, id, cls: el.closest('#board') ? el.classList[0] : '' };
-    }
+    if (!el || !text || opd || document.body.classList.contains('tip-on')) return;
+    document.querySelectorAll('.rb-bubble.on').forEach((o) => { if (o.id !== id) hideBubble(o.id); });   // 同時に出るのは1つだけ
     let d = document.getElementById(id);
     if (!d) { d = document.createElement('div'); d.id = id; d.className = 'rb-bubble'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
     d.innerHTML = jwEsc(text); d.classList.add('jw'); d.classList.remove('on'); d.style.visibility = 'hidden'; d.hidden = false;
@@ -8745,88 +8685,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     d.style.left = x + 'px'; d.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
     d.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + 'px');
     d.classList.remove('free');
-    if ((id in COACH || el.closest('#dock')) && phase === 'choose') { const c = coachSpot(d, r, w, h); if (c) { below = c.k === 'below'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - c.x)) + 'px'); d.classList.toggle('free', c.k === 'free'); } }
+    if (id === 'pvTip') { d.style.left = Math.round($('homeBtn').getBoundingClientRect().right + 8) + 'px'; d.style.top = (safeTop() + 9) + 'px'; d.classList.add('free'); below = false; }   // 先読みの一言は、盤と札にかからない、いちばん上の段（家と履歴のボタンの間）に出す
     d.classList.toggle('below', below);
     d.style.visibility = ''; void d.offsetWidth; d.classList.add('on');
     clearTimeout(bubbleT[id]);
     if (ms) bubbleT[id] = setTimeout(() => hideBubble(id), ms);
   }
-  function hideBubble(id) { if (id in COACH) setTimeout(coachNext, 260); const d = document.getElementById(id); if (!d) return; clearTimeout(bubbleT[id]); d.classList.remove('on'); bubbleT[id] = setTimeout(() => { d.hidden = true; }, 220); }
-  /* v5.10.19 段階的開示：説明の吹き出しは、攻撃の数字（-10 など）が画面に残っているあいだやヒントの札が開いているあいだは出さず、片付いてから出す（最大3秒待つ） */
-  let teachLT = 0;
-  function teachLater(k) {
-    clearTimeout(teachLT); k = k || 0;
-    const busy = !!document.querySelector('#fx .pop') || !$('tip').hidden;
-    if (busy && k < 30) { teachLT = setTimeout(() => teachLater(k + 1), 100); return; }
-    teachInc(); teachNums(); teachHold();
-  }
-  /* 赤い数字の説明（v5.1.58）：常に案内文を出さず、最初の3ターンだけ、盤の赤い数字を点滅させて一言を添える。覚えたら出さない */
-  let teachKey = '';
-  function teachInc() {
-    if (tut || phase !== 'choose') return;
-    let n = 0; try { n = +(localStorage.getItem('rb-teach-inc') || 0); } catch (e) { /* 保存できない */ }
-    if (n >= 3) return;
-    const key = (run ? run.node : battleIdx) + ':' + turn;
-    if (key === teachKey) return;
-    requestAnimationFrame(() => {
-      const incs = [...document.querySelectorAll('#board .tok .inc')];
-      if (!incs.length || teachKey === key) return;
-      teachKey = key;
-      try { localStorage.setItem('rb-teach-inc', String(n + 1)); } catch (e) { /* 保存できない */ }
-      incs.forEach((x) => { x.classList.remove('teach'); void x.offsetWidth; x.classList.add('teach'); });
-      bubble('赤い数字は、このターンに受けるダメージ', incs[0], 2800, 'incTip');
-    });
-  }
-  /* 札の数字の説明（v5.8.22・初学者向けの穴）：赤い数字の説明（最初の3ターン）を覚えたあと、
-     「剣の数字」を、初めて見えたターンに1回だけ吹き出しで言う（v5.10.25 で「あと○発」はやめた）。1ターンに出す吹き出しは1つだけ（段階的開示） */
-  let numKey = '', teachTurn = '';
-  const teachSeen = () => { try { return JSON.parse(localStorage.getItem('rb-teach-num') || '{}') || {}; } catch (e) { return { dm: 1, n: 1 }; } };
-  function teachNums() {
-    if (tut || phase !== 'choose') return;
-    let n = 0; try { n = +(localStorage.getItem('rb-teach-inc') || 0); } catch (e) { return; }
-    if (n < 3) return;   // 赤い数字の説明が先
-    const key = (run ? run.node : battleIdx) + ':' + turn;
-    if (key === teachKey || key === numKey || key === teachTurn) return;   // このターンはもう別の吹き出しを出した
-    const f = teachSeen(); if (f.dm) return;   // v5.10.25：「あと○発」は出さなくなったので、説明は剣の数字だけ
-    requestAnimationFrame(() => {
-      if (phase !== 'choose' || numKey === key || teachTurn === key) return;
-      const dm = document.querySelector('#board .tok .dm');
-      let txt = '', el = null;
-      if (!f.dm && dm) { f.dm = 1; el = dm; txt = '剣の数字は、このターンに与えるダメージ'; }
-      if (!el) return;
-      numKey = key; teachTurn = key;
-      try { localStorage.setItem('rb-teach-num', JSON.stringify(f)); } catch (e) { /* 保存できない */ }
-      bubble(txt, el, 3200, 'numTip');
-    });
-  }
-  /* 攻撃列が空になる回転の注意（v5.8.22・初見プロファイル評価）：回すと攻撃列が空になる場面で、押す前に「攻撃なし・受けるダメージ2倍」を言う。
-     最初の2回だけ吹き出し（ほかの吹き出しより優先）。読み上げのラベルには毎回入れる。数値・計算は変えない */
-  let emptyKey = '';
+  function hideBubble(id) { const d = document.getElementById(id); if (!d) return; clearTimeout(bubbleT[id]); d.classList.remove('on'); bubbleT[id] = setTimeout(() => { d.hidden = true; }, 220); }
+  document.addEventListener('pointerdown', () => document.querySelectorAll('.rb-bubble.on').forEach((d) => { if (d.id !== 'pvTip') hideBubble(d.id); }), true);
+  // 回すと攻撃列が空になるか（v5.8.22）：回す札の中の注意と、読み上げに使う
   const rotEmpties = () => { try { return !previewGrid()[0].some(Boolean); } catch (e) { return false; } };
-  function teachEmpty(rb) {
-    if (tut || phase !== 'choose' || !rb || rb.hidden || rb.disabled || !rotEmpties()) return;
-    const key = (run ? run.node : battleIdx) + ':' + turn;
-    if (key === emptyKey) return;
-    let n = 0; try { n = +(localStorage.getItem('rb-teach-empty') || 0); } catch (e) { return; }
-    if (n >= 2) return;
-    emptyKey = key; teachTurn = key;
-    try { localStorage.setItem('rb-teach-empty', String(n + 1)); } catch (e) { /* 保存できない */ }
-    setTimeout(() => { if (phase !== 'choose' || !rotEmpties()) return; ['saveHint', 'holdTip', 'numTip', 'incTip'].forEach(hideBubble); bubble('回すと攻撃列が空になる。攻撃できず、受けるダメージは2倍', rb, 3600, 'emptyTip'); }, 400);
-  }
-  /* E の教え方：「回す」を長押しすると先読みできる。2ターン目以降に一度だけ、吹き出しで知らせる（文章を常に置かない） */
-  let holdBusy = false;
-  function teachHold() {
-    if (tut || phase !== 'choose' || turn < 2 || $('btnRotate').disabled || $('btnRotate').hidden) return;
-    if (teachTurn === (run ? run.node : battleIdx) + ':' + turn) return;   // このターンは別の説明を出した（1ターンに1つ。v5.8.22）
-    let done = false; try { done = localStorage.getItem('rb-teach-hold') === '1'; } catch (e) { /* 保存できない */ }
-    if (done || holdBusy) return;
-    holdBusy = true;
-    setTimeout(() => {
-      if (phase !== 'choose' || $('btnRotate').disabled || document.querySelector('#emptyTip.on, #numTip.on')) { holdBusy = false; return; }   // ほかの説明が出ているターンは出さない（v5.8.22）
-      try { localStorage.setItem('rb-teach-hold', '1'); } catch (e) { /* 保存できない */ }
-      bubble('押したままで、回したあとが見える', $('btnRotate'), 3200, 'holdTip');
-    }, 900);
-  }
 
   // 章ごとの背景（v5.1.50）：いま・次に行く地点の章に合わせて、背景の重ね絵を切り替える（重ね絵どうしは時間をかけて入れ替わる）
   function sceneCh() {
@@ -8847,7 +8715,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       bc.toggle('tut-on', !!tut); if (!tut) bc.remove('tut-dark', 'tut-nofc');
       bc.toggle('no-meter', !sn.gauge18); }   // 18：気力の●は、初めて回して使ったときに教えるまで出さない
     $('prCol').hidden = phase !== 'prep' || !!tut; $('btnForms').hidden = !formsOn(); if (phase !== 'prep') $('formSheet').hidden = true;
-    $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360) ? 'この並びで始める' : '始める';   // v5.10.65：「戦闘開始」は紹介のあとの文字で出すので、ボタンは「始める」   // 狭い画面では折れないよう短く（v5.3.8）
+    $('startLbl').textContent = (phase === 'prep' && !tut && innerWidth > 360 && (grid[0].some(Boolean) || innerHeight > 700)) ? 'この並びで始める' : '始める';   // v5.10.65：「戦闘開始」は紹介のあとの文字で出すので、ボタンは「始める」   // 狭い画面では折れないよう短く（v5.3.8）
     $('btnRotate').hidden = phase !== 'choose' || (!!tut && !tut.rotShown);   // 13 まで「回す」は出さない
     $('btnRotate').disabled = phase === 'choose' && (!!(enemy && enemy.bound) || !gaugeOk());
     renderRotBtn();
@@ -9649,7 +9517,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const tk = ev.target.closest && ev.target.closest('#ticket');
     //   吹き出しが出ている間にもう一度押すと、これまでどおり敵の詳細を開く（詳しい行動表への入口は残す）
     const tb = $('tkTip'), tipUp = tb && !tb.hidden && tb.classList.contains('on');
-    if (tk && !tut && tk.dataset.why && (phase === 'prep' || phase === 'choose') && !inspect && !tipUp) { ev.stopPropagation(); SFX.tap(); bubble(tk.dataset.why + '（もう一度で詳細）', tk, 2600, 'tkTip'); return; }
+    if (tk && !tut && tk.dataset.why && (phase === 'prep' || phase === 'choose') && !inspect && !tipUp) { ev.stopPropagation(); SFX.tap(); bubble(tk.dataset.why + '（もう一度で詳細）', tk, 0, 'tkTip'); return; }
     if (tipUp) hideBubble('tkTip');
     toggleFoe();
   });
@@ -10283,7 +10151,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (phase !== 'choose') return;
     if (rot && (enemy.bound || !gaugeOk())) { render(); return; }
     actx();
-    Object.keys(COACH).forEach((k) => { if (bubOn(k)) hideBubble(k); });   // v5.10.42：選ぶ場面の吹き出し（回せば倒れずにすむ など）は、押したら閉じる（残ると演出中に回復列の名前・HPを隠していた）
     try { fxPrev = { list: fxList(rot ? 'rot' : 'stay') }; fxSkip(); fxWinClose(); } catch (e) { fxPrev = null; }   // 変化点を比べる相手：実際に選んだプランで効いた効果（v5.9.13）
     tpPick(rot);
     battleSave('choose', { commit: rot ? 'rot' : 'stay' });
@@ -10580,8 +10447,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 本編の「初めて」の帯（v5.10.36）：一度見たら出さない（rb-tips に記録）。チュートリアルの決まった流れの間は出さない
   function mainBand(key, text) {
     if (qaOn || opd || (tut && !tut.free)) return Promise.resolve();
-    if (tipSeen()[key]) return Promise.resolve();
-    tipMark(key);
+    if (tipSeen()[key] || tipSession[key] || !tipRoom(key)) return Promise.resolve();   // v5.10.87：帯も説明の1枚に数える
+    tipMark(key); tipUse();
     return bandShow(text);
   }
   function bandShow(text) {   // v5.10.37：帯もタップで消える（時間では消えない。テストだけ自動）
@@ -10682,7 +10549,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const o = $('foeIntro'), me = {};
     o.innerHTML = '<div class="fi-card">' + foeIntroHTML() + '</div>';
     o.classList.toggle('auto', !!opd); o.scrollTop = 0; o.hidden = false; introOn = true;
-    if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; $('tip').hidden = true; document.body.classList.remove('tip-on'); }
+    if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; tipBack(); $('tip').hidden = true; document.body.classList.remove('tip-on'); }
     try { SFX.chapter(); } catch (e) { /* 音なし */ }
     const off = () => { o.removeEventListener('click', onTap); o.hidden = true; introOn = false; introCancel = null; };
     const close = () => { if (me.x) return; me.x = 1; off(); goBanner(); done(); };
@@ -10707,7 +10574,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('chName').textContent = enemy.name;
     c.hidden = false; chapEnd = Date.now() + 1950;
     placeChapter();
-    if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; $('tip').hidden = true; document.body.classList.remove('tip-on'); clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), 2100); }   // 準備に入った瞬間に出たヒントは、帯のあとに出し直す（v5.9.6。既読にはしない）
+    if (tipKey) { const k = tipKey; tipKey = null; delete tipSession[k]; tipBack(); $('tip').hidden = true; document.body.classList.remove('tip-on'); clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), 2100); }   // 準備に入った瞬間に出たヒントは、帯のあとに出し直す（v5.9.6。既読にはしない）
     SFX.chapter();
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
     setTimeout(() => { c.hidden = true; }, 1950);
@@ -10770,7 +10637,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rb.addEventListener('pointerdown', (ev) => {
       if (tut || rb.disabled || phase !== 'choose' || ev.button > 0) return;
       stopHold();
-      hold = { was: previewOn, on: false, t: setTimeout(() => { if (!hold || phase !== 'choose' || rb.disabled) return; hold.on = true; hold.fired = true; previewOn = true; inspect = null; hideBubble('holdTip'); vib(15); render(); }, 320) };
+      hold = { was: previewOn, on: false, t: setTimeout(() => { if (!hold || phase !== 'choose' || rb.disabled) return; hold.on = true; hold.fired = true; previewOn = true; inspect = null; vib(15); render(); }, 320) };
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => rb.addEventListener(n, () => { if (hold && hold.on && n === 'pointerup') rb.__held = Date.now(); stopHold(); }));
     rb.addEventListener('contextmenu', (ev) => ev.preventDefault());
@@ -11206,7 +11073,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function goTitle() {
     if (introCancel) introCancel();   // v5.10.65：敵の紹介を出したままタイトルへ戻さない
     if (qaOn) { qaExit(); return; }   // QAの途中でタイトルへ戻るときも、?qa を外して普通のタイトルへ
-    dangerEdge(false); ['foeTip', 'tkTip', 'rotWhy', 'incTip', 'pvTip', 'holdTip'].forEach(hideBubble);
+    dangerEdge(false); ['foeTip', 'tkTip', 'pvTip'].forEach(hideBubble);
     // 戦闘の途中まで保存してあるなら、タイトルに着いたときにそれを知らせる（v5.1.48）
     const sv0 = !tut && run && EXPM() ? expSaved() : null, bat0 = sv0 && sv0.battle ? sv0.battle : null;
     if (phase === 'resolve' && !(tut && tut.noteDone)) return;
@@ -11911,7 +11778,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('rvCards').querySelectorAll('.rv-card').forEach((b) => { const on = +b.dataset.i === routeSel; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
     $('rvTrack').innerHTML = trackHTML();
   }
-  $('rvCards').addEventListener('click', (ev) => { const b = ev.target.closest('.ro[data-rl]'); if (!b) return; const D = relD(b.dataset.rl); if (D) { SFX.tap(); bubble(D.name + '：' + D.desc, b, 3000, 'rvDetail'); } });   // 持ち物の絵を押すと、名前と効果
+  $('rvCards').addEventListener('click', (ev) => { const b = ev.target.closest('.ro[data-rl]'); if (!b) return; const D = relD(b.dataset.rl); if (D) { SFX.tap(); bubble(D.name + '：' + D.desc, b, 0, 'rvDetail'); } });   // 持ち物の絵を押すと、名前と効果
   $('rvHelp').addEventListener('click', () => { if (rvEat()) return; const v = $('runv'), on = !v.classList.contains('show-goal'); v.classList.toggle('show-goal', on); $('rvHelp').setAttribute('aria-expanded', String(on)); SFX.page(); });
   $('rvCards').addEventListener('click', (ev) => { const b = ev.target.closest('#rvMore'); if (!b) return; const v = $('runv'), on = !v.classList.contains('more'); v.classList.toggle('more', on); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? '閉じる' : '詳しく'; SFX.page(); });
   function routePick(i) { if (!run.choices[i] || restOff(run.choices[i])) return; routeSel = i; if ($('runv').classList.contains('show-goal')) { $('runv').classList.remove('show-goal'); $('rvHelp').setAttribute('aria-expanded', 'false'); }   // 道を選んだら目標の吹き出しは閉じる（v5.5.7）
@@ -11922,14 +11789,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   let rvLpT = 0, rvLpEat = false;
   const rvLpOff = () => clearTimeout(rvLpT);
   $('rvCards').addEventListener('pointerdown', (ev) => { rvLpOff(); rvLpEat = false; const b = ev.target.closest('.rv-card.hd'); const d = b && b.querySelector('.rv-d'); if (!d || !d.textContent.trim()) return;
-    rvLpT = setTimeout(() => { rvLpEat = true; bubble(d.textContent.trim(), b, 3500, 'rvDetail'); vib(8); }, 450); });
+    rvLpT = setTimeout(() => { rvLpEat = true; bubble(d.textContent.trim(), b, 0, 'rvDetail'); vib(8); }, 450); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => $('rvCards').addEventListener(t, rvLpOff));
   $('rvCards').addEventListener('contextmenu', (ev) => { if (ev.target.closest('.rv-card.hd')) ev.preventDefault(); });
   // v5.10.57（UI指示書v2 C2）：報酬の画面に続きがあるときは、下の端を薄くぼかして続きを示す（スクロールの目盛りは足さない）
   { const rc = document.querySelector('#runv .r-card'), rvMore = () => { if (rc) rc.classList.toggle('more', rc.scrollHeight - rc.clientHeight - rc.scrollTop > 8); };
     if (rc) { rc.addEventListener('scroll', rvMore, { passive: true }); try { const ro = new ResizeObserver(rvMore); ro.observe(rc); ro.observe($('rvCards')); } catch (e) { /* 古い端末 */ } } }
   // v5.10.71：i を押すと説明の吹き出し（報酬は選ばない）。選ぶのは行のほかの所
-  $('rvCards').addEventListener('click', (ev) => { const ii = ev.target.closest('.rv-card.rw .rv-info'); if (!ii) return; ev.stopImmediatePropagation(); ev.preventDefault(); const b = ii.closest('.rv-card'), d = b.querySelector('.rv-d'); if (d && d.textContent.trim()) { bubble(d.textContent.trim(), b, 3500, 'rvDetail'); vib(8); } }, true);
+  $('rvCards').addEventListener('click', (ev) => { const ii = ev.target.closest('.rv-card.rw .rv-info'); if (!ii) return; ev.stopImmediatePropagation(); ev.preventDefault(); const b = ii.closest('.rv-card'), d = b.querySelector('.rv-d'); if (d && d.textContent.trim()) { bubble(d.textContent.trim(), b, 0, 'rvDetail'); vib(8); } }, true);
   $('rvCards').addEventListener('click', (ev) => { if (rvLpEat) { rvLpEat = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
   $('rvCards').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-i],[data-go]'); if (!b || b.disabled) return;
