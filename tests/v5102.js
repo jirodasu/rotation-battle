@@ -128,7 +128,7 @@ const tips = () => { try { localStorage.setItem('rb-tips', '{"stars":1,"gauge":1
     const t0 = await p.evaluate(() => window.__rb.turn);
     const r = await p.evaluate(() => { const x = document.getElementById('btnRotate').getBoundingClientRect(); return [x.left + x.width / 2, x.top + x.height / 2]; });
     await p.touchscreen.tap(r[0], r[1]); await p.waitForTimeout(300);
-    const d = await p.evaluate(() => { const e = document.getElementById('rotWhy'); if (!e || !e.classList.contains('on')) return null; const q = e.getBoundingClientRect(); return { t: e.textContent, inView: q.width > 0 && q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight }; });
+    const d = await p.evaluate(() => (() => { const e = document.querySelector('#btnRotate .why'); if (!e) return null; const q = e.getBoundingClientRect(); return { t: e.textContent, inView: q.width > 0 && q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight }; })());   // v5.10.87：理由は札の中
     const t1 = await p.evaluate(() => window.__rb.turn);
     ok(!!d && /縛られている/.test(d.t) && d.inView && t0 === t1, '4 縛り：押せない「回す」を押すと理由が画面に見える・ターンは進まない ' + JSON.stringify(d) + ' ' + t0 + '→' + t1);
     ok(!errs.length, '4 縛り エラーなし ' + errs.join(' / ')); await ctx.close();

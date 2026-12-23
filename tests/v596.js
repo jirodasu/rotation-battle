@@ -30,7 +30,7 @@ const watch = async (p, ms) => {
     const rows = await watch(p, 5500);
     const both = rows.filter((r) => r.ch && (r.fg || r.tip)).length, chOn = rows.some((r) => r.ch), last = rows.map((r) => r.ch).lastIndexOf(true), fgAt = rows.findIndex((r, k) => k > last && r.fg);
     ok(chOn && both === 0, w + '×' + h + ' 1 帯が出ている間は吹き出し・ヒントなし（重なり ' + both + ' 回／帯 ' + rows.filter((r) => r.ch).length + ' 回）');
-    ok(fgAt > last && fgAt - last <= 30, w + '×' + h + ' 1 帯のあと吹き出しが出る（' + (fgAt - last) * 100 + 'ms後）');
+    ok(fgAt < 0 && last >= 0, w + '×' + h + ' 1 帯のあとも、自動の吹き出しは出ない（v5.10.87）');
     await p.screenshot({ path: path.join(OUT, 'v596_' + w + '.png') });
     ok(!errs.length, w + '×' + h + ' 4 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();

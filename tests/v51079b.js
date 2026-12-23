@@ -78,8 +78,8 @@ const toWin = async (p, W) => {
       await tip();
       await p.evaluate(() => { const R = window.__rb, E = R.enemy; E.hp = E.max = 300; E.pattern = E.pattern.map(() => ({ name: 'なぎはらい', glyph: '薙', rule: 'all', dmg: 9 })); R.grid[0].forEach((u) => { if (u) u.hp = 4; }); R.grid[1].forEach((u) => { if (u) u.hp = Math.max(u.hp, 20); }); R.render(); });
       await p.waitForTimeout(1200);
-      const h = await p.evaluate(() => { const B = (e) => e.getBoundingClientRect(); const d = document.getElementById('saveHint'); if (!d || d.hidden) return null; const a = B(d); return [...document.querySelectorAll('#board .tok .nm')].filter((e) => { const q = B(e); return q.width && Math.min(a.right, q.right) - Math.max(a.left, q.left) > 1 && Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top) > 1; }).map((e) => e.textContent); });
-      ok(Array.isArray(h) && h.length === 0, W + ' H 吹き出しが名前・HPを覆わない ' + JSON.stringify(h));
+      const h = await p.evaluate(() => ({ bub: document.querySelectorAll('.rb-bubble.on').length, ko: !!document.querySelector('#ocStay b.ko') }));   // v5.10.87：判断の場面に、盤へ重なる吹き出しは出さない
+      ok(!h.bub && h.ko, W + ' H 倒れる場面でも、吹き出しは出ず札に「倒」 ' + JSON.stringify(h));
       await ctx.close(); }
   }
   await b.close(); console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);

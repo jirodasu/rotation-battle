@@ -8692,7 +8692,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (ms) bubbleT[id] = setTimeout(() => hideBubble(id), ms);
   }
   function hideBubble(id) { const d = document.getElementById(id); if (!d) return; clearTimeout(bubbleT[id]); d.classList.remove('on'); bubbleT[id] = setTimeout(() => { d.hidden = true; }, 220); }
-  document.addEventListener('pointerdown', () => document.querySelectorAll('.rb-bubble.on').forEach((d) => { if (d.id !== 'pvTip') hideBubble(d.id); }), true);
+  document.addEventListener('pointerdown', (ev) => document.querySelectorAll('.rb-bubble.on').forEach((d) => { if (d.id === 'pvTip' || (d.id === 'tkTip' && ev.target.closest && ev.target.closest('#ticket'))) return; hideBubble(d.id); }), true);   // 予告の札をもう一度押したときは、詳細を開くので残す
   // 回すと攻撃列が空になるか（v5.8.22）：回す札の中の注意と、読み上げに使う
   const rotEmpties = () => { try { return !previewGrid()[0].some(Boolean); } catch (e) { return false; } };
 
@@ -10609,6 +10609,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   $('help').addEventListener('click', (ev) => { if (ev.target === $('help')) closeHelp(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('help').hidden) closeHelp(); });
   $('tipOk').addEventListener('click', () => { SFX.tap(); hideTip(); });
+  $('dock').addEventListener('click', () => document.querySelectorAll('.rb-bubble.on').forEach((d) => { if (d.id !== 'pvTip') hideBubble(d.id); }), true);   // v5.10.87：札を押して決めたら、聞いた答えの吹き出しも片付ける（キー操作でも）
   $('dock').addEventListener('click', (e) => { if (tipKey && e.target.closest && e.target.closest('button')) hideTip(); }, true);   // v5.10.38：案内を出したまま回す・維持を押したら、案内は閉じて（既読）、押した操作はそのまま進む
   ['btnStart', 'btnRotate', 'btnStay', 'homeBtn'].forEach((id) => $(id).addEventListener('click', () => { if (tipKey) hideTip(); demoStop(false); }, true));
   $('btnStart').addEventListener('click', () => { if (!tutBtnOk('btnStart')) { tutNudge(); return; } startBattle(); tutAdvance(); });

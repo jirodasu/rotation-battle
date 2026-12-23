@@ -29,7 +29,7 @@ const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return [
     const s = await p.evaluate(() => ({ map: !document.getElementById('runv').hidden, prep: window.__rb.phase, skip: window.__rb.run && window.__rb.run.skip0, foe: window.__rb.enemy && window.__rb.enemy.name }));
     let g = null; for (let k = 0; k < 30 && !(g = await bub(p)); k++) await p.waitForTimeout(100);   // 帯が消えてから出る（v5.9.6）
     ok(!s.map && s.prep === 'prep' && s.skip === 1, w + ' 1 物語のあとは地図を出さずに初戦の隊列 ' + JSON.stringify(s));
-    ok(g && /^まずは「(この並びで)?始める」$/.test(g.t) && g.in, w + ' 1 隊列の案内が画面の中に ' + JSON.stringify(g));
+    ok(!g && await p.evaluate(() => !document.querySelector('.rb-bubble.on') && document.getElementById('btnStart').getClientRects().length > 0), w + ' 1 隊列の画面に吹き出しは出さず、「始める」の札だけ（v5.10.87） ' + JSON.stringify(g));
     await p.click('#btnStart');
     let seenTogether = false, guide = null, tipSeen = false;
     for (let k = 0; k < 90 && !guide; k++) {

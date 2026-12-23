@@ -155,8 +155,8 @@ async function open(b, w, h, kind, node) {
     ok(g.dis && /^回す/.test(g.btn) && /回せる|縛/.test(g.btn) && !/気力|あと/.test(g.book), '気力不足：回すの札に理由が1行、枠には出ない（ボタン：' + g.btn + '）');
     const rr = await p.evaluate(() => { const x = document.getElementById('btnRotate').getBoundingClientRect(); return [x.left + x.width / 2, x.top + x.height / 2]; });
     await p.mouse.click(rr[0], rr[1]); await p.waitForTimeout(300);
-    const tip = await p.evaluate(() => { const d = document.getElementById('rotWhy'); return d && d.classList.contains('on') ? d.textContent : ''; });
-    ok(/縛られている/.test(tip), '押せない「回す」を押すと、吹き出しで理由（' + tip + '）');
+    const tip = await p.evaluate(() => { const d = document.querySelector('#btnRotate .why'); return d && !document.querySelector('.rb-bubble.on') ? d.textContent : ''; });
+    ok(/縛られている/.test(tip), '押せない「回す」を押しても吹き出しは出ず、札の中に理由（' + tip + '）');
     await p.evaluate(() => document.getElementById('btnRotate').click()); await p.waitForTimeout(100);
     ok(await p.evaluate((n) => window.__rb.log.length === n, g.n0), 'C8 押せない「回す」を押しても、ログに理由の文は増えない');
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join('/')); await ctx.close();
@@ -292,7 +292,7 @@ async function open(b, w, h, kind, node) {
       await p.evaluate(() => document.getElementById('btnStay').click()); await p.waitForTimeout(300);
     }
     const shown = seen.filter((s) => s.tip).length;
-    ok(seen.length >= 4 && shown === 3 && seen.slice(0, 3).every((s) => s.tip && s.teach > 0) && seen.slice(3).every((s) => !s.tip), '赤い数字の説明は最初の3ターンだけ ' + JSON.stringify(seen));
+    ok(seen.length >= 4 && shown === 0 && seen.some((s) => s.inc > 0), '赤い数字の説明の吹き出しは出ない（説明は札で1回。v5.10.87） ' + JSON.stringify(seen));
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   /* ---- v5.1.59 敵の札はアイコンと数字だけ（説明は押したときの吹き出し）・大技のカウントダウン・赤い縁 ---- */

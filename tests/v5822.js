@@ -201,15 +201,15 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     for (let t = 0; t < 4; t++) {
       if (await phaseIs(p, ['choose', 'over']) !== 'choose') break;
       await p.waitForTimeout(700); await p.evaluate(() => new Promise((ok) => { let k = 0; const f = () => { if (k++ > 35 || (!document.querySelector('#fx .pop') && document.getElementById('tip').hidden)) setTimeout(ok, 300); else setTimeout(f, 100); }; f(); }));
-      const s = await p.evaluate(() => { const on = [...document.querySelectorAll('.rb-bubble.on')].map((x) => x.id); const e = document.querySelector('#emptyTip.on'), n = document.querySelector('#numTip.on'); return { on, empty: e && e.textContent, num: n && n.textContent, aria: document.getElementById('btnRotate').getAttribute('aria-label'), emptyRow: !window.__rb.previewGrid()[0].some(Boolean) }; });
+      const s = await p.evaluate(() => { const on = [...document.querySelectorAll('.rb-bubble.on')].map((x) => x.id); const e = document.querySelector('#btnRotate .oc-tag.em'), n = document.querySelector('#numTip.on'); return { on, empty: e && e.textContent, num: n && n.textContent, aria: document.getElementById('btnRotate').getAttribute('aria-label'), emptyRow: !window.__rb.previewGrid()[0].some(Boolean) }; });
       seen.push(s);
       if (t === 0) await p.screenshot({ path: path.join(DIR, 'empty_' + w + 'x' + h + '.png') });
       if (t === 2) await p.screenshot({ path: path.join(DIR, 'num_' + w + 'x' + h + '.png') });
       await p.click('#btnStay');
     }
     const em = seen.filter((s) => s.empty), nm = seen.filter((s) => s.num);
-    ok(seen.length >= 3 && seen.every((s) => s.emptyRow) && em.length === 2 && /2倍/.test(em[0].empty) && seen.slice(0, 2).every((s) => s.empty) && seen.every((s) => /攻撃列が空になり、受けるダメージ2倍/.test(s.aria)), '7 ' + w + '×' + h + ' 回すと空列になる場面で、押す前に2倍の注意（最初の2回）・読み上げは毎回 ' + JSON.stringify(seen.map((s) => s.on)));
-    ok(nm.length >= 1 && /剣の数字/.test(nm[0].num) && seen.every((s) => s.on.length <= 1), '8 ' + w + '×' + h + ' 剣の数字の説明が出る・1ターンに吹き出しは1つ ' + JSON.stringify(nm.map((s) => s.num)));
+    ok(seen.length >= 3 && seen.every((s) => s.emptyRow) && em.length === seen.length && /攻撃列が空/.test(em[0].empty) && seen.every((s) => /攻撃列が空になり、受けるダメージ2倍/.test(s.aria)), '7 ' + w + '×' + h + ' 回すと空列になる場面で、押す前に札の中で毎回注意・読み上げも毎回（v5.10.87） ' + JSON.stringify(seen.map((s) => s.on)));
+    ok(nm.length === 0 && seen.every((s) => s.on.length === 0), '8 ' + w + '×' + h + ' 自動の吹き出しは出ない（説明は札で。v5.10.87） ' + JSON.stringify(nm.map((s) => s.num)));
     ok(!p.__errs.length, '7 ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
   { // 8 「あと○発」：v5.10.25 で札をやめたので、剣の数字を覚えたあとも説明は出ない

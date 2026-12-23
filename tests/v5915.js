@@ -45,7 +45,7 @@ const SMALL = (skip) => [...document.querySelectorAll('body *')].filter((e) => e
         await p.click('#btnStay').catch(() => {});
         await p.waitForTimeout(300);
       }
-      ok(maxN <= 1 && seen.size >= 2, tag + ' 1 案内の吹き出しは同時に1つだけ・順に出る（同時に最大 ' + maxN + '・出た種類 ' + [...seen].join(',') + '）');
+      ok(maxN === 0 && seen.size === 0, tag + ' 1 判断の場面に、自動の吹き出しは出ない（v5.10.87。同時に最大 ' + maxN + '・出た種類 ' + [...seen].join(',') + '）');
       ok(hit === 0, tag + ' 1 吹き出しは剣・赤い数字・予告・回す/維持に重ならない（重なり ' + hit + 'px² ' + JSON.stringify(worst) + '）');
       ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
       await ctx.close();

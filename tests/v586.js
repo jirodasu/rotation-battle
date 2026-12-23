@@ -39,7 +39,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     const m = await p.evaluate(() => { const o = (id) => { const b = document.querySelector('#' + id + ' b.ko'); if (!b) return null; const a = b.getBoundingClientRect(), c = b.closest('button').getBoundingClientRect(); return { chip: getComputedStyle(b, '::after').content, r: Math.round(c.right - a.right), l: Math.round(a.left - c.left) }; };
       return { stay: o('ocStay'), rot: o('ocRot') }; });
     ok(r && m.stay && m.stay.chip === '"倒"' && !m.rot && m.stay.l >= 0 && m.stay.r >= 0, w + '×' + h + ' 1 維持の札に「倒」の印が1つ、回すには付かない・札の中に収まる ' + JSON.stringify(m));
-    ok(r && r.hint === '回せば、倒れずにすむ' || (r && /回せば、倒れずにすむ$/.test(r.hint)), w + '×' + h + ' 2 A案のヒント（' + (r && r.hint) + '）');
+    ok(r && !r.hint, w + '×' + h + ' 2 ヒントの吹き出しは出さない。「倒」の印で見比べる（v5.10.87）');
     ok(!errs.length, w + '×' + h + ' ページのエラーなし ' + errs.join(' / ')); await ctx.close();
   }
   // 3 予告と実際の結果の突き合わせ（ランダムに戦う）

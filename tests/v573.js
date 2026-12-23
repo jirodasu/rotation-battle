@@ -32,7 +32,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     await p.waitForTimeout(700);
     const s = await p.evaluate(() => { const b = document.getElementById('saveHint'), r = document.getElementById('btnRotate').getBoundingClientRect(); const v = !!b && !b.hidden && b.classList.contains('on'); const br = v ? b.getBoundingClientRect() : null;
       return { v, text: v ? b.textContent : '', near: v ? (br.bottom <= r.top + 2 || br.top >= r.bottom - 2) && br.right > r.left && br.left < r.right : false, stayKo: !!document.querySelector('#ocStay b.ko'), rotKo: !!document.querySelector('#ocRot b.ko') }; });
-    ok(s.v === want && (!want || (/回せば、倒れずにすむ/.test(s.text) && s.near)) && (!want || !(await p.evaluate(() => { const k = document.getElementById('koWarn'); return !!k && !k.hidden && k.classList.contains('on'); }))), tag + '：' + (s.v ? '出る「' + s.text + '」' + (s.near ? '（回すボタンの上）' : '（位置がずれている）') : '出ない') + ' ' + JSON.stringify({ stayKo: s.stayKo, rotKo: s.rotKo }));
+    ok(!s.v && (await p.evaluate(() => document.querySelectorAll('.rb-bubble.on').length)) === 0 && s.stayKo && (!want || !s.rotKo), tag + '：吹き出しは出さず、札の「倒」で見比べる（v5.10.87） ' + JSON.stringify({ stayKo: s.stayKo, rotKo: s.rotKo }));
     ok(!errs.length, tag + '：ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }

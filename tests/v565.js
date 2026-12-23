@@ -46,7 +46,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900);
   const k1 = await p.evaluate(async () => { const R = window.__rb; const b0 = document.getElementById('koWarn'); if (b0) b0.classList.remove('on'); const e = R.expEnemy(1, null, 0); e.pattern = [{ name: 'ひっかき', glyph: '爪', rule: 'all', dmg: 9 }]; R.run.enemy = e; R.toPrepForTest(); R.grid.flat().filter(Boolean).forEach((u) => { u.hp = 1; }); R.render();   /* このターンの敵の技が「縛り」だと倒れる見込みが出ないので、必ず攻撃する敵にする */ for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 100)); const b = document.getElementById('koWarn'); if (b && b.classList.contains('on')) return { on: true, t: b.textContent }; } const b = document.getElementById('koWarn'); return { on: false, t: b ? b.textContent : '', ko: !!document.querySelector('#ocStart b.ko'), start: !document.getElementById('btnStart').hidden }; });
   const k2 = await p.evaluate(async () => { const b = document.getElementById('koWarn'); if (b) b.classList.remove('on'); const R = window.__rb; R.toPrepForTest(); await new Promise((r) => setTimeout(r, 900)); return { on: !!(b && b.classList.contains('on')) }; });
-  ok(k1.on && /戻らない/.test(k1.t) && !k2.on, '5 倒れる見込みで一度だけ念押し ' + JSON.stringify([k1, k2]));
+  ok(!k1.on && k1.ko && !k2.on, '5 倒れる見込みは札の「倒」で知らせ、吹き出しは出さない（v5.10.87） ' + JSON.stringify([k1, k2]));
   ok(!errs.length, '6 ページのエラーなし ' + errs.join(' / '));
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);

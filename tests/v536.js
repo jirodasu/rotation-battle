@@ -40,11 +40,11 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
       // 攻撃列を空にする（あとで元に戻す）
       await p.evaluate(() => { const R = window.__rb, g = R.grid; window.__keep = g.map((row) => row.slice()); for (let c = 0; c < g[0].length; c++) if (g[0][c]) { const u = g[0][c]; g[0][c] = null; outer: for (let r = 1; r < 3; r++) for (let k = 0; k < g[r].length; k++) if (!g[r][k]) { g[r][k] = u; break outer; } } R.render(); });
       await p.waitForTimeout(300);
-      const warn = await p.evaluate(() => { const d = document.getElementById('prepWarn'); return d && !d.hidden ? d.textContent : ''; });
-      ok(/攻撃列が空/.test(warn), tag + ' 5 攻撃列が空のときは警告の吹き出し：' + warn);
+      const warn = await p.evaluate(() => { const d = document.querySelector('#btnStart .oc-tag.em'); return d && !document.querySelector('.rb-bubble.on') ? d.textContent : ''; });
+      ok(/攻撃列が空/.test(warn), tag + ' 5 攻撃列が空のときは「始める」の札の中に注意（v5.10.87）：' + warn);
       await p.evaluate(() => { const R = window.__rb, g = R.grid; window.__keep.forEach((row, r) => row.forEach((u, c) => { g[r][c] = u; })); R.render(); });
       // 消えるまで最大2秒待つ（v5.8.9。決め打ちの0.3秒では、並べて流したときに1回間に合わなかった）
-      let gone = false; for (let k = 0; k < 20 && !gone; k++) { await p.waitForTimeout(100); gone = await p.evaluate(() => { const d = document.getElementById('prepWarn'); return !d || d.hidden; }); }
+      let gone = false; for (let k = 0; k < 20 && !gone; k++) { await p.waitForTimeout(100); gone = await p.evaluate(() => { return !document.querySelector('#btnStart .oc-tag.em'); }); }
       ok(gone, tag + ' 5 元に戻すと警告は消える');
     }
     // 6 はみ出し
