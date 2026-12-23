@@ -41,7 +41,7 @@ const url = testPage({ html: s, name: 't51029.html' });
   const r1 = await E(async () => { const S = window.__snd29; await Music.set('off'); SFX.win(); const h = S.hold(); Music.set('march'); const c = S.cur(); return { h, wait: c.srcs[0] ? c.srcs[0].t0 - S.now() : null }; });
   ok(r1.h > 2.1 && r1.h < 2.5 && r1.wait > 2.0, '1 勝利の曲は約2.3秒。報酬の曲はその後から始まる ' + JSON.stringify(r1));
   const r2 = await E(() => { const S = window.__snd29; SFX.lose(); return S.hold(); });
-  ok(r2 > 2.6 && r2 < 3.0, '1 敗北の曲は約2.8秒、次の曲を待たせる ' + r2.toFixed(2));
+  ok(r2 > 2.2 && r2 < 3.0, '1 敗北の曲は約2.8秒（v5.10.88：録音が読めていれば録音の長さ約2.35秒）、次の曲を待たせる ' + r2.toFixed(2));
   await p.waitForTimeout(3200);
   // 2 戦死の鐘
   await E(() => window.__snd29.spy());
@@ -64,8 +64,8 @@ const url = testPage({ html: s, name: 't51029.html' });
   ok(r4.endFrom === 0, '3 結末の曲は毎回頭から');
   await E(() => Music.set('title'));
   // 4 1タップ1音
-  const r5 = await E(async () => { const L = window.__spy, w = (ms) => new Promise((r) => setTimeout(r, ms)); L.length = 0; SFX.page(); SFX.buff(); SFX.recruit(); await w(80); const a = L.slice(); L.length = 0; window.__rbSnd = []; SFX.tap(); await w(80); return { a, b: L.slice(), f: window.__rbSnd.slice() }; });
-  ok(r5.a.join() === 'xylo:77,xylo:81,xylo:84,xylo:89,bell:93', '4 めくる＋強化＋入団が重なったら入団だけ ' + r5.a.join());
+  const r5 = await E(async () => { const L = window.__spy, w = (ms) => new Promise((r) => setTimeout(r, ms)); L.length = 0; window.__rbSnd = []; SFX.page(); SFX.buff(); SFX.recruit(); await w(80); const a = L.slice(), fa = window.__rbSnd.slice(); L.length = 0; window.__rbSnd = []; SFX.tap(); await w(80); return { a, fa, b: L.slice(), f: window.__rbSnd.slice() }; });
+  ok(r5.a.join() === 'xylo:77,xylo:81,xylo:84,xylo:89,bell:93' || (r5.fa.join() === 'recruit' && !r5.a.length), '4 めくる＋強化＋入団が重なったら入団だけ（v5.10.88：録音の入団が読めていればそれ1つ） ' + JSON.stringify([r5.a, r5.fa]));
   ok(r5.b.join() === 'wood:1900' || (r5.f.join() === 'tap' && !r5.b.length), '4 1つだけなら今までどおり鳴る（v5.10.61：録音の tap が読めていればそれ、読めていなければ合成音） ' + JSON.stringify([r5.b, r5.f]));
   // 5 音量・説明
   const save = await E(() => window.__snd29.render('(S) => S.save()', 1.2)), ch = await E(() => window.__snd29.render('(S) => S.charge()', 1.6));
