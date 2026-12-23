@@ -966,7 +966,11 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .h-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--paper-2); color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; }
 .h-x svg { width: 14px; height: 14px; }
 @media (max-height: 700px) { .steps li { font-size: 12px; line-height: 1.5; } .steps { gap: 9px; } .h-card h2 { font-size: 26px; } }
-.h-card { max-width: 420px; padding: 26px 22px 22px; }
+.h-card { max-width: min(420px, 100%); padding: 26px 22px 22px; }
+/* v5.10.86：窓（設定・あそびかた・確認・報酬など）は縦にだけ動かす。中の部品の幅で枠が画面より広がらないよう、列の幅を画面に固定する */
+.result { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; touch-action: pan-y; }
+.r-card { min-width: 0; overflow-x: hidden; touch-action: pan-y; }
+.set-about dl { grid-template-columns: minmax(0, 1fr); min-width: 0; } .set-about { min-width: 0; grid-template-columns: minmax(0, 1fr); } .set-about a { overflow-wrap: anywhere; }
 .h-card h2 { font-size: 30px; margin-bottom: 4px; }
 .h-tabs { display: flex; gap: 0; margin: 4px auto 12px; width: max-content; max-width: 100%; border-radius: 22px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule-a); padding: 3px; position: relative; z-index: 1; }
 .h-tabs button { min-width: 78px; height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: var(--ink-soft); font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, color .18s ease; }
@@ -2469,7 +2473,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
 
 /* ==== 設定画面・文字サイズ（v5.1.38） ==== */
 .settings { z-index: 47; }
-.set-card { max-width: 420px; text-align: left; align-items: stretch; }
+.set-card { max-width: min(420px, 100%); text-align: left; align-items: stretch; }
 .set-card h2 { text-align: center; }
 /* 盤のちびキャラ（v5.6.9）：丸い札をやめ、全身で立たせる。HPは輪ではなく足もとのバー */
 .tok.cb .disc, :root[data-skin="goth"] .tok.cb .disc { inset: -8% 2% 10%; border-radius: 0; overflow: visible; background: none; box-shadow: none; }
@@ -2492,7 +2496,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
 }
 /* 新しく始める確認（v5.1.41）：「続きから」があるときだけ出す。押し間違いを防ぐため、やめるが既定 */
 .confirm { z-index: 48; }
-.nc-card { max-width: 380px; }
+.nc-card { max-width: min(380px, 100%); }
 .nc-body { margin: 6px 0 4px; line-height: 1.75; text-align: center; }
 .nc-body b { color: var(--danger); }
 .nc-foot { flex-wrap: wrap-reverse; }
@@ -2548,7 +2552,7 @@ html[data-chg] .board .rail.r0 { position: relative; }
 .set-dbg { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-a); display: grid; gap: 6px; }
 .set-dbg h3 { margin: 0; font-size: 16px; color: var(--ink); }
 .set-dbg-row { display: flex; gap: 8px; }
-.set-dbg-row input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-a); background: rgba(0, 0, 0, 0.25); color: var(--ink); font: 500 16px/1 var(--sans); }
+.set-dbg-row input { flex: 1; width: 0; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-a); background: rgba(0, 0, 0, 0.25); color: var(--ink); font: 500 16px/1 var(--sans); }
 .set-dbg-row .btn { min-height: 44px; font-size: 14px; }
 .set-dbg-note { margin: 0; min-height: 1.4em; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
 .h-foot { display: flex; gap: 10px; }
@@ -3786,7 +3790,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.85</p>
+    <p class="c-ver" id="cVer">ver 5.10.86</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5911,7 +5915,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.85';
+  const APP_VERSION = '5.10.86';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
