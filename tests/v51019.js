@@ -30,7 +30,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
     let both = 0, seen = false, popSeen = false;
     for (let i = 0; i < 160; i++) { const s = await p.evaluate(() => { const pop = document.querySelectorAll('#fx .pop').length; return { pop, tip: [...document.querySelectorAll('.rb-bubble')].some((t) => !t.hidden && t.classList.contains('on')) }; });
       if (s.pop) popSeen = true; if (s.tip) seen = true; if (s.pop && s.tip) both++; if (seen && !s.pop && i > 40) break; await sleep(p, 50); }
-    ok(seen && both === 0, '1 説明の吹き出しは攻撃の数字が消えてから出る（数字あり ' + popSeen + '・同時に見えた回数 ' + both + '・出た ' + seen + '）');
+    ok(!seen && both === 0, '1 説明の吹き出しは自動では出ない（v5.10.87。数字あり ' + popSeen + '・同時に見えた回数 ' + both + '・出た ' + seen + '）');
     ok(!p.__errs.length, '1 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   // 4 ヒントの札と吹き出し
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -47,7 +47,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
       if (s.tip && i > 30 && !closed) { await p.click('#tipOk'); closed = true; }
       if (after) break; await sleep(p, 50);
     }
-    ok(tipSeen && both === 0 && after, '4 ヒントの札が開いているあいだは吹き出しが見えず（同時 ' + both + ' 回）、閉じたあとに出る（札 ' + tipSeen + '・閉じたあと ' + after + '）');
+    ok(tipSeen && both === 0 && !after, '4 ヒントの札が開いているあいだも、閉じたあとも、吹き出しは出ない（v5.10.87。同時 ' + both + ' 回・札 ' + tipSeen + '・閉じたあと ' + after + '）');
     ok(!p.__errs.length, '4 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
     // 2 勝ったあとの地図
