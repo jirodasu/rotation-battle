@@ -1,5 +1,5 @@
 // v5.10.85：改善提案 第2弾の3（同じ敵を続けない・新しい敵3体）・2（道の印と報酬の3択）・1（並びの見本と3ターン先の見込み）
-process.env.RB_RW2 = '1';
+process.env.RB_RW2 = '1'; process.env.RB_RW3 = '1';
 const { launch, testPage } = require('./_env');
 (async () => {
   const en = process.env.RB_LANG === 'en', b = await launch({ files: true }), url = testPage({ name: 't51085' + (en ? 'e' : '') + '.html' }); let ng = 0;
