@@ -3795,7 +3795,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.88</p>
+    <p class="c-ver" id="cVer">ver 5.10.89</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5463,6 +5463,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     i18nRule(/^(.+?)の溜め(\d+)$/, (m) => tr(m[1]) + ': Charge ' + m[2]);
     i18nRule(/^(.+?)が溜め(\d+)を使う$/, (m) => tr(m[1]) + ' uses Charge ' + m[2]);
     i18nAdd({ '攻撃列の全員に': 'All in Attack row', '回復列の全員に': 'All in Heal row', '補助列の全員に': 'All in Support row', 'ランダムに': 'Random', 'HP最低の1人に': 'Lowest HP', 'HP最多の1人に': 'Highest HP', '各': 'each ', 'ダメ': ' dmg', '力をためる': 'Charges up', '隊列を縛る': 'Binds the formation', '敵を回復': 'Heals a foe', '敵の防御': 'Foe DEF', '行ける': 'Next' });
+    i18nAdd({ '底の渦': 'Undertow', 'ためると渦': 'Charge brings the undertow', '渦！': 'Undertow!', '攻撃なし・渦': 'No attack · Undertow', 'ためる・渦': 'Charge · Undertow',
+      '環廊のいちばん底。敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列の仲間が攻撃列へ）。': 'The very bottom of the Cloister. When an enemy charges, the party turns back one step at the end of that turn (the Heal row moves to the Attack row).',
+      'どれかの隊で深さ4を踏破すると開く': 'Unlocks when any squad clears Depth 4',
+      '底の渦が巻きはじめた。このターンの終わりに、隊列が逆に回る。': 'The undertow begins to swirl. At the end of this turn, the party will turn back.',
+      '回復列にだれもいないので、底の渦は空回りした。': 'No one is in the Heal row, so the undertow spun empty.', '渦…': 'Undertow…',
+      '底の渦が巻き、隊列が逆に回った。回復列の仲間が攻撃列へ。': 'The undertow turned the party back. The Heal row moved to the Attack row.',
+      '底の渦：このターンの終わりに、隊列が逆に回る（回復列の仲間が攻撃列へ）': 'Undertow: at the end of this turn, the party turns back (the Heal row moves to the Attack row)',
+      '力をためる（次は大技）・ターンの終わりに渦（隊列が逆に回る）': 'Charges up (big move next) · Undertow at turn end (party turns back)' });
     i18nAdd({ '強敵': 'Elite', '強敵 報酬2つ': 'Elite · 2 rewards', '1つ': '1', '2つ': '2', '1つ目の報酬を選ぶ': 'Pick the 1st reward', '2つ目の報酬を選ぶ': 'Pick the 2nd reward', '最初の持ち物なし': 'No starting relic', '基本の4人。どの敵にも戦える。': 'The basic four. Ready for any foe.', '攻撃力は高いが、打たれ弱い。回すほど強い。': 'High attack, fragile. Stronger the more you rotate.', '堅いが、攻めは遅い。待って削る。': 'Tough but slow. Hold and grind.', '火力は高いが、前が薄い。後ろから守る。': 'High firepower, thin front. Protect from behind.', 'いつもの環廊': 'The usual Cloister', '亜種は、ときどき。': 'Variants appear now and then.', '＋章の主が硬い': '+ Tougher bosses', '章の主のHPが10%増える。戦闘の敵はかならず亜種。': 'Chapter Bosses have 10% more HP. Every foe is a variant.', '＋亜種が2つ重なる': '+ Double variants', '戦闘の3回に1回ほど、亜種を2つ重ねた敵が出る。': 'About 1 battle in 3 has a double variant.', '＋重なりが倍に': '+ Twice as many doubles', '重ねた敵が、戦闘の3回に2回ほど。新しい敵3体も出る。': 'About 2 battles in 3 are doubles, plus 3 new foes.', '1段深くなるたび、決まりが1つ重なる。顔は、その深さを踏破した隊。': 'Each depth adds one rule. Faces show the squads that cleared it.' });
     i18nRule(/^強敵　(.+)$/, (m) => 'Elite: ' + tr(m[1]));
     i18nAdd({ '報酬1つ': '1 reward', '報酬を選ぶ': 'Pick a reward', '入れ替える仲間を選ぶ': 'Choose who to swap', '持ち物': 'Relics', '取ると': 'If you take it', '攻撃列にいるときの攻撃': 'ATK in the Attack row', '回して攻撃列に入ったときの攻撃': 'ATK when rotated in', '回復列で休むと戻るHP': 'HP recovered when resting', '補助列にいるときの防御補助': 'DEF Support in the Support row', '軽くする被ダメ': 'Damage reduced', '軽くする列の被ダメ': 'Row damage reduced', '上がる攻撃': 'Bonus ATK', '行を押すと、取ったあとの変化がここに出る': 'Tap a row to preview the change here' });
@@ -5922,7 +5930,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.88';
+  const APP_VERSION = '5.10.89';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6403,6 +6411,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       INST.piano(t + 1.3, 58, 0.2 * W, bus.sfx, 0.5); INST.piano(t + 1.3, 61, 0.18 * W, bus.sfx, 0.5);
       INST.bass(t + 1.3, 34, 2, 0.4 * W, bus.sfx);
     },
+    whirl() { if (!can()) return; duck(0.5, 0.6); if (playFile('rotate', Math.pow(2, -5 / 12), 1.1)) return; const t = now(); INST.swish(t, 0.6, 0.16, bus.sfx, 2400, 300); [72, 69, 65].forEach((m, i) => INST.marimba(t + 0.05 + i * 0.11, m - 12, 0.5, bus.sfx, 0.3)); },   // v5.10.89 深さ5の渦：回すの音を5半音下げて（逆回り）
     chapter() { if (!can()) return; if (playFile('chapter')) return; const t = now(); MOTIF.forEach((m, i) => INST.bell(t + i * 0.16, m, 0.2, bus.sfx)); INST.swish(t, 0.6, 0.12, bus.sfx, 300, 3000); }
   };
 
@@ -7987,7 +7996,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         if (a.dmg) foeTxt = live2 && !h ? '<small>受けない</small>' : (h && h.lo !== h.hi ? '' : '<small>受ける</small>') + '<b>' + (h ? h.txt : a.dmg * (a.hits || 1)) + '</b>'   /* 幅が「1〜5」で足りなくなるので、幅のある数字のときは「受ける」を省く（v5.6.5：像が毎ターンなぎはらいになり、375幅ではみ出した） */ + (col ? '<i class="fc-to" title="狙う列">→' + col + '</i>' : '');
         else if (a.rule === 'mend') foeTxt = '<small>回復</small><b>+' + a.heal + '</b>';
         else if (a.rule === 'guard' || a.rule === 'aid') foeTxt = '<small>防御</small><b>+' + a.def + '</b>';
-        else if (a.rule === 'charge') foeTxt = '<small>ためる</small>';
+        else if (a.rule === 'charge') foeTxt = '<small>' + (whirlOn() ? 'ためる・渦' : 'ためる') + '</small>';
         else foeTxt = '<small>' + a.name + '</small>';
       }
       const brief = a.name;   // パネルの技名は、ログ・行動パターンと同じ名前（v5.1.41）
@@ -8094,7 +8103,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const cdIco = (n) => '<span class="t-ico disp t-cd kf" aria-hidden="true">' + KF_SVG + '<b>' + n + '</b><small>大技まで</small></span>';
   // v5.10.81（改善提案1）：本番の予告は「いま・次・その次」の3枠。いつも同じ場所に並べ、大技の枠だけ赤と鬼火にする。
   //   次から先は、当たる仲間の名前を出さず、狙い方だけを書く（並びが変わると当たる人も変わるため。2026-11-22 の決定）
-  const aimS = (a) => (a.rule === 'charge' ? '攻撃なし' : a.rule === 'bind' ? '次は回せない' : a.rule === 'selfheal' ? '自分を回復' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? 'HP最多の1人' : 'HP最低の1人');
+  const aimS = (a) => (a.rule === 'charge' ? (whirlOn() ? '攻撃なし・渦' : '攻撃なし') : a.rule === 'bind' ? '次は回せない' : a.rule === 'selfheal' ? '自分を回復' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? 'HP最多の1人' : 'HP最低の1人');
   function tqCell(k) {   // k：1＝次、2＝その次
     const a = actOf(enemy, turn + k), big = !!a.dmg && (!!a.big || !!a.doom || actOf(enemy, turn + k - 1).rule === 'charge');
     return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim">' + aimS(a) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
@@ -8212,7 +8221,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (a.rule === 'mid') return '補助列の全員に当たる。防御補助は効かない';
     if (a.rule === 'all') return '攻撃列の全員に当たる' + st + (a.pierce ? '・防無効' : '');
     if (a.rule === 'random') return '攻撃列からランダムに' + a.hits + '回' + (a.pierce ? '・防無効' : '');
-    if (a.rule === 'charge') return '力をためる（次は大技）';
+    if (a.rule === 'charge') return '力をためる（次は大技）' + (whirlOn() ? '・ターンの終わりに渦（隊列が逆に回る）' : '');
     if (a.rule === 'bind') return '隊列を縛る（次のターンは回せない）';
     if (a.rule === 'selfheal') return '自分のHPを' + Math.round(a.rate * 100) + '%回復する';
     return '';
@@ -9417,7 +9426,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   let bookOn = true;
   function toPrep(restore) {
     unfreezeBoard();
-    charge = 0; chargeUsed = 0; units().forEach(({ u }) => { u.chg = 0; u.chgUse = 0; }); if (run && run.members) run.members.forEach((m) => { m.chg = 0; m.chgUse = 0; });   // v5.10.59：本人の溜めも戦闘ごとに0。v5.10.57（指示書 A4）：溜めは戦闘ごとに0から。陣立ての画面に前の戦闘の溜めを残さない（以前は戦闘開始で0にしていたので、陣立てでは前の数が見えていた）
+    charge = 0; chargeUsed = 0; pendingWhirl = false; units().forEach(({ u }) => { u.chg = 0; u.chgUse = 0; }); if (run && run.members) run.members.forEach((m) => { m.chg = 0; m.chgUse = 0; });   // v5.10.59：本人の溜めも戦闘ごとに0。v5.10.57（指示書 A4）：溜めは戦闘ごとに0から。陣立ての画面に前の戦闘の溜めを残さない（以前は戦闘開始で0にしていたので、陣立てでは前の数が見えていた）
     bookOn = bookOnNow();
     dockKey = ''; $('dock').style.minHeight = '';   // 下の段の高さは戦闘ごとに測り直す（v5.3.8。v5.10.52 から測るのは dockLock）
     if (restore && snapshot) {
@@ -9847,6 +9856,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       $('stage').classList.add('charged');
       popAt(ec, 'ためている…', 'sub', -30, 0);
       say((enemy.party ? F.name : enemy.name) + 'は力をためている。次のターンに大技が来る。');
+      if (whirlOn()) { pendingWhirl = true; say('底の渦が巻きはじめた。このターンの終わりに、隊列が逆に回る。'); }   // v5.10.89
       renderEnemy(false); renderBook();
       await wait(700);
       return;
@@ -9952,6 +9962,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (phase === 'over') return;
     if (tut && tut.stage === 0) await tutBand('foeHit', '敵も攻撃してくる');   // 5（4 は減るのを見せるだけ）
     if (phase === 'over') return;
+    if (pendingWhirl) { pendingWhirl = false; await whirlParty(); if (phase === 'over') return; }   // v5.10.89 深さ5：全員が動き終わってから渦
     if (enemy.party) enemy.party.forEach((f) => { f.defUp = f.defNext || 0; f.defNext = 0; });   // 構え・補助は、次のターンに働く
     tpDone();
     turn += 1;
@@ -9966,6 +9977,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     render();
     tutOnChoose();
     opdOnChoose();
+    whirlTip();   // v5.10.89
     if (saveMark && saveMark.length) {
       const live = units().length < saveN ? [] : saveMark.filter((u) => u.hp > 0); saveMark = null;   // このターンに誰かが倒れたら出さない
       live.forEach((u, i) => { const el = $('board').querySelector('.tok[data-id="' + u.uid + '"]'); if (el) setTimeout(() => { if (i === 0) try { SFX.save(); vib(12); } catch (e) { /* */ } boardPress(3, el); }, 120 + i * 160); });   // v5.9.16：仲間の上の「しのいだ！」の文字は出さない（Jiro さん）。音・振動・盤の沈み・履歴の1行は残す
@@ -10014,6 +10026,28 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (relOn('veil') && grid[0][col] && !grid[0][col].entered) g += relD('veil').guard;
     return g;
   }
+  // v5.10.89 深さ5「底の渦」
+  let pendingWhirl = false;
+  const whirlOn = () => !tut && !opd && EXPM() && !!run && (+run.depth || 1) >= 5 && !enemy.party;
+  async function whirlParty() {
+    // 回復列にだれもいないと、渦で攻撃列が空になり、大技を2倍で受けてしまう。読み合いにならないので、そのときは空回りにする
+    if (!grid[2].some((u) => u && u.hp > 0)) { say('回復列にだれもいないので、底の渦は空回りした。'); popAt($('eart'), '渦…', 'sub', -30, 0); await wait(RM ? 80 : 360); return; }
+    const old = {};
+    $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const b = t.getBoundingClientRect(); old[t.dataset.id] = { x: b.left, y: b.top }; });
+    const g = emptyGrid();
+    for (let c = 0; c < COLS; c++) { g[0][c] = grid[2][c]; g[1][c] = grid[0][c]; g[2][c] = grid[1][c]; }   // 逆回り：回復列→攻撃列、攻撃列→補助列、補助列→回復列
+    grid = g;
+    units().forEach(({ u }) => { u.entered = false; });   // 渦で入った仲間は突入技を出さない
+    try { SFX.whirl(); } catch (e) { /* 音なし */ } vib(20);
+    popAt($('eart'), '渦！', 'sub', -30, 0);
+    say('底の渦が巻き、隊列が逆に回った。回復列の仲間が攻撃列へ。');
+    renderBoard(); renderBook(); renderTicket();
+    if (!RM) $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const o = old[t.dataset.id]; if (!o) return; const n = t.getBoundingClientRect(), dx = o.x - n.left, dy = o.y - n.top; if (!dx && !dy) return;
+      t.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg)' }, { transform: 'translate(' + (dx * 0.5) + 'px,' + (dy * 0.5) + 'px) rotate(' + (dy > 0 ? 8 : -8) + 'deg)', offset: 0.5 }, { transform: 'translate(0,0) rotate(0deg)' }], { duration: 480 / SPD, easing: 'ease-in-out' }); });
+    await wait(RM ? 80 : 520);
+  }
+  // 初めての深さ5：敵がためるターンの選ぶ場面で、1回だけ帯で知らせる（渦の前に、並びを考えられるように）
+  function whirlTip() { if (whirlOn() && phase === 'choose' && curAct().rule === 'charge' && !tipSeen().whirl5) { tipMark('whirl5'); bandShow('底の渦：このターンの終わりに、隊列が逆に回る（回復列の仲間が攻撃列へ）'); } }
   function rotateGrid() {
     const g = emptyGrid();
     for (let c = 0; c < COLS; c++) { g[0][c] = grid[1][c]; g[1][c] = grid[2][c]; g[2][c] = grid[0][c]; }
@@ -11893,7 +11927,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { d: 2, rules: [{ k: 'v', t: '亜種は必ず' }, { k: 'chief', t: '章の主 HP+10%' }], name: '深さ2', up: '章の主が硬い', desc: '章の主のHPが10%増える。戦闘の敵はかならず亜種。', hint: '実績「初めての突破」' },
     { d: 3, rules: [{ k: 'pair', t: '重ねた亜種 35%' }], name: '深さ3', up: '亜種が2つ重なる', desc: '戦闘の3回に1回ほど、亜種を2つ重ねた敵が出る。', hint: 'どれかの隊で深さ2を踏破すると開く' },
     { d: 4, rules: [{ k: 'pair', t: '重ねた亜種 70%' }, { k: 'new4', t: '新しい敵3体' }], name: '深さ4', up: '重なりが倍に', desc: '重ねた敵が、戦闘の3回に2回ほど。新しい敵3体も出る。', hint: 'どれかの隊で深さ3を踏破すると開く' },
-    { d: 5, name: '深さ5', desc: '環廊のいちばん底。', hint: 'どれかの隊で深さ4を踏破すると開く（いまは準備中）', soon: true },
+    // v5.10.89（2026-12-23 Jiro さん依頼・3案を採点して決定）：深さ5「底の渦」。敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列→攻撃列→補助列）。
+    //   大技の前の並びを、自分で回すか・渦に任せるかで読み合う。渦で入った仲間は突入技を出さない。ゲージは使わない
+    { d: 5, rules: [{ k: 'whirl', t: 'ためると渦' }], name: '深さ5', up: '底の渦', desc: '環廊のいちばん底。敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列の仲間が攻撃列へ）。', hint: 'どれかの隊で深さ4を踏破すると開く' },
   ];
   const XACH = [
     { id: 'mid', t: '中盤まで', d: '地点7に着く（負けてもよい）', un: 'fast', ok: (S) => S.reach >= 7 },
