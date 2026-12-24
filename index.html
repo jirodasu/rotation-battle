@@ -8770,7 +8770,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let d = document.getElementById(id);
     if (!d) { d = document.createElement('div'); d.id = id; d.className = 'rb-bubble'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
     d.innerHTML = jwEsc(text); d.classList.add('jw'); d.classList.remove('on'); d.style.visibility = 'hidden'; d.hidden = false;
-    const r = el.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+    d.style.maxWidth = '';
+    const r = el.getBoundingClientRect(); if (r.top - d.offsetHeight - 12 < 4) d.style.maxWidth = (innerWidth - 16) + 'px';   // v5.10.91：上に入りきらない長い文は、横幅を広げて行を減らす（幅320で盤に重なっていた）
+    const w = d.offsetWidth, h = d.offsetHeight;
     const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
     let below = r.top - h - 12 < 4;
     d.style.left = x + 'px'; d.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
@@ -9838,6 +9840,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let total = 0; const hs = [];   // hs：1発ごとのダメージ（表示の内訳だけに使う。合計の計算は今までどおり）
     const en1 = (en && en.atk && en.hits ? en.atk : 0) + (r === 0 && en && en.hits && relOn('bell') ? relD('bell').entryAtk : 0);   // 勢いの鐘も1本目の矢だけ（v5.9.9）
     const cn = r === 0 && u.entered && chargeOn() ? u.chgUse || 0 : 0;   // 溜め（v5.10.57）：回されて入った仲間の最初の一撃
+    if (cn) {   // v5.10.91：溜めを放つ音は、攻撃の前に仲間が光る瞬間に（前は攻撃の音と重なっていた）。ダメージの計算と文より先に
+      try { SFX.combo(cn, true); } catch (e) { /* 音なし */ }
+      actPlay(tokEl(r, c), 'flash'); actGlow(tokEl(r, c), 'chg', 420); await wait(300);
+    }
     for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + en1, sup, cn) : power, T, r === 0 && !!u.entered); hs.push(d); total += d; }
     T.hp = Math.max(0, T.hp - total); syncParty();
     if (stats) { stats.dealt[u.uid] = (stats.dealt[u.uid] || 0) + total; stats.who[u.uid] = u; if (u.dealt != null) u.dealt += total; }
@@ -9845,10 +9851,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     renderBook();
     const tok = tokEl(r, c), arc = !!(tok && tok.querySelector('.disc svg [data-p="bowU"]'));
     const em = r === 0 && en && entryAnim(u.id), emAtk = em && em.kind === 'atk' && !RM ? em : null;   // 攻撃系の突入技の動き（v5.10.21）
-    if (cn) {   // v5.10.91：溜めを放つ音は、攻撃の前に仲間が光る瞬間に（前は攻撃の音と重なっていた）
-      try { SFX.combo(cn, true); } catch (e) { /* 音なし */ }
-      actPlay(tok, 'flash'); actGlow(tok, 'chg', 420); await wait(300);
-    }
     const t0 = performance.now(), lw = lunge(tok, r === 1 ? 14 : emAtk ? emAtk.dist : 24, emAtk ? emAtk.anim : null);
     const sc = tut ? null : sumCells(u, r, en, rp, sup, dfn, half, hs, total, cn), summed = !!sc && skSum(u, sc, lw);   // v5.10.84：動きの命中と同時に合計が出そろう
     // 命中の演出（音・光・数字）は動きの命中に合わせる。ふつうは0.17秒。アーチャーは放つ瞬間（動きの0.50秒）を、
@@ -10498,7 +10500,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { name: 'かみつき', glyph: '牙', rule: 'job', job: '戦士', dmg: 14 },
     { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
     { name: 'のしかかり', glyph: '圧', rule: 'lowhp', dmg: 30 },
-    { name: 'ひっかき', glyph: '爪', rule: 'lowhp', dmg: 11 }] });
+    { name: 'ひっかき', glyph: '爪', rule: 'lowhp', dmg: 9 }] });   // v5.10.91：11→9。戦士の防御補助（-2）をなくしたので、その分を下げて、練習の流れ（オリが残り、溜めたトワが戻る）を前と同じに
   function tutDone() { try { return localStorage.getItem('rb-tut') === '1'; } catch (e) { return false; } }
   function tutGrid() {
     const g = emptyGrid();
