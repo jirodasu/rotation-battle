@@ -3108,6 +3108,14 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 .wfx.act-glow { border-radius: 50%; mix-blend-mode: screen; }
 .wfx.act-glow.heal { background: radial-gradient(ellipse at 50% 75%, rgba(150, 245, 185, .8), rgba(90, 210, 140, .35) 45%, transparent 70%); }
 .wfx.act-glow.chg { background: radial-gradient(ellipse at 50% 80%, rgba(255, 222, 140, .85), rgba(240, 170, 70, .35) 45%, transparent 70%); }
+.wfx.magic-shield { filter: drop-shadow(0 0 7px rgba(130, 165, 255, .85)); }
+.wfx.magic-shield svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wfx.magic-shield .ms-hex path { fill: rgba(190, 215, 255, .07); stroke: #cfe2ff; stroke-width: 1; opacity: .75; }
+.wfx.magic-shield .ms-ring { fill: none; stroke: #e9e4ff; stroke-width: 2; }
+.wfx.magic-shield .ms-ring circle:first-child { stroke-width: 3; }
+.wfx.magic-shield .ms-gl { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .85; }
+.wfx.ms-wave { border-radius: 50%; border: 3px solid #dbe6ff; box-shadow: 0 0 12px 2px rgba(140, 160, 255, .7); }
+.wfx.ms-shard { background: linear-gradient(135deg, #fff, #a9c0ff 60%, #b79bff); clip-path: polygon(50% 0, 100% 45%, 65% 100%, 10% 75%); }
 .wfx.guard-wall { position: fixed; width: 34px; height: 92px; border-radius: 50%; border: 3px solid #9fd2ff; background: radial-gradient(ellipse at center, rgba(120,190,255,.45), rgba(120,190,255,0) 70%); box-shadow: 0 0 16px 3px rgba(110,180,255,.6); pointer-events: none; }
 .wfx.bless-light { position: fixed; width: 54px; height: 120px; background: linear-gradient(180deg, rgba(255,246,200,0), rgba(255,240,170,.75) 60%, rgba(255,240,170,0)); filter: blur(2px); pointer-events: none; }
 .runv.cards-later #rvCards.ph-wait { display: none; }   /* v5.10.11 勝利の画面で倒れた仲間がいたら、まだ出していない報酬の札は場所も取らない。札を出す段で高さを取る（最期の言葉を枠の外に押し出さない） */
@@ -9290,6 +9298,35 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     e.style.width = c.w * 1.15 + 'px'; e.style.height = c.h * 1.15 + 'px';
     e.animate([{ transform: 'translate(-50%,-50%) scale(.5,.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1,1)', opacity: 0.62, offset: 0.35 }, { transform: 'translate(-50%,-56%) scale(1.05,1.12)', opacity: 0 }], { duration: ms, easing: 'ease-out' }).finished.then(() => e.remove()).catch(() => e.remove());
   }
+  // 魔法の盾（v5.10.91）：ネムリが杖を掲げると足もとに陣が開き、前の仲間の前に六角の模様の光の盾が開く。hit() で攻撃を受けて波紋が広がり、かけらになって砕ける
+  function magicShield(from, to) {
+    if (!from || !to) return null;
+    const du = (x) => x / SPD, sv = from.querySelector('.disc svg.mimu'), fd = center(from.querySelector('.disc') || from), td = center(to.querySelector('.disc') || to);
+    if (sv) mimuPlay(sv, 'nemuri-attack', 760);
+    anim(from.querySelector('.disc svg'), [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(2px) scale(1.08,.9)', offset: 0.1 }, { transform: 'translateY(-10px) scale(.97,1.07)', offset: 0.26 }, { transform: 'translateY(-9px) scale(1,1.03)', offset: 0.7 }, { transform: 'translateY(0) scale(1,1)' }], { duration: 960, easing: 'ease-in-out' });
+    const cc = document.createElement('i'); cc.className = 'hcirc arc'; cc.style.left = fd.x + 'px'; cc.style.top = (fd.y + fd.h * 0.38) + 'px'; $('fx').appendChild(cc);
+    cc.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 960, easing: 'ease-out' }).finished.then(() => cc.remove()).catch(() => cc.remove());
+    sparks(fd.x + fd.w * 0.18, fd.y - fd.h * 0.3, '#cfe0ff', 6);
+    // 盾：外の輪・回る印・六角の網目。円の中に網目を敷く
+    let hx = ''; const R = 11, H = R * Math.sqrt(3);
+    for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) { const x = q * R * 1.5, y = (r + (q & 1) / 2) * H; if (Math.hypot(x, y) > 46) continue; let d = ''; for (let k = 0; k < 6; k++) d += (k ? 'L' : 'M') + (x + R * Math.cos(k * Math.PI / 3)).toFixed(1) + ' ' + (y + R * Math.sin(k * Math.PI / 3)).toFixed(1); hx += '<path d="' + d + 'Z"/>'; }
+    let tk = ''; for (let k = 0; k < 12; k++) tk += '<path d="M0 -50V-' + (k % 3 ? 45 : 41) + '" transform="rotate(' + k * 30 + ')"/>';
+    const id = 'msg' + (++magicShield.n);
+    const e = fxEl('<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".12"/><stop offset=".72" stop-color="#8fb6ff" stop-opacity=".3"/><stop offset="1" stop-color="#b79bff" stop-opacity=".62"/></radialGradient><clipPath id="' + id + 'c"><circle r="49"/></clipPath></defs><circle r="52" fill="url(#' + id + ')"/><g class="ms-hex" clip-path="url(#' + id + 'c)">' + hx + '</g><g class="ms-ring"><circle r="52"/><circle r="40" stroke-dasharray="10 5"/>' + tk + '</g><path class="ms-gl" d="M-37 -26A45 45 0 0 1 -8 -44"/></svg>', 'magic-shield', td.x + td.w * 0.08, td.y - td.h * 0.09);
+    const W = Math.max(td.w, td.h) * 1.26; e.style.width = e.style.height = W + 'px';
+    const ring = e.querySelector('.ms-ring'), T = 'translate(-50%,-50%) ';
+    ring.animate([{ transform: 'rotate(-60deg)' }, { transform: 'rotate(60deg)' }], { duration: 1400, easing: 'linear', fill: 'forwards' });
+    e.animate([{ transform: T + 'scale(.15)', opacity: 0 }, { transform: T + 'scale(1.12)', opacity: 1, offset: 0.7 }, { transform: T + 'scale(1)', opacity: 1 }], { duration: 300, delay: 250, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+    const kill = setTimeout(() => e.remove(), du(2600));   // 念のため
+    return { hit() {
+      const x = td.x + td.w * 0.08, y = td.y - td.h * 0.09;
+      for (let k = 0; k < 2; k++) { const w = fxEl('', 'ms-wave', x, y); w.style.width = w.style.height = W * 0.8 + 'px'; w.animate([{ transform: T + 'scale(.25)', opacity: 1 }, { transform: T + 'scale(1.55)', opacity: 0 }], { duration: 460, delay: k * 90, easing: 'ease-out', fill: 'both' }).finished.then(() => w.remove()).catch(() => w.remove()); }
+      e.animate([{ transform: T + 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: T + 'scale(.9,.94)', opacity: 1, filter: 'brightness(2.4)', offset: 0.2 }, { transform: T + 'scale(1.06)', opacity: 0.95, filter: 'brightness(1.5)', offset: 0.5 }, { transform: T + 'scale(1.2)', opacity: 0, filter: 'brightness(1.8)' }], { duration: 420, easing: 'ease-out', fill: 'both' }).finished.then(() => { clearTimeout(kill); e.remove(); }).catch(() => e.remove());
+      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.3, f = fxEl('', 'ms-shard', x + Math.cos(a) * W * 0.32, y + Math.sin(a) * W * 0.32), L = W * (0.28 + (i % 3) * 0.08), sz = 7 + (i % 3) * 3; f.style.width = f.style.height = sz + 'px';
+        f.animate([{ transform: T + 'rotate(0deg) scale(1)', opacity: 0 }, { transform: T + 'rotate(20deg) scale(1.1)', opacity: 1, offset: 0.15 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * L).toFixed(1) + 'px),calc(-50% + ' + (Math.sin(a) * L + 12).toFixed(1) + 'px)) rotate(' + (i % 2 ? 160 : -160) + 'deg) scale(.3)', opacity: 0 }], { duration: 560, delay: 130, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).finished.then(() => f.remove()).catch(() => f.remove()); }
+    } };
+  }
+  magicShield.n = 0;
   function foeCower(ec) {   // 敵がためる：体を縮めて震え、最後に少しふくらむ
     if (!ec || RM || SKIP) return;
     const kf = [{ transform: 'translate(0,0) scale(1,1)' }];
@@ -9775,10 +9812,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     d = Math.max(1, d);
     await sweepColumn(col);
     if (guard) {
-      actPlay(tokEl(1, col), 'brace');
-      linkFlash(tokEl(1, col), tokEl(0, col), 'def');
-      await flySeal(tokEl(1, col), tokEl(0, col), '防', 'def');
-      SFX.guard(); if (!SKIP) entryPoseFx('guard', tokEl(0, col)); await wait(200);   // v5.10.91：盾の光が弾く瞬間に鳴らし、少しあけてからダメージ
+      const ms = grid[1][col] && grid[1][col].id === 'witch' && !RM && !SKIP && !document.body.classList.contains('tut-dark') ? magicShield(tokEl(1, col), tokEl(0, col)) : null;   // 魔女ネムリは魔法の盾
+      if (ms) await wait(560);
+      else {
+        actPlay(tokEl(1, col), 'brace');
+        linkFlash(tokEl(1, col), tokEl(0, col), 'def');
+        await flySeal(tokEl(1, col), tokEl(0, col), '防', 'def');
+      }
+      SFX.guard(); if (ms) ms.hit(); else if (!SKIP) entryPoseFx('guard', tokEl(0, col)); await wait(ms ? 260 : 200);   // v5.10.91：盾の光が弾く瞬間に鳴らし、少しあけてからダメージ
       const gm = grid[1][col];
       await mainBand('sup17', '補助列の仲間は、攻撃列の仲間を助ける');   // 17（本編で初めて）
     }
