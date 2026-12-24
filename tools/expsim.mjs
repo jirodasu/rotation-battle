@@ -66,7 +66,7 @@ export function battle(en, party, policy, o) {
     actors.sort((x, y) => y.spd - x.spd || (x.kind === 'p' ? -1 : 1));
     let act = e.pattern[(turn - 1) % e.pattern.length];
     if (e.starve && act.rule === 'charge' && e.hpNow * 2 < e.hp) { const b = e.pattern[turn % e.pattern.length]; if (b && b.dmg) act = Object.assign({}, b, { big: true }); }   // 飢えた（v5.6.7）
-    const guardCol = {};
+    const guardCol = {}; let whirled = false;
     unitsOf(grid).forEach(({ u, r, c }) => {
       if (r !== 0) return;
       if (ent.get(u) && ent.get(u).guard) guardCol[c] = (guardCol[c] || 0) + ent.get(u).guard;
@@ -77,7 +77,7 @@ export function battle(en, party, policy, o) {
     const stayAtk = (rel.has('stance') ? Math.min(RD.stance.stayMax, stay * RD.stance.stayAtk) : 0) + (LP ? lamp * LP.atk : 0);
     for (const a of actors) {
       if (a.kind === 'e') {
-        if (act.rule === 'charge') { e.charged = true; continue; }
+        if (act.rule === 'charge') { e.charged = true; whirled = true; continue; }
         if (act.rule === 'selfheal') { e.hpNow = Math.min(e.hp, e.hpNow + Math.round(e.hp * act.rate)); continue; }   // v5.10.85：祈り手の自分の回復
         if (act.rule === 'bind') { bound = true; continue; }
         e.charged = false;
@@ -141,6 +141,8 @@ export function battle(en, party, policy, o) {
         if (e.hpNow <= 0) return { win: true, turns: turn, fallen, hp: hpMap() };
       }
     }
+    // 深さ5「底の渦」（v5.10.89・ゲームの whirlParty と同じ）：敵がためたターンの終わりに、回復列→攻撃列→補助列→回復列。回復列が空なら空回り。突入技・補助の再使用はなし
+    if (o.whirl && whirled && grid[2].some(Boolean)) { const n = empty(); for (let c = 0; c < COLS; c++) { n[0][c] = grid[2][c]; n[1][c] = grid[0][c]; n[2][c] = grid[1][c]; } grid = n; }
     unitsOf(grid).forEach(({ u }) => { u.entered = false; });
     if (o.buddy) for (let c = 0; c < COLS; c++) if (!grid[0][c] && grid[2][c]) { grid[0][c] = grid[2][c]; grid[2][c] = null; }   // バディ：前が倒れたら、ターンの終わりに後ろの仲間が前に出る（ゲームと同じ）
     boosted.clear(); chg.clear();
@@ -336,12 +338,12 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (policy === 'plan' || policy === 'fast') {   // fast：10手の全通りから、勝てる手順のうちいちばん短いもの（同じ手数なら倒れる仲間が少ない方）
       let best = null, sc0 = -1e9;
       for (let mk = 0; mk < 1024; mk++) {
-        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0 });
+        const r = battle(en, party(), (st) => (st.turn <= 10 ? !!((mk >> (st.turn - 1)) & 1) : SMART(st)), { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0, whirl: (cfg.depth || 1) >= 5 });
         const sc = policy === 'fast' ? (r.win ? 1e7 : 0) - r.turns * 1e5 - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0) : (r.win ? 1e5 : 0) - r.fallen * 1000 + Object.values(r.hp).reduce((a, b) => a + b, 0);
         if (sc > sc0) { sc0 = sc; best = r; }
       }
       res = best;
-    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0 });
+    } else res = battle(en, party(), policy, { cols, seed: bseed, relics, rot: cfg.rot, relicDefs: cfg.relics, combo: cfg.combo && ch >= (cfg.combo.from || 0) ? cfg.combo : null, lamp: cfg.lamp || null, charge: cfg.charge || null, buddy: !!BD, solo: cfg.solo || 0, whirl: (cfg.depth || 1) >= 5 });
     if (strat.onBattle) strat.onBattle({ step, chief, base: enemyAt(step, fk, cfg, null, 0).name, name: en0.name, variant: vk, res });   // 調べもの用：1戦ごとの結果
     members.forEach((m) => { m.hp = res.hp[m.uid] != null ? res.hp[m.uid] : 0; });
     fallen += members.filter((m) => m.hp <= 0).length;
