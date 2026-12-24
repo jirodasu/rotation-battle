@@ -24,12 +24,11 @@ const page = path.join(OUT, 'snd.html'); fs.writeFileSync(page, s);
   for (const [n, a, sec] of [['rotate', [], 2.2], ['start', [], 2], ['hit', [true], 1.4], ['hurt', [], 1.2], ['heal', [], 2.2], ['guard', [], 1.4], ['entry', [1], 1.6], ['chapter', [], 2.5], ['win', [], 4.5]])
     chk(n, await p.evaluate(([n, a, s]) => window.__snd.sfx(n, a, s), [n, a, sec]), 0.6, n === 'heal' ? 1.65 : 1.6);   // v5.10.75：heal は流すたびに 0.0722〜0.0762 と揺れ、上限 1.6倍（0.0757）の前後で落ちたり受かったりしたので 1.65倍（0.0780）に（2026-12-21 Jiro さん承認「a」。音そのものは変えない）
   // 冒頭の物語の音（v5.6.0）：7枚とも無音でない（RMS 0.005 以上）・音割れしない（ピーク 0.95 以下）・出発の音（start）より大きすぎない（基準の1.2倍まで）
-  // v5.10.90：物語のページ（受け継ぐ5枚目を除く）と結末の最初の2枚は、メニューのボタンの音（tap）と同じ大きさで鳴る
+  // v5.10.90：物語のページ（v5.10.91 で5枚目も）と結末の最初の2枚は、メニューのボタンの音（tap）と同じ大きさで鳴る
   const tapR = await p.evaluate(() => window.__snd.sfx('tap', [], 2.6)), tapE = await p.evaluate(() => window.__snd.sfx('tap', [], 3.2));   // 測る長さを物語・結末と同じに
   for (let i = 0; i < 7; i++) {
     const r = await p.evaluate((i) => window.__snd.sfx('story', [i], 2.6), i);
-    if (i === 4) ok(r.rms >= 0.005 && r.peak <= 0.95 && r.rms <= BASE.start * 1.2, '物語 5枚目（受け継ぐ）の音 ' + r.rms.toFixed(4) + '（出発の基準 ' + BASE.start + '）ピーク ' + r.peak.toFixed(3));
-    else ok(r.rms > 0 && Math.abs(r.rms - tapR.rms) <= tapR.rms * 0.3 && r.peak <= 0.95, '物語 ' + (i + 1) + '枚目の音はボタンの音と同じ ' + r.rms.toFixed(4) + '（ボタン ' + tapR.rms.toFixed(4) + '）');
+    ok(r.rms > 0 && Math.abs(r.rms - tapR.rms) <= tapR.rms * 0.3 && r.peak <= 0.95, '物語 ' + (i + 1) + '枚目の音はボタンの音と同じ ' + r.rms.toFixed(4) + '（ボタン ' + tapR.rms.toFixed(4) + '）');
   }
   // 踏破の結末の音（v5.6.1）：4枚とも同じ基準
   for (let i = 0; i < 4; i++) {

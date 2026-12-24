@@ -45,15 +45,15 @@ const CALLS = { save: 'S.save()', entry_cue: 'S.entry(0)', fallen: 'S.fallen()',
       ok(!bad.length, '2 [' + tag + '] 15の場面で自分の録音1つだけ・無音でない・音割れしない ' + (bad.map((k) => k + ':' + r[k].bufs.join('+') + '/' + r[k].peak.toFixed(2)).join(' ') || NEW.map((k) => k + ':' + r[k].peak.toFixed(2)).join(' ')));
       const ent = []; for (let c = 0; c < 4; c++) ent.push((await run('(S) => S.entry(' + c + ')')).rates[0]);
       const up = []; for (let c = 1; c <= 3; c++) up.push(await run('(S) => S.combo(' + c + ', false)'));
-      const st = {}, sb = []; for (const i of [0, 1, 2, 3, 5, 6]) { const x = await run('(S) => S.story(' + i + ')'); st[i] = x.rates[0]; sb.push(x.bufs.join()); }
+      const st = {}, sb = []; for (const i of [0, 1, 2, 3, 4, 5, 6]) { const x = await run('(S) => S.story(' + i + ')'); st[i] = x.rates[0]; sb.push(x.bufs.join()); }
       const en0 = await run('(S) => S.ending(0)');
       ok(ent[0] < ent[1] && ent[1] < ent[2] && ent[2] < ent[3], '3 [' + tag + '] 突入の合図は列ごとに上がる ' + ent.join(' '));
       ok(up[0].rates[0] < up[1].rates[0] && up[1].rates[0] < up[2].rates[0] && up.every((x) => Math.abs(x.starts[0] - 0.5) < 0.02), '3 [' + tag + '] 溜めの音は段ごとに上がり、0.5秒後 ' + up.map((x) => x.rates[0] + '@' + x.starts[0]).join(' '));
       // v5.10.90：物語のページと結末の最初の2枚は、メニューのボタンの音（tap）。物語の録音（se_story）はやめた
       const en1 = await run('(S) => S.ending(1)');
       ok(Object.values(st).every((x) => x === 1) && sb.every((x) => x === 'tap') && en0.bufs.join() === 'tap' && en1.bufs.join() === 'tap', '3 [' + tag + '] 物語のページと結末の最初の2枚はボタンの音 ' + sb.join() + ' / ' + en0.bufs.join() + ' ' + en1.bufs.join());
-      const s4 = await run('(S) => S.story(4)'), e2 = await run('(S) => S.ending(2)');
-      ok(s4.bufs.join() === 'inherit' && e2.bufs.join() === 'inherit' && r.ending.bufs.join() === 'ending', '4 [' + tag + '] 受け継ぐ場面は継承の音、結末の最後は結末の旋律');
+      const e2 = await run('(S) => S.ending(2)');
+      ok(e2.bufs.join() === 'inherit' && r.ending.bufs.join() === 'ending', '4 [' + tag + '] 結末の受け継ぐ場面は継承の音、最後は結末の旋律');
       ok(r.win.hold > 2 && r.lose.hold > 2, '5 [' + tag + '] 勝利・全滅は鳴り終わるまで次の曲を待たせる ' + r.win.hold.toFixed(2) + ' / ' + r.lose.hold.toFixed(2));
     } else {
       ok(fl.length === 0, '6 [' + tag + '] 新しい音は読まれない');

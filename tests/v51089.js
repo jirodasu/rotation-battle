@@ -22,7 +22,7 @@ async function battle(b, depth) {
   await p.click('#btnStart'); await p.waitForSelector('#btnStay:not([hidden])', { timeout: 60000 });
   const out = { turns: [], errs, rule: await p.evaluate(() => window.__d5.rule()), empty: depth === 5 ? await p.evaluate(() => window.__d5.empty()) : null };
   for (let i = 0; i < 6; i++) {
-    const st = await p.evaluate(() => ({ ph: window.__rb.phase, act: (() => { const e = window.__rb.enemy, n = e.pattern.length; return e.pattern[(window.__rb.turn - 1) % n].rule; })(), gauge: window.__rb.gauge }));
+    const st = await p.evaluate(() => ({ ph: window.__rb.phase, act: window.__rb.actOf(window.__rb.enemy).rule, gauge: window.__rb.gauge }));
     if (st.ph !== 'choose') break;
     const before = await rows(p);
     await p.click('#btnStay');
@@ -41,6 +41,7 @@ async function battle(b, depth) {
   const d5 = await battle(b, 5), d4 = await battle(b, 4);
   const rev = (bf, af) => af[0] === bf[2] && af[1] === bf[0] && af[2] === bf[1];
   const ch5 = d5.turns.filter((t) => t.act === 'charge'), other5 = d5.turns.filter((t) => t.act !== 'charge');
+  // v5.10.91：このターンの技は actOf で見る（「飢えた」敵はHPが半分を切ると「ためる」を飛ばすので、技の順番だけで見ると落ちた）
   const emp = (t) => t.before[2] === '-/-';
   ok(ch5.filter((t) => !emp(t)).length > 0 && ch5.filter((t) => !emp(t)).every((t) => rev(t.before, t.after)), '2 深さ5：ためたターンの終わりに隊列が逆に回る ' + JSON.stringify(ch5.map((t) => [t.before, t.after])));
   ok(other5.length > 0 && other5.every((t) => t.before.join() === t.after.join() || t.after.some((x) => x === '-/-')), '2 深さ5：ほかのターンは「回さない」なら並びはそのまま ' + other5.map((t) => t.act).join(','));

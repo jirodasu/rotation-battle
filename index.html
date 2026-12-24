@@ -3823,7 +3823,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.90</p>
+    <p class="c-ver" id="cVer">ver 5.10.91</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5988,7 +5988,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.90';
+  const APP_VERSION = '5.10.91';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -12246,6 +12246,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     expSave();
   }
   // 保存した戦闘を、その場面から戻す
+  const supTrim = () => run.members.forEach((m) => { const j = JOBS.find((x) => x.id === m.job); if (j) ['atkSup', 'defSup'].forEach((k) => { if (!j[k]) { m[k] = 0; if (m.base) m.base[k] = 0; } }); });
   function battleRestore(B) {
     const byId = {}; run.members.forEach((m) => { byId[m.uid] = m; });
     const U = (id) => (id && byId[id]) || null;
@@ -12253,7 +12254,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     grid = B.grid.map((row) => row.map(U));
     toPrep(false);
     enemy = B.enemy;
-    run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); } });   // 旧セーブのスタミナ（sta）は読み捨てる
+    run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); } }); supTrim();   // 旧セーブのスタミナ（sta）は読み捨てる。なくした補助も0に（v5.10.91）
     turn = B.turn; gauge = B.gauge; charge = frontChg(); chargeUsed = 0;   /* v5.10.59：溜めは仲間ごと（units の chg）。前の版の列の溜めは読み捨てる */ stayN = B.stayN;
     tgtId = B.tgtId; swappedOnce = true;
     snapshot = B.snap.map((x) => ({ u: U(x.uid), r: x.r, c: x.c })).filter((x) => x.u);
@@ -12867,7 +12868,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     run = o.run; rseed = o.rseed || 7; uidSeq = o.uidSeq || run.members.length;
     run.hist = run.hist || []; run.mentors = run.mentors || {}; run.relics = run.relics || []; run.pendId = null;
     // v5.10.91：戦士・アーチャーの補助と騎士の攻撃補助をなくした。前の版で始めた遠征の仲間にも当てる（保存の形は同じ。数字だけ0に）
-    run.members.forEach((m) => { const j = JOBS.find((x) => x.id === m.job); if (!j) return; ['atkSup', 'defSup'].forEach((k) => { if (!j[k]) { m[k] = 0; if (m.base) m.base[k] = 0; } }); });
+    supTrim();
     run.members.forEach((m) => { delete m.sta; delete m.staMax; if (m.base) delete m.base.sta; });   // 前の版の保存にあるスタミナは読み捨てる（v5.5.0）
     run.members.forEach(capEntry);   // 前の版の保存で踏み込みが+8を超えていたら、+8にそろえる（v5.4.3）
     { const f = expFill(); Object.keys(f).forEach((id) => { if (!run.map[id]) run.map[id] = f[id]; }); }   // 第1章だけだった頃の保存：第2・3章の中身を足す
