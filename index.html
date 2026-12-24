@@ -3116,6 +3116,23 @@ html.bg-still .sc-eye { animation-play-state: paused !important; }
 .wfx.magic-shield .ms-gl { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .85; }
 .wfx.ms-wave { border-radius: 50%; border: 3px solid #dbe6ff; box-shadow: 0 0 12px 2px rgba(140, 160, 255, .7); }
 .wfx.ms-shard { background: linear-gradient(135deg, #fff, #a9c0ff 60%, #b79bff); clip-path: polygon(50% 0, 100% 45%, 65% 100%, 10% 75%); }
+.wfx.magic-shield.gold { filter: drop-shadow(0 0 7px rgba(255, 195, 90, .9)); }
+.wfx.magic-shield.gold .ms-hex path { fill: rgba(255, 235, 170, .08); stroke: #ffe9b0; }
+.wfx.magic-shield.gold .ms-ring { stroke: #fff2cf; }
+.wfx.ms-wave.gold { border-color: #fff0c4; box-shadow: 0 0 12px 2px rgba(255, 190, 90, .75); }
+.wfx.ms-shard.gold { background: linear-gradient(135deg, #fff, #ffe09a 60%, #ffb63e); }
+.hcirc.arc.gold { filter: sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.25); }
+.wfx.great-shield { filter: drop-shadow(0 0 8px rgba(90, 160, 255, .9)); }
+.wfx.great-shield svg, .wfx.ki-wall svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wfx.gs-quake { height: 20px; border-radius: 50%; border: 3px solid #cfe6ff; box-shadow: 0 0 10px 2px rgba(120, 180, 255, .7); }
+.wfx.gs-ray { width: 5px; border-radius: 3px; transform-origin: 50% 100%; background: linear-gradient(0deg, #fff, rgba(150, 205, 255, 0)); }
+.wfx.ki-wall { filter: drop-shadow(0 0 8px rgba(255, 150, 50, .85)); }
+.wfx.ki-orb { border-radius: 50%; background: radial-gradient(circle, #fff6da 0 18%, rgba(255, 176, 70, .8) 42%, rgba(255, 140, 40, 0) 70%); }
+.wfx.ki-streak { width: 30px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 170, 70, 0), #fff1c9); }
+.wfx.kunai { width: 58px; height: 20px; filter: drop-shadow(0 0 3px rgba(255, 235, 190, .8)); }
+.wfx.kunai svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wfx.kunai i { position: absolute; right: 60%; top: 50%; width: 64px; height: 5px; margin-top: -2.5px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 240, 205, 0), rgba(255, 246, 225, .9)); }
+.wfx.kunai.stuck i { display: none; }
 .wfx.guard-wall { position: fixed; width: 34px; height: 92px; border-radius: 50%; border: 3px solid #9fd2ff; background: radial-gradient(ellipse at center, rgba(120,190,255,.45), rgba(120,190,255,0) 70%); box-shadow: 0 0 16px 3px rgba(110,180,255,.6); pointer-events: none; }
 .wfx.bless-light { position: fixed; width: 54px; height: 120px; background: linear-gradient(180deg, rgba(255,246,200,0), rgba(255,240,170,.75) 60%, rgba(255,240,170,0)); filter: blur(2px); pointer-events: none; }
 .runv.cards-later #rvCards.ph-wait { display: none; }   /* v5.10.11 勝利の画面で倒れた仲間がいたら、まだ出していない報酬の札は場所も取らない。札を出す段で高さを取る（最期の言葉を枠の外に押し出さない） */
@@ -5681,6 +5698,36 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      部品ごとに <g data-m="道"> を作り、素材の動きを行列のこまで再生する（Element.animate。×2・飛ばすの速さは animate の差し込みが掛ける）。
      絵の切り替え（腕の曲げ・顔の表情）は、同じ部品の中の絵を不透明度で切り替える。動きを減らす設定では立ち姿のまま */
   const MIMU = window.MIMU_ART && window.MIMU_ART.chars ? window.MIMU_ART : null;
+  // v5.10.91：補助の固有の動き。立ち姿を元に、体の傾き・腕の角度（度。正＝前へ上げる）から部品の行列のこまを作る（素材は足さない）
+  //   k：[時刻0〜1, 体の傾き（負＝前へ）, 横, 縦, 前の腕, 後ろの腕, 前の持ち物の回し, 後ろの持ち物の回し, 頭の傾き]
+  if (MIMU && MIMU.rigs.human) (() => {
+    const H = MIMU.rigs.human, I = H.idle.m, D = Math.PI / 180, N = 26;
+    const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    const inv = (m) => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
+    const R = (a) => [Math.cos(a * D), Math.sin(a * D), -Math.sin(a * D), Math.cos(a * D), 0, 0], T = (x, y) => [1, 0, 0, 1, x, y], z = (k) => I[k].slice(0, 6);
+    const FH = 'Body/Front hand', BH = 'Body/Back hand', FI = FH + '/Front item', BI = BH + '/Back item';
+    const make = (dur, hit, keys, face) => {
+      const m = {}, put = (k, x) => { (m[k] = m[k] || []).push(...x.map((v) => +v.toFixed(4))); };
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1); let j = 0; while (j < keys.length - 2 && t > keys[j + 1][0]) j++;
+        const a = keys[j], b = keys[j + 1]; let f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); f = b[9] === 'hit' ? f * f * f : f * f * (3 - 2 * f);   // hit：勢いよく振り抜く
+        const v = a.slice(1, 9).map((x, q) => x + (b[q + 1] - x) * f), up = mul(T(v[1], v[2]), R(v[0]));
+        put('Body', mul(up, z('Body')));
+        const hd = mul(up, mul(T(0, -0.7), mul(R(v[7]), T(0, 0.7)))); Object.keys(I).forEach((k) => { if (k.startsWith('Body/Head')) put(k, mul(hd, z(k))); });
+        const fh = mul(up, mul(z(FH), R(v[3]))), bh = mul(up, mul(z(BH), R(v[4])));
+        put(FH, fh); put(BH, bh);
+        put(FI, mul(fh, mul(mul(inv(z(FH)), z(FI)), R(v[5])))); put(BI, mul(bh, mul(mul(inv(z(BH)), z(BI)), R(v[6]))));
+        ['Body/Front leg', 'Body/Back leg'].forEach((k) => put(k, z(k)));
+      }
+      return { dur, n: N, m, hit, act: {}, lab: { [FH]: [[0, 'Straight']], [BH]: [[0, 'Straight']], 'Body/Head/Face': [[0, 'Idle'], [0.12, face || 'Angry'], [0.9, 'Idle']] } };
+    };
+    // クナイ投げ（サギリ・ニカワ）：空いている手を後ろへ引き、踏み込んで投げ放つ
+    H['kunai-throw'] = make(0.72, 0.46, [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0.3, 13, 0.07, 0.03, 18, -150, 0, 0, -6], [0.46, -17, -0.13, 0.04, -28, 98, 0, 0, 6, 'hit'], [0.68, -15, -0.12, 0.05, -24, 62, 0, 0, 5], [1, 0, 0, 0, 0, 0, 0, 0, 0]]);
+    // 盾の突き立て（カスガイ）：大盾を高く掲げ、体ごと地面へ突き立てて踏ん張る
+    H['shield-plant'] = make(0.92, 0.42, [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0.25, 9, 0.04, -0.1, -14, 108, 0, 0, -8], [0.42, -11, -0.08, 0.11, -22, 52, 0, 0, 7, 'hit'], [0.76, -10, -0.07, 0.1, -20, 50, 0, 0, 6], [1, 0, 0, 0, 0, 0, 0, 0, 0]]);
+    // 気の壁（ニカワ）：両手を引いて腰を落とし、手のひらを突き出して押しとどめる
+    H['palm-push'] = make(0.92, 0.42, [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0.26, 9, 0.07, 0.07, -48, -52, 48, 0, -4], [0.42, -15, -0.13, 0.05, 92, 98, -92, 0, 8, 'hit'], [0.6, -13, -0.11, 0.06, 86, 92, -86, 0, 7], [0.76, -16, -0.14, 0.05, 94, 100, -94, 0, 8], [1, 0, 0, 0, 0, 0, 0, 0, 0]]);
+  })();
   const mx6 = (m, i) => 'matrix(' + m.slice(i * 6, i * 6 + 6).join(',') + ')';
   function mimuSVG(key, VW, VH, cx, foot, fitH, fitW, filt, shadow) {
     const C = MIMU.chars[key], A = MIMU.rigs[C.rig].idle, bb = C.bb;
@@ -9299,20 +9346,20 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     e.animate([{ transform: 'translate(-50%,-50%) scale(.5,.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1,1)', opacity: 0.62, offset: 0.35 }, { transform: 'translate(-50%,-56%) scale(1.05,1.12)', opacity: 0 }], { duration: ms, easing: 'ease-out' }).finished.then(() => e.remove()).catch(() => e.remove());
   }
   // 魔法の盾（v5.10.91）：ネムリが杖を掲げると足もとに陣が開き、前の仲間の前に六角の模様の光の盾が開く。hit() で攻撃を受けて波紋が広がり、かけらになって砕ける
-  function magicShield(from, to) {
+  function magicShield(from, to, gold) {   // gold：神官オリ（動きは同じ、光は金色）
     if (!from || !to) return null;
     const du = (x) => x / SPD, sv = from.querySelector('.disc svg.mimu'), fd = center(from.querySelector('.disc') || from), td = center(to.querySelector('.disc') || to);
     if (sv) mimuPlay(sv, 'nemuri-attack', 760);
     anim(from.querySelector('.disc svg'), [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(2px) scale(1.08,.9)', offset: 0.1 }, { transform: 'translateY(-10px) scale(.97,1.07)', offset: 0.26 }, { transform: 'translateY(-9px) scale(1,1.03)', offset: 0.7 }, { transform: 'translateY(0) scale(1,1)' }], { duration: 960, easing: 'ease-in-out' });
-    const cc = document.createElement('i'); cc.className = 'hcirc arc'; cc.style.left = fd.x + 'px'; cc.style.top = (fd.y + fd.h * 0.38) + 'px'; $('fx').appendChild(cc);
+    const cc = document.createElement('i'); cc.className = 'hcirc arc' + (gold ? ' gold' : ''); cc.style.left = fd.x + 'px'; cc.style.top = (fd.y + fd.h * 0.38) + 'px'; $('fx').appendChild(cc);
     cc.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 960, easing: 'ease-out' }).finished.then(() => cc.remove()).catch(() => cc.remove());
-    sparks(fd.x + fd.w * 0.18, fd.y - fd.h * 0.3, '#cfe0ff', 6);
+    sparks(fd.x + fd.w * 0.18, fd.y - fd.h * 0.3, gold ? '#ffe9ae' : '#cfe0ff', 6);
     // 盾：外の輪・回る印・六角の網目。円の中に網目を敷く
     let hx = ''; const R = 11, H = R * Math.sqrt(3);
     for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) { const x = q * R * 1.5, y = (r + (q & 1) / 2) * H; if (Math.hypot(x, y) > 46) continue; let d = ''; for (let k = 0; k < 6; k++) d += (k ? 'L' : 'M') + (x + R * Math.cos(k * Math.PI / 3)).toFixed(1) + ' ' + (y + R * Math.sin(k * Math.PI / 3)).toFixed(1); hx += '<path d="' + d + 'Z"/>'; }
     let tk = ''; for (let k = 0; k < 12; k++) tk += '<path d="M0 -50V-' + (k % 3 ? 45 : 41) + '" transform="rotate(' + k * 30 + ')"/>';
     const id = 'msg' + (++magicShield.n);
-    const e = fxEl('<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".12"/><stop offset=".72" stop-color="#8fb6ff" stop-opacity=".3"/><stop offset="1" stop-color="#b79bff" stop-opacity=".62"/></radialGradient><clipPath id="' + id + 'c"><circle r="49"/></clipPath></defs><circle r="52" fill="url(#' + id + ')"/><g class="ms-hex" clip-path="url(#' + id + 'c)">' + hx + '</g><g class="ms-ring"><circle r="52"/><circle r="40" stroke-dasharray="10 5"/>' + tk + '</g><path class="ms-gl" d="M-37 -26A45 45 0 0 1 -8 -44"/></svg>', 'magic-shield', td.x + td.w * 0.08, td.y - td.h * 0.09);
+    const e = fxEl('<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="' + id + '">' + (gold ? '<stop offset="0" stop-color="#fff3c4" stop-opacity=".12"/><stop offset=".72" stop-color="#ffd879" stop-opacity=".3"/><stop offset="1" stop-color="#ffb63e" stop-opacity=".62"/>' : '<stop offset="0" stop-color="#bfe0ff" stop-opacity=".12"/><stop offset=".72" stop-color="#8fb6ff" stop-opacity=".3"/><stop offset="1" stop-color="#b79bff" stop-opacity=".62"/>') + '</radialGradient><clipPath id="' + id + 'c"><circle r="49"/></clipPath></defs><circle r="52" fill="url(#' + id + ')"/><g class="ms-hex" clip-path="url(#' + id + 'c)">' + hx + '</g><g class="ms-ring"><circle r="52"/><circle r="40" stroke-dasharray="10 5"/>' + tk + '</g><path class="ms-gl" d="M-37 -26A45 45 0 0 1 -8 -44"/></svg>', 'magic-shield' + (gold ? ' gold' : ''), td.x + td.w * 0.08, td.y - td.h * 0.09);
     const W = Math.max(td.w, td.h) * 1.26; e.style.width = e.style.height = W + 'px';
     const ring = e.querySelector('.ms-ring'), T = 'translate(-50%,-50%) ';
     ring.animate([{ transform: 'rotate(-60deg)' }, { transform: 'rotate(60deg)' }], { duration: 1400, easing: 'linear', fill: 'forwards' });
@@ -9320,13 +9367,68 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const kill = setTimeout(() => e.remove(), du(2600));   // 念のため
     return { hit() {
       const x = td.x + td.w * 0.08, y = td.y - td.h * 0.09;
-      for (let k = 0; k < 2; k++) { const w = fxEl('', 'ms-wave', x, y); w.style.width = w.style.height = W * 0.8 + 'px'; w.animate([{ transform: T + 'scale(.25)', opacity: 1 }, { transform: T + 'scale(1.55)', opacity: 0 }], { duration: 460, delay: k * 90, easing: 'ease-out', fill: 'both' }).finished.then(() => w.remove()).catch(() => w.remove()); }
+      for (let k = 0; k < 2; k++) { const w = fxEl('', 'ms-wave' + (gold ? ' gold' : ''), x, y); w.style.width = w.style.height = W * 0.8 + 'px'; w.animate([{ transform: T + 'scale(.25)', opacity: 1 }, { transform: T + 'scale(1.55)', opacity: 0 }], { duration: 460, delay: k * 90, easing: 'ease-out', fill: 'both' }).finished.then(() => w.remove()).catch(() => w.remove()); }
       e.animate([{ transform: T + 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: T + 'scale(.9,.94)', opacity: 1, filter: 'brightness(2.4)', offset: 0.2 }, { transform: T + 'scale(1.06)', opacity: 0.95, filter: 'brightness(1.5)', offset: 0.5 }, { transform: T + 'scale(1.2)', opacity: 0, filter: 'brightness(1.8)' }], { duration: 420, easing: 'ease-out', fill: 'both' }).finished.then(() => { clearTimeout(kill); e.remove(); }).catch(() => e.remove());
-      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.3, f = fxEl('', 'ms-shard', x + Math.cos(a) * W * 0.32, y + Math.sin(a) * W * 0.32), L = W * (0.28 + (i % 3) * 0.08), sz = 7 + (i % 3) * 3; f.style.width = f.style.height = sz + 'px';
+      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.3, f = fxEl('', 'ms-shard' + (gold ? ' gold' : ''), x + Math.cos(a) * W * 0.32, y + Math.sin(a) * W * 0.32), L = W * (0.28 + (i % 3) * 0.08), sz = 7 + (i % 3) * 3; f.style.width = f.style.height = sz + 'px';
         f.animate([{ transform: T + 'rotate(0deg) scale(1)', opacity: 0 }, { transform: T + 'rotate(20deg) scale(1.1)', opacity: 1, offset: 0.15 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * L).toFixed(1) + 'px),calc(-50% + ' + (Math.sin(a) * L + 12).toFixed(1) + 'px)) rotate(' + (i % 2 ? 160 : -160) + 'deg) scale(.3)', opacity: 0 }], { duration: 560, delay: 130, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).finished.then(() => f.remove()).catch(() => f.remove()); }
     } };
   }
   magicShield.n = 0;
+  // 防御補助の固有の見せ方。0.56秒で受け止める形になり、hit() で受けた瞬間を出す
+  const guardFx = (id, a, b) => (id === 'witch' ? magicShield(a, b) : id === 'cleric' ? magicShield(a, b, true) : id === 'knight' ? greatShield(a, b) : id === 'monk' ? kiWall(a, b) : null);
+  const fxGo = (e, kf, o) => { e.animate(kf, Object.assign({ fill: 'both', easing: 'ease-out' }, o)).finished.then(() => e.remove()).catch(() => e.remove()); };
+  const TC = 'translate(-50%,-50%) ';
+  function greatShield(from, to) {   // カスガイ：大盾を突き立てると、同じ形の青い光の大盾が前の仲間の前に落ちて立つ
+    if (!from || !to) return null;
+    const sv = from.querySelector('.disc svg.mimu'), fd = center(from.querySelector('.disc') || from), td = center(to.querySelector('.disc') || to), W = td.w * 0.98, x = td.x + td.w * 0.06, y = td.y - td.h * 0.04;
+    if (sv) mimuPlay(sv, 'shield-plant', 920);
+    setTimeout(() => { if (SKIP) return; const gy = fd.y + fd.h * 0.42; const q = fxEl('', 'gs-quake', fd.x + fd.w * 0.12, gy); q.style.width = fd.w * 1.3 + 'px'; fxGo(q, [{ transform: TC + 'scale(.2)', opacity: 1 }, { transform: TC + 'scale(1.15)', opacity: 0 }], { duration: 420 }); sparks(fd.x + fd.w * 0.18, gy, '#d9c6a0', 9); shake(from, 4); }, 386 / SPD);
+    const id = 'gs' + (++magicShield.n), P = 'M0 -58C16 -50 32 -47 44 -47V-4C44 26 24 46 0 60C-24 46 -44 26 -44 -4V-47C-32 -47 -16 -50 0 -58Z';
+    const e = fxEl('<svg viewBox="-50 -64 100 128" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f4ff" stop-opacity=".62"/><stop offset=".5" stop-color="#6fb2ff" stop-opacity=".34"/><stop offset="1" stop-color="#2f74e0" stop-opacity=".55"/></linearGradient></defs><path d="' + P + '" fill="url(#' + id + ')" stroke="#dff0ff" stroke-width="4"/><path d="' + P + '" transform="scale(.82)" fill="none" stroke="#9fd0ff" stroke-width="2"/><path d="M0 -44V44M-33 -12H33" stroke="#eef8ff" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M-32 -36C-24 -38 -16 -40 -8 -43" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>', 'great-shield', x, y);
+    e.style.width = W + 'px'; e.style.height = W * 1.28 + 'px';
+    e.animate([{ transform: TC + 'translateY(-70px) scale(.9)', opacity: 0, easing: 'ease-in' }, { transform: TC + 'translateY(0) scale(1.06,.94)', opacity: 1, offset: 0.62 }, { transform: TC + 'translateY(-2px) scale(.98,1.03)', opacity: 1, offset: 0.82 }, { transform: TC + 'scale(1)', opacity: 1 }], { duration: 230, delay: 310, fill: 'both' });
+    const kill = setTimeout(() => e.remove(), 2600 / SPD);
+    return { hit() {
+      clearTimeout(kill);
+      fxGo(e, [{ transform: TC + 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: TC + 'translateY(5px) scale(1.05,.95)', opacity: 1, filter: 'brightness(2.3)', offset: 0.18 }, { transform: TC + 'translateY(0) scale(1)', opacity: 1, filter: 'brightness(1.2)', offset: 0.5 }, { transform: TC + 'translateY(6px) scale(1)', opacity: 0, filter: 'brightness(1)' }], { duration: 480 });
+      [-1, 0, 1].forEach((k) => { const r = fxEl('', 'gs-ray', x + k * W * 0.2, y - W * 0.5); r.style.height = W * 0.5 + 'px'; fxGo(r, [{ transform: 'translate(-50%,-100%) rotate(' + k * 38 + 'deg) scaleY(.1)', opacity: 1 }, { transform: 'translate(-50%,-100%) rotate(' + k * 38 + 'deg) scaleY(1)', opacity: 0.9, offset: 0.5 }, { transform: 'translate(-50%,-135%) rotate(' + k * 38 + 'deg) scaleY(.5)', opacity: 0 }], { duration: 300 }); });
+      sparks(x, y - W * 0.45, '#cfe8ff', 10);
+    } };
+  }
+  function kiWall(from, to) {   // ニカワ：両手を突き出すと、前の仲間の前に橙色の気の壁がふくらみ、受けた瞬間に外へはじけて押し返す
+    if (!from || !to) return null;
+    const sv = from.querySelector('.disc svg.mimu'), fd = center(from.querySelector('.disc') || from), td = center(to.querySelector('.disc') || to), W = td.w * 1.36, x = td.x + td.w * 0.04, y = td.y;
+    if (sv) mimuPlay(sv, 'palm-push', 920);
+    { const g = fxEl('', 'ki-orb', fd.x + fd.w * 0.12, fd.y); g.style.width = g.style.height = fd.w * 0.6 + 'px'; fxGo(g, [{ transform: TC + 'scale(1.5)', opacity: 0 }, { transform: TC + 'scale(.4)', opacity: 1, offset: 0.62 }, { transform: 'translate(-50%,calc(-50% - ' + (fd.y - td.y) * 0.7 + 'px)) scale(1)', opacity: 0 }], { duration: 520, easing: 'ease-in' }); }
+    const arc = (r) => 'M' + -r + ' 14A' + r + ' ' + r * 0.98 + ' 0 0 1 ' + r + ' 14', id = 'ki' + (++magicShield.n);
+    const e = fxEl('<svg viewBox="-60 -60 120 90" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="0" cy="14" r="56" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-color="#ffb24d" stop-opacity="0"/><stop offset=".8" stop-color="#ff9a34" stop-opacity=".4"/><stop offset="1" stop-color="#ffe2a0" stop-opacity=".75"/></radialGradient></defs><path d="' + arc(54) + 'Z" fill="url(#' + id + ')"/><g fill="none" stroke-linecap="round"><path class="kw a" d="' + arc(54) + '" stroke="#fff0c8" stroke-width="4"/><path class="kw b" d="' + arc(45) + '" stroke="#ffc266" stroke-width="3" stroke-dasharray="22 7"/><path class="kw c" d="' + arc(36) + '" stroke="#ff9f3f" stroke-width="2.5" stroke-dasharray="9 9"/></g></svg>', 'ki-wall', x, y - W * 0.06);
+    e.style.width = W + 'px'; e.style.height = W * 0.75 + 'px';
+    e.querySelectorAll('.kw').forEach((k, i) => { if (i) k.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: (i % 2 ? -1 : 1) * 60 }], { duration: 900 }); });
+    e.animate([{ transform: TC + 'translateY(26px) scale(.2,.1)', opacity: 0 }, { transform: TC + 'translateY(-4px) scale(1.12)', opacity: 1, offset: 0.65 }, { transform: TC + 'scale(1)', opacity: 1 }], { duration: 230, delay: 320, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+    const kill = setTimeout(() => e.remove(), 2600 / SPD);
+    return { hit() {
+      clearTimeout(kill);
+      fxGo(e, [{ transform: TC + 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: TC + 'translateY(9px) scale(1.12,.72)', opacity: 1, filter: 'brightness(1.8)', offset: 0.22 }, { transform: TC + 'translateY(-16px) scale(1.3,1.35)', opacity: 0, filter: 'brightness(1.4)' }], { duration: 440 });
+      for (let k = 0; k < 7; k++) { const a = (-150 + k * 20) * Math.PI / 180, r = fxEl('', 'ki-streak', x + Math.cos(a) * W * 0.45, y + Math.sin(a) * W * 0.42), dx = Math.cos(a) * 34, dy = Math.sin(a) * 34, rot = 'rotate(' + (a * 180 / Math.PI) + 'deg) '; fxGo(r, [{ transform: TC + rot + 'scaleX(.2)', opacity: 0 }, { transform: TC + rot + 'scaleX(1)', opacity: 1, offset: 0.3 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) ' + rot + 'scaleX(.4)', opacity: 0 }], { duration: 380, delay: 70 }); }
+    } };
+  }
+  // 攻撃補助のクナイ（サギリ・ニカワ）：手を離れたクナイ3本が仲間の横を抜けて敵に刺さり、ひるんだ所を前の仲間が攻める（ダメージの数字は出さない。補助の分は前の仲間の一撃に入る）
+  const KUNAI = '<svg viewBox="-20 -7 40 14" aria-hidden="true"><path d="M20 0L5 -5.5L-1 0L5 5.5Z" fill="#dfe7f2" stroke="#1a2030" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 0H-1" stroke="#8c99ad" stroke-width="1.2"/><path d="M0 0H-11" stroke="#1a2030" stroke-width="4.6" stroke-linecap="round"/><path d="M-1 0H-10" stroke="#a8382e" stroke-width="2.6" stroke-dasharray="2.4 1.2"/><circle cx="-14.5" cy="0" r="3.3" fill="none" stroke="#1a2030" stroke-width="3.4"/><circle cx="-14.5" cy="0" r="3.3" fill="none" stroke="#c9d3e2" stroke-width="1.6"/></svg>';
+  function kunaiThrow(from, ea, ally) {   // 戻り値：全部刺さる瞬間
+    const sv = from.querySelector('.disc svg.mimu'), fd = center(from.querySelector('.disc') || from), E = center(ea), REL = 331, FLY = 290;
+    if (sv) mimuPlay(sv, 'kunai-throw', 720);
+    setTimeout(() => actGlow(ally, 'chg', 520), REL / SPD);
+    const S = { x: fd.x + fd.w * 0.34, y: fd.y - fd.h * 0.12 };
+    return Promise.all([-1, 0, 1].map((k, i) => new Promise((ok) => setTimeout(() => {
+      if (SKIP) { ok(); return; }
+      const B = { x: E.x + k * E.w * 0.17, y: E.y + (k ? 0 : -1) * E.h * 0.1 + E.h * 0.06 }, dx = B.x - S.x, dy = B.y - S.y, an = Math.atan2(dy, dx) * 180 / Math.PI;
+      const q = fxEl('<i></i>' + KUNAI, 'kunai', S.x, S.y), r = 'rotate(' + an.toFixed(1) + 'deg) ';
+      q.animate([{ transform: TC + r + 'scale(.7)', opacity: 0 }, { transform: 'translate(calc(-50% + ' + dx * 0.12 + 'px),calc(-50% + ' + dy * 0.12 + 'px)) ' + r + 'scale(1)', opacity: 1, offset: 0.12 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) ' + r + 'scale(.95)', opacity: 1 }], { duration: FLY, easing: 'linear', fill: 'both' }).finished.then(() => {
+        q.classList.add('stuck'); sparks(B.x, B.y, '#ffe6b8', 4); if (i === 0) shake(ea, 6); ok();
+        fxGo(q, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 420 });
+      }).catch(() => { q.remove(); ok(); });
+    }, (REL + i * 45) / SPD))));
+  }
   function foeCower(ec) {   // 敵がためる：体を縮めて震え、最後に少しふくらむ
     if (!ec || RM || SKIP) return;
     const kf = [{ transform: 'translate(0,0) scale(1,1)' }];
@@ -9714,8 +9816,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (sup) {
       // v5.10.91：掲げた手（杖）から光が出る瞬間に鳴らす（前は動き始めに鳴っていた）
       const cast = grid[1][c] && grid[1][c].id === 'witch' && !RM && !SKIP, lit = () => { if (phase === 'over') return; SFX.buff(); linkFlash(tokEl(1, c), tokEl(0, c), 'atk'); };
-      if (cast) setTimeout(lit, 350 / SPD); else { actPlay(tokEl(1, c), 'raise'); if (!RM) await wait(210); lit(); }
-      if (grid[1][c] && grid[1][c].id === 'witch' && !RM && !document.body.classList.contains('tut-dark')) await castHeal(tokEl(1, c), [tokEl(0, c)], 'witch', 'arc');   // v5.10.54：魔女ネムリは魔法の動きと紫の光の玉で（以前は「攻」の印）
+      const thr = !cast && !RM && !SKIP && grid[1][c] && (grid[1][c].id === 'samurai' || grid[1][c].id === 'monk') && !document.body.classList.contains('tut-dark');
+      if (cast) setTimeout(lit, 350 / SPD); else if (thr) setTimeout(() => { if (phase !== 'over') SFX.buff(); }, 331 / SPD); else { actPlay(tokEl(1, c), 'raise'); if (!RM) await wait(210); lit(); }
+      if (thr) await kunaiThrow(tokEl(1, c), foeEl(targetFoe()), tokEl(0, c));   // 補助の音は、クナイが手を離れる瞬間
+      else if (grid[1][c] && grid[1][c].id === 'witch' && !RM && !document.body.classList.contains('tut-dark')) await castHeal(tokEl(1, c), [tokEl(0, c)], 'witch', 'arc');   // v5.10.54：魔女ネムリは魔法の動きと紫の光の玉で（以前は「攻」の印）
       else await flySeal(tokEl(1, c), tokEl(0, c), '攻', 'atk');
       renderBoard();
       await mainBand('sup17', '補助列の仲間は、攻撃列の仲間を助ける');   // 17（本編で初めて）
@@ -9812,7 +9916,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     d = Math.max(1, d);
     await sweepColumn(col);
     if (guard) {
-      const ms = grid[1][col] && grid[1][col].id === 'witch' && !RM && !SKIP && !document.body.classList.contains('tut-dark') ? magicShield(tokEl(1, col), tokEl(0, col)) : null;   // 魔女ネムリは魔法の盾
+      const ms = grid[1][col] && !RM && !SKIP && !document.body.classList.contains('tut-dark') ? guardFx(grid[1][col].id, tokEl(1, col), tokEl(0, col)) : null;   // 補助の仲間ごとの固有の守り
       if (ms) await wait(560);
       else {
         actPlay(tokEl(1, col), 'brace');
