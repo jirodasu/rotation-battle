@@ -5931,13 +5931,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   /* ============ データ ============ */
   // v5.10.69（2026-12-20 承認）：回復列で休んだときの自分の回復（rest）は全員6（以前は 戦士12・騎士10・僧侶10・サムライ8・アーチャー8・神官8・魔女7）。神官・僧侶の相方への回復（heal）は変えない
   const JOBS = [
-    { id: 'warrior', name: '戦士', cls: 'tank', hp: 48, spd: 3, atk: 11, ranged: 0, atkSup: 1, defSup: 2, heal: 0, rest: 6, hits: 1, entry: { name: '踏み込み', atk: 4, cap: 8, desc: 'このターン攻撃+4' } },
-    { id: 'knight', name: '騎士', cls: 'tank', hp: 36, spd: 4, atk: 8, ranged: 0, atkSup: 2, defSup: 8, heal: 0, rest: 6, hits: 1, entry: { name: '盾構え', guard: 6, desc: 'このターン同じ側の被ダメージ-6' } },
+    { id: 'warrior', name: '戦士', cls: 'tank', hp: 48, spd: 3, atk: 11, ranged: 0, atkSup: 0, defSup: 0, heal: 0, rest: 6, hits: 1, entry: { name: '踏み込み', atk: 4, cap: 8, desc: 'このターン攻撃+4' } },
+    { id: 'knight', name: '騎士', cls: 'tank', hp: 36, spd: 4, atk: 8, ranged: 0, atkSup: 0, defSup: 8, heal: 0, rest: 6, hits: 1, entry: { name: '盾構え', guard: 6, desc: 'このターン同じ側の被ダメージ-6' } },
     { id: 'samurai', name: 'サムライ', cls: 'atk', hp: 26, spd: 8, atk: 12, ranged: 0, atkSup: 5, defSup: 0, heal: 0, rest: 6, hits: 1, entry: { name: '居合', spd: 10, atk: 3, desc: 'このターン先に動き、攻撃+3' } },
     { id: 'witch', name: '魔女', cls: 'sup', hp: 20, spd: 7, atk: 4, ranged: 0, atkSup: 7, defSup: 7, heal: 0, rest: 6, hits: 1, entry: { name: '雷撃', atk: 5, desc: 'このターン攻撃+5' } },
     { id: 'cleric', name: '神官', cls: 'heal', hp: 24, spd: 3, atk: 3, ranged: 0, atkSup: 0, defSup: 5, heal: 5, rest: 6, hits: 1, entry: { name: '祝福', heal: 6, desc: '攻撃列の全員をHP+6（最大HPまで）' } },
     { id: 'monk', name: '僧侶', cls: 'heal', hp: 32, spd: 4, atk: 7, ranged: 0, atkSup: 2, defSup: 2, heal: 6, rest: 6, hits: 1, entry: { name: '喝', teamGuard: 2, desc: 'このターン攻撃列の被ダメージ-2' } },
-    { id: 'archer', name: 'アーチャー', cls: 'atk', hp: 28, spd: 5, atk: 9, ranged: 8, atkSup: 2, defSup: 1, heal: 0, rest: 6, hits: 1, entry: { name: '速射', hits: 1, desc: 'このターン攻撃回数+1' } }
+    { id: 'archer', name: 'アーチャー', cls: 'atk', hp: 28, spd: 5, atk: 9, ranged: 8, atkSup: 0, defSup: 0, heal: 0, rest: 6, hits: 1, entry: { name: '速射', hits: 1, desc: 'このターン攻撃回数+1' } }
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
@@ -12762,6 +12762,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     enterRun();
     run = o.run; rseed = o.rseed || 7; uidSeq = o.uidSeq || run.members.length;
     run.hist = run.hist || []; run.mentors = run.mentors || {}; run.relics = run.relics || []; run.pendId = null;
+    // v5.10.91：戦士・アーチャーの補助と騎士の攻撃補助をなくした。前の版で始めた遠征の仲間にも当てる（保存の形は同じ。数字だけ0に）
+    run.members.forEach((m) => { const j = JOBS.find((x) => x.id === m.job); if (!j) return; ['atkSup', 'defSup'].forEach((k) => { if (!j[k]) { m[k] = 0; if (m.base) m.base[k] = 0; } }); });
     run.members.forEach((m) => { delete m.sta; delete m.staMax; if (m.base) delete m.base.sta; });   // 前の版の保存にあるスタミナは読み捨てる（v5.5.0）
     run.members.forEach(capEntry);   // 前の版の保存で踏み込みが+8を超えていたら、+8にそろえる（v5.4.3）
     { const f = expFill(); Object.keys(f).forEach((id) => { if (!run.map[id]) run.map[id] = f[id]; }); }   // 第1章だけだった頃の保存：第2・3章の中身を足す
