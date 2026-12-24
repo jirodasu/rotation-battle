@@ -3795,7 +3795,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.89</p>
+    <p class="c-ver" id="cVer">ver 5.10.90</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5930,7 +5930,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.89';
+  const APP_VERSION = '5.10.90';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6190,7 +6190,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     recruit: { url: 'snd/se_recruit.wav', g: 1 },
     event: { url: 'snd/se_event.wav', g: 1 },
     chapter: { url: 'snd/se_chapter.wav', g: 1 },
-    story: { url: 'snd/se_story.wav', g: 1 },
     inherit: { url: 'snd/se_inherit.wav', g: 1 },
     fallen: { url: 'snd/se_fallen.wav', g: 1 },
     win: { url: 'snd/se_win.wav', g: 1 },
@@ -6322,22 +6321,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     pick(r) { if (!can()) return; if (playFile('pick')) return;   /* v5.10.62：列ごとに高さを変えず、いつも同じ音（Jiro さん：統一したい） */ const t = now(); INST.xylo(t, MOTIF[r] || 77, 0.32, bus.sfx, 0.15); INST.swish(t, 0.08, 0.05, bus.sfx, 1500, 4000); },
     /* 冒頭の物語の音（v5.6.0）。聖堂の鐘と息のような風だけで、ページごとに場面を鳴らし分ける（新しい音源は足さない）。
        i：0 舞台／1 最初の灯（三つ上がる鐘）／2 降りていく者たち／3 獣（低い打撃と暗い鐘）／4 受け継ぐ（inherit）／5 修繕隊／6 灯を手に取れ */
-    story(i) { if (!can()) return; const t = now();
+    story(i) { if (!can()) return;
       if (i === 4) { SFX.inherit(); return; }
-      // v5.10.88：録音の物語の音。場面の違いは高さで残す（1 最初の灯は少し高く、3 獣は低く、6 灯を手に取れは明るく）
-      if (playFile('story', Math.pow(2, ({ 1: 2, 3: -3, 6: 3 }[i] || 0) / 12))) { if (i === 1 || i === 3) duck(0.6, 1.4); return; }
-      INST.swish(t, 0.5, 0.06, bus.sfx, 300, 2600);
-      if (i === 1) { duck(0.6, 1.4); [65, 72, 77].forEach((m, k) => INST.bell(t + 0.1 + k * 0.32, m, 0.1 + k * 0.03, bus.sfx, 0.8)); INST.bell(t + 0.75, 89, 0.06, bus.sfx, 0.9); return; }
-      if (i === 3) { duck(0.55, 1.2); INST.thud(t + 0.05, 0.5, bus.sfx, 110); INST.bell(t + 0.12, 51, 0.12, bus.sfx, 0.9); INST.bell(t + 0.5, 54, 0.07, bus.sfx, 0.9); return; }
-      if (i === 2) { [72, 70, 67].forEach((m, k) => INST.bell(t + 0.08 + k * 0.22, m, 0.06, bus.sfx, 0.7)); return; }
-      INST.bell(t + 0.06, i === 6 ? 77 : i === 5 ? 72 : 65, 0.08, bus.sfx, 0.8); },
+      // v5.10.90（Jiroさんの指示）：物語のページをめくる音は、メニューのボタンと同じ音（tap）。オカリナ（se_story）はやめた
+      SFX.tap(); },
     ending(i) { if (!can()) return; const t = now();   // 踏破の結末（v5.6.1）：底に着く低い音 → 輪の灯がともる鐘 → 受け渡し → 主題を鐘でゆっくり。物語の音と同じ楽器だけで
       if (i === 2) { SFX.inherit(); return; }
-      // v5.10.88：底に着く（0）は物語の音を低く、灯がともる（1）は少し高く、最後は録音の結末の旋律（5.4秒）
-      if (i < 2 ? playFile('story', Math.pow(2, (i ? 2 : -5) / 12)) : playFile('ending')) { duck(0.6, i < 2 ? 1.4 : 5.6); return; }
+      // v5.10.90：底に着く（0）・灯がともる（1）は、物語のページと同じくボタンの音。最後は録音の結末の旋律（5.4秒）
+      if (i < 2) { SFX.tap(); return; }
+      if (playFile('ending')) { duck(0.6, 5.6); return; }
       INST.swish(t, 0.5, 0.06, bus.sfx, 300, 2600);
-      if (i === 0) { duck(0.6, 1.4); INST.thud(t + 0.05, 0.45, bus.sfx, 100); INST.bell(t + 0.15, 53, 0.1, bus.sfx, 0.9); INST.bell(t + 0.55, 60, 0.08, bus.sfx, 0.9); INST.over(t + 0.05, 150, 0.3, 0.3, bus.sfx); INST.bell(t + 0.15, 65, 0.04, bus.sfx, 0.9); INST.bell(t + 0.55, 72, 0.035, bus.sfx, 0.9); return; }   // v5.10.48：1つ上の倍音を足す（スマホのスピーカーでも低い音が聞こえる）
-      if (i === 1) { duck(0.6, 1.8); [60, 65, 69, 72, 77].forEach((m, k) => INST.bell(t + 0.1 + k * 0.18, m, 0.06 + k * 0.012, bus.sfx, 0.8)); return; }
       duck(0.5, 2.4); MOTIF.forEach((m, k) => INST.bell(t + 0.12 + k * 0.3, m, 0.08, bus.sfx, 0.9)); INST.bell(t + 0.12 + MOTIF.length * 0.3, 89, 0.1, bus.sfx, 1); },
     page() { if (!can()) return; if (playFile('page')) return; const t = now(); INST.swish(t, 0.16, 0.12, bus.sfx, 900, 5000); INST.xylo(t + 0.03, 84, 0.12, bus.sfx, 0.2); },
     nope() { if (!can()) return; if (playFile('nope')) return; const t = now(); INST.wood(t, 520, 0.4, bus.sfx); INST.wood(t + 0.09, 470, 0.32, bus.sfx); INST.over(t, 208, 0.2, 0.06, bus.sfx); INST.over(t + 0.09, 188, 0.16, 0.06, bus.sfx); },   // v5.10.48：倍音を足す（スマホで聞こえる）

@@ -28,8 +28,8 @@ s = s.replace('  function enterRun() {', `  window.__snd88 = {
   };
   function enterRun() {`);
 const url = testPage({ html: s, name: 't51088.html' });
-const NEW = ['charge_up', 'charge_release', 'foe_charge', 'save', 'entry_cue', 'buff', 'heal', 'recruit', 'event', 'chapter', 'story', 'inherit', 'fallen', 'win', 'lose', 'ending'].sort();
-const CALLS = { save: 'S.save()', entry_cue: 'S.entry(0)', fallen: 'S.fallen()', event: 'S.event()', recruit: 'S.recruit()', inherit: 'S.inherit()', story: 'S.story(0)', ending: 'S.ending(3)', buff: 'S.buff()', heal: 'S.heal()', foe_charge: 'S.charge()', charge_up: 'S.combo(1, false)', charge_release: 'S.combo(2, true)', win: 'S.win()', lose: 'S.lose()', chapter: 'S.chapter()' };
+const NEW = ['charge_up', 'charge_release', 'foe_charge', 'save', 'entry_cue', 'buff', 'heal', 'recruit', 'event', 'chapter', 'inherit', 'fallen', 'win', 'lose', 'ending'].sort();
+const CALLS = { save: 'S.save()', entry_cue: 'S.entry(0)', fallen: 'S.fallen()', event: 'S.event()', recruit: 'S.recruit()', inherit: 'S.inherit()', ending: 'S.ending(3)', buff: 'S.buff()', heal: 'S.heal()', foe_charge: 'S.charge()', charge_up: 'S.combo(1, false)', charge_release: 'S.combo(2, true)', win: 'S.win()', lose: 'S.lose()', chapter: 'S.chapter()' };
 (async () => {
   for (const files of [true, false]) {
     const tag = files ? '読める' : '読めない';
@@ -40,23 +40,25 @@ const CALLS = { save: 'S.save()', entry_cue: 'S.entry(0)', fallen: 'S.fallen()',
     const run = (fn, secs) => p.evaluate(([f, x]) => window.__snd88.run(f, x), [fn, secs]);
     const r = {}; for (const k of NEW) r[k] = await run('(S) => ' + CALLS[k], k === 'ending' ? 6.5 : 3);
     if (files) {
-      ok(fl.join() === NEW.join(), '1 [' + tag + '] 新しい音16本が読み込まれる ' + fl.length + '本');
+      ok(fl.join() === NEW.join(), '1 [' + tag + '] 新しい音15本が読み込まれる ' + fl.length + '本');
       const bad = NEW.filter((k) => !(r[k].bufs.join() === k && r[k].rms > 0.001 && r[k].peak <= 0.95));
-      ok(!bad.length, '2 [' + tag + '] 16の場面で自分の録音1つだけ・無音でない・音割れしない ' + (bad.map((k) => k + ':' + r[k].bufs.join('+') + '/' + r[k].peak.toFixed(2)).join(' ') || NEW.map((k) => k + ':' + r[k].peak.toFixed(2)).join(' ')));
+      ok(!bad.length, '2 [' + tag + '] 15の場面で自分の録音1つだけ・無音でない・音割れしない ' + (bad.map((k) => k + ':' + r[k].bufs.join('+') + '/' + r[k].peak.toFixed(2)).join(' ') || NEW.map((k) => k + ':' + r[k].peak.toFixed(2)).join(' ')));
       const ent = []; for (let c = 0; c < 4; c++) ent.push((await run('(S) => S.entry(' + c + ')')).rates[0]);
       const up = []; for (let c = 1; c <= 3; c++) up.push(await run('(S) => S.combo(' + c + ', false)'));
-      const st = {}; for (const i of [0, 1, 3, 6]) st[i] = (await run('(S) => S.story(' + i + ')')).rates[0];
+      const st = {}, sb = []; for (const i of [0, 1, 2, 3, 5, 6]) { const x = await run('(S) => S.story(' + i + ')'); st[i] = x.rates[0]; sb.push(x.bufs.join()); }
       const en0 = await run('(S) => S.ending(0)');
       ok(ent[0] < ent[1] && ent[1] < ent[2] && ent[2] < ent[3], '3 [' + tag + '] 突入の合図は列ごとに上がる ' + ent.join(' '));
       ok(up[0].rates[0] < up[1].rates[0] && up[1].rates[0] < up[2].rates[0] && up.every((x) => Math.abs(x.starts[0] - 0.5) < 0.02), '3 [' + tag + '] 溜めの音は段ごとに上がり、0.5秒後 ' + up.map((x) => x.rates[0] + '@' + x.starts[0]).join(' '));
-      ok(st[3] < st[0] && st[0] < st[1] && en0.bufs.join() === 'story' && en0.rates[0] < 1, '3 [' + tag + '] 物語：獣は低く、最初の灯は高い。結末の最初は物語の音を低く ' + JSON.stringify(st) + ' / ' + en0.rates[0]);
+      // v5.10.90：物語のページと結末の最初の2枚は、メニューのボタンの音（tap）。物語の録音（se_story）はやめた
+      const en1 = await run('(S) => S.ending(1)');
+      ok(Object.values(st).every((x) => x === 1) && sb.every((x) => x === 'tap') && en0.bufs.join() === 'tap' && en1.bufs.join() === 'tap', '3 [' + tag + '] 物語のページと結末の最初の2枚はボタンの音 ' + sb.join() + ' / ' + en0.bufs.join() + ' ' + en1.bufs.join());
       const s4 = await run('(S) => S.story(4)'), e2 = await run('(S) => S.ending(2)');
       ok(s4.bufs.join() === 'inherit' && e2.bufs.join() === 'inherit' && r.ending.bufs.join() === 'ending', '4 [' + tag + '] 受け継ぐ場面は継承の音、結末の最後は結末の旋律');
       ok(r.win.hold > 2 && r.lose.hold > 2, '5 [' + tag + '] 勝利・全滅は鳴り終わるまで次の曲を待たせる ' + r.win.hold.toFixed(2) + ' / ' + r.lose.hold.toFixed(2));
     } else {
       ok(fl.length === 0, '6 [' + tag + '] 新しい音は読まれない');
       const bad = NEW.filter((k) => !(r[k].bufs.every((x) => x === 'synth') && r[k].rms > 0.0005));
-      ok(!bad.length, '6 [' + tag + '] 16の場面とも以前の合成音で鳴る ' + bad.join(','));
+      ok(!bad.length, '6 [' + tag + '] 15の場面とも以前の合成音で鳴る ' + bad.join(','));
     }
     ok(!errs.length, '7 [' + tag + '] ページのエラーなし ' + errs.join('/'));
     await ctx.close(); await b.close();
