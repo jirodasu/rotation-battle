@@ -25,7 +25,7 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   const b = await launch();
   { const { ctx, p, errs } = await open(b, '');
     const a = await p.evaluate(() => ({ f: window.__rb.EXP.foes[2].join(','), hp: window.__rb.EXP.hp[7], dmg: window.__rb.EXP.dmg[7] }));
-    ok(a.f === 'lizard,chorus,judge' && a.hp === 0.42 && a.dmg === 0.7, '1 第3章の敵と倍率は今までどおり（v5.10.63：?deep4 の試作はなくした） ' + JSON.stringify(a));
+    ok(a.f === 'lizard,chorus,judge' && a.hp === 0.483 && a.dmg === 0.665, '1 第3章の敵は今までどおり・倍率は v5.10.93 の値（v5.10.63：?deep4 の試作はなくした） ' + JSON.stringify(a));
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 2 影縫い（地点8の倍率）。1ターン目は「影縫い」、2ターン目は「影踏み」。どちらも居続けて×2
   for (const act of ['stay', 'rot']) {

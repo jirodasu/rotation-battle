@@ -1,6 +1,6 @@
 // v5.7.4 最初の戦闘（提案A）・初回の地点1・2は亜種なし（提案D）
 // 合格の基準（測る前に決めたもの）：
-//  1. 初めての遠征：地点1・2の戦闘は亜種なし。地点1は灯喰いネズミ（HP81、かみつき→サムライ、ためる、のしかかり16）
+//  1. 初めての遠征：地点1・2の戦闘は亜種なし。地点1は灯喰いネズミ（v5.10.93 から HP93、かみつき→サムライ11、ためる、のしかかり15）
 //  2. 地点1を「倒」を見て回して戦う → 3ターン目に「回せば、倒れずにすむ」が出て、「しのいだ！」が1回以上、誰も倒れずに勝つ（v5.9.16：「しのいだ！」の文字は出さない。救ったことは履歴の1行「回したおかげで倒れずにすんだ」で確かめる）
 //  3. 地点1を一度も回さずに戦う → 3ターン目の判断で「維持」に「倒」が付いている（回さないと危ないことが見える）
 //  4. 2回目の遠征（遠征1回）：地点1は専用の戦闘ではない（通常の敵）。ページのエラーなし
@@ -22,7 +22,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     const s1 = m.filter((x) => x.step === 1), s2 = m.filter((x) => x.step === 2);
     ok(s1.length && s1.every((x) => x.foe === 'first' && !x.v) && s2.every((x) => !x.v), '1 地点1は専用（亜種なし）、地点2は亜種なし ' + JSON.stringify(m));
     const e = await p.evaluate(() => { const E = window.__rb.expEnemy(1, null, 'first'); return { name: E.name, hp: E.hp, pat: E.pattern.map((a) => a.name + ':' + (a.job || a.rule) + ':' + (a.dmg || 0)).join(' ') }; });
-    ok(e.hp === 81 && /かみつき:サムライ:12/.test(e.pat) && /のしかかり:lowhp:16/.test(e.pat), '1 地点1の敵：' + JSON.stringify(e));
+    ok(e.hp === 93 && /かみつき:サムライ:11/.test(e.pat) && /のしかかり:lowhp:15/.test(e.pat), '1 地点1の敵：' + JSON.stringify(e));
     ok(!errs.length, '1 ページのエラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 2・3：戦い方ごと
   for (const pol of ['smart', 'stay']) {

@@ -42,6 +42,8 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   ok(!sawQ, '3 見込みの札に「?」の文字が出ない');
   ok(!rotDeny || /気力/.test(rotDeny), '4 回せない理由に「気力」：' + (rotDeny || '（気力不足のターンなし）'));
   // 5 倒れる念押し：その場で「倒れる」見込みを作って確かめる
+  // v5.10.93：前の戦闘の演出が残ったまま始めると、残った動きが新しい戦闘に割り込む。落ち着く（選ぶ場面・終わり）まで待つ
+  await p.waitForFunction(() => /^(choose|over|prep)$/.test(window.__rb.phase), null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(700);
   const w = await p.evaluate(async () => { const R = window.__rb; document.getElementById('result').hidden = true; document.getElementById('runv').hidden = true; R.beginExp('std', 1); return true; });
   await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(900);
   const k1 = await p.evaluate(async () => { const R = window.__rb; const b0 = document.getElementById('koWarn'); if (b0) b0.classList.remove('on'); const e = R.expEnemy(1, null, 0); e.pattern = [{ name: 'ひっかき', glyph: '爪', rule: 'all', dmg: 9 }]; R.run.enemy = e; R.toPrepForTest(); R.grid.flat().filter(Boolean).forEach((u) => { u.hp = 1; }); R.render();   /* このターンの敵の技が「縛り」だと倒れる見込みが出ないので、必ず攻撃する敵にする */ for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 100)); const b = document.getElementById('koWarn'); if (b && b.classList.contains('on')) return { on: true, t: b.textContent }; } const b = document.getElementById('koWarn'); return { on: false, t: b ? b.textContent : '', ko: !!document.querySelector('#ocStart b.ko'), start: !document.getElementById('btnStart').hidden }; });

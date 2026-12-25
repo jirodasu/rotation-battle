@@ -3823,7 +3823,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.92</p>
+    <p class="c-ver" id="cVer">ver 5.10.93</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5994,7 +5994,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.92';
+  const APP_VERSION = '5.10.93';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -11367,7 +11367,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     party: [['warrior', 0, 0], ['samurai', 0, 1], ['witch', 1, 0], ['cleric', 2, 1]],
     party5: [['warrior', 0, 0], ['samurai', 0, 1], ['archer', 0, 2], ['witch', 1, 0], ['cleric', 2, 1]],
     // 地点ごとの敵の強さ（HP・威力の倍率）。第1章 地点1〜3／第2章 4〜6／第3章 7〜10
-    hp: [0.45, 0.45, 0.4, 0.42, 0.42, 0.378, 0.42, 0.42, 0.42, 0.441], dmg: [0.7, 0.7, 0.67, 0.7, 0.7, 0.66, 0.7, 0.7, 0.7, 0.66],
+    // v5.10.93（2026-12-25 Jiro さんの指示書）：敵のHP×1.15・威力×0.95。ふつうの戦いが溜めの一周する前に終わっていたので、1ターンほど長くする。HPだけ上げると踏破率が大きく落ちるため、威力を下げて釣り合わせる
+    //   自動対戦（標準の隊・報酬を考えて選ぶ・各1500回）の踏破率 深さ1〜4：前 78.8/67.5/61.2/43.2% → 後 77.9/65.1/58.7/61.2%。1戦の平均 6.8→7.6ターン（深さ1〜4の平均）
+    //   深さ4が大きく上がるのは、地点3のジャイアントの「ぶちかまし」が20→19になり、HP20の魔女が一撃で倒れなくなるのが主な理由（地点3の威力を0.651以上にすると20に戻る）
+    //   前の値 hp: [0.45, 0.45, 0.4, 0.42, 0.42, 0.378, 0.42, 0.42, 0.42, 0.441] / dmg: [0.7, 0.7, 0.67, 0.7, 0.7, 0.66, 0.7, 0.7, 0.7, 0.66]
+    hp: [0.518, 0.518, 0.46, 0.483, 0.483, 0.435, 0.483, 0.483, 0.483, 0.507], dmg: [0.665, 0.665, 0.637, 0.665, 0.665, 0.627, 0.665, 0.665, 0.665, 0.627],
     healMax: 3,   // 報酬「鍛錬」（v5.10.72 まで「手当て」）：全員の最大HP+3
     healFull: false,   // v5.10.73（2026-12-21 Jiro さん承認）：報酬「鍛錬」は全快しない（最大HPだけ上がり、いまのHPは増えない）。true で以前の「手当て」（全快＋最大HP）
     restRecallOnly: true,   // v5.10.73（同承認）：休息は「倒れた仲間を呼び戻す」だけ。呼び戻せる仲間がいないときは、地図の休息の札と地点を選べない（灰色）
@@ -12369,10 +12373,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   // rests：その章で休んだ回数（章の主は休むたびに強くなる）
   // 最初の戦闘（v5.7.4・提案A）：初めての遠征（遠征0回・深さ1）の地点1は、「読んで回してしのぐ」を必ず体験する専用の戦闘
-  const FIRST_HP = 180;   // 3ターン目の大技まで生き残るHP（地点1の倍率0.45で 81）
+  const FIRST_HP = 180;   // 3ターン目の大技まで生き残るHP（地点1の倍率0.518で 93。v5.10.92 まで 0.45で 81）
   const firstRun = () => !(+expMeta().runs) && (!run || (run.depth || 1) === 1);
-  // 灯喰いネズミと同じ姿・HP。かみつきはサムライを狙い、のしかかりは 30→23（地点1の倍率0.7で 16）。
-  //   1ターン目にサムライが 26→14、2ターン目にためる、3ターン目に「維持なら倒れる・回すと魔女（20）が受けて助かる」
+  // 灯喰いネズミと同じ姿・HP。かみつきはサムライを狙い、のしかかりは 30→23（地点1の倍率0.665で 15）。
+  //   1ターン目にサムライが 26→15、2ターン目にためる、3ターン目に「維持なら倒れる・回すと魔女（20）が受けて助かる」
   const firstFoe = () => Object.assign({}, ENEMIES[0], { hp: FIRST_HP, pattern: [
     { name: 'かみつき', glyph: '牙', rule: 'job', job: 'サムライ', dmg: 17 },
     { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
