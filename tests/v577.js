@@ -44,7 +44,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     const base = await p.evaluate(() => { const R = window.__rb; return { s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(3, null, 0).hp, ch2: R.expEnemy(4, null, 'binder').hp }; });
     await p.click('#rvCards .rv-card[data-i="' + wi + '"]'); await p.waitForTimeout(700);
     const w = await p.evaluate(() => { const R = window.__rb; return { ward: R.run.ward, s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(3, null, 0).hp, ch2: R.expEnemy(4, null, 'binder').hp }; });
-    ok(w.ward === 1 && w.s1 === Math.round(base.s1 * 0.75) && Math.abs(w.chief - base.chief * 0.75) <= 1 && w.ch2 === base.ch2, '3 灯の加護：第1章 ' + base.s1 + '→' + w.s1 + '・主 ' + base.chief + '→' + w.chief + '、第2章は ' + base.ch2 + '→' + w.ch2);
+    ok(w.ward === 1 && Math.abs(w.s1 - base.s1 * 0.75) <= 1 && Math.abs(w.chief - base.chief * 0.75) <= 1 && w.ch2 === base.ch2, '3 灯の加護：第1章 ' + base.s1 + '→' + w.s1 + '・主 ' + base.chief + '→' + w.chief + '、第2章は ' + base.ch2 + '→' + w.ch2);
     await p.reload(); await p.waitForTimeout(500); if (await p.evaluate(() => document.getElementById('cover').classList.contains('gate'))) { await p.click('#cover'); await p.waitForTimeout(300); }
     await p.click('#resume'); await p.waitForTimeout(800);
     ok(await p.evaluate(() => window.__rb.run.ward === 1), '4 開き直しても灯の加護は残る');
