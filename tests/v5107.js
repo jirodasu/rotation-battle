@@ -41,7 +41,7 @@ const URL = testPage();
     ok(A.r.n === 13 && /\/ 13/.test(A.r.cnt), '2 会っていない人にも、各章の敵になった3体が「？？？」で出る（13体。v5.10.85） ' + JSON.stringify(A.r.n) + ' ' + A.r.cnt);
     const B = await zk({ rat: 1, statue: 1, priest: 1, judge: 1 });
     ok(B.r.n === 13 && /\/ 13/.test(B.r.cnt) && B.r.names.includes('鎮守の像'), '2 会ったことがある人：3体が出る（13体） ' + B.r.n + ' ' + B.r.cnt);
-    ok(/第1章の戦闘/.test(B.detail || ''), '2 鎮守の像の頁は「第1章の戦闘」');
+    ok(/祈りの間の戦闘/.test(B.detail || ''), '2 鎮守の像の頁は「第1章の戦闘」');
     const C = await zk({ rat: 1, priest: 1 });
     ok(C.r.n === 13 && C.r.names.includes('祈り手'), '2 会った1体は名前が出る ' + C.r.n);
     ok(!A.errs.length && !B.errs.length && !C.errs.length, '2 エラーなし ' + A.errs.concat(B.errs, C.errs).join(' / '));

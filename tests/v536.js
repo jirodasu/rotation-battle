@@ -73,7 +73,7 @@ const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s);
     // 2 i の詳細
     await p.click('#ename'); await p.waitForTimeout(400);
     const sh = await p.evaluate(() => document.getElementById('foeSheet').hidden ? '' : document.getElementById('foeSheet').textContent);
-    ok(/第\d章/.test(sh) && /地点 \d+ \/ \d+/.test(sh) && /ターン \d+/.test(sh) && !/★/.test(sh), tag + ' 2 i の詳細に章・地点・ターン');
+    ok(/祈りの間|貝殻の書庫|魔王の眠る祭壇/.test(sh) && !/第\d章/.test(sh) && /地点 \d+ \/ \d+/.test(sh) && /ターン \d+/.test(sh) && !/★/.test(sh), tag + ' 2 i の詳細に章・地点・ターン');
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

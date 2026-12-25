@@ -3,7 +3,7 @@
 //  1. 地点の帯を押すと、帯だけが閉じて、下の敵の詳細は開かない（帯を通り抜けない）
 //  2. チュートリアルの戦闘中の帯は、敵の名前とHPより下、盤より下に出て、「回す」「回さない」のボタンにかからない（375×667 でも）
 //  3. オープニングの題字の止め絵で指でタップすると、0.5秒以内に題字が消え始め、1秒以内に練習へ進む（最初は0.3秒で決めたが、単体で287msと境目に近く、全体テストの混んだ端末では落ちうるので0.5秒にした。押してから0.5秒以内なら「すぐ効く」と感じる範囲）
-//  4. 深さ1の章の主（地点3）の陣立てでは、「並べ替え」より先に「敵の先の行動」の案内を出す
+//  4. 深さ1の主（地点3）の陣立てでは、「並べ替え」より先に「敵の先の行動」の案内を出す
 //  5. ページのエラーなし
 const { launch, testPage, tutWalk } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -45,8 +45,8 @@ const SEEN = (p) => p.addInitScript(() => { try { ['rb-swapdemo', 'rb-ending', '
     await p.goto(testPage({ name: 'v51044-d.html' })); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(1000);
     await p.evaluate(() => { const R = window.__rb; R.run.node = 2; R.run.enemy = R.expEnemy(3, null, R.run.map && Object.values(R.run.map).find((x) => x && x.foe != null) ? 1 : 1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(400);
     let t = ''; for (let i = 0; i < 80; i++) { t = await p.evaluate(() => document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent); if (t) break; await p.waitForTimeout(100); }
-    ok(t === '敵の先の行動', '4 章の主の陣立てで「敵の先の行動」が先に出る（出た案内：' + (t || 'なし') + '）');
-    ok(errs.length === 0, '5 ページのエラーなし（章の主） ' + errs.join(' / ')); await ctx.close(); }
+    ok(t === '敵の先の行動', '4 主の陣立てで「敵の先の行動」が先に出る（出た案内：' + (t || 'なし') + '）');
+    ok(errs.length === 0, '5 ページのエラーなし（主） ' + errs.join(' / ')); await ctx.close(); }
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
 })();

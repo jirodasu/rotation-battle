@@ -32,7 +32,7 @@ const st = () => { const b = document.getElementById('board'), R = window.__rb;
     const resume = async () => { await p.reload(); await p.waitForTimeout(500); if (await p.evaluate(() => !document.getElementById('cover').classList.contains('revealed'))) await p.click('#cover'); await p.waitForTimeout(300); await p.click('#resume'); await p.waitForTimeout(900); };
     await resume();
     const d = await p.evaluate(() => { const e = document.getElementById('hmIntro'), r = e.querySelector('.r-card').getBoundingClientRect(), g = document.getElementById('hmGo').getBoundingClientRect(); return { shown: !e.hidden, title: document.getElementById('hmTitle').textContent, small: document.getElementById('hmSmall').textContent, fit: r.top >= -1 && g.bottom <= innerHeight + 1 }; });
-    ok(d.shown && d.title === '一巡りの灯' && /第2章/.test(d.small) && d.fit, tag + ' 2 第2章の地図で扉が出て、画面に収まる ' + JSON.stringify(d));
+    ok(d.shown && d.title === '一巡りの灯' && /貝殻の書庫/.test(d.small) && d.fit, tag + ' 2 第2章の地図で扉が出て、画面に収まる ' + JSON.stringify(d));
     await p.click('#hmGo'); await p.waitForTimeout(200);
     await resume();
     ok(await p.evaluate(() => document.getElementById('hmIntro').hidden), tag + ' 2 一度見たら、もう出ない');

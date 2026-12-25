@@ -77,7 +77,7 @@ async function measure(p, need) {
     await check('swap', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'warn']]);
     await p.evaluate(() => { const R = window.__rb; R.run.events.push('地点2　テスト（戦士）が倒れた「あとは……頼んだ」'); R.expEnd(false, []); }); await p.waitForTimeout(700);
     await check('defeat', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'btn']]);
-    await p.evaluate(() => { window.__rb.expEnd(true, ['章の主を倒した。']); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { window.__rb.expEnd(true, ['主を倒した。']); }); await p.waitForTimeout(700);
     await check('ending', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'btn']]);
     // あそびかた・チュートリアル
     const p2 = await ctx.newPage(); p2.on('pageerror', (e) => errs.push(e.message));

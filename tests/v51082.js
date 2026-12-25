@@ -15,7 +15,7 @@ const { launch, testPage } = require('./_env');
       const r = await p.evaluate(() => { const bad = [], M = [...document.querySelectorAll('.route .rt-n.mk')], sv = document.querySelector('.route').getBoundingClientRect(), C = M.map((g) => { const q = g.querySelector('.seal').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, r: q.width / 2, fight: /k-(battle|fort|boss)/.test(g.getAttribute('class')), fc: g.querySelector('.rtfc') }; });
         C.forEach((a, i) => { if (a.fight && !(a.fc && document.querySelector(a.fc.getAttribute('href')))) bad.push('顔がない'); if (a.x - a.r < sv.left - 1 || a.x + a.r > sv.right + 1 || a.y - a.r < sv.top - 1 || a.y + a.r > sv.bottom + 1) bad.push('枠から出る'); C.slice(i + 1).forEach((q) => { if (Math.hypot(a.x - q.x, a.y - q.y) < a.r + q.r - 1) bad.push('地点が重なる'); }); });
         document.querySelectorAll('.route .lb').forEach((t) => { const q = t.getBoundingClientRect(); if (q.left < sv.left - 1 || q.right > sv.right + 1 || q.bottom > sv.bottom + 1) bad.push(t.textContent + 'が枠から出る'); });
-        if (!document.querySelector('.route .k-fort .lb, .route .k-boss .lb')) bad.push('章の主の名前がない'); if (document.querySelector('.rt-lg')) bad.push('凡例が残っている'); const cd = document.querySelector('#runv .r-card'); if (cd.scrollHeight > cd.clientHeight + 2) bad.push('1画面に入らない'); return bad; });
+        if (!document.querySelector('.route .k-fort .lb, .route .k-boss .lb')) bad.push('主の名前がない'); if (document.querySelector('.rt-lg')) bad.push('凡例が残っている'); const cd = document.querySelector('#runv .r-card'); if (cd.scrollHeight > cd.clientHeight + 2) bad.push('1画面に入らない'); return bad; });
       ok(!r.length, S + '地図（地点' + (node + 1) + '）' + r.join('・'));
     }
     // 報酬：レリック12種を1つずつ＋ほかの報酬。予告と実際を比べる

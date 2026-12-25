@@ -67,12 +67,12 @@ const url = 'file://' + path.join(OUT, 't51030.html'); fs.writeFileSync(path.joi
   process.env.RB_LANG = 'en'; await p2.goto(testPage({ name: 't51030en.html' })); delete process.env.RB_LANG; await p2.waitForTimeout(400);
   const cases = [
     ['敵の予告：かみつき。狙い　戦士（一）', 'Enemy forecast: Bite. Target: Warrior (1)'],
-    ['第2章　貝殻の書庫', 'Chapter 2 · Shell Archive'],
+    ['貝殻の書庫', 'Shell Archive'],
     ['トワに21ダメージ（防御補助が効かない）（突入技-2）', 'Towa takes 21 damage (DEF Support doesn\'t apply) (Vanguard -2)'],
     ['この並びで戦闘開始：敵 HP 81から53、サギリ HP 26から14', 'Start Battle: Foe HP 81→53, Sagiri HP 26→14'],
     ['7ターンで撃破・しのいだ2回・いちばん活躍 サギリ。', 'Defeated in 7 turns · Saved ×2 · MVP: Sagiri.'],
     ['群れの一つ目の巨人のなぎはらい！', 'Swarming One-Eyed Giant: Mow Down!'],
-    ['章の主が待つ。　隊の育ち：技の強化 1回・最大⁠HP⁠+3', 'The Chapter Boss awaits. Squad growth: skill boost ×1 · Max HP +3'],
+    ['主が待つ。　隊の育ち：技の強化 1回・最大⁠HP⁠+3', 'The boss awaits. Squad growth: skill boost ×1 · Max HP +3'],
     ['攻撃列 左側 トワ HP48', 'Attack row, L: Towa HP 48']
   ];
   const got = await p2.evaluate((cs) => cs.map(([k]) => window.__rbI18n.tr(k)), cases);

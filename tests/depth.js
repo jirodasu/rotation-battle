@@ -3,7 +3,7 @@
 //  1. 何も開いていない新規のプレイヤーは、今までどおり準備画面なしでそのまま始まる（標準の隊・深さ1）
 //  2. これまでに踏破している記録（clears≥1・best≥6）は、実績「初めての突破」「中盤まで」に数えられ、深さ2と速攻・堅守がはじめから開いている。双魔は未解禁
 //  3. 出発の準備：隊（4枚）→深さ（2枚）の順。未解禁の札は押せない。隊を選び直せる。選んだとおりの隊・深さで始まる（職業の並びが隊と同じ）
-//  4. 深さ2：戦闘の敵（章の主・最後・地点5を除く）がすべて亜種。地点5は亜種なし（v5.10.7）。深さ1は従来の確率（全部が亜種にはならない）
+//  4. 深さ2：戦闘の敵（主・最後・地点5を除く）がすべて亜種。地点5は亜種なし（v5.10.7）。深さ1は従来の確率（全部が亜種にはならない）
 //  5. 遠征の表示に深さ・隊が出る（標準の深さ1は何も足さない）。表紙には「深さNまで」が出る（N≥2のとき）
 //  6. 踏破の結果：新しく満たした実績と、開いた深さ・隊が、結果の画面の先頭に出る。同じ実績は2度出ない。記録は rb-exp に残り、旧モードの rb-meta は触らない
 //  7. 勲章は実績の数−使った数。3枚で双魔を開ける（開けると勲章は減る）。足りなければ押せない
@@ -51,7 +51,7 @@ const title = (p) => p.evaluate(() => document.getElementById('rvTitle').textCon
       const calm = ids.filter((k) => window.__rb.ROUTE.nodes[k].step === 5);
       return { sq: r.sq, d: r.depth, jobs: r.members.map((m) => m.job).join(','), small: document.getElementById('rvSmall').textContent, n: fights.length, nov: fights.filter((k) => !r.map[k].variant).length, calm: calm.length, calmVar: calm.filter((k) => r.map[k].variant).length, tri: ids.filter((k) => r.map[k].foe === 'trinity').length }; });
     ok(s.sq === 'guard' && s.d === 2 && s.jobs === 'knight,knight,witch,monk', '3 選んだ隊・深さで始まる（職業が隊と同じ） ' + JSON.stringify([s.sq, s.d, s.jobs]));
-    ok(s.n > 0 && s.nov === 0, '4 深さ2：章の主・最後・地点5を除く戦闘は全部が亜種 ' + s.n + '戦中、亜種なし' + s.nov);
+    ok(s.n > 0 && s.nov === 0, '4 深さ2：主・最後・地点5を除く戦闘は全部が亜種 ' + s.n + '戦中、亜種なし' + s.nov);
     ok(s.calm > 0 && s.calmVar === 0 && s.tri === 0, '4 地点5は三位一体でなく、亜種なしの1体 ' + JSON.stringify([s.calm, s.calmVar, s.tri]));
     ok(/深さ2・堅守/.test(s.small), '5 遠征の表示に「深さ2・堅守」が出る ' + s.small);
     // 深さ1（別の乱数で複数回）：全部が亜種にはならない

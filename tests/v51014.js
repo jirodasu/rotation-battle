@@ -3,7 +3,7 @@
 //  1 休息：地図で休息へ進むと「灯のそばで休む」の画面が出る。v5.10.73 から札は「呼び戻す」の1枚（以前は「全快する」「突入技を鍛える」の2枚）。選ぶまでは何も変わらない
 //    （休んだ回数・HP・強化）。「全快する」→ 全員のHPが最大、章の休息回数+1。「突入技を鍛える」→ 強化の回数がいちばん少ない仲間の突入技が強くなり、
 //    HPは回復しない（最大HPの増えた分だけ増える）、章の休息回数+1。どちらのあとも次の地図が出る
-//  2 休むたびの章の主の強化は HP+10%・威力+5%（EXP.restPen）。地図の休息の札にも「HP+10%」
+//  2 休むたびの主の強化は HP+10%・威力+5%（EXP.restPen）。地図の休息の札にも「HP+10%」
 //  3 休息の画面で閉じて開き直すと、地図に戻り、休んだ回数・HPは変わっていない（選び直せる）
 //  4 粘りつく大スライム：その戦闘で最初に回すときだけ気力3、2回目からは2。回した回数は戦闘の保存に残り、再開しても2のまま
 //  5 深さを選ぶ画面：深さ4の札に「亜種は必ず」「＋重ねた亜種 50%」「＋新しい敵3体」が出て、「35%」は出ない。深さ1の札には決まりが出ない
@@ -38,16 +38,16 @@ async function toRest(p) {
   // v5.10.73（2026-12-21 承認）：休息は「呼び戻す」の1枚だけ（v5.10.14〜v5.10.72 は「全快する」「突入技を鍛える」（＋呼び戻す）から選んだ）
   { const { ctx, p } = await open(b, META);
     const mapCard = await toRest(p);
-    ok(/HP\+10%/.test(mapCard) && /呼び戻す/.test(mapCard), '2 地図の休息の札に「呼び戻す」「章の主 HP+10%」 ' + mapCard.slice(0, 80));
+    ok(/HP\+10%/.test(mapCard) && /呼び戻す/.test(mapCard), '2 地図の休息の札に「呼び戻す」「主 HP+10%」 ' + mapCard.slice(0, 80));
     const t = await p.textContent('#rvTitle'), cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, '')));
     ok(/灯のそばで休む/.test(t) && cards.length === 1 && /呼び戻す/.test(cards[0]), '1 休息の画面と1枚の札 ' + t + ' ' + cards.map((c) => c.slice(0, 16)).join(' / '));
     const s0 = await snap(p);
     ok(s0.rests === 0 && s0.ch === 0, '1 選ぶまでは休んだ回数が変わらない');
     await p.click('#rvCards .rv-card >> nth=0'); await sleep(p, 500);
     const s1 = await snap(p), t1 = await p.textContent('#rvTitle');
-    ok(s1.ch === 1 && s1.rests === 1 && s1.node === s0.node + 1 && /どちらへ|章の主/.test(t1) && s1.hp.length === s0.hp.length + 1, '1 呼び戻したあと、章の休息回数+1・仲間+1・次の地図 ' + t1);
+    ok(s1.ch === 1 && s1.rests === 1 && s1.node === s0.node + 1 && /どちらへ|主/.test(t1) && s1.hp.length === s0.hp.length + 1, '1 呼び戻したあと、章の休息回数+1・仲間+1・次の地図 ' + t1);
     const pen = await p.evaluate(() => { const R = window.__rb, e0 = R.expEnemy(3, null, null, 0), e1 = R.expEnemy(3, null, null, 1); return { h: e1.hp / e0.hp, d: (e1.pattern.find((a) => a.dmg) || {}).dmg / (e0.pattern.find((a) => a.dmg) || {}).dmg }; });
-    ok(Math.abs(pen.h - 1.1) < 0.02 && pen.d >= 1.0, '2 休み1回で章の主のHP×' + pen.h.toFixed(3) + '・威力×' + pen.d.toFixed(3));
+    ok(Math.abs(pen.h - 1.1) < 0.02 && pen.d >= 1.0, '2 休み1回で主のHP×' + pen.h.toFixed(3) + '・威力×' + pen.d.toFixed(3));
     ok(!p.__errs.length, '1 エラーなし ' + p.__errs.join('/')); await ctx.close();
   }
   // 3 休息の画面で開き直す
@@ -85,7 +85,7 @@ async function toRest(p) {
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await sleep(p, 500);
     const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, ' ')));
     const d4 = cards[3] || '', d1 = cards[0] || '', d2 = cards[1] || '';
-    ok(/＋章の主が硬い/.test(d2) && /＋重なりが倍に/.test(d4) && /新しい敵3体/.test(d4), '5 深さの札に、その段で増える決まりだけが出る（v5.10.83） ' + d4.slice(0, 120));
+    ok(/＋主が硬い/.test(d2) && /＋重なりが倍に/.test(d4) && /新しい敵3体/.test(d4), '5 深さの札に、その段で増える決まりだけが出る（v5.10.83） ' + d4.slice(0, 120));
     ok(!/＋/.test(d1), '5 深さ1の札には決まりが出ない');
     ok(!p.__errs.length, '5 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   await b.close();

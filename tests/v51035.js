@@ -2,7 +2,7 @@
 //  1 訳：控え欄「出撃 4/7」、タイトルの副題が短い、「Recovery row」が残っていない、補助の「使い切り」の札
 //  2 結果の行：「Unlocked: 」・「You have 2 · 」のあとに空白、実績どうしの区切り
 //  3 戦闘（320×568）：長い敵の名前が枠に収まる、ログが1行（折り返さない）、技の説明が折り返す、名前の欄が広い
-//  4 地図の「Chapter Boss in N stop(s)」
+//  4 地図の「Boss in N stop(s)」
 //  6 設定の説明の小さい文に字間が付かない・言語と文字の大きさのボタン、留守番へのボタンは押せる広さが44px
 //  5 ページのエラーなし
 process.env.RB_LANG = 'en';
@@ -34,7 +34,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   });
   ok(r.fit, '3 長い敵の名前が枠に収まる');
   ok(r.ws === 'nowrap' && r.ep === 'normal' && parseFloat(r.mw) > 4.6 * 12, '3 ログは1行・技の説明は折り返す・名前の欄が広い ' + JSON.stringify(r));
-  ok(src.includes("(fz === RUN.nodes ? 'Final Boss' : 'Chapter Boss') + '</b> in '"), '4 地図の「Chapter Boss in N stop(s)」');
+  ok(src.includes("(fz === RUN.nodes ? 'Final Boss' : 'Boss') + '</b> in '"), '4 地図の「Boss in N stop(s)」');
   const g = await p.evaluate(() => { const sm = document.querySelector('#settings .set-row small');
     const bo = document.createElement('button'); bo.className = 'bn-out'; document.body.appendChild(bo);
     return { ls: getComputedStyle(sm).letterSpacing, seg: getComputedStyle(document.querySelector('.set-seg button'), '::after').top, bn: parseFloat(getComputedStyle(bo, '::after').height) || 0 }; });

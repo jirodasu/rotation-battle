@@ -1377,7 +1377,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .tip-veil { display: none; position: fixed; inset: 0; z-index: 42; background: rgba(6, 9, 16, 0.62); }   /* v5.10.58：説明の後ろを暗くして押せなくする */
 body.tip-on .tip-veil { display: block; } body.tip-on .tip { left: 16px; right: 16px; }
 .ticket.tip-ping { animation: tipping 0.9s ease-out 2; }
-.einfo.ei-ping, #ename.ei-ping::after { animation: tipping 0.9s ease-out 3; }   /* v5.9.4：章の主のヒントで「i」を光らせる（見た目の種類で i の出し方が違うので両方） */
+.einfo.ei-ping, #ename.ei-ping::after { animation: tipping 0.9s ease-out 3; }   /* v5.9.4：主のヒントで「i」を光らせる（見た目の種類で i の出し方が違うので両方） */
 @keyframes tipping { 0% { box-shadow: 0 0 0 0 rgba(240, 169, 58, 0.75); } 100% { box-shadow: 0 0 0 14px rgba(240, 169, 58, 0); } }
 .tip b { font-size: 16px; line-height: 1.3; }
 .tip b::before { content: "はじめての仕掛け"; display: block; font-family: inherit; font-size: 11px; letter-spacing: .18em; color: var(--accent-deep); margin-bottom: 1px; }
@@ -2147,7 +2147,7 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .route.rt-a .rt-n.k-fort:not(.done) .seal, .route.rt-a .rt-n.k-boss:not(.done) .seal { fill: #2e1f30; stroke: #ffc15a; stroke-width: 3; }
 .route.rt-a .rt-n.k-fort:not(.done) .ic, .route.rt-a .rt-n.k-boss:not(.done) .ic { stroke: #ffd88f; }
 .route.rt-a .rt-n.k-boss:not(.done) .seal { fill: #4a1e22; }
-.route.rt-a .rt-n.mk.avail.k-fort .seal, .route.rt-a .rt-n.mk.avail.k-boss .seal { fill: #e8b55a; stroke: #fff3cf; }   /* v5.10.79：次に行ける章の主も金 */
+.route.rt-a .rt-n.mk.avail.k-fort .seal, .route.rt-a .rt-n.mk.avail.k-boss .seal { fill: #e8b55a; stroke: #fff3cf; }   /* v5.10.79：次に行ける主も金 */
 .route.rt-a .rt-n.mk.avail.k-fort .ic, .route.rt-a .rt-n.mk.avail.k-boss .ic { stroke: #3a2300; }
 .route.rt-a .rt-n.mk.here.k-fort .seal, .route.rt-a .rt-n.mk.here.k-boss .seal, .route.rt-a .rt-n.mk.here.k-start .seal { fill: #262a58; stroke: #fff; }
 .route.rt-a .rt-n.mk.here.k-fort .ic, .route.rt-a .rt-n.mk.here.k-boss .ic { stroke: #fff; }
@@ -3649,6 +3649,9 @@ html.kuso .dock #btnRotate.oc.lit, html.kuso .dock #btnStay.oc.lit { clip-path: 
 @media (prefers-reduced-motion: reduce) { .rw-pv.in > * { animation: none; } }
 /* ---------- v5.10.83 改善提案5〜7：強敵・隊の最初の持ち物・深さの階段 ---------- */
 .route.rt-a .rt-n.el .seal { fill: #7a2f37 !important; stroke: #ff7a55 !important; } .route.rt-a .rt-n.el.avail .seal { stroke-width: 3.4; } .route.rt-a .rt-n.el .lb.s { fill: #ffb79d; } .route.rt-a .rt-n.el.here .seal { stroke: #fff !important; } .route.rt-a .rt-n.el.done .seal { stroke: #a3606b !important; }
+/* v5.10.95（2026-12-26 Jiro さん）：円の中は全部同じ青。種類は中の絵と字で分かる。状態は縁だけで見せる（金＝次に行ける・白＝いまいる・赤＝強敵） */
+.route.rt-a .rt-n.mk .seal, .route.rt-a .rt-n.mk.el .seal { fill: #2f3672 !important; }
+.route.rt-a .rt-n.mk.avail .ic, .route.rt-a .rt-n.mk.avail.k-fort .ic, .route.rt-a .rt-n.mk.avail.k-boss .ic { stroke: #ffd98a; }
 .runv.is-map .rv-cards > .rv-card.el { background: linear-gradient(#4a222d, #351823) !important; } .runv.is-map .rv-card.el .rv-k i:last-child em { color: #ffd77a; }
 .runv.is-squad .rv-cards > .rv-card:has(.sq-f) { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; } .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-ico { grid-column: 2; grid-row: 1; width: auto !important; height: auto !important; overflow: visible; background: none; box-shadow: none; padding-right: 18px; }
 .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-txt { display: contents; } .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-txt > b { grid-column: 1; grid-row: 1; font-size: 17px; } .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-txt > .rv-d, .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { grid-column: 1 / -1; display: block !important; max-height: none; -webkit-line-clamp: unset; }
@@ -3823,7 +3826,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.94</p>
+    <p class="c-ver" id="cVer">ver 5.10.95</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3864,7 +3867,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <li><span class="ico rd disp" style="font-size:14px">次</span><div><b>予兆</b>敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。</div></li>
       <li><span class="ico rd disp" style="font-size:14px">溜</span><div><b>ちからをためる</b>そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。</div></li>
       <li><span class="ico rd disp" style="font-size:12px">防無</span><div><b>防無効（防御補助を無視）</b>防御補助で軽くできない攻撃。HPの多い仲間で受けよう。</div></li>
-      <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は2つから選ぶ。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。「強敵」は手強いが、報酬を2つ選べる。「出来事」は、得るものと失うものの2択。倒れた仲間がいるときは「休息」で最後の1人を呼び戻せるが、その章の主が強くなる。地点3・6の章の主を倒すと次の章へ（全員全快、倒れた仲間も戻る）。地点10の毒翼の魔王を倒せば踏破。</div></li>
+      <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの場所を進む。道は2つから選ぶ。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。「強敵」は手強いが、報酬を2つ選べる。「出来事」は、得るものと失うものの2択。倒れた仲間がいるときは「休息」で最後の1人を呼び戻せるが、その場所の主が強くなる。地点3・6の主を倒すと次の場所へ（全員全快、倒れた仲間も戻る）。地点10の毒翼の魔王を倒せば踏破。</div></li>
     </ul>
     <div class="h-foot"><button class="btn set-open" id="helpSet" type="button">設定</button><button class="btn primary big" id="helpClose" type="button">わかった</button></div>
   </div>
@@ -4008,7 +4011,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 <div class="result" id="result" role="dialog" aria-live="assertive" hidden>
   <div class="confetti" id="confetti"></div>
   <div class="r-card">
-    <small class="disp" id="rSmall">第一章　完</small>
+    <small class="disp" id="rSmall"></small>
     <h2 class="disp" id="rTitle">勝利</h2>
     <p id="rSub"></p>
     <p class="r-heal" id="rHeal" hidden></p>
@@ -4138,7 +4141,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     '溜': 'Chg', 'ちからをためる': 'Charging', 'そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。': 'It won\'t attack this turn. A Heavy Attack is coming next turn. Rotate now and put healthy allies up front.',
     '防無': 'Prc', '防無効（防御補助を無視）': 'Pierce (ignores DEF Support)', '防御補助で軽くできない攻撃。HPの多い仲間で受けよう。': 'DEF Support cannot reduce this attack. Take it with an ally who has lots of HP.',
     '遠征': 'Expedition',
-    '地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの章を進む。道は2つから選ぶ。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。「強敵」は手強いが、報酬を2つ選べる。「出来事」は、得るものと失うものの2択。倒れた仲間がいるときは「休息」で最後の1人を呼び戻せるが、その章の主が強くなる。地点3・6の章の主を倒すと次の章へ（全員全快、倒れた仲間も戻る）。地点10の毒翼の魔王を倒せば踏破。': 'Four of you descend through the Ring Cloister, a cathedral at the bottom of the earth, seeking the First Flame that sleeps at its base. To rotate is to pass the flame. You go through three chapters: the Hall of Prayer, the Shell Archive, and the Altar of the Sleeping King. You choose between two paths. Win a battle to pick one reward: a Relic, a Vanguard Skill boost, training, or a new ally. An Elite is tougher but gives two rewards. An Event offers a gain at a cost. When someone has fallen, a Rest can bring back the last one, but the Chapter Boss grows stronger. Defeat the Chapter Bosses at Stops 3 and 6 to advance (everyone fully heals and fallen allies return). Defeat the Venom-Winged King at Stop 10 to clear the expedition.',
+    '地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの場所を進む。道は2つから選ぶ。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・鍛錬・仲間の入れ替えから1つを選べる。「強敵」は手強いが、報酬を2つ選べる。「出来事」は、得るものと失うものの2択。倒れた仲間がいるときは「休息」で最後の1人を呼び戻せるが、その場所の主が強くなる。地点3・6の主を倒すと次の場所へ（全員全快、倒れた仲間も戻る）。地点10の毒翼の魔王を倒せば踏破。': 'Four of you descend through the Ring Cloister, a cathedral at the bottom of the earth, seeking the First Flame that sleeps at its base. To rotate is to pass the flame. You go through three places: the Hall of Prayer, the Shell Archive, and the Altar of the Sleeping King. You choose between two paths. Win a battle to pick one reward: a Relic, a Vanguard Skill boost, training, or a new ally. An Elite is tougher but gives two rewards. An Event offers a gain at a cost. When someone has fallen, a Rest can bring back the last one, but the boss grows stronger. Defeat the Bosses at Stops 3 and 6 to advance (everyone fully heals and fallen allies return). Defeat the Venom-Winged King at Stop 10 to clear the expedition.',
     'わかった': 'Got it',
     // 設定
     'すべての音': 'All sound', '右上の ♪ ボタンと同じ': 'Same as the ♪ button at top right', 'オン': 'On', 'オフ': 'Off', '背景の動き': 'Background motion', 'ろうそく・霧・紋章など': 'Candles, mist, crests and more',
@@ -4352,7 +4355,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "狙い　補助列（だれもいない）": "Target: Support row (empty)",
 "狙い　補助列の全員": "Target: everyone in the Support row",
 "狙い　攻撃列の全員": "Target: everyone in the Attack row",
-"倒れた仲間は、章の主に勝つと戻る。": "Fallen allies return when you beat a Chapter Boss.",
+"倒れた仲間は、主に勝つと戻る。": "Fallen allies return when you beat a boss.",
 "灯": "Flame",
 "タップでスキップ ▶▶": "Tap to skip ▶▶",
 "縛り": "Bind",
@@ -4381,7 +4384,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "留守番": "Reserve",
 "ちからをためている": "Charging",
 "居続けると狙われる": "Staying gets you targeted",
-"章の主の技を見よう": "Check the Chapter Boss's moves",
+"主の技を見よう": "Check the boss's moves",
 "元気な仲間ほど狙う": "Targets the healthiest ally",
 "ねばつく体": "Sticky body",
 "終の刻が近い": "The Final Hour approaches",
@@ -4561,7 +4564,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "回さないと 被ダメ-2": "Hold: dmg taken -2",
 "敵の防御-2（0より下にはならない）": "Enemy DEF -2 (not below 0)",
 "敵の防御-2": "Enemy DEF -2",
-"休んでも、章の主が強くならない": "Resting doesn't strengthen the Chapter Boss",
+"休んでも、主が強くならない": "Resting doesn't strengthen the boss",
 "休んでも 主はそのまま": "Rest: Boss unchanged",
 "手に入れたとき、全員の最大HP+6（HPも増える）": "On pickup, everyone's Max HP +6 (HP rises too)",
 "全員 最大HP+6": "All Max HP +6",
@@ -4589,7 +4592,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "出来事": "Event",
 "休息": "Rest",
 "主": "Boss",
-"章の主": "Chapter Boss",
+"主": "Boss",
 "戦闘": "Battle",
 "攻略済み": "Cleared",
 "現在地": "You are here",
@@ -4660,7 +4663,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "全員 最大HP+5": "All Max HP +5",
 "全員の最大HPが5増えた。": "Everyone's Max HP increased by 5.",
 "祠に祈った。": "You prayed at the shrine.",
-"章の主の気配が強まった。": "The Chapter Boss grew stronger.",
+"主の気配が強まった。": "The boss grew stronger.",
 "道の脇に、倒れた者の灯がまだ燃えている。": "By the path, the flame of a fallen adventurer still burns.",
 "苔むした祠がある。祈れば、何かが応えそうだ。": "A mossy shrine stands here. Pray, and something may answer.",
 "打ち捨てられた樽から、灯油の匂いがする。": "An abandoned barrel smells of lamp oil.",
@@ -4681,15 +4684,15 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "「縛る」と、次のターンは隊列を回せない。": "Bind: you can't rotate the formation next turn.",
 "最後の戦い。勝てば遠征を踏破。": "The final battle. Win to clear the expedition.",
 "勝てば報酬を4つから1つ。": "Win to choose 1 of 4 rewards.",
-"道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。": "Something awaits on the road: a choice of gains and costs (a safe option exists). The Chapter Boss doesn't grow stronger.",
+"道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。主は強くならない。": "Something awaits on the road: a choice of gains and costs (a safe option exists). The boss doesn't grow stronger.",
 "中身": "Contents",
 "着いてから": "On arrival",
 "そのまま": "Unchanged",
 "灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ": "Rest by the flame. On arrival, choose to fully heal everyone or train one ally's Vanguard Skill",
 "選ぶ": "Choose",
 "全快／鍛える": "Heal / Train",
-"章の主 そのまま": "Boss unchanged",
-"古い地図のおかげで、章の主には気づかれていない。": "Thanks to the Old Map, the Chapter Boss hasn't noticed you.",
+"主 そのまま": "Boss unchanged",
+"古い地図のおかげで、主には気づかれていない。": "Thanks to the Old Map, the boss hasn't noticed you.",
 "全快する": "Full heal",
 "全員のHPが全快する": "Fully heals everyone",
 "（いまも全快）": "(already full)",
@@ -4697,7 +4700,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "灯のそばで休んだ。全員のHPが全快した。": "Rested by the flame. Everyone fully healed.",
 "HPは回復しない。": "HP doesn't recover.",
 "灯のそばで休む": "Rest by the flame",
-"全快するか、1人の突入技を鍛えるか。どちらを選んでも、章の主は少し強くなる。": "Fully heal, or train one ally's Vanguard Skill. Either way, the Chapter Boss grows a little stronger.",
+"全快するか、1人の突入技を鍛えるか。どちらを選んでも、主は少し強くなる。": "Fully heal, or train one ally's Vanguard Skill. Either way, the boss grows a little stronger.",
 "回すと 被ダメ-2": "Rotate: dmg taken -2",
 "回すと 後ろへ HP+6": "Rotate: to back HP+6",
 "突入技 攻+4": "Vanguard ATK+4",
@@ -4725,17 +4728,34 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "環廊の結末": "The End of the Cloister",
 "環廊の物語（続き）": "Story of the Ring Cloister (continued)",
 "結果へ": "To results",
+"選べない": "Not available", "倒れた仲間なし": "No one has fallen", "倒れた仲間がいないので、いまは休めない。": "No one has fallen, so you can't rest now.",
+"貝殻の書庫へ": "To the Shell Archive",
+"灯の加護。祈りの間の敵が弱まった。": "Flame's Protection. Enemies in the Hall of Prayer are weaker.",
+"祈りの間の敵が弱まった。": "Enemies in the Hall of Prayer are weaker.",
+"祈りの間・貝殻の書庫の戦闘": "Hall of Prayer / Shell Archive battles",
+"@を抜けた。": "Passed through @.",
+"祈りの間の敵のHPが#%少なくなる（主も）。": "Enemies in the Hall of Prayer have #% less HP (bosses too).",
+"祈りの間の戦闘": "Hall of Prayer battle",
+"祈りの間の主": "Boss of the Hall of Prayer",
+"深さ4から・祈りの間": "Depth 4+ · Hall of Prayer",
+"貝殻の書庫の戦闘": "Shell Archive battle",
+"貝殻の書庫の主": "Boss of the Shell Archive",
+"深さ4から・貝殻の書庫": "Depth 4+ · Shell Archive",
+"魔王の眠る祭壇の戦闘": "Altar of the Sleeping King battle",
+"魔王の眠る祭壇の主": "Boss of the Altar of the Sleeping King",
+"深さ4から・魔王の眠る祭壇": "Depth 4+ · Altar of the Sleeping King",
+"魔王の眠る祭壇の主・最後の戦い": "Boss of the Altar of the Sleeping King · Final battle",
 "第2章へ": "To Chapter 2",
 "第1章の戦闘": "Chapter 1 battle",
 "ためてから大技を出す。いちばん最初に戦う敵。": "Charges, then unleashes a Heavy Attack. The very first enemy you face.",
 "初めての遠征の地点1では、『かみつき』はサムライを狙う。": "At Stop 1 of your first expedition, Bite targets the Samurai.",
 "第1章・第2章の戦闘": "Chapter 1–2 battles",
 "糸で縛られた仲間は、次のターンに回せない。": "Allies bound by thread can't rotate next turn.",
-"第1章の主": "Chapter 1 Boss",
+"第1主": "Chapter 1 Boss",
 "騎士を狙う。ためたあとの大技をしのぐ。": "Targets the Knight. Survive the Heavy Attack after it charges.",
 "深さ4から・第1章": "Depth 4+ · Chapter 1",
 "HPがいちばん多い仲間を狙う（同じなら左）。": "Targets the ally with the most HP (left if tied).",
-"第2章の主": "Chapter 2 Boss",
+"第2主": "Chapter 2 Boss",
 "速い。3回の打撃と、防御を無視する大技を持つ。": "Fast. Has a triple strike and a Heavy Attack that ignores DEF.",
 "かつての第2章の三位一体": "Former Chapter 2 Trinity",
 "毎ターン、なぎはらいで攻撃列の全員を攻撃する。": "Every turn, Mow Down hits everyone in the Attack row.",
@@ -4747,7 +4767,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "回して入ったばかりの仲間を狙う。": "Targets allies who just rotated in.",
 "深さ4から・第3章": "Depth 4+ · Chapter 3",
 "8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。": "On turn 8, Final Hour: a Heavy Attack ignoring DEF on everyone in the Attack row.",
-"第3章の主・最後の戦い": "Chapter 3 Boss · Final battle",
+"第3主・最後の戦い": "Chapter 3 Boss · Final battle",
 "防御を無視する息吹の前に、元気な列を前へ出す。": "Before its DEF-piercing breath, move a healthy row to the front.",
 "HPがいちばん多い仲間": "The ally with the most HP",
 "ランダム": "Random",
@@ -4890,8 +4910,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "遠征・地点 # / #　戦闘のあと": "Expedition · Stop # / # · After battle",
 "遠征・地点 # / #　戦闘中（ターン#）": "Expedition · Stop # / # · In battle (turn #)",
 "第#章 @　地点 # / #": "Chapter # · @ · Stop # / #",
-"第#章 @　章の主　完": "Chapter # · @ · Chapter Boss · Complete",
-"第#章 @　章の主": "Chapter # · @ · Chapter Boss",
+"第#章 @　主　完": "Chapter # · @ · Boss · Complete",
+"第#章 @　主": "Chapter # · @ · Boss",
 "第#章 @　最後の主": "Chapter # · @ · Final Boss",
 "第#章 @　最後の主　完": "Chapter # · @ · Final Boss · Complete",
 "HP+#回復": "HP +# recovered",
@@ -4901,7 +4921,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "呼び戻す　@": "Call back: @",
 "最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。": "The ally who fell last returns. HP is half of max; Vanguard Skill upgrades are kept.",
 "@が、灯のそばに戻ってきた。": "@ came back to the flame.",
-"全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、章の主は少し強くなる。": "Fully heal, train a Vanguard Skill, or call back a fallen ally. Any choice makes the Chapter Boss a little stronger.",
+"全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、主は少し強くなる。": "Fully heal, train a Vanguard Skill, or call back a fallen ally. Any choice makes the boss a little stronger.",
 "@の「@」が強くなる（攻撃+#）。最大HP+#。": "@'s \"@\" grows stronger (ATK +#). Max HP +#.",
 "@の「@」が強くなる（攻撃+#）。最大HP+#。HPは回復しない。": "@'s \"@\" grows stronger (ATK +#). Max HP +#. HP doesn't recover.",
 "@の「@」が強くなる（1本目の攻撃+#）。最大HP+#。": "@'s \"@\" grows stronger (first arrow ATK +#). Max HP +#.",
@@ -4943,7 +4963,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "倒れた仲間 #人以下": "# or fewer allies lost",
 "#ターン以内に撃破": "Defeat within # turns",
 "誰も倒れない": "No one falls",
-"章の主 HP+#%": "Boss HP +#%",
+"主 HP+#%": "Boss HP +#%",
 "防御（与ダメ-#）": "DEF (dmg dealt -#)",
 "@を狙う（攻撃列にいなければ、HPが最も低い仲間）": "Targets the @ (lowest HP if not in the Attack row)",
 "その次": "After that",
@@ -4952,14 +4972,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "戦闘　@": "Battle: @",
 "戦闘　@@": "Battle: @@",
 "戦闘　@@@": "Battle: @@@",
-"章の主　@": "Chapter Boss: @",
-"章の主　@@": "Chapter Boss: @@",
-"章の主　@@@": "Chapter Boss: @@@",
+"主　@": "Boss: @",
+"主　@@": "Boss: @@",
+"主　@@@": "Boss: @@@",
 "「戦闘 @」へ進む": "Go to \"Battle: @\"",
 "「戦闘 @@」へ進む": "Go to \"Battle: @@\"",
-"「章の主 @」へ進む": "Go to \"Chapter Boss: @\"",
-"「章の主 @@」へ進む": "Go to \"Chapter Boss: @@\"",
-"「章の主 @@@」へ進む": "Go to \"Chapter Boss: @@@\"",
+"「主 @」へ進む": "Go to \"Boss: @\"",
+"「主 @@」へ進む": "Go to \"Boss: @@\"",
+"「主 @@@」へ進む": "Go to \"Boss: @@@\"",
 "「休息」へ進む": "Go to \"Rest\"",
 "「出来事」へ進む": "Go to \"Event\"",
 "「最後の主 @」へ進む": "Go to \"Final Boss: @\"",
@@ -4975,7 +4995,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "@（@）": "@ (@)",
 "全員のHPが全快する（いまも全快）。": "Fully heals everyone (already full).",
 "全員のHPが全快する（いまの平均HP #%）。": "Fully heals everyone (average HP now #%).",
-"灯のそばで休んだ。全員のHPが全快した。章の主の気配が強まった（HP+#%）。": "Rested by the flame. Everyone fully healed. The Chapter Boss grew stronger (HP +#%).",
+"灯のそばで休んだ。全員のHPが全快した。主の気配が強まった（HP+#%）。": "Rested by the flame. Everyone fully healed. The boss grew stronger (HP +#%).",
 "HP # / #　攻撃列にいる。突入技「@」": "HP # / # · In the Attack row. Vanguard \"@\"",
 "HP # / #　補助列にいる。突入技「@」": "HP # / # · In the Support row. Vanguard \"@\"",
 "HP # / #　回復列にいる。突入技「@」": "HP # / # · In the Heal row. Vanguard \"@\"",
@@ -5024,13 +5044,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "@の「@」が強くなった（同じ側の被ダメージ-#・最大HP+#）。": "@'s \"@\" grew stronger (same side dmg taken -# · Max HP +#).",
 "@の「@」が強くなった（攻撃列の被ダメージ-#・最大HP+#）。": "@'s \"@\" grew stronger (Attack row dmg taken -# · Max HP +#).",
 "@の「@」が強くなった（先に動き、攻撃+#・最大HP+#）。": "@'s \"@\" grew stronger (acts first, ATK +# · Max HP +#).",
-"灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はなく、章の主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the Chapter Boss grows a little stronger (HP +#%).",
-"灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はない（古い地図：章の主は強くならない）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle (Old Map: the Chapter Boss doesn't grow stronger).",
-"章の主が待つ。": "The Chapter Boss awaits.",
+"灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はなく、主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the boss grows a little stronger (HP +#%).",
+"灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ。戦闘はない（古い地図：主は強くならない）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle (Old Map: the boss doesn't grow stronger).",
+"主が待つ。": "The boss awaits.",
 "灯のそばで、@が「@」を鍛えた（攻撃+#・最大HP+#）。": "By the flame, @ trained \"@\" (ATK +# · Max HP +#).",
 "灯のそばで、@が「@」を鍛えた（1本目の攻撃+#・最大HP+#）。": "By the flame, @ trained \"@\" (first arrow ATK +# · Max HP +#).",
 "灯のそばで、@が「@」を鍛えた（回復+#・最大HP+#）。": "By the flame, @ trained \"@\" (Heal +# · Max HP +#).",
-"章の主の気配が強まった（HP+#%）。": "The Chapter Boss grew stronger (HP +#%).",
+"主の気配が強まった（HP+#%）。": "The boss grew stronger (HP +#%).",
 "休んだぶん強くなっている（HP+#%）。": "It grew stronger while you rested (HP +#%).",
 "勝つと、レリックを1つ選べる。": "Win to pick a Relic.",
 "そのあと全員のHPが全快し、倒れた仲間も戻ってくる。": "Then everyone fully heals and fallen allies return.",
@@ -5041,7 +5061,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "倒れた仲間 #人": "Allies lost: #",
 "運": "Luck",
 "・": " · ",
-"章の主まで あと#地点": "Chapter Boss in # stop(s)",
+"主まで あと#地点": "Boss in # stop(s)",
 "最後の主まで あと#地点": "Final Boss in # stop(s)",
 "気力": "Spirit",
 "✓勝利": "✓Victory",
@@ -5080,7 +5100,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "@@があらわれた。": "@@ appears.",
 "@@@があらわれた。": "@@@ appears.",
 "チュートリアル": "Tutorial",
-"ただし祈りの声で、章の主の気配が強まる（休息#回ぶん）。": "But the sound of prayer makes the Chapter Boss stronger (like # Rests).",
+"ただし祈りの声で、主の気配が強まる（休息#回ぶん）。": "But the sound of prayer makes the boss stronger (like # Rests).",
 "少し息を整えて進む。": "Catch your breath and move on.",
 "全員のHPが最大HPの#%回復する。": "Everyone recovers #% of Max HP.",
 "全員 HP+#%": "All HP +#%",
@@ -5100,7 +5120,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "全員 HP-#%": "All HP -#%",
 "全員 最大HP+#": "All Max HP +#",
 "灯の油で、全員の最大HP+#。": "Flame Oil: everyone's Max HP +#.",
-"第#章の敵のHPが#%少なくなる（章の主も）。": "Chapter # enemies have #% less HP (bosses too).",
+"第#章の敵のHPが#%少なくなる（主も）。": "Chapter # enemies have #% less HP (bosses too).",
 "前の隊の灯が、道を照らす。": "The last squad's flame lights the way.",
 "@と@の会話": "A talk between @ and @",
 "深さ#へ挑む": "Challenge Depth #",
@@ -5199,7 +5219,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "回せない： 縛られている。このターンは「回さない」だけ": "Can't rotate: bound. Hold only this turn",
 "環廊（深さ#）": "Ring Cloister (Depth #)",
 "地点#（深さ#）": "Stop # (Depth #)",
-"目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、章の主に勝つと戻る。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・鍛錬・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies return when you beat a Chapter Boss. After each win, choose a reward to grow your squad (relics, skill boosts, training, allies).",
+"目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、主に勝つと戻る。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・鍛錬・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies return when you beat a boss. After each win, choose a reward to grow your squad (relics, skill boosts, training, allies).",
 "@@@@": "@@@@",
 "@は力をためている。": "@ is charging power.",
 "@@は力をためている。": "@@ is charging power.",
@@ -5232,7 +5252,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "防御補助が、さらに#減らす。": "DEF Support reduces # more.",
 "回さなかったターン、攻撃列が受けるダメージ-#。": "On turns you Hold, the Attack row takes -# damage.",
 "敵の防御-#（0より下にはならない）。": "Enemy DEF -# (not below 0).",
-"休んでも、章の主が強くならない。": "Resting doesn't strengthen the Chapter Boss.",
+"休んでも、主が強くならない。": "Resting doesn't strengthen the boss.",
 "手に入れたとき、全員の最大HP+#（HPも増える）。": "On pickup, everyone's Max HP +# (HP rises too).",
 "亜種の敵への攻撃+#（1回ごと）。": "ATK +# against variant enemies (per hit).",
 "@ #→": "@ #→",
@@ -5273,8 +5293,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "出発": "Departure",
 "灯のそばで休む。": "Rest by the flame.",
 "着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ（いまの平均HP #%）。": "On arrival, fully heal everyone or train one ally's Vanguard Skill (average HP now #%).",
-"戦闘はなく、章の主が少し強くなる（HP+#%）。": "No battle, but the Chapter Boss grows a little stronger (HP +#%).",
-"戦闘はない（古い地図：章の主は強くならない）。": "No battle (Old Map: the Chapter Boss doesn't grow stronger).",
+"戦闘はなく、主が少し強くなる（HP+#%）。": "No battle, but the boss grows a little stronger (HP +#%).",
+"戦闘はない（古い地図：主は強くならない）。": "No battle (Old Map: the boss doesn't grow stronger).",
 "全員 #%→全快": "All #%→Full",
 "最後の戦い。": "The final battle.",
 "勝てば遠征を踏破。": "Win to clear the expedition.",
@@ -5291,7 +5311,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "このターン攻撃回数+#、1本目の攻撃+#": "+# attacks this turn, first arrow ATK +#",
 "入ったばかりなら×#": "×# if just rotated in",
 "居続けると×#": "×# if it stays",
-"最大HP+#）。章の主の気配が強まった（HP+#%": "Max HP +#). The Chapter Boss grew stronger (HP +#%",
+"最大HP+#）。主の気配が強まった（HP+#%": "Max HP +#). The boss grew stronger (HP +#%",
 "@の@。": "@'s @.",
 "@@の@。": "@@'s @.",
 "@@@の@。": "@@@'s @.",
@@ -5311,7 +5331,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "HP#・突入技「@」（強化済み）。いまの仲間#人と入れ替える。": "HP #1 · Vanguard \"@1\" (boosted). Replaces one current ally.",
 "HP#・突入技「@」。いまの仲間#人と入れ替える。": "HP #1 · Vanguard \"@1\". Replaces one current ally.",
 "新しい#人で下る。（遠征 #回目・踏破 #回）　次に開く：地点#まで行くと新しい隊。": "A new four descends. (Expedition #2 · Clears #3) Next unlock: reach Stop #4 for a new squad.",
-"灯のそばで休む。着いたら「全員のHPを全快する」か「#人の突入技を鍛える」かを選ぶ。戦闘はなく、章の主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the Chapter Boss grows a little stronger (HP +#2%).",
+"灯のそばで休む。着いたら「全員のHPを全快する」か「#人の突入技を鍛える」かを選ぶ。戦闘はなく、主が少し強くなる（HP+#%）。": "Rest by the flame. On arrival, fully heal everyone or train one ally's Vanguard Skill. No battle, but the boss grows a little stronger (HP +#2%).",
 "灯のそばで、@が「@」を鍛えた（#本目の攻撃+#・最大HP+#）。": "By the flame, @1 trained \"@2\" (first arrow ATK +#2 · Max HP +#3).",
 "。@#／#": ". Circuit of Flame #1/#2",
 "@（深さ#）": "Ring Cloister (Depth #1)",
@@ -5359,7 +5379,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "縛られると、次のターンは回せない。縛りの次に大技が来るなら、縛られる前に元気な仲間を前へ。": "When bound, <em>you can't rotate next turn</em>. If a Heavy Attack follows a Bind, move healthy allies up front before you get bound.",
 "このターンは攻撃なし。次のターンに大技が来る。今のうちに回して、元気な仲間を前へ。": "No attack this turn. <em>A Heavy Attack comes next turn</em>. Rotate now and move healthy allies up front.",
 "この技は、前のターンも攻撃列にいた仲間に2倍で当たる。「回さない」と赤い数字が2倍になる。回して入れ替えれば、ふつうの強さ。": "This move hits <em>allies who were also in the Attack row last turn</em> for <em>double</em> damage. Holding doubles the red number. Rotate them out and it hits normally.",
-"章の主は技が多い。敵の名前の横のiを押すと、技の一覧とその次の行動が見られる。": "Chapter Bosses have many moves. Tap the <em>i</em> next to the enemy's name to see its move list and <em>the move after next</em>.",
+"主は技が多い。敵の名前の横のiを押すと、技の一覧とその次の行動が見られる。": "Bosses have many moves. Tap the <em>i</em> next to the enemy's name to see its move list and <em>the move after next</em>.",
 "この技は、攻撃列でHPがいちばん多い仲間に当たる（同じなら左）。いつもと逆なので、HPの多い仲間を攻撃列に残すか、回して受け手を選ぶ。": "This move hits <em>the Attack-row ally with the most HP</em> (left if tied). It's the opposite of usual, so keep a high-HP ally in the Attack row or rotate to choose who takes it.",
 "この戦いでは、2ターン目は隊列を回せない。並びは戦闘開始の前に整えておく。": "In this battle, <em>you can't rotate on turn 2</em>. Set up your formation before the battle starts.",
 "この敵と戦うとき、#ターン目は隊列を回せない（縛り）。": "When fighting this foe, you can't rotate on turn #1 (Bind).",
@@ -5431,7 +5451,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     i18nRule(/^(.+?)が灯を継いだ（(.+)）。$/, (m) => tr(m[1]) + ' took up the flame (' + tr(m[2]) + ').');
     // 素早さ：「素早さ5より速い サギリ・ネムリ が先に動く」
     i18nRule(/^素早さ(\d+)より速い (.+) が先に動く$/, (m) => names(m[2]) + ' (faster than Speed ' + m[1] + ') act first');
-    // 地図のマス：「地点5　休息：まだ進めない」「地点2　戦闘（進める）」「地点3　章の主　亜種：現在地」
+    // 地図のマス：「地点5　休息：まだ進めない」「地点2　戦闘（進める）」「地点3　主　亜種：現在地」
     const KIND = (x) => x.split('　').map((y) => tr(y)).join(' · ');
     i18nRule(/^地点(\d+)　(.+?)：(攻略済み|現在地|進める|まだ進めない)$/, (m) => 'Stop ' + m[1] + ' · ' + KIND(m[2]) + ': ' + tr(m[3]));
     i18nRule(/^地点(\d+)　(.+?)（進める）$/, (m) => 'Stop ' + m[1] + ' · ' + KIND(m[2]) + ' (available)');
@@ -5448,20 +5468,28 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       i18nRule(/^(.+?)。((?:終の刻まで|入ったばかりなら|居続けると).+)$/, (m) => tgt(m[1]) + '. ' + tr(m[2]));
     i18nRule(/^(.+)・防無効$/, (m) => tr(m[1]) + ' · Pierce');
     // v5.10.92：主に勝ったあと。戻った仲間は「・」で並ぶ
+    // v5.10.95：「第n章」をやめて、場所の名前だけで言う
+    const plc = '(祈りの間|貝殻の書庫|魔王の眠る祭壇)';
+    i18nRule(new RegExp('^' + plc + '　地点 ?(\\d+)(?: / (\\d+))?$'), (m) => tr(m[1]) + ' · Stop ' + m[2] + (m[3] ? ' / ' + m[3] : ''));
+    i18nRule(new RegExp('^' + plc + '　(最後の主|主)(　完)?$'), (m) => tr(m[1]) + ' · ' + (m[2] === '主' ? 'Boss' : 'Final Boss') + (m[3] ? ' · Complete' : ''));
+    i18nRule(new RegExp('^' + plc + 'を抜けた。$'), (m) => 'Passed through the ' + tr(m[1]) + '.');
+    i18nRule(new RegExp('^前の隊の灯は、地点(\\d+)（' + plc + '）で途絶えた。(?:倒れた(\\d+)人の灯|その灯)を継いで、ふたたび下る。$'), (m) => "The last squad's flame went out at Stop " + m[1] + ' (' + tr(m[2]) + '). Carrying ' + (m[3] ? 'the flames of the ' + m[3] + ' who fell' : 'that flame') + ', you descend again.');
+    i18nRule(new RegExp('^深さ(\\d+)から・' + plc + 'で会える$'), (m) => 'Appears from Depth ' + m[1] + ' · ' + tr(m[2]));
+    i18nRule(new RegExp('^' + plc + 'で会える$'), (m) => 'Appears in the ' + tr(m[1]));
     i18nRule(/^(.+?)が、灯のそばに戻ってきた。$/, (m) => names(m[1]) + ' came back to the flame.');
     i18nRule(/^(.+?)を抜けた　(.+?)が戻った$/, (m) => 'Passed through ' + tr(m[1]) + ' · ' + names(m[2]) + ' returned');
     i18nRule(/^レリック((?:「.+?」)+)$/, (m) => 'Relics ' + m[1].match(/「(.+?)」/g).map((x) => '"' + tr(x.slice(1, -1)) + '"').join(' '));
     i18nRule(/^(.+?)の「(.+?)」が強くなる（(.+?)）。(.*)$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grows stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').' + (m[4] ? ' ' + tr(m[4]) : ''));
     i18nRule(/^(.+)が([^が]+?)の灯を喰らった。HP\+(\d+)・技のダメージ\+(\d+)$/, (m) => tr(m[1]) + ' devoured ' + tr(m[2]) + '\'s flame. HP +' + m[3] + ' · move damage +' + m[4]);
-    i18nRule(/^「(戦闘|休息|出来事|章の主) (.+)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + ' · ' + tr(m[2]) + '"');
-    i18nRule(/^「(戦闘|休息|出来事|章の主)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + '"');
+    i18nRule(/^「(戦闘|休息|出来事|主) (.+)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + ' · ' + tr(m[2]) + '"');
+    i18nRule(/^「(戦闘|休息|出来事|主)」へ進む$/, (m) => 'Go to "' + tr(m[1]) + '"');
     i18nRule(/^(.+?)（(.+?)）が倒れた「(.+)」$/, (m) => tr(m[1]) + ' (' + tr(m[2]) + ') fell. "' + tr(m[3]) + '"');
     i18nRule(/^灯のそばで、(.+?)が「(.+?)」を鍛えた（(.+?)）(。?)$/, (m) => 'By the flame, ' + tr(m[1]) + ' trained "' + tr(m[2]) + '" (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ')' + (m[4] ? '.' : ''));
     // 亜種の説明が続けて並ぶ文：「…（防御+4）亜種「灯喰い」：…」
     i18nRule(/^(.+?)(亜種「.+)$/, (m) => tr(m[1]) + ' ' + tr(m[2]));
     i18nRule(/^（防御\+(\d+)）(.+)$/, (m) => '(DEF +' + m[1] + ') ' + tr(m[2]));
-    // 祠の札（括弧が部品に分かれたもの）：「敵の防御-2（0より下にはならない））。ただし祈りの声で、章の主の気配が強まる（休息2回ぶん」
-    i18nRule(/^(.+?)）。ただし祈りの声で、章の主の気配が強まる（休息(\d+)回ぶん$/, (m) => tr(m[1] + '。').replace(/\.$/, '') + '). But the sound of prayer makes the Chapter Boss stronger (like ' + m[2] + ' Rests');
+    // 祠の札（括弧が部品に分かれたもの）：「敵の防御-2（0より下にはならない））。ただし祈りの声で、主の気配が強まる（休息2回ぶん」
+    i18nRule(/^(.+?)）。ただし祈りの声で、主の気配が強まる（休息(\d+)回ぶん$/, (m) => tr(m[1] + '。').replace(/\.$/, '') + '). But the sound of prayer makes the boss stronger (like ' + m[2] + ' Rests');
       i18nRule(/^(.+?)の「(.+?)」が強くなった（(.+?)）。$/, (m) => tr(m[1]) + '\'s "' + tr(m[2]) + '" grew stronger (' + m[3].split('・').map((y) => tr(y)).join(' · ') + ').');
     i18nRule(/^((?:[^・（）]+?（[^（）]+?）・)+[^・（）]+?（[^（）]+?）)が合流(した。)?$/, (m) => m[1].match(/[^・（）]+?（[^（）]+?）/g).map((x) => { const q = /^(.+?)（(.+?)）$/.exec(x); return tr(q[1]) + ' (' + tr(q[2]) + ')'; }).join(', ') + ' joined' + (m[2] ? '.' : ''));
     i18nRule(/^(倒れた者の灯|道端の祠|灯油の樽)：(.+)$/, (m) => tr(m[1]) + ': ' + tr(m[2]));
@@ -5505,7 +5533,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       '底の渦が巻き、隊列が逆に回った。回復列の仲間が攻撃列へ。': 'The undertow turned the party back. The Heal row moved to the Attack row.',
       '底の渦：このターンの終わりに、隊列が逆に回る（回復列の仲間が攻撃列へ）': 'Undertow: at the end of this turn, the party turns back (the Heal row moves to the Attack row)',
       '力をためる（次は大技）・ターンの終わりに渦（隊列が逆に回る）': 'Charges up (big move next) · Undertow at turn end (party turns back)' });
-    i18nAdd({ '強敵': 'Elite', '強敵 報酬2つ': 'Elite · 2 rewards', '1つ': '1', '2つ': '2', '1つ目の報酬を選ぶ': 'Pick the 1st reward', '2つ目の報酬を選ぶ': 'Pick the 2nd reward', '最初の持ち物なし': 'No starting relic', '基本の4人。どの敵にも戦える。': 'The basic four. Ready for any foe.', '攻撃力は高いが、打たれ弱い。回すほど強い。': 'High attack, fragile. Stronger the more you rotate.', '堅いが、攻めは遅い。待って削る。': 'Tough but slow. Hold and grind.', '火力は高いが、前が薄い。後ろから守る。': 'High firepower, thin front. Protect from behind.', 'いつもの環廊': 'The usual Cloister', '亜種は、ときどき。': 'Variants appear now and then.', '＋章の主が硬い': '+ Tougher bosses', '章の主のHPが10%増える。戦闘の敵はかならず亜種。': 'Chapter Bosses have 10% more HP. Every foe is a variant.', '＋亜種が2つ重なる': '+ Double variants', '戦闘の3回に1回ほど、亜種を2つ重ねた敵が出る。': 'About 1 battle in 3 has a double variant.', '＋重なりが倍に': '+ Twice as many doubles', '重ねた敵が、戦闘の3回に2回ほど。新しい敵3体も出る。': 'About 2 battles in 3 are doubles, plus 3 new foes.', '1段深くなるたび、決まりが1つ重なる。顔は、その深さを踏破した隊。': 'Each depth adds one rule. Faces show the squads that cleared it.' });
+    i18nAdd({ '強敵': 'Elite', '強敵 報酬2つ': 'Elite · 2 rewards', '1つ': '1', '2つ': '2', '1つ目の報酬を選ぶ': 'Pick the 1st reward', '2つ目の報酬を選ぶ': 'Pick the 2nd reward', '最初の持ち物なし': 'No starting relic', '基本の4人。どの敵にも戦える。': 'The basic four. Ready for any foe.', '攻撃力は高いが、打たれ弱い。回すほど強い。': 'High attack, fragile. Stronger the more you rotate.', '堅いが、攻めは遅い。待って削る。': 'Tough but slow. Hold and grind.', '火力は高いが、前が薄い。後ろから守る。': 'High firepower, thin front. Protect from behind.', 'いつもの環廊': 'The usual Cloister', '亜種は、ときどき。': 'Variants appear now and then.', '＋主が硬い': '+ Tougher bosses', '主のHPが10%増える。戦闘の敵はかならず亜種。': 'Bosses have 10% more HP. Every foe is a variant.', '＋亜種が2つ重なる': '+ Double variants', '戦闘の3回に1回ほど、亜種を2つ重ねた敵が出る。': 'About 1 battle in 3 has a double variant.', '＋重なりが倍に': '+ Twice as many doubles', '重ねた敵が、戦闘の3回に2回ほど。新しい敵3体も出る。': 'About 2 battles in 3 are doubles, plus 3 new foes.', '1段深くなるたび、決まりが1つ重なる。顔は、その深さを踏破した隊。': 'Each depth adds one rule. Faces show the squads that cleared it.' });
     i18nRule(/^強敵　(.+)$/, (m) => 'Elite: ' + tr(m[1]));
     i18nAdd({ '報酬1つ': '1 reward', '報酬を選ぶ': 'Pick a reward', '入れ替える仲間を選ぶ': 'Choose who to swap', '持ち物': 'Relics', '取ると': 'If you take it', '攻撃列にいるときの攻撃': 'ATK in the Attack row', '回して攻撃列に入ったときの攻撃': 'ATK when rotated in', '回復列で休むと戻るHP': 'HP recovered when resting', '補助列にいるときの防御補助': 'DEF Support in the Support row', '軽くする被ダメ': 'Damage reduced', '軽くする列の被ダメ': 'Row damage reduced', '上がる攻撃': 'Bonus ATK', '行を押すと、取ったあとの変化がここに出る': 'Tap a row to preview the change here' });
     i18nRule(/^(.+)にする$/, (m) => 'Take ' + tr(m[1])); i18nRule(/^(.+)を強化する$/, (m) => 'Strengthen ' + tr(m[1])); i18nRule(/^(.+)を迎える$/, (m) => 'Welcome ' + tr(m[1]));
@@ -5535,8 +5563,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     i18nAdd({   // v5.10.64：チュートリアルの新しい文（A 目的とクリア・C キャラ紹介・D 溜め・E 溜め攻撃）
       '地の底の大聖堂「環廊」を、4人の仲間で下っていく': 'With four companions, you descend the Ring Cloister, a great cathedral deep underground',
       '目指すのは、いちばん深くに眠る「最初の灯」': 'Your goal is the First Flame, sleeping at the very bottom',
-      '道には10の地点がある。3つの章の終わりには、強い敵（章の主）がいる': 'The road has 10 stops. At the end of each of its 3 chapters waits a strong foe, the Chapter Boss',
-      '10番目の地点の章の主を倒せば、遠征クリア': 'Defeat the Chapter Boss at stop 10 to clear the Expedition',
+      '道には10の地点がある。3つの場所の終わりには、強い敵（主）がいる': 'The road has 10 stops. At the end of each of its 3 places waits a strong foe, the boss',
+      '10番目の地点の主を倒せば、遠征クリア': 'Defeat the boss at stop 10 to clear the Expedition',
       '戦闘で4人とも倒れたら、遠征はそこで終わり': 'If all four fall in a battle, the Expedition ends there',
       'この練習では、1回の戦闘の戦い方を覚える': 'In this tutorial, you learn how to fight one battle',
       '敵のHPを0にすれば、この戦闘は勝ち': 'Bring the enemy\'s HP to 0 to win this battle',
@@ -5994,7 +6022,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.94';
+  const APP_VERSION = '5.10.95';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6028,7 +6056,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     ]
   };
   // 敵編成「三位一体」（v5.1.39）：3体を倒す順番を考えるパズル戦。数値はすべてここに集める（テスト用の初期値）。
-  //   steps：登場する地点の番号（空にすると出ない。章の主・最後の戦いには置かない）。第2章に置くと防御補助の価値が下がる点に注意
+  //   steps：登場する地点の番号（空にすると出ない。主・最後の戦いには置かない）。第2章に置くと防御補助の価値が下がる点に注意
   //   share：鎮守の像が生きている間、ほかの2体が受けるダメージの倍率（0.5＝半分）
   //   warnAhead：断罪者の大技が、何ターン前から予告に見えるか（祈り手が生きている間／倒れたあと）。周期は3ターンなので最大2
   //   foes の順番が、ターゲットを選ばなかったときの狙う順（上から生きている最初の1体）
@@ -7061,7 +7089,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 地点・ターン（v5.3.6）：戦闘画面の上の札から、敵の詳細（iを押す）へ移した。★の「Nターン以内」の目安も添える
   const turnTags = () => (run && !tut ? '<span class="uc-tag">地点 ' + Math.min(run.node + 1, (EXPM() ? EXP.nodes : RUN.nodes)) + ' / ' + (EXPM() ? EXP.nodes : RUN.nodes) + '</span>' : '') +
     '<span class="uc-tag">ターン ' + turn + '</span>';
-  const chapLabel = () => (tut ? 'チュートリアル' : (run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章 ' + chName(expCh(run.node + 1)) + (enemy && enemy.chief ? (enemy.boss ? '　最後の主' : '　章の主') : '') : '騎士団 ' + run.year + '年目') : CHAP[battleIdx]));
+  const chapLabel = () => (tut ? 'チュートリアル' : (run ? (run.mode === 'exp' ? chName(expCh(run.node + 1)) + (enemy && enemy.chief ? (enemy.boss ? '　最後の主' : '　主') : '') : '騎士団 ' + run.year + '年目') : CHAP[battleIdx]));
 
   function makeRoster() { return JOBS.map((j) => Object.assign({}, j, { uid: 't-' + j.id, job: j.id, jname: j.name, max: j.hp, atkReady: true, defReady: true, entered: false })); }
   const RX = () => RULES;   // 本番・チュートリアル共通
@@ -7706,7 +7734,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   if (window.__rbLang) window.__rbEnameFit = enameFit;   // テスト用
   function renderEnemy(enter) {
     renderParty();
-    // 章の名前と「章の主」は、それぞれ途中で折り返さない（狭い画面で「最後の／主」と割れないように）
+    // 章の名前と「主」は、それぞれ途中で折り返さない（狭い画面で「最後の／主」と割れないように）
     $('chap').innerHTML = chapLabel().split('　').map((x) => '<span class="nw">' + x + '</span>').join('　');
     $('ename').classList.toggle('long', enemy.name.length >= 8);
     if (EN) requestAnimationFrame(enameFit);   // v5.10.35：英語の長い敵の名前（Swarming Thread-Binding Spider など）が切れないように、収まるまで小さくする   // 長い名前は少し小さく、i と1行に収める（v5.3.6）
@@ -7971,12 +7999,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     else if (chooseNow && fastOnce && !seen.spd24) k = 'spd24';   // 24
     else if (chooseNow && used.rot && used.stay && !seen.res20) k = 'res20';   // 20
     else if (cutNow && !seen.cut21) k = 'cut21';   // 21
-    else if (!tut && EXPM() && run && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && phase === 'prep' && !seen.einfo) k = 'einfo';   // v5.10.44（検証の指摘：章の主の案内が出ない）：深さ1の章の主では、並べ替えより先に「敵の先の行動」を出す（並べ替えは次の戦闘で）
+    else if (!tut && EXPM() && run && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && phase === 'prep' && !seen.einfo) k = 'einfo';   // v5.10.44（検証の指摘：主の案内が出ない）：深さ1の主では、並べ替えより先に「敵の先の行動」を出す（並べ替えは次の戦闘で）
     else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && (!seen.swap23 || (!seen.swapmv && !window.__rbPhaseFree))) k = 'swap23';   // v5.10.81：前の文だけの説明を見た人にも、動く手本を1回だけ見せる
     //   // 23（初戦は「戦闘開始」だけにする）
     else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
     else if (enemy.party && !seen.trinity) k = 'trinity';
-    else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の章の主（初めて）で、敵の i をもう一度教える
+    else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の主（初めて）で、敵の i をもう一度教える
    // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
     else if (run && phase === 'prep' && benchList().length && !seen.bench) k = 'bench';
     else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
@@ -10449,7 +10477,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('resultAlt').hidden = true;
     if (result === 'win') {
       Music.charge(false); Music.set('off'); SFX.win();
-      // 「完」は章の終わり（章の主・チュートリアル）だけ。ふつうの戦闘は地点を出す
+      // 「完」は章の終わり（主・チュートリアル）だけ。ふつうの戦闘は地点を出す
       $('rSmall').textContent = run && EXPM() && !enemy.chief ? chapLabel() + '　地点 ' + Math.min(run.node + 1, EXP.nodes) + ' / ' + EXP.nodes : chapLabel() + '　完';
       $('rTitle').textContent = tut ? '完了' : (last && !EXPM() ? '大団円' : '勝利');
       $('rTitle').className = 'disp';
@@ -10636,8 +10664,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const TUT_GOAL = [
     '地の底の大聖堂「環廊」を、4人の仲間で下っていく',
     '目指すのは、いちばん深くに眠る「最初の灯」',
-    '道には10の地点がある。3つの章の終わりには、強い敵（章の主）がいる',
-    '10番目の地点の章の主を倒せば、遠征クリア',
+    '道には10の地点がある。3つの場所の終わりには、強い敵（主）がいる',
+    '10番目の地点の主を倒せば、遠征クリア',
     '戦闘で4人とも倒れたら、遠征はそこで終わり',
     'この練習では、1回の戦闘の戦い方を覚える'
   ];
@@ -10748,7 +10776,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   window.addEventListener('resize', placeSpot);
   window.addEventListener('scroll', placeSpot, { passive: true });
 
-  const chapSmall = () => (run ? (run.mode === 'exp' ? '第' + (expCh(run.node + 1) + 1) + '章　' + chName(expCh(run.node + 1)) + '　地点' + (run.node + 1) : '騎士団 ' + run.year + '年目') : tut || opd ? '' : CHAP[battleIdx]);
+  const chapSmall = () => (run ? (run.mode === 'exp' ? chName(expCh(run.node + 1)) + '　地点' + (run.node + 1) : '騎士団 ' + run.year + '年目') : tut || opd ? '' : CHAP[battleIdx]);
   // v5.10.65（2026-12-20 Jiro さん）：戦闘前の敵の紹介。陣立ての前に、敵の詳しい情報（数値・行動パターン・亜種）と攻略の一言を1枚で見せる。
   //   タップで「戦闘開始」の文字を0.9秒出して陣立てへ。毎回の戦闘・チュートリアル・オープニングの実演でも出す（実演は自動で閉じる）。
   //   攻略の一言は yomiyasu で推敲した文。敵は zk（図鑑の鍵）で引く（名前は見た目の設定で変わるため）
@@ -10789,7 +10817,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       })();
     return '<small class="fi-ch disp">' + chapSmall() + '</small>' +
       '<span class="fi-head">' + (art ? '<span class="fi-art c-enemy"' + (e.vf ? ' style="filter:' + e.vf + '"' : '') + '>' + art + '</span>' : '') +
-      '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">章の主</span>' : '') +
+      '<span class="fi-id"><b class="fi-name disp">' + e.name + '</b>' + (e.boss || e.chief ? '<span class="fi-tag">主</span>' : '') +
       '<span class="fi-st"><span>HP<b class="disp">' + e.max + '</b></span>' + (e.party ? '' : '<span>素早さ<b class="disp">' + e.spd + '</b></span><span>防御<b class="disp">' + e.def + '</b></span>') + '</span></span></span>' +
       '<span class="fi-h">この順にくり返す</span><span class="fi-pat' + (e.party ? '' : ' fi-tl') + '">' + pat + '</span>' +
       vs.map((v) => '<p class="fi-var"><b>' + VARIANTS[v].pre + '</b>' + fiPh(VARIANTS[v].desc) + '</p>').join('') +
@@ -11279,7 +11307,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const d = GOTH_SKIN;
     Object.assign(ART, d.art);
     EART.splice(0, d.eart.length, ...d.eart);
-    // MiMU の絵（敵）：EART の番号ごとに素材を当てる。足は 168 の高さ。高さは雑魚 150・章の主 160 前後・最後の主 168（v5.10 試作）
+    // MiMU の絵（敵）：EART の番号ごとに素材を当てる。足は 168 の高さ。高さは雑魚 150・主 160 前後・最後の主 168（v5.10 試作）
     //   9 は糸縛りの大蜘蛛（もとは鎖ネズミ＝ネズミの色違い）
     const MFOE = [[0, 'rat', 150, 204], [1, 'cyclope', 164, 220], [2, 'goblin', 160, 210], [3, 'demon', 168, 228], [4, 'worm', 150, 210], [5, 'ghost', 156, 200], [6, 'orc', 160, 210], [7, 'slime', 118, 190], [8, 'crow', 140, 210], [9, 'spider', 140, 214], [10, 'f_statue', 150, 200], [11, 'f_priest', 150, 200], [12, 'f_judge', 150, 200]];
     // 三位一体の3体（人の素材）。像は石の色、祈り手と断罪者は闇の色
@@ -11359,7 +11387,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     forced: { 3: 0, 6: 1, 10: 2 }
   };
   /* 試作：遠征（年齢・世代なしのローグライク。2026-10-25 の新方針）。30年モードとは別の入口・別の保存で、30年モードの値には触れない。
-     少人数（4人・3列×2マス）で第1章（地点1〜3、地点3は章の主）だけ遊べる。値は tools/expsim.mjs で測って決める。
+     少人数（4人・3列×2マス）で第1章（地点1〜3、地点3は主）だけ遊べる。値は tools/expsim.mjs で測って決める。
      relics：回転の切れ目で発動する持ち物 / up：突入技の強化量 / foes：地点1・2に出る敵（ENEMIES の番号か、ここで定義した敵） */
   const EXP = {
     nodes: 10, chiefs: [3, 6, 10], chiefFoe: [1, 2, 'boss'], cols: 2, age: 25, afterHeal: 0.2, variantRate: 0.3,   /* v5.10.83（2026-12-22 承認・深さの階段）：深さ1の亜種 0.7→0.3 */   // v5.10.54：戦闘後の回復 30→20%（溜めを本番にして易しくなった分）
@@ -11370,18 +11398,19 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // v5.10.93（2026-12-25 Jiro さんの指示書）：敵のHP×1.15・威力×0.95。ふつうの戦いが溜めの一周する前に終わっていたので、1ターンほど長くする。HPだけ上げると踏破率が大きく落ちるため、威力を下げて釣り合わせる
     //   自動対戦（標準の隊・報酬を考えて選ぶ・各1500回）の踏破率 深さ1〜4：前 78.8/67.5/61.2/43.2% → 後 77.9/65.1/58.7/61.2%。1戦の平均 6.8→7.6ターン（深さ1〜4の平均）
     //   深さ4が大きく上がるのは、地点3のジャイアントの「ぶちかまし」が20→19になり、HP20の魔女が一撃で倒れなくなるのが主な理由（地点3の威力を0.651以上にすると20に戻る）
+    // v5.10.95（2026-12-26 Jiro さん）：地点3だけ 0.637→0.651。ジャイアントの「ぶちかまし」を20に戻し、深さ4が深さ3より易しくなるのを直す
     //   前の値 hp: [0.45, 0.45, 0.4, 0.42, 0.42, 0.378, 0.42, 0.42, 0.42, 0.441] / dmg: [0.7, 0.7, 0.67, 0.7, 0.7, 0.66, 0.7, 0.7, 0.7, 0.66]
-    hp: [0.518, 0.518, 0.46, 0.483, 0.483, 0.435, 0.483, 0.483, 0.483, 0.507], dmg: [0.665, 0.665, 0.637, 0.665, 0.665, 0.627, 0.665, 0.665, 0.665, 0.627],
+    hp: [0.518, 0.518, 0.46, 0.483, 0.483, 0.435, 0.483, 0.483, 0.483, 0.507], dmg: [0.665, 0.665, 0.651, 0.665, 0.665, 0.627, 0.665, 0.665, 0.665, 0.627],
     healMax: 3,   // 報酬「鍛錬」（v5.10.72 まで「手当て」）：全員の最大HP+3
     healFull: false,   // v5.10.73（2026-12-21 Jiro さん承認）：報酬「鍛錬」は全快しない（最大HPだけ上がり、いまのHPは増えない）。true で以前の「手当て」（全快＋最大HP）
     restRecallOnly: true,   // v5.10.73（同承認）：休息は「倒れた仲間を呼び戻す」だけ。呼び戻せる仲間がいないときは、地図の休息の札と地点を選べない（灰色）
-    // 灯の祝福（v5.7.7・提案B）：2回目からの遠征の最初に、3つ（前の隊が第1章の主に届かなかったら4つ）から1つ選ぶ。Slay the Spire の Neow と同じ考え
+    // 灯の祝福（v5.7.7・提案B）：2回目からの遠征の最初に、3つ（前の隊が第1主に届かなかったら4つ）から1つ選ぶ。Slay the Spire の Neow と同じ考え
     //   hp：全員の最大HP+。ward：灯の加護（第1章の敵のHPを0.75倍）。自動対戦400回の踏破率は CHANGELOG
     bless: { hp: 5, ward: 0.75 },
-    // 出来事（v5.8.1・提案E）：地点2から、休息の地点の一部（rate）が「出来事」になる。どれも「得るものと失うもの」の札と、安全な札（全員HP+safe割）の2択。章の主は強くならない
+    // 出来事（v5.8.1・提案E）：地点2から、休息の地点の一部（rate）が「出来事」になる。どれも「得るものと失うもの」の札と、安全な札（全員HP+safe割）の2択。主は強くならない
     event: { steps: [1, 4, 7], rate: 0.4,   /* v5.10.83（同承認）：steps＝章の最初の地点。全員そろっていて休息が選べないので、必ず出来事にする（初めての遠征の地点1だけは今までどおり） */ safe: 0.3, cost: { ember: 0.2, cask: 0.15 }, shrineRests: 2, caskHp: 4 },
     swap: true, swapBonus: { ups: 1, hp: 0 }, upHp: 7, upHpN: 2, pairRate: { 3: 0.35, 4: 0.7, 5: 0.7 },   /* v5.10.83（同承認）：深さ4 0.5→0.7 */
-    chiefUp: { from: 2, hp: 1.1 },   // v5.10.83（同承認）：深さ2から、章の主のHP×1.1（技の威力は上げない）
+    chiefUp: { from: 2, hp: 1.1 },   // v5.10.83（同承認）：深さ2から、主のHP×1.1（技の威力は上げない）
     elite: { steps: [2, 5, 8], hp: 1.25, dmg: 1.1, extra: 1 },   // v5.10.83（同承認・強敵の道）：章に1回、倒れた仲間がいないときの休息の代わりに「強敵」。HP・技の倍率と、増える報酬の数
       // pairRate：亜種を2つ重ねる戦闘の割合（v5.8.21。深さ3の敵のHP・技の底上げ deepMul はやめた。自動対戦400回で深さ3の標準の踏破率 約41%）
         // v5.9.20：強化の最大HP+upHp は1人につき最初の upHpN 回だけ（入れ替えで来た仲間の「強化済み」も1回に数える）。重ねたとき攻め役が盾役より硬くなるのを防ぐ（Jiro さん承認・A案。tools/expsim.mjs 400回で踏破率の差は1ポイント前後）
@@ -11397,7 +11426,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     //   回すと、攻撃列に入った仲間の突入技が mul[段] 倍になり、after 段に戻る。攻撃列の仲間が倒れると fall 段下がる。敵のHP×hpMul・技の威力×dmgMul。
     //   灯が働く遠征では回転コンボは働かず、不動の構えは「灯芯」（最大段+1）になる。自動対戦 400回：標準 47.3%・毎ターン回す 3.3%（tools/expsim.mjs の lamp）
     lampCfg: { start: 1, gain: 1, max: 3, atk: 1, mul: [1, 1, 1.5, 2, 2.5], after: 1, fall: 1, hpMul: 1.2, dmgMul: 1.05 },   // from：この章から（0＝第1章）。初めての人が最初の章で覚えることを増やさない（v5.4.7）
-    // 休むたびに章の主が強くなる（HP・威力の割合）。休めば安全だが、主が強くなる
+    // 休むたびに主が強くなる（HP・威力の割合）。休めば安全だが、主が強くなる
     restPen: { hp: 0.1, dmg: 0.05 },   // v5.10.14（Jiro さん承認・休息の案A）：休息で「全快」か「突入技を鍛える」を選べる代わりに、休むたびの主の強化を2倍に（0.05/0.025→0.1/0.05）。tools/expsim.mjs の写しで深さ4：いつも戦闘43%・いつも休息47%・場面で選ぶ53%
     relics: [
       { id: 'shield', name: '先陣の盾', desc: '回すたび、攻撃列に入った仲間はそのターン受けるダメージ-2', guard: 2 },
@@ -11410,7 +11439,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { id: 'cloak', name: '守りの外套', desc: '防御補助が、さらに2減らす', def: 2, tag: ['防御補助+2'], unlock: { best: 4 } },
       { id: 'veil', name: '静けさの衣', desc: '回さなかったターン、攻撃列が受けるダメージ-2', guard: 2, tag: ['回さないと 被ダメ-2'], unlock: { best: 4 } },
       { id: 'lens', name: '見抜きの眼鏡', desc: '敵の防御-2（0より下にはならない）', def: 2, tag: ['敵の防御-2'], unlock: { best: 7 } },
-      { id: 'chart', name: '古い地図', desc: '休んでも、章の主が強くならない', tag: ['休んでも 主はそのまま'], unlock: { best: 7 } },
+      { id: 'chart', name: '古い地図', desc: '休んでも、主が強くならない', tag: ['休んでも 主はそのまま'], unlock: { best: 7 } },
       { id: 'stone', name: '灯の石', desc: '手に入れたとき、全員の最大HP+6（HPも増える）', hp: 6, tag: ['全員 最大HP+6'], unlock: { clears: 1 } },
       { id: 'fang', name: '狩人の牙', desc: '亜種の敵への攻撃+3（1回ごと）', atk: 3, tag: ['亜種へ 攻+3'], unlock: { clears: 1 } }
     ],
@@ -11453,7 +11482,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { name: '嘆きの合唱', glyph: '嘆', rule: 'all', dmg: 27 }
     ] },
     // 第4章「灯の届かない底」の敵（試作・ステージ4設計書 案B。2026-11-16 ユーザー承認）。自動対戦 tools/ch4sim.mjs 400回：第4章に入った隊が主に勝つ 標準45%・毎ターン維持0%・毎ターン回す13%・名人88%
-    //   絵は仮（今の敵の絵に色をかける）。shade＝居続けた仲間に×2、moth＝補助列の全員、lightless＝第4章の主（両方）
+    //   絵は仮（今の敵の絵に色をかける）。shade＝居続けた仲間に×2、moth＝補助列の全員、lightless＝第4主（両方）
     shade: { name: '影縫いの番人', art: 5, voice: 'horn', hp: 300, spd: 5, def: 2, par: 12, allowFallen: 1, f: 'grayscale(.6) brightness(.7) contrast(1.2)', pattern: [
       { name: '影縫い', glyph: '影', rule: 'lowhp', dmg: 16, vsStayed: 2 },
       { name: '影踏み', glyph: '踏', rule: 'lowhp', dmg: 16, vsStayed: 2 },
@@ -11762,7 +11791,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const n = ROUTE.nodes[id], j = rtHash(id) - 0.5, k = rtHash(id + 'y') - 0.5;
       const three = Object.keys(ROUTE.nodes).filter((o) => ROUTE.nodes[o].step === n.step).length === 3, dx = three ? (n.row === 1 ? (A ? 10 : 15) : A ? -5 : -7) : 0;  // 3つ並ぶ列は中央を少しずらし、文字の重なりを避ける
       const fx = (n.step - s0) / Math.max(1, s1 - s0);
-      if (A) {   // v5.10.94（2026-12-25 Jiro さん）：左上の入口から右下の章の主へ、下っていく。地点は斜めの列にまっすぐ並べ、ずらしや揺らぎは付けない
+      if (A) {   // v5.10.94（2026-12-25 Jiro さん）：左上の入口から右下の主へ、下っていく。地点は斜めの列にまっすぐ並べ、ずらしや揺らぎは付けない
         const wide = Object.keys(ROUTE.nodes).filter((o) => ROUTE.nodes[o].step === n.step).length, ln = wide === 3 ? n.row - 1 : wide === 2 ? (n.row - 0.5) * 1.1 : 0, f = fx < 1 ? fx * 0.94 : 1, D = s1 - s0 >= 4 ? 62 : 74;
         pt[id] = [46 + 252 * f - ln * D, 46 + 236 * f + ln * D]; return;
       }
@@ -11796,9 +11825,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (n.kind === 'camp') { const done = run.path && run.path.indexOf(id) >= 0, t = done ? run.hist[n.step - 1] : c.camp; return t === 'inherit' ? { g: '継', t: '継承', s: '' } : t === 'event' ? { g: '縁', t: '出来事', s: '' } : { g: '休', t: '休息', s: '' }; }
     if (n.kind === 'boss') return { g: '災', t: '決戦', s: '★★★★' };
     // ★は「戦いの成績」だけに使う（v5.3.2）。遠征の地図では敵の強さを★で出さず、亜種かどうかだけを書く（強さは章で分かる）
-    return { g: n.kind === 'fort' ? '主' : '戦', t: n.kind === 'fort' ? '章の主' : '戦闘', s: c.variant ? '亜種' : '' };   // v5.10.76：騎士団の30年の「★で強さ」の表示は削除
+    return { g: n.kind === 'fort' ? '主' : '戦', t: n.kind === 'fort' ? '主' : '戦闘', s: c.variant ? '亜種' : '' };   // v5.10.76：騎士団の30年の「★で強さ」の表示は削除
   }
-  // 地図の見本A（v5.8.20・2026-11-17 決定）：環廊の回廊を描いた地図に、大きなメダル（線画のアイコン）を置く。左上の入口から右下の章の主へ下る（v5.10.94。それまでは左下から右上へ）。
+  // 地図の見本A（v5.8.20・2026-11-17 決定）：環廊の回廊を描いた地図に、大きなメダル（線画のアイコン）を置く。左上の入口から右下の主へ下る（v5.10.94。それまでは左下から右上へ）。
   //   領地（.land）は見えない当たり判定として残す（タップの広さは今までどおり）。表示だけで、道の決まり・保存は変えない
   const RTA_IC = {
     gate: '<path d="M5 21V10a7 7 0 0 1 14 0v11"/><path d="M9 21v-7a3 3 0 0 1 6 0v7"/><path d="M3 21h18"/>',
@@ -11848,7 +11877,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       land += '<g class="' + cls + '"' + pick + '><title>地点' + n.step + '　' + inf.t + (inf.s && inf.s !== inf.t ? '　' + inf.s : '') + '：' + stTxt + '</title><path class="land" d="' + rtD(G.cell[id]) + '"/></g>';
       const ic = n.kind === 'start' ? 'gate' : big ? 'altar' : n.kind === 'camp' ? (inf.g === '縁' ? 'event' : inf.g === '継' ? 'scroll' : 'rest') : 'sword';
       const x = p[0].toFixed(1), y = p[1].toFixed(1);
-      // 後光（v5.10.79）：直径は隣の地点までの距離以下、地図の枠の内側だけ（隣の地点を隠さない・枠で切れない）。光るのは次に行ける地点と章の主だけ。現在地は光らせない
+      // 後光（v5.10.79）：直径は隣の地点までの距離以下、地図の枠の内側だけ（隣の地点を隠さない・枠で切れない）。光るのは次に行ける地点と主だけ。現在地は光らせない
       const gr = (want) => { let r = want; G.all.forEach((o) => { if (o !== id) { const q = G.pt[o]; r = Math.min(r, Math.hypot(q[0] - p[0], q[1] - p[1]) / 2); } }); return Math.min(r, p[0], RT_W - p[0], p[1], H - p[1]); };
       if (big && st !== 'done' && st !== 'here') { const r = gr(R + 34); if (r > R + 2) glow += '<circle cx="' + x + '" cy="' + y + '" r="' + r.toFixed(1) + '" fill="url(#rtaGlow)"' + (st === 'avail' ? '' : ' opacity=".35"') + '/>'; }   // v5.10.78：まだ行けない主の光は弱く
       else if (st === 'avail') { const r = gr(R + 16); if (r > R + 2) glow += '<circle cx="' + x + '" cy="' + y + '" r="' + r.toFixed(1) + '" fill="url(#rtaGlow)" opacity=".75"/>'; }
@@ -11889,7 +11918,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const chips = []; for (let i = 0; i < ROUTE.chapters; i++) chips.push('<span class="' + (i < ch ? 'done' : i === ch ? 'now' : '') + '">' + chName(i) + '</span>');   // 章の名前の札（地点選びAでは隠れている。読み上げと古い画面のため残す）
       // v5.10.79（指示書 2026-12-22 項目4）：地図の見出し（深さ・章・地点 n/10）と、この地図に出ているアイコンの凡例
       const dp = +run.depth || 1, np = Math.min(run.node + 1, EXP.nodes);
-      const hd = '<div class="rt-hd">' + (EN ? 'Depth ' + dp + '　Ch.' + (ch + 1) + ' ' + tr(chName(ch)) + '　Stop ' + np + '/' + EXP.nodes : '深さ' + dp + '　第' + (ch + 1) + '章 ' + chName(ch) + '　地点' + np + '/' + EXP.nodes) + '</div>';
+      const hd = '<div class="rt-hd">' + (EN ? 'Depth ' + dp + '　' + tr(chName(ch)) + '　Stop ' + np + '/' + EXP.nodes : '深さ' + dp + '　' + chName(ch) + '　地点' + np + '/' + EXP.nodes) + '</div>';
       return hd + '<div class="rt-ch" aria-hidden="true">' + chips.join('<i></i>') + '</div>' + trackA(G, ch, here, done, avail, sel, seq);   // v5.10.82：顔と名前が出るので、下の凡例（アイコンの意味）はやめた
     }
     let land = '', road = '', mark = '';
@@ -11914,21 +11943,21 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     G.span.forEach(([st, x]) => { yrs += '<text class="rt-y' + (st === ROUTE.nodes[here].step + 1 ? ' now' : '') + '" x="' + x.toFixed(1) + '" y="' + (RT_H - 4) + '">' + (st === 0 ? '出陣' : EXPM() ? '地点' + st : (1 + RUN.years * (st - 1)) + '年') + '</text>'; });
     const names = ['序盤', '中盤', '終盤'], chips = [];
     for (let i = 0; i < ROUTE.chapters; i++) chips.push('<span class="' + (i < ch ? 'done' : i === ch ? 'now' : '') + '">' + (EXPM() ? chName(i) : names[i] || '第' + (i + 1) + '章') + '</span>');
-    const prog = EXPM() ? '<div class="rt-prog" role="img" aria-label="地点 ' + Math.min(run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + '">' + Array.from({ length: EXP.nodes }, (_, i) => '<i class="' + (i < run.node ? 'done' : i === run.node ? 'now' : '') + (EXP.chiefs.includes(i + 1) ? ' chief' : '') + '"></i>').join('') + '</div>' : '';   // 地点選び A（v5.5.7）：章の名前の札の代わりに、全10地点の目盛り（済み・いま・章の主）
+    const prog = EXPM() ? '<div class="rt-prog" role="img" aria-label="地点 ' + Math.min(run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + '">' + Array.from({ length: EXP.nodes }, (_, i) => '<i class="' + (i < run.node ? 'done' : i === run.node ? 'now' : '') + (EXP.chiefs.includes(i + 1) ? ' chief' : '') + '"></i>').join('') + '</div>' : '';   // 地点選び A（v5.5.7）：章の名前の札の代わりに、全10地点の目盛り（済み・いま・主）
     return prog + '<div class="rt-ch" aria-hidden="true">' + chips.join('<i></i>') + '</div><svg class="route" viewBox="0 0 ' + RT_W + ' ' + RT_H + '" role="group" aria-label="遠征地図（' + (names[ch] || '') + '）。' + (here === 'start' ? '出陣前' : '現在地は地点' + ROUTE.nodes[here].step) + '。光っている領地へ進める">' +
       '<path class="isle" d="' + rtD(G.isl) + '"/>' + land + '<g class="rt-roads">' + road + '</g>' + mark + yrs + '</svg>';
   }
   function choiceName(c) {
     // 遠征：地図の札と同じ名前（以前は騎士団の敵の名前が出て、札と食い違っていた）
-    if (run && run.mode === 'exp') { if (c.type === 'battle') { const e = expFoeFor(c); return (expIsChief(c.step) ? '章の主 ' : c.elite ? '強敵 ' : '戦闘 ') + e.name; } return '休息'; }
+    if (run && run.mode === 'exp') { if (c.type === 'battle') { const e = expFoeFor(c); return (expIsChief(c.step) ? '主 ' : c.elite ? '強敵 ' : '戦闘 ') + e.name; } return '休息'; }
     if (c.type === 'battle') { const e = runEnemy(c.step, c.variant).def; return (c.boss ? '決戦 ' : '戦闘 ') + e.name; }
     return c.type === 'rest' ? '休息と稽古' : '継承';
   }
   function nextHTML() {
     const cur = run.node + 1, fz = Object.keys(RUN.forced).map(Number).concat(RUN.nodes).filter((k) => k >= cur).sort((a, b) => a - b)[0];
     if (!fz || fz === cur) return '';
-    if (EXPM() && EN) return '<b>' + (fz === RUN.nodes ? 'Final Boss' : 'Chapter Boss') + '</b> in ' + (fz - cur) + ' stop(s)';   // v5.10.35：英語は語の間を空ける
-    if (EXPM()) return (fz === RUN.nodes ? '<b>最後の主</b>' : '<b>章の主</b>') + 'まで あと' + (fz - cur) + '地点';   // 地点選び A（v5.5.7）：短く
+    if (EXPM() && EN) return '<b>' + (fz === RUN.nodes ? 'Final Boss' : 'Boss') + '</b> in ' + (fz - cur) + ' stop(s)';   // v5.10.35：英語は語の間を空ける
+    if (EXPM()) return (fz === RUN.nodes ? '<b>最後の主</b>' : '<b>主</b>') + 'まで あと' + (fz - cur) + '地点';   // 地点選び A（v5.5.7）：短く
     return 'どの道も地点' + fz + 'の' + (fz === RUN.nodes ? '<b>決戦</b>' : '<b>避けられない戦い</b>') + 'で合流（あと' + (fz - cur) + '地点）';
   }
   // 出来事：1件目（引退・戦死など大事なものが先頭）を見せ、残りはタップで開く
@@ -12098,7 +12127,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
 
   /* ============ 遠征（本番。EXP）。年齢・世代なしのローグライク ============
-     4人・3列×2マスで、全3章・10地点の地図を進む。地点 EXP.chiefs が章の主、最後は毒竜。休息は全快か突入技の強化を選べるが、章の主が強くなる（v5.10.14）。
+     4人・3列×2マスで、全3章・10地点の地図を進む。地点 EXP.chiefs が主、最後は毒竜。休息は全快か突入技の強化を選べるが、主が強くなる（v5.10.14）。
      戦闘に勝つと報酬を4つから1つ。章を越えると全員全快し、倒れた仲間が戻る（4人まで。v5.10.92）。
      回転レリック・突入技の強化・「縛る」敵・気力の規則は tools/expsim.mjs と同じ */
   const expCh = (step) => Math.max(0, EXP.chiefs.findIndex((c) => step <= c));
@@ -12124,7 +12153,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.83：1段につき、増える決まりは1つだけ（up）。上の決まりは下でも続く。sub は補足の一言
   const XDEPTH = [
     { d: 1, name: '深さ1', up: 'いつもの環廊', desc: '亜種は、ときどき。' },
-    { d: 2, rules: [{ k: 'v', t: '亜種は必ず' }, { k: 'chief', t: '章の主 HP+10%' }], name: '深さ2', up: '章の主が硬い', desc: '章の主のHPが10%増える。戦闘の敵はかならず亜種。', hint: '実績「初めての突破」' },
+    { d: 2, rules: [{ k: 'v', t: '亜種は必ず' }, { k: 'chief', t: '主 HP+10%' }], name: '深さ2', up: '主が硬い', desc: '主のHPが10%増える。戦闘の敵はかならず亜種。', hint: '実績「初めての突破」' },
     { d: 3, rules: [{ k: 'pair', t: '重ねた亜種 35%' }], name: '深さ3', up: '亜種が2つ重なる', desc: '戦闘の3回に1回ほど、亜種を2つ重ねた敵が出る。', hint: 'どれかの隊で深さ2を踏破すると開く' },
     { d: 4, rules: [{ k: 'pair', t: '重ねた亜種 70%' }, { k: 'new4', t: '新しい敵3体' }], name: '深さ4', up: '重なりが倍に', desc: '重ねた敵が、戦闘の3回に2回ほど。新しい敵3体も出る。', hint: 'どれかの隊で深さ3を踏破すると開く' },
     // v5.10.89（2026-12-23 Jiro さん依頼・3案を採点して決定）：深さ5「底の渦」。敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列→攻撃列→補助列）。
@@ -12290,7 +12319,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     else tutOnChoose();
   }
   function expClearSave() { try { localStorage.removeItem(EXP_KEY); } catch (e) { /* 保存できない環境 */ } }
-  // 地図の中身：戦闘の敵（章ごとに EXP.foes から。章の主は EXP.chiefFoe）と亜種。休息系はすべて休息
+  // 地図の中身：戦闘の敵（章ごとに EXP.foes から。主は EXP.chiefFoe）と亜種。休息系はすべて休息
   const expPool = (ch) => EXP.foes[ch].concat(run && run.depth >= 4 ? EXP.deepFoes[ch] : []);   // 深さ4から、各章の候補に新しい敵が加わる（v5.9.0）
   function expFill() {
     const m = {}, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS), pair = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !VPAIR_NG.includes(a + '+' + b)) return a + '+' + b; } };
@@ -12304,7 +12333,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         if (n.step === EXP_CALM_STEP) m[id].variant = null;   // v5.10.7：三位一体だった地点5は、第2章のふつうの敵を亜種なしで（第2章の敵の素の形に慣れる）   // 三位一体：乱数の並びは変えずに、置き換えるだけ
       }
       else if (n.kind === 'camp') m[id] = { camp: 'rest' };
-      if (chief && m[id] && run && run.depth >= EXP.chiefUp.from) m[id].cu = EXP.chiefUp.hp;   // v5.10.83：章の主のHP。地図の中身に持たせるので、前の版で始めた遠征の途中では変わらない
+      if (chief && m[id] && run && run.depth >= EXP.chiefUp.from) m[id].cu = EXP.chiefUp.hp;   // v5.10.83：主のHP。地図の中身に持たせるので、前の版で始めた遠征の途中では変わらない
     });
     // 深さ4（v5.9.0・案B）：章の最初の列の戦闘は、その深さで加わる敵にする（1周で新しい敵に必ず出会えるように）。深さ1〜3は乱数を引かない
     if (run && run.depth >= 4) [0, 1, 2].forEach((ch) => {
@@ -12321,8 +12350,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     return m;
   }
   /* v5.10.85（2026-12-23 承認・第2弾の2と3）：出発のときに地図の中身を並べ直す
-     敵：道をたどって直前に戦うかもしれない敵（章の主も）は置かない。次に、同じ地点の別の道・それまでに会った敵とも、できるだけ重ねない
-     報酬の種類：同じ地点の道どうしで重ならないように。章の主は必ずレリック。最後の主は報酬なし
+     敵：道をたどって直前に戦うかもしれない敵（主も）は置かない。次に、同じ地点の別の道・それまでに会った敵とも、できるだけ重ねない
+     報酬の種類：同じ地点の道どうしで重ならないように。主は必ずレリック。最後の主は報酬なし
      出来事：章の最初の3回は、3種類を1回ずつ。第3章の後半に出るときは、いちばん前（第1章）と同じもの */
   function expArrange(m) {
     const N = ROUTE.nodes, ids = Object.keys(N).filter((id) => m[id]).sort((a, b) => N[a].step - N[b].step || (a < b ? -1 : 1)), shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -12363,9 +12392,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     }
     if (key === 'shrine') {
       const free = relFree(), r = free.length ? pick(free) : null, n = E.shrineRests;
-      return [{ ico: ICON.rot, t: '祈る', d: (r ? '回転レリック「' + r.name + '」を授かる（' + r.desc + '）。' : '全員の最大HPが5増える。') + 'ただし祈りの声で、章の主の気配が強まる（休息' + n + '回ぶん）。',
-        tags: [{ k: 'st', t: r ? r.name : '全員 最大HP+5' }, { k: 'st', t: '章の主 HP+' + Math.round(EXP.restPen.hp * n * 100) + '%' }],
-        act: () => { const msg = r ? relGet(r.id) : (run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + 5; applyAge(x, true); }), '全員の最大HPが5増えた。'); run.chRests = (run.chRests || 0) + n; SFX.buff(); return '祠に祈った。' + msg + '章の主の気配が強まった。'; } }, safe];
+      return [{ ico: ICON.rot, t: '祈る', d: (r ? '回転レリック「' + r.name + '」を授かる（' + r.desc + '）。' : '全員の最大HPが5増える。') + 'ただし祈りの声で、主の気配が強まる（休息' + n + '回ぶん）。',
+        tags: [{ k: 'st', t: r ? r.name : '全員 最大HP+5' }, { k: 'st', t: '主 HP+' + Math.round(EXP.restPen.hp * n * 100) + '%' }],
+        act: () => { const msg = r ? relGet(r.id) : (run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + 5; applyAge(x, true); }), '全員の最大HPが5増えた。'); run.chRests = (run.chRests || 0) + n; SFX.buff(); return '祠に祈った。' + msg + '主の気配が強まった。'; } }, safe];
     }
     const k = E.cost.cask, h = E.caskHp;
     return [{ ico: ICON.heart, t: '樽を開ける', d: '古い灯油で、灯を太くする。全員の最大HPが' + h + '増える。ただし煙にむせて、全員のHPが最大HPの' + Math.round(k * 100) + '%減る（1は残る）。',
@@ -12378,7 +12407,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rvShow({ small: '地点' + c.step + xTag() + '　·　出来事', title: EV_NAME[key], sub: { ember: '道の脇に、倒れた者の灯がまだ燃えている。', shrine: '苔むした祠がある。祈れば、何かが応えそうだ。', cask: '打ち捨てられた樽から、灯油の匂いがする。' }[key], cards,
       on: (i) => { const msg = cards[Math.max(0, Math.min(1, i))].act(); run.events.push('地点' + c.step + '　' + EV_NAME[key] + '：' + msg); expAdvance([msg]); } });
   }
-  // rests：その章で休んだ回数（章の主は休むたびに強くなる）
+  // rests：その章で休んだ回数（主は休むたびに強くなる）
   // 最初の戦闘（v5.7.4・提案A）：初めての遠征（遠征0回・深さ1）の地点1は、「読んで回してしのぐ」を必ず体験する専用の戦闘
   const FIRST_HP = 180;   // 3ターン目の大技まで生き残るHP（地点1の倍率0.518で 93。v5.10.92 まで 0.45で 81）
   const firstRun = () => !(+expMeta().runs) && (!run || (run.depth || 1) === 1);
@@ -12415,7 +12444,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     return Object.assign({}, e, { elite: true, hp: Math.round(e.hp * E.hp), pattern: e.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.round(a.dmg * E.dmg) }) : a)) });
   }
   const expFoeOf = (c) => (run.map && run.map[c.rid] && run.map[c.rid].foe) || 0;
-  const expSmall = () => { const st = Math.min(run.node + 1, EXP.nodes); return '環廊' + xTag() + '　·　第' + (expCh(st) + 1) + '章 ' + chName(expCh(st)) + '　·　地点 ' + st + ' / ' + EXP.nodes; };
+  const expSmall = () => { const st = Math.min(run.node + 1, EXP.nodes); return '環廊' + xTag() + '　·　' + chName(expCh(st)) + '　·　地点 ' + st + ' / ' + EXP.nodes; };
   const relicLine = () => (run.relics.length ? '回転レリック：' + run.relics.map((id) => relD(id).name).join('・') : '回転レリックはまだない');
   /* 隊の育ち（v5.3.1）：「強くなり方がわからない」への答え。報酬で増えたものを、地図と名簿で数えて見せる。数値・計算は変えない
      技の強化＝突入技の強化の回数（入れ替えで来た仲間の「強化済み」も数える）、最大HP＝鍛錬（v5.10.72 まで手当て）の回数×EXP.healMax */
@@ -12441,7 +12470,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (e.party) return { ico: '<span class="ev-var" style="--vf:none">' + PARTY_ART.statue + '</span>', t: '戦闘　' + e.name,
       d: '敵は3体（' + e.party.map((f) => f.name + ' HP' + f.hp + '・防御' + f.def + '・素早さ' + f.spd).join('／') + '）。倒す順番を考えるパズル戦。3体は毎ターン同じ技だけを使う。勝てば報酬を4つから1つ。',
       k: [['敵', '3体'], ['HP', e.party.reduce((a, f) => a + f.hp, 0)], ['報酬', '4択']] };   // 本文と同じ数字のピルは付けない（v5.1.57）。いつも見せるのは数字の1行だけ（v5.1.60）
-    return { ico: '<span class="ev-var" style="--vf:' + (e.vf || 'none') + '">' + EART[e.art] + '</span>', el: !!c.elite, t: (chief ? '章の主　' : c.elite ? '強敵　' : '戦闘　') + e.name,
+    return { ico: '<span class="ev-var" style="--vf:' + (e.vf || 'none') + '">' + EART[e.art] + '</span>', el: !!c.elite, t: (chief ? '主　' : c.elite ? '強敵　' : '戦闘　') + e.name,
       d: (c.elite ? 'HPも技も強い敵。勝つと、報酬を2回選べる。' : '') + vkeys(e.variant).map((k) => { const V = VARIANTS[k]; return (V.def && !V.layer ? '防御は亜種で+' + V.def + '。' : '') + '亜種「' + V.pre.replace(/の$/, '') + '」：' + V.desc.replace(/^防御\+\d+。/, '') + (V.layer ? '（防御+' + V.def + '）' : ''); }).join('') + (binds ? '「縛る」と、次のターンは隊列を回せない。' : '') + (chief ? (e.restUp ? '休んだぶん強くなっている（HP+' + Math.round(EXP.restPen.hp * e.restUp * 100) + '%）。' : '') + (last ? '最後の戦い。勝てば遠征を踏破。' : '勝つと、レリックを1つ選べる。そのあと全員のHPが全快し、倒れた仲間も戻ってくる。') : c.elite ? '' : rwOf(c.rid) ? '勝てば、' + RW_NM[rwOf(c.rid)] + 'を3つから1つ選べる。' : '勝てば報酬を4つから1つ。'),
       k: [['HP', e.hp]].concat(last ? [['勝つと', '踏破']] : chief ? [['勝つと', 'レリック'], ['', '全員全快']].concat(run.members.length < EXP.party.length ? [['', '倒れた仲間も戻る']] : []) : [rwOf(c.rid) ? ['勝つと', RW_NM[rwOf(c.rid)] + (c.elite ? ' 2つ' : '')] : ['報酬', c.elite ? '2つ' : '1つ']]) };   // 本文・題と同じ内容のピルは付けない（v5.1.57）。数字の1行を常に、本文は選んだ札だけ。v5.10.26：防・速は地図の札に出さない（戦闘の札と詳細で見る）（v5.1.60）
   }
@@ -12451,7 +12480,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function restCard() {
     const b = restBack(), pen = relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%';
     if (!b) return { ico: ICON.heart, t: '休息', d: '倒れた仲間がいないので、いまは休めない。', k: [['選べない', '倒れた仲間なし']], disabled: true };
-    return { ico: ICON.heart, t: '休息', d: '灯のそばで休み、最後に倒れた' + b.m.name + 'を呼び戻す（HPは最大の半分）' + (relOn('chart') ? '。戦闘はない（古い地図：章の主は強くならない）。' : '。戦闘はなく、章の主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['呼び戻す', b.m.name], ['章の主', pen]] };
+    return { ico: ICON.heart, t: '休息', d: '灯のそばで休み、最後に倒れた' + b.m.name + 'を呼び戻す（HPは最大の半分）' + (relOn('chart') ? '。戦闘はない（古い地図：主は強くならない）。' : '。戦闘はなく、主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['呼び戻す', b.m.name], ['主', pen]] };
   }
   const firstMapDone = () => { try { return !!localStorage.getItem('rb-firstmap'); } catch (e) { return true; } };
   function expShowMap(events) {
@@ -12463,9 +12492,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     expSave();
     try { actTick(); const mm = expMeta(); mm.last = { node: run.node, at: Date.now() }; localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 記録できなくても進行は止めない */ }
     const step = run.node + 1;
-    const cards = run.choices.map((c) => (c.type === 'battle' ? expCard(c) : c.type === 'event' ? { ico: ICON.rot, t: '出来事', d: '道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。', k: [['中身', '着いてから'], ['章の主', 'そのまま']] } : (EXP.restRecallOnly ? restCard() : { ico: ICON.heart, t: '休息', d: '灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ' + (hpAvg() >= 100 ? '' : '（いまの平均HP ' + hpAvg() + '%）') + (relOn('chart') ? '。戦闘はない（古い地図：章の主は強くならない）。' : '。戦闘はなく、章の主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['選ぶ', '全快／鍛える'], ['章の主', relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%']] })));
+    const cards = run.choices.map((c) => (c.type === 'battle' ? expCard(c) : c.type === 'event' ? { ico: ICON.rot, t: '出来事', d: '道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。主は強くならない。', k: [['中身', '着いてから'], ['主', 'そのまま']] } : (EXP.restRecallOnly ? restCard() : { ico: ICON.heart, t: '休息', d: '灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ' + (hpAvg() >= 100 ? '' : '（いまの平均HP ' + hpAvg() + '%）') + (relOn('chart') ? '。戦闘はない（古い地図：主は強くならない）。' : '。戦闘はなく、主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['選ぶ', '全快／鍛える'], ['主', relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%']] })));
     const chN = expCh(Math.min(run.node + 1, EXP.nodes)), goal = run.node === (run.skip0 ? 1 : 0) && !(+expMeta().runs);   // 地点選び A（v5.5.7）：上は「第N章 名前」だけ（地点は目盛りで）。目標は初めての遠征の最初だけ自動で開く
-    rvShow({ map: true, goal, small: '', title: run.choices.length > 1 ? 'どちらへ進む？' : step === EXP.nodes ? '最後の戦い' : '第' + (expCh(step) + 1) + '章の主', sub: expIsChief(step) ? '章の主が待つ。　' + growLine() : run.node === 0 && !run.relics.length ? '目標：地点' + EXP.nodes + 'の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、章の主に勝つと戻る。' + growLine() : growLine(), events, cards,   // 隊の育ちを毎回見せる（v5.3.1）   // 遠征の目標は最初の地図で伝える（v5.2.2。以前は戦闘中の「★3を目指そう」）
+    rvShow({ map: true, goal, small: '', title: run.choices.length > 1 ? 'どちらへ進む？' : step === EXP.nodes ? '最後の戦い' : chName(expCh(step)) + 'の主', sub: expIsChief(step) ? '主が待つ。　' + growLine() : run.node === 0 && !run.relics.length ? '目標：地点' + EXP.nodes + 'の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、主に勝つと戻る。' + growLine() : growLine(), events, cards,   // 隊の育ちを毎回見せる（v5.3.1）   // 遠征の目標は最初の地図で伝える（v5.2.2。以前は戦闘中の「★3を目指そう」）
       on: (i) => { if (expEnter(run.choices[i]) === false) expShowMap(['その道へは進めない。']); } });
   }
   function expEnter(c) {
@@ -12489,13 +12518,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (c.type === 'event') { run.hist[run.node] = 'event'; expEvent(c); return; }   // 出来事（v5.8.1）
     expRest(c);
   }
-  // 休息（v5.10.14・休息の案A）：着いたら「全快する」か「1人の突入技を鍛える」を選ぶ。どちらでも章の主は強くなる（restPen）。
+  // 休息（v5.10.14・休息の案A）：着いたら「全快する」か「1人の突入技を鍛える」を選ぶ。どちらでも主は強くなる（restPen）。
   //   鍛えるのは、強化の回数がいちばん少ない仲間（同じなら隊の前の人）。開き直しても同じ人が出る。選ぶまでは何も変わらない（保存は地図のまま）
   function expRest(c) {
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), pool = upOk.length ? upOk : run.members;
     const m = pool.reduce((a, b) => (upsOf(b) < upsOf(a) ? b : a)), chart = relOn('chart'), nr = (run.chRests || 0) + 1;
-    const pen = chart ? '章の主 そのまま' : '章の主 HP+' + Math.round(EXP.restPen.hp * nr * 100) + '%';
-    const after = () => (chart ? '古い地図のおかげで、章の主には気づかれていない。' : '章の主の気配が強まった（HP+' + Math.round(EXP.restPen.hp * run.chRests * 100) + '%）。');
+    const pen = chart ? '主 そのまま' : '主 HP+' + Math.round(EXP.restPen.hp * nr * 100) + '%';
+    const after = () => (chart ? '古い地図のおかげで、主には気づかれていない。' : '主の気配が強まった（HP+' + Math.round(EXP.restPen.hp * run.chRests * 100) + '%）。');
     const count = () => { run.hist[run.node] = 'rest'; run.rests = (run.rests || 0) + 1; run.chRests = (run.chRests || 0) + 1; };
     // v5.10.69（2026-12-20 承認）：倒れた仲間がいて空きマスがあれば、最後に倒れた1人を呼び戻せる（最大HPの EXP.recall 倍・切り上げ。強化と最大HPはそのまま）。
     //   倒れた仲間は run.gone（保存される）に fate: 'fallen' で残っている。呼び戻したら run.gone から外す。置く場所は runGrid と同じく回復列→補助列→攻撃列の空き
@@ -12511,7 +12540,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         tags: [{ k: 'st', t: 'HP ' + backHp + '/' + back.max }, { k: 'st', t: pen }],
         act: () => { count(); run.gone.splice(gi, 1); delete back.fate; delete back.lastWord; back.hp = backHp; back.r = null; back.c = null; back.chg = 0; run.members.push(back); roster = run.members; SFX.recruit(); return back.name + 'が、灯のそばに戻ってきた。' + after(); } }] : []);
     const only = !!(EXP.restRecallOnly && back), cards = only ? all.slice(-1) : all;   // v5.10.73：休息は呼び戻すだけ（全快・突入技を鍛えるは出さない）
-    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: only ? back.name + 'を呼び戻す。' + (chart ? '古い地図のおかげで、章の主は強くならない。' : '章の主は少し強くなる。') : back ? '全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、章の主は少し強くなる。' : '全快するか、1人の突入技を鍛えるか。どちらを選んでも、章の主は少し強くなる。', cards,
+    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: only ? back.name + 'を呼び戻す。' + (chart ? '古い地図のおかげで、主は強くならない。' : '主は少し強くなる。') : back ? '全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、主は少し強くなる。' : '全快するか、1人の突入技を鍛えるか。どちらを選んでも、主は少し強くなる。', cards,
       on: (i) => { const msg = cards[Math.max(0, Math.min(cards.length - 1, i))].act(); run.events.push('地点' + c.step + '　' + msg.replace(/。.*$/, '')); expAdvance([msg]); } });
   }
   let lastHeal = null;
@@ -12647,7 +12676,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         cloak: ['補助列の防御補助が、ダメージをさらに減らす', [V(['防御補助の', '軽減']), n(D.def, '+')]],
         veil: ['回さなかったターン、攻撃列が守られる', [V(['攻撃列の', '被ダメ']), n(D.guard, '-')]],
         lens: ['敵の防御が下がる（0より下にはならない）', [V(['敵の', '防御']), n(D.def, '-')]],
-        chart: ['休んでも、章の主が強くならない', []],
+        chart: ['休んでも、主が強くならない', []],
         stone: ['手に入れたとき、全員の最大HPが上がる（HPも同じだけ増える）', [V(['全員の', '最大HP']), n(D.hp, '+')]],
         fang: ['亜種の敵への攻撃が上がる（1回ごと）', [V(['亜種への', '攻撃']), n(D.atk, '+')]]
       }[id];
@@ -12714,7 +12743,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     back.forEach((m) => { run.gone.splice(run.gone.indexOf(m), 1); delete m.fate; delete m.lastWord; m.r = null; m.c = null; m.chg = 0; run.members.push(m); });
     run.members.forEach((m) => { m.hp = m.max; });
     roster = run.members; run.chRests = 0;
-    events.unshift(chName(ch) + 'を抜けた（第' + (ch + 1) + '章を突破）。全員のHPが全快した。' + (names ? names + 'が、灯のそばに戻ってきた。' : ''));
+    events.unshift(chName(ch) + 'を抜けた。全員のHPが全快した。' + (names ? names + 'が、灯のそばに戻ってきた。' : ''));
     run.events.push(chName(ch) + 'を抜けた' + (names ? '　' + names + 'が戻った' : ''));
     SFX.recruit();
   }
@@ -12797,7 +12826,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   /* 灯の祝福（v5.7.7・提案B）：2回目からの遠征の最初に、1つ選ぶ。初めての遠征には出さない（最初の戦闘の「しのいだ！」の数値が崩れるため）。QAジャンプにも出さない
      ・回転レリック（まだ持っていないものから1つ）・灯の油（全員の最大HP+5）・突入技の強化（1人。報酬と同じ）
-     ・前の隊が第1章の主に届かなかったとき（途絶えた地点が3以下）だけ：灯の加護（第1章の敵のHPが0.75倍） */
+     ・前の隊が第1主に届かなかったとき（途絶えた地点が3以下）だけ：灯の加護（第1章の敵のHPが0.75倍） */
   function blessing(then) {
     if (qaOn || !EXP.bless) return false;
     const mm = expMeta(); if (!(+mm.runs)) return false;
@@ -12808,7 +12837,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members);
     cards.push({ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''),
       act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); return m.name + 'の「' + m.entry.name + '」が強くなった（' + d + '）。'; } });
-    if (weak) cards.push({ ico: ICON.heart, t: '灯の加護', d: '第1章の敵のHPが' + Math.round((1 - B.ward) * 100) + '%少なくなる（章の主も）。前の隊の灯が、道を照らす。', act: () => { run.ward = 1; return '灯の加護。第1章の敵が弱まった。'; } });
+    if (weak) cards.push({ ico: ICON.heart, t: '灯の加護', d: chName(0) + 'の敵のHPが' + Math.round((1 - B.ward) * 100) + '%少なくなる（主も）。前の隊の灯が、道を照らす。', act: () => { run.ward = 1; return '灯の加護。' + chName(0) + 'の敵が弱まった。'; } });
     rvShow({ small: '環廊' + xTag() + '　·　出発の前に', title: '灯の祝福', sub: '前の隊の灯が、ひとつだけ応える。1つ選ぶ（この遠征のあいだ続く）。', cards,
       on: (i) => { const msg = cards[i].act(); try { SFX.buff(); } catch (e) { /* */ } run.events.push('出発　' + msg); grid = runGrid(); run.enemy = expEnemy(1, null, 0); toPrep(false); expSave(); then(); } });
     return true;
@@ -12820,7 +12849,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const h = (expMeta().hist || [])[0]; if (!h || !(+h.node > 0)) return [];
     if (h.clear) return ['前の隊は、環廊の底まで灯を届けた。灯は、また次の者へ。'];
     const at = Math.min(+h.node, EXP.nodes), ch = expCh(at);
-    return ['前の隊の灯は、地点' + at + '（第' + (ch + 1) + '章 ' + chName(ch) + '）で途絶えた。' + (+h.fal > 0 ? '倒れた' + h.fal + '人の灯を継いで、ふたたび下る。' : 'その灯を継いで、ふたたび下る。')];
+    return ['前の隊の灯は、地点' + at + '（' + chName(ch) + '）で途絶えた。' + (+h.fal > 0 ? '倒れた' + h.fal + '人の灯を継いで、ふたたび下る。' : 'その灯を継いで、ふたたび下る。')];
   }
   /* QAジャンプ（v5.5.5）：?qa&ch=章&loc=地点 で開くと、その地点の戦闘1つだけを陣立てから遊べる（検証用。画面には何も出さない）。
      loc は全10地点の通し番号（第1章 1〜3／第2章 4〜6／第3章 7〜10）。ch と loc が合わないとき・範囲外・?qa が無いときは 0（普通に起動）。
@@ -12835,9 +12864,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   /* QAジャンプの追加の指定（v5.6.8）。どれも省略できる。正しくない指定はその項目だけ無視して（console に [QA] で出す）、ジャンプ自体は続ける
        depth=1〜3   深さ（解放していなくてよい）
        sq=std|fast|guard|twin   隊
-       foe=0|1|2|binder|lizard|chorus|sentinel|gate|hourglass|trinity   敵（章の主・最後の主の地点では効かない。章の主は rests で強さを変える）
+       foe=0|1|2|binder|lizard|chorus|sentinel|gate|hourglass|trinity   敵（主・最後の主の地点では効かない。主は rests で強さを変える）
        v=亜種（swarm|poison|armor|eater|starve|layer、深さ3の重ねは eater+starve のように + でつなぐ）／v=none で亜種なし
-       rests=0〜9   その章で休んだ回数（章の主のHP・威力が上がる）
+       rests=0〜9   その章で休んだ回数（主のHP・威力が上がる）
        hp=1〜100    仲間全員のHPを最大の何%で始めるか
      例：?qa&ch=3&loc=8&depth=3&foe=lizard&v=eater+starve&hp=60 */
   function qaOpts(q, step) {
@@ -13050,7 +13079,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 「続きから」がある状態で新しく始めるときは確認する（誤タップで途中の記録を消さない）。押してすぐは「始める」を受け付けない
   let ncFrom = null, ncTimer = 0;
   /* ===== 冒頭の物語（v5.5.8）：なぜ環廊に潜るのか。初めて「環廊へ」を押したときだけ自動で流し、2回目からはタイトルの「物語」から見返せる ===== */
-  /* 冒頭の物語（v5.7.6・提案C）：初めは4枚だけ（最初の地図まで約55秒→30秒）。残りの3枚は「物語の続き」として、第1章の主を倒して第2章へ入るときに1回だけ流す。
+  /* 冒頭の物語（v5.7.6・提案C）：初めは4枚だけ（最初の地図まで約55秒→30秒）。残りの3枚は「物語の続き」として、第1主を倒して第2章へ入るときに1回だけ流す。
      タイトルの「物語」は、続きを見たあとなら7枚を通して流す */
   const STORY_OPEN = [   // 文（v5.9.1）：小学生にも分かる言葉に（2026-11-18 ユーザー承認）
     { a: 'far', t: '地の底に、<br>輪のかたちをした<br>大きな聖堂がある。<br>その名は<em>「環廊」</em>。' },
@@ -13132,7 +13161,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const storySeen = () => { try { return !!localStorage.getItem('rb-story'); } catch (e) { return true; } };
   const story2Seen = () => { try { return !!localStorage.getItem('rb-story2'); } catch (e) { return true; } };
   let stCont = false;   // いま流しているのが「物語の続き」か
-  // 物語の続き：第1章の主を倒して第2章の地図に入るとき、まだ見ていなければ流す（QAジャンプ・物語をとばした人にも1回だけ）。流したら true
+  // 物語の続き：第1主を倒して第2章の地図に入るとき、まだ見ていなければ流す（QAジャンプ・物語をとばした人にも1回だけ）。流したら true
   function storyCont(then) {
     if (qaOn || story2Seen() || !run || expCh(Math.min(run.node + 1, EXP.nodes)) < 1) return false;
     stPages = STORY_CONT; stOff = STORY_OPEN.length; stCont = true; $('story').setAttribute('aria-label', '環廊の物語（続き）'); openStory(then); return true;
@@ -13144,7 +13173,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('stNum').textContent = ST_NUM[i + stOff] || '';
     const t = $('stTxt'); t.innerHTML = pg.t; t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
     $('stDots').innerHTML = stPages.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
-    $('stGo').hidden = !last; $('stGo').textContent = stEnd ? '結果へ' : stCont ? '第2章へ' : stThen ? '遠征へ' : 'タイトルへ';
+    $('stGo').hidden = !last; $('stGo').textContent = stEnd ? '結果へ' : stCont ? '貝殻の書庫へ' : stThen ? '遠征へ' : 'タイトルへ';
     $('stTap').textContent = last ? '' : 'タップで次へ';
     if (last) $('stGo').focus();
   }
@@ -13177,22 +13206,22 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { job: 'archer', line: '風が教えてくれるから、的は外さないよ。' }];
   const ZK_JOB_ART = { warrior: 'warrior', knight: 'knight', samurai: 'samurai', witch: 'witch', cleric: 'cleric', monk: 'monk', archer: 'archer' };
   const ZK_FOES = [
-    { sec: '第1章　祈りの間' },
-    { k: 'rat', art: 'rat', def: () => ENEMIES[0], where: '第1章の戦闘', gim: 'ためてから大技を出す。いちばん最初に戦う敵。', note: '初めての遠征の地点1では、『かみつき』はサムライを狙う。' },   // v5.10.1：firstFoe() の かみつき は job:サムライ（通常は戦士）
-    { k: 'binder', art: 'spider', def: () => Object.assign({}, EXP.binder, { name: BINDER_NAME }), where: '第1章・第2章の戦闘', gim: '糸で縛られた仲間は、次のターンに回せない。' },
-    { k: 'statue', art: 'f_statue', def: () => EXP.statue, where: '第1章の戦闘', gim: '遅くて硬い。大技は、HPがいちばん多い仲間を狙う。' },
-    { k: 'giant', art: 'cyclope', def: () => ENEMIES[1], where: '第1章の主', gim: '騎士を狙う。ためたあとの大技をしのぐ。' },
-    { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・第1章', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
-    { sec: '第2章　貝殻の書庫' },
-    { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '第2章の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
-    { k: 'priest', art: 'f_priest', def: () => EXP.priest, where: '第2章の戦闘', gim: '3ターン目ごとに、自分のHPを回復する。' },   // v5.10.85：三位一体だった3体を、1体ずつの敵として第1〜3章へ
-    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・第2章', gim: () => 'この敵と戦うとき、' + (EXP.gate.bindTurn || 2) + 'ターン目は隊列を回せない（縛り）。' },
-    { sec: '第3章　' + EXP_CH[2] },
-    { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '第3章の戦闘', gim: '回復列の全員を払う。' },
-    { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '第3章の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
-    { k: 'judge', art: 'f_judge', def: () => EXP.judge, where: '第3章の戦闘', gim: '3ターンごとに、防御を無視する大技でいちばん弱った仲間を狙う。' },
-    { k: 'hourglass', art: 'crow', def: () => EXP.hourglass, where: '深さ4から・第3章', gim: '8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。' },
-    { k: 'dragon', art: 'demon', def: () => BOSS, where: '第3章の主・最後の戦い', gim: '防御を無視する息吹の前に、元気な列を前へ出す。' }];
+    { sec: '祈りの間' },
+    { k: 'rat', art: 'rat', def: () => ENEMIES[0], where: '祈りの間の戦闘', gim: 'ためてから大技を出す。いちばん最初に戦う敵。', note: '初めての遠征の地点1では、『かみつき』はサムライを狙う。' },   // v5.10.1：firstFoe() の かみつき は job:サムライ（通常は戦士）
+    { k: 'binder', art: 'spider', def: () => Object.assign({}, EXP.binder, { name: BINDER_NAME }), where: '祈りの間・貝殻の書庫の戦闘', gim: '糸で縛られた仲間は、次のターンに回せない。' },
+    { k: 'statue', art: 'f_statue', def: () => EXP.statue, where: '祈りの間の戦闘', gim: '遅くて硬い。大技は、HPがいちばん多い仲間を狙う。' },
+    { k: 'giant', art: 'cyclope', def: () => ENEMIES[1], where: '祈りの間の主', gim: '騎士を狙う。ためたあとの大技をしのぐ。' },
+    { k: 'sentinel', art: 'orc', def: () => EXP.sentinel, where: '深さ4から・祈りの間', gim: 'HPがいちばん多い仲間を狙う（同じなら左）。' },
+    { sec: '貝殻の書庫' },
+    { k: 'oddnose', art: 'goblin', def: () => ENEMIES[2], where: '貝殻の書庫の主', gim: '速い。3回の打撃と、防御を無視する大技を持つ。' },
+    { k: 'priest', art: 'f_priest', def: () => EXP.priest, where: '貝殻の書庫の戦闘', gim: '3ターン目ごとに、自分のHPを回復する。' },   // v5.10.85：三位一体だった3体を、1体ずつの敵として第1〜3章へ
+    { k: 'gate', art: 'slime', def: () => EXP.gate, where: '深さ4から・貝殻の書庫', gim: () => 'この敵と戦うとき、' + (EXP.gate.bindTurn || 2) + 'ターン目は隊列を回せない（縛り）。' },
+    { sec: EXP_CH[2] },
+    { k: 'lizard', art: 'worm', def: () => EXP.lizard, where: '魔王の眠る祭壇の戦闘', gim: '回復列の全員を払う。' },
+    { k: 'chorus', art: 'ghost', def: () => EXP.chorus, where: '魔王の眠る祭壇の戦闘', gim: '回して入ったばかりの仲間を狙う。' },
+    { k: 'judge', art: 'f_judge', def: () => EXP.judge, where: '魔王の眠る祭壇の戦闘', gim: '3ターンごとに、防御を無視する大技でいちばん弱った仲間を狙う。' },
+    { k: 'hourglass', art: 'crow', def: () => EXP.hourglass, where: '深さ4から・魔王の眠る祭壇', gim: '8ターン目に、攻撃列の全員へ防御を無視する大技「終の刻」。' },
+    { k: 'dragon', art: 'demon', def: () => BOSS, where: '魔王の眠る祭壇の主・最後の戦い', gim: '防御を無視する息吹の前に、元気な列を前へ出す。' }];
   const zkAim = (a) => ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', selfheal: '自分のHPを回復', mend: 'ほかの敵を回復', job: '' })[a.rule] != null
     ? (a.rule === 'job' ? a.job + 'を狙う' : ({ all: '攻撃列の全員', lowhp: 'HPがいちばん低い仲間', highhp: 'HPがいちばん多い仲間', back: '回復列の全員', mid: '補助列の全員', random: 'ランダム', charge: '次の大技のためにためる', bind: '縛る（次のターン回せない）', selfheal: '自分のHPを回復', mend: 'ほかの敵を回復' })[a.rule]) : '';
   const zkFoeDef = (f) => (f.tri != null ? TRI.foes[f.tri] : f.def());

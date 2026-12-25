@@ -2,7 +2,7 @@
 // 合格の基準（測る前に決めたもの）：
 //  1 チュートリアルの「選ぶ」場面で、下の「回す」「維持」が画面に収まる（iPhone の上下の余白 59px・34px を入れた 393×852・375×812、余白なしの 320×568）。ページは縦にスクロールしない
 //  2 チュートリアルに「敵を調べる」手順：「i」（敵の名前）を押すと敵の詳細が開き、「技の一覧」の解説が詳細の上に見える。閉じると「仲間を動かす ①」へ進む。i 以外の場所を押しても進まない
-//  3 深さ1の章の主（初めて）で「章の主の技を見よう」のヒントが出る。ふつうの戦闘と、深さ2の章の主では出ない
+//  3 深さ1の主（初めて）で「主の技を見よう」のヒントが出る。ふつうの戦闘と、深さ2の主では出ない
 //  4 どれもページのエラーなし。チュートリアルを 320・375・390px で撮る（tests/out/v595_*.png）
 const { tutWalk, launch, testPage } = require('./_env');
 const fs = require('fs'), path = require('path');
@@ -40,7 +40,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
     ok(!errs.length, tag + ' 4 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }
-  // 3 深さ1の章の主のヒント
+  // 3 深さ1の主のヒント
   const TIPS = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, lamp: 1, stayed: 1, mid: 1, highhp: 1, gate: 1, doom: 1, rel: 1 };
   for (const [depth, chief, want] of [[1, true, true], [1, false, false], [2, true, false]]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -49,7 +49,7 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
     const r = await p.evaluate(([d, c]) => { const R = window.__rb; document.getElementById('runv').hidden = true; R.beginExp('std', d); const step = c ? R.EXP.chiefs[0] : 2; R.run.node = step - 1; R.run.enemy = R.expEnemy(step, null, c ? 'chief' : null); document.getElementById('runv').hidden = true; R.toPrepForTest(); R.render(); return { step, name: R.enemy && R.enemy.name }; }, [depth, chief]);
     await p.waitForTimeout(900);
     const t = await p.evaluate(() => (document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent));
-    ok((t === '敵の先の行動') === want, '3 深さ' + depth + (chief ? 'の章の主' : 'のふつうの戦闘') + '（' + r.name + '）：ヒント「' + t + '」' + (want ? 'が出る' : 'は出ない'));
+    ok((t === '敵の先の行動') === want, '3 深さ' + depth + (chief ? 'の主' : 'のふつうの戦闘') + '（' + r.name + '）：ヒント「' + t + '」' + (want ? 'が出る' : 'は出ない'));
     ok(!errs.length, '3 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }

@@ -162,7 +162,7 @@ async function auto(p, order) {
       const a = f(); T.steps = []; const b2 = f(); T.steps = [2, 8]; const c = f(); const m = R.expFill(); const idc = ids.filter((id) => m[id] && m[id].foe === 'trinity'); return { a, b2, c, noVar: idc.every((id) => m[id].variant === null), chief: ids.filter((id) => R.ROUTE.nodes[id].step === 3 || R.ROUTE.nodes[id].step === 6).every((id) => !m[id] || m[id].foe !== 'trinity') }; });
     ok(r.a.length === 0, '既定では出ない（v5.10.7：敵は毎回1体） ' + JSON.stringify(r.a));
     ok(r.b2.length === 0, 'TRI.steps を空にすると出ない');
-    ok(r.c.length >= 1 && r.c.every((s) => s === 2 || s === 8) && r.noVar && r.chief, '登場地点は定数で変えられる（2・8）。亜種は付かず、章の主には置かれない ' + JSON.stringify(r.c));
+    ok(r.c.length >= 1 && r.c.every((s) => s === 2 || s === 8) && r.noVar && r.chief, '登場地点は定数で変えられる（2・8）。亜種は付かず、主には置かれない ' + JSON.stringify(r.c));
     ok(!p.__errs.length, 'ページのエラーなし');
     await ctx.close();
   }

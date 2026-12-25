@@ -66,11 +66,11 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     const sv = JSON.parse(st); ok(sv.battle && sv.battle.at === 'over' && sv.battle.result === 'win' && sv.run.node === 4, 'B 旧版の保存：at over・win・地点4のまま');
     const store = await dump(o.p); store['rb-exp-save'] = st; await o.ctx.close();
     const { ctx, p } = await open(NEW, store); const has = await resume(p); const s = await settle(p); const a = await p.evaluate(NOW);
-    ok(has && s.rv && !s.prep && !s.choose && !s.cards.some((t) => /^(戦闘|章の主|出来事|休息)/.test(t)) && a.party, 'B 続きから → 報酬の画面（再戦・地図ではない） ' + JSON.stringify({ has, rv: s.rv, prep: s.prep, cards: s.cards }));
+    ok(has && s.rv && !s.prep && !s.choose && !s.cards.some((t) => /^(戦闘|主|出来事|休息)/.test(t)) && a.party, 'B 続きから → 報酬の画面（再戦・地図ではない） ' + JSON.stringify({ has, rv: s.rv, prep: s.prep, cards: s.cards }));
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {});
     if (await p.$('#rvCards .rv-card[data-i="0"]')) await p.click('#rvCards .rv-card[data-i="0"]').catch(() => {});   // v5.10.74：勝利まとめ→報酬選択の2枚
     for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => window.__rb.phase); if (r === 'map') break;
-      if (i % 10 === 9) { const t = await p.evaluate(ST); console.log('    B 待ち', r, JSON.stringify(t.cards)); if (t.rv && !t.cards.some((x) => /章の主|戦闘|出来事|休息/.test(x))) await p.click('#rvGo').catch(() => {}); }
+      if (i % 10 === 9) { const t = await p.evaluate(ST); console.log('    B 待ち', r, JSON.stringify(t.cards)); if (t.rv && !t.cards.some((x) => /主|戦闘|出来事|休息/.test(x))) await p.click('#rvGo').catch(() => {}); }
       await p.waitForTimeout(200); }
     const c = await p.evaluate(NOW);
     ok(c.phase === 'map' && c.node === 5 && c.path.length === 5 && new Set(c.path).size === 5 && c.path[4] === JSON.parse(st).battle.pend, 'B 報酬のあと地図へ。地点は1つだけ進む（4→5、通った道も1つ） ' + JSON.stringify({ ph: c.phase, node: c.node, n: c.path.length }));
@@ -106,7 +106,7 @@ async function resume(p) { await p.reload(); await p.waitForTimeout(400); await 
     const r = await p.evaluate(() => { const d = document.getElementById('zkDetail'), t = d.innerText; const els = [...d.querySelectorAll('*')].filter((e) => /遅くて硬い/.test(e.textContent) && !e.children.length);
       const e = els[0], rr = e ? e.getBoundingClientRect() : null; return { t, fit: !!e && e.scrollWidth <= e.clientWidth + 1 && rr.right <= innerWidth && rr.left >= 0, old: /ほかの2体が受けるダメージ/.test(t) }; });
     await p.screenshot({ path: path.join(__dirname, 'out', 'v5108-zk-' + w + '.png') });
-    ok(/遅くて硬い。大技は、HPがいちばん多い仲間を狙う。/.test(r.t) && !r.old && /第1章の戦闘/.test(r.t) && r.fit, 'D ' + w + '幅：鎮守の像の説明が新しい文で、見切れない');
+    ok(/遅くて硬い。大技は、HPがいちばん多い仲間を狙う。/.test(r.t) && !r.old && /祈りの間の戦闘/.test(r.t) && r.fit, 'D ' + w + '幅：鎮守の像の説明が新しい文で、見切れない');
     ok(!p.__errs.length, 'D ' + w + ' エラーなし ' + p.__errs.join(' / ')); await ctx.close();
   }
   await b.close();

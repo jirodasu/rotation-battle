@@ -1,6 +1,6 @@
 // v5.1.47 検証で見つかった不具合4件の修正。
 // 合格の基準（測る前に決めたもの）：
-//  1. 敵詳細：地図にあるすべての戦闘（8つの地図・休み0/2回・亜種込み・章の主・三位一体）の敵詳細に
+//  1. 敵詳細：地図にあるすべての戦闘（8つの地図・休み0/2回・亜種込み・主・三位一体）の敵詳細に
 //     「undefined」「NaN」「null」が出ない。「しっぽで縛る」「ちからをためる」は「—」（v5.10.79 から右端の上に「隊列を縛る」「力をためる」）。
 //     技の数値は変えない（ダメージのある技は従来どおり数字）
 //  2. 勝利・報酬・地図のパネルを出している間、背面の戦闘表示（HP・次の行動・敵名）は読めない（visibility:hidden）。
@@ -74,7 +74,7 @@ async function winNow(p) {
     await p.evaluate(() => { const R = window.__rb; R.run.node = 0; R.run.enemy = R.expEnemy(2, null, 'binder'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }).catch(() => {});
     const hasBind = await p.evaluate(() => window.__rb.enemy.pattern.some((a) => a.rule === 'bind'));
     if (hasBind) {
-      await p.waitForTimeout(300); if (await vis(p, 'tip')) { await p.click('#tipOk'); await p.waitForTimeout(200); } await p.click('#stage');   // v5.10.1：章の主の案内（einfo）が敵の絵の上に出ることがあるので、閉じてから押す（案内の置き場所は v5.9.14 の決まりどおり） await p.waitForTimeout(400);
+      await p.waitForTimeout(300); if (await vis(p, 'tip')) { await p.click('#tipOk'); await p.waitForTimeout(200); } await p.click('#stage');   // v5.10.1：主の案内（einfo）が敵の絵の上に出ることがあるので、閉じてから押す（案内の置き場所は v5.9.14 の決まりどおり） await p.waitForTimeout(400);
       const t = await p.evaluate(() => document.getElementById('foeSheet').innerText);
       ok(!/undefined/.test(t) && /縛る/.test(t) && /隊列を縛る\s*\n?\s*—/.test(t), '実際に開いた敵詳細で「しっぽで縛る」の右端が「隊列を縛る —」');   // v5.10.79：右端に「何をするか」（以前は「— ダメージ」）
     } else console.log('  --  (binder が作れなかったので実画面の確認は省略)');

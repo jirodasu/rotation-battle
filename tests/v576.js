@@ -1,7 +1,7 @@
-// v5.7.6 物語の続き（提案C）：冒頭は4枚、残り3枚は第1章の主を倒して第2章の地図に入るとき
+// v5.7.6 物語の続き（提案C）：冒頭は4枚、残り3枚は第1主を倒して第2章の地図に入るとき
 // 合格の基準（測る前に決めたもの）：
-//  1. 第2章の地図（地点4）に入ると、まだ見ていなければ「物語の続き」3枚が出る。番号は「五」から、1枚目は「冒険者」を含む、最後のボタンは「第2章へ」
-//  2. 「第2章へ」で閉じると、一巡りの灯の説明（hmIntro）が続けて出る（まだ見ていなければ）。rb-story2 が記録される
+//  1. 第2章の地図（地点4）に入ると、まだ見ていなければ「物語の続き」3枚が出る。番号は「五」から、1枚目は「冒険者」を含む、最後のボタンは「貝殻の書庫へ」
+//  2. 「貝殻の書庫へ」で閉じると、一巡りの灯の説明（hmIntro）が続けて出る（まだ見ていなければ）。rb-story2 が記録される
 //  3. もう一度第2章の地図を開いても、続きは出ない
 //  4. 第1章の地図（地点2）では出ない。タイトルの「物語」は、続きを見たあとは7枚。ページのエラーなし
 const { launch, testPage } = require('./_env');
@@ -24,7 +24,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   const s0 = await st(); const pages = [s0];
   for (let k = 0; k < 2; k++) { await p.mouse.click(195, 200); await p.waitForTimeout(150); pages.push(await st()); }
   ok(s0.open && s0.n === 3 && s0.num === '五' && /冒険者/.test(s0.text) && !s0.hm, '1 第2章の地図で物語の続き（3枚・五から） ' + JSON.stringify({ num: s0.num, n: s0.n, t: s0.text.slice(0, 12) }));
-  ok(pages[2].num === '七' && pages[2].go === '第2章へ' && !pages[0].go && !pages[1].go, '1 最後（七）だけ「第2章へ」 ' + JSON.stringify(pages.map((x) => x.num + ':' + x.go)));
+  ok(pages[2].num === '七' && pages[2].go === '貝殻の書庫へ' && !pages[0].go && !pages[1].go, '1 最後（七）だけ「貝殻の書庫へ」 ' + JSON.stringify(pages.map((x) => x.num + ':' + x.go)));
   await p.click('#stGo'); await p.waitForTimeout(300);
   const a = await st(), seen = await p.evaluate(() => localStorage.getItem('rb-story2'));
   ok(!a.open && !a.hm && seen === '1', '2 閉じると rb-story2 が記録される（v5.10.63：一巡りの灯の説明は画面からなくした） ' + JSON.stringify({ open: a.open, hm: a.hm, seen }));

@@ -126,9 +126,9 @@ async function fight(p, seq) {
   }
   for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !document.getElementById('result').hidden || (!document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden'))) break; await sleep(p, 100); }   // 解決中はタイトルへ戻れない
   ok(g.length >= 3 && g.every((x) => !x[1] && !/[●○]/.test(x[0])), '回して・回して・回して：毎ターン回せる（v5.10.54 遠征は溜め。以前は気力3→1→2→0→1で回せない）' + JSON.stringify(g));
-  // 休むと章の主が強くなる
+  // 休むと主が強くなる
   const pen = await p.evaluate(() => { const R = window.__rb; const a = R.expEnemy(3, null, 0, 0), b = R.expEnemy(3, null, 0, 2); return [a.hp, b.hp, a.pattern.find((x) => x.dmg).dmg, b.pattern.find((x) => x.dmg).dmg]; });
-  ok(pen[1] > pen[0] && pen[3] >= pen[2], '休むたびに章の主のHPと威力が上がる ' + JSON.stringify(pen));
+  ok(pen[1] > pen[0] && pen[3] >= pen[2], '休むたびに主のHPと威力が上がる ' + JSON.stringify(pen));
   // 遠征を最後まで（2回、標準的な遊び方）：道・報酬はでたらめ。終わりの画面まで止まらずに進み、表示に NaN/undefined が出ない
   for (let k = 0; k < 3; k++) {
     await p.evaluate(() => { localStorage.removeItem('rb-exp-save'); window.__rb.goTitle(); }); await sleep(p, 200);
@@ -153,7 +153,7 @@ async function fight(p, seq) {
     }
     ok(!!end && !bad, '遠征を最後まで遊べる（' + (end || '止まった') + '・地点' + far + 'まで' + (bad ? '　表示に ' + bad : '') + '）');
   }
-  // 章の主を倒すと：報酬のあと次の章へ。全員全快し、倒れた仲間が戻って4人になる（v5.10.92）
+  // 主を倒すと：報酬のあと次の章へ。全員全快し、倒れた仲間が戻って4人になる（v5.10.92）
   async function goTo(step) {   // 地点 step の手前まで道を進めた状態にする
     await p.evaluate((step) => { const R = window.__rb, run = R.run; let cur = 'start'; const path = []; for (let i = 1; i < step; i++) { cur = R.ROUTE.nodes[cur].next[0]; path.push(cur); } run.path = path; run.node = step - 1; run.choices = R.routeChoices(); R.expShowMap([]); }, step);
     await sleep(p, 400);
@@ -174,8 +174,8 @@ async function fight(p, seq) {
   const rw3 = await p.evaluate(() => document.getElementById('rvTitle').textContent);
   await p.click('#rvCards .rv-card[data-i="1"]'); await sleep(p, 600);
   const c2 = await p.evaluate(() => { const run = window.__rb.run; return { node: run.node, n: run.members.length, full: run.members.every((m) => m.hp === m.max), ch: run.chRests, small: document.getElementById('rvSmall').textContent, ev: document.getElementById('rvEvents').textContent }; });
-  ok(/勝利/.test(w3) && /勝利|報酬|レリック/.test(rw3), '第1章の主に勝つと報酬を選べる');
-  ok(c2.node === 3 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /戻ってきた/.test(c2.ev), '報酬のあと第2章へ：全員全快、倒れた仲間が戻って4人（v5.10.92）、章の休息回数は0 ' + JSON.stringify(c2));
+  ok(/勝利/.test(w3) && /勝利|報酬|レリック/.test(rw3), '第1主に勝つと報酬を選べる');
+  ok(c2.node === 3 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /戻ってきた/.test(c2.ev), '報酬のあと貝殻の書庫へ：全員全快、倒れた仲間が戻って4人（v5.10.92）、章の休息回数は0 ' + JSON.stringify(c2));
   // 最後の主（毒竜）に勝つと踏破
   const w10 = await goTo(10);
   const end10 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, boss: document.body.classList.contains('boss-stage') }));

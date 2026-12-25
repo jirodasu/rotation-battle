@@ -22,8 +22,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     if (w === 390) ok(names.join() === '灯喰いネズミ,糸縛りの大蜘蛛,一つ目の巨人,鼻曲がりの書守,毒翼の魔王,群れの糸縛りの大蜘蛛', '敵の名前 ' + JSON.stringify(names));
     // 戦闘中の場所表示
     await p.evaluate(() => { const R = window.__rb; R.run.enemy = R.expEnemy(1, null, 0); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(300);
-    const chip = await p.evaluate(() => { const el = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /第1章 祈りの間/.test(e.textContent)); if (!el) return null; const r = el.getBoundingClientRect(); return { t: el.textContent, ok: r.right <= innerWidth + 1 && r.left >= -1 && el.scrollWidth <= el.clientWidth + 1 }; });
-    ok(chip && chip.ok, w + 'x' + h + ' 戦闘中：「第1章 祈りの間」が画面に収まる ' + JSON.stringify(chip));
+    const chip = await p.evaluate(() => { const el = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /祈りの間/.test(e.textContent)); if (!el) return null; const r = el.getBoundingClientRect(); return { t: el.textContent, ok: r.right <= innerWidth + 1 && r.left >= -1 && el.scrollWidth <= el.clientWidth + 1 }; });
+    ok(chip && chip.ok, w + 'x' + h + ' 戦闘中：「祈りの間」が画面に収まる ' + JSON.stringify(chip));
     // 終わりの画面
     const end = await p.evaluate(() => { window.__rb.expEnd(false, []); return document.getElementById('rvTitle').textContent + '|' + [...document.querySelectorAll('#rvCards .rv-card b')].map((x) => x.textContent).join(); });
     if (w === 390) ok(/灯は、ここで途絶えた/.test(end) && /もう一度、環廊へ/.test(end), '遠征の結果 ' + end);

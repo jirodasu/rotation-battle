@@ -1,6 +1,6 @@
 // v5.7.1 前の隊の灯：2回目からの遠征は、最初の地図に「前の隊がどこで途絶えたか」を1行出す
 // 合格の基準（測る前に決めたもの）：
-//  1. 前の遠征が地点5で全滅（倒れた4人）→ 最初の地図に「前の隊の灯は、地点5（第2章 貝殻の書庫）で途絶えた。倒れた4人の灯を継いで…」
+//  1. 前の遠征が地点5で全滅（倒れた4人）→ 最初の地図に「前の隊の灯は、地点5（貝殻の書庫）で途絶えた。倒れた4人の灯を継いで…」
 //  2. 前の遠征が踏破 →「前の隊は、環廊の底まで灯を届けた。」
 //  3. 初めての遠征（記録なし）では出さない
 //  4. 2つ目の地点の地図では出さない（最初の地図だけ）。ページのエラーなし
@@ -10,7 +10,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
 const H = (o) => JSON.stringify({ runs: 1, clears: o.clear ? 1 : 0, hist: [Object.assign({ clear: false, node: 5, fal: 4, relics: [], ms: 0, at: 1, sq: 'std', depth: 1 }, o)] });
 (async () => {
   const b = await launch();
-  for (const [meta, want, tag] of [[H({}), /前の隊の灯は、地点5（第2章 貝殻の書庫）で途絶えた。倒れた4人の灯を継いで、ふたたび下る。/, '1 地点5で全滅'], [H({ clear: true, node: 10, fal: 1 }), /前の隊は、環廊の底まで灯を届けた。/, '2 踏破'], [null, null, '3 初めての遠征']]) {
+  for (const [meta, want, tag] of [[H({}), /前の隊の灯は、地点5（貝殻の書庫）で途絶えた。倒れた4人の灯を継いで、ふたたび下る。/, '1 地点5で全滅'], [H({ clear: true, node: 10, fal: 1 }), /前の隊は、環廊の底まで灯を届けた。/, '2 踏破'], [null, null, '3 初めての遠征']]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(([t, m]) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-order-n', '9'); if (m) localStorage.setItem('rb-exp', m); } catch (e) { /* */ } }, [TIPS, meta]);

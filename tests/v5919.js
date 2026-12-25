@@ -70,7 +70,7 @@ const ok = (c, msg, extra) => { if (!c) ng++; console.log((c ? '  OK  ' : '  NG 
     ok(bt.mR.r <= bt.vw, name + ' 敵のHP：画面の外にはみ出さない', { r: Math.round(bt.mR.r), vw: bt.vw });
     ok(+bt.hp < bt.enemyMax, name + ' 敵のHP：減ったあとも最大値は変わらない（今のHP < 最大値）', { hp: bt.hp, max: bt.enemyMax });
     await p.screenshot({ path: path.join(OUT, 'v5919-' + name + '-battle.png') });
-    // 3桁のHP（章の主など）でも、行動順の札・画面の外にはみ出さない（文字だけ入れ替えて測る）
+    // 3桁のHP（主など）でも、行動順の札・画面の外にはみ出さない（文字だけ入れ替えて測る）
     const big = await p.evaluate(() => {
       const n = document.getElementById('ehpn'), m = document.getElementById('ehpm'), ord = document.getElementById('eOrd');
       const keep = [n.textContent, m.textContent]; n.textContent = '999'; m.textContent = '/ 999';

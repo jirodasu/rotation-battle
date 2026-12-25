@@ -1,7 +1,7 @@
 // v5.9.6 敵の名前の帯と、ヒント・案内の吹き出しを重ねない（2026-11-19 通しプレイの指摘 1）
 // 合格の基準（測る前に決めたもの）：
 //  1 遠征の最初の戦闘：帯が出ている間は、初戦の案内の吹き出し（firstGuide）もヒントも出ない。帯が消えたあと3秒以内に吹き出しが出る
-//  2 深さ1の章の主：帯が出ている間は「章の主の技を見よう」のヒントが出ない。帯が消えたあと3秒以内に出る
+//  2 深さ1の主：帯が出ている間は「主の技を見よう」のヒントが出ない。帯が消えたあと3秒以内に出る
 //  3 動きを減らす設定（帯が出ない）では、ヒントは今までどおり1秒以内に出る
 //  4 どれもページのエラーなし。帯のあとの画面を 320・375・390px で撮る（tests/out/v596_*.png）
 const { launch, testPage } = require('./_env');
@@ -35,22 +35,22 @@ const watch = async (p, ms) => {
     ok(!errs.length, w + '×' + h + ' 4 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }
-  // 2・3 深さ1の章の主
+  // 2・3 深さ1の主
   for (const rm of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm ? 'reduce' : 'no-preference' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     const T = Object.assign({}, ALL); delete T.einfo;
     await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-ending', '1'); localStorage.setItem('rb-exp', JSON.stringify({ runs: 3, clears: 0, best: 3 })); } catch (e) { /* */ } }, JSON.stringify(T));
     await p.goto(testPage()); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
-    // 章の主の1つ手前まで進めたことにして、地図を出し直す
+    // 主の1つ手前まで進めたことにして、地図を出し直す
     const ready = await p.evaluate(() => { const R = window.__rb, st = R.EXP.chiefs[0]; for (let n = 0; n < 40 && R.run.node < st - 1; n++) { const c = R.run.choices[0]; R.run.pendId = R.routeNodeId(c); R.runAdvance ? 0 : 0; R.run.node++; R.routePick && R.routePick(c); R.run.choices = R.routeChoices(); } R.expShowMap([]); return { node: R.run.node, chief: R.expIsChief(R.run.node + 1), n: R.run.choices.length }; });
-    if (!ready.chief) { ok(false, '2 章の主の手前まで進められない ' + JSON.stringify(ready)); await ctx.close(); continue; }
+    if (!ready.chief) { ok(false, '2 主の手前まで進められない ' + JSON.stringify(ready)); await ctx.close(); continue; }
     await p.waitForTimeout(500);
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {});
     const rows = await watch(p, 4500);
     const both = rows.filter((r) => r.ch && r.tip).length, last = rows.map((r) => r.ch).lastIndexOf(true), tipAt = rows.findIndex((r) => r.tipT === '敵の先の行動');
     if (!rm) {
-      ok(last >= 0 && both === 0, '2 章の主：帯が出ている間はヒントなし（重なり ' + both + ' 回）');
-      ok(tipAt > last && tipAt - last <= 30, '2 帯のあと「敵の先の行動」（章の主の i）が出る（' + (tipAt - last) * 100 + 'ms後）');
+      ok(last >= 0 && both === 0, '2 主：帯が出ている間はヒントなし（重なり ' + both + ' 回）');
+      ok(tipAt > last && tipAt - last <= 30, '2 帯のあと「敵の先の行動」（主の i）が出る（' + (tipAt - last) * 100 + 'ms後）');
     } else {
       ok(last < 0 && tipAt >= 0 && tipAt <= 10, '3 動きを減らす設定：帯なし、ヒントは ' + tipAt * 100 + 'ms で出る');
     }

@@ -13,11 +13,11 @@ const { launch, testPage } = require('./_env');
   // 2 深さごとの地図の中身（各150回）
   await boot(META);
   const M = await p.evaluate(() => { const R = __rb, out = {}; for (const d of [1, 2, 3, 4]) { const o = { n: 0, vr: 0, pr: 0, bad: [] }; for (let i = 0; i < 150; i++) { R.beginExp('std', d); R.run.node = 0; const m = R.run.map; for (const s of [1, 4, 7]) for (const k in m) if (R.ROUTE.nodes[k].step === s && R.ROUTE.nodes[k].kind === 'camp' && m[k].camp !== 'event') o.bad.push(k + m[k].camp); for (const k in m) { const n = R.ROUTE.nodes[k]; if ([2, 5, 8].includes(n.step) && n.kind === 'camp' && m[k].camp !== 'elite') o.bad.push(k); if (n.step === 9 && n.kind === 'camp' && !['rest', 'event'].includes(m[k].camp)) o.bad.push(k); if (m[k].foe === 'chief' && (m[k].cu || 1) !== (d >= 2 ? 1.1 : 1)) o.bad.push(k + 'cu'); if (n.kind === 'battle' && n.step !== 5) { o.n++; if (m[k].variant) o.vr++; if (/\+/.test(m[k].variant || '')) o.pr++; } } } out[d] = [o.vr / o.n, o.pr / o.n, o.bad.slice(0, 5)]; } return out; });
-  ok(Object.values(M).every((x) => !x[2].length), '地点1・4・7は出来事、2・5・8は強敵、9は休息か出来事、章の主の印は深さ2から ' + JSON.stringify(Object.values(M).map((x) => x[2])));
+  ok(Object.values(M).every((x) => !x[2].length), '地点1・4・7は出来事、2・5・8は強敵、9は休息か出来事、主の印は深さ2から ' + JSON.stringify(Object.values(M).map((x) => x[2])));
   ok(Math.abs(M[1][0] - .3) < .05 && M[2][0] === 1 && M[3][0] === 1 && M[4][0] === 1 && M[1][1] === 0 && M[2][1] === 0 && Math.abs(M[3][1] - .35) < .05 && Math.abs(M[4][1] - .7) < .05, '亜種の割合 30%/必ず、重ね 35%/70% ' + JSON.stringify(Object.values(M).map((x) => [x[0].toFixed(2), x[1].toFixed(2)])));
-  // 3 章の主のHPと、技の威力（上げない）
+  // 3 主のHPと、技の威力（上げない）
   const C = await p.evaluate(() => { const R = __rb, g = (d) => { R.beginExp('std', d); return [3, 6, 10].map((s) => { const e = R.expEnemy(s, null, 'chief', 0); return [e.hp, e.pattern.map((a) => a.dmg || 0).join()]; }); }; const a = g(1), b2 = g(2); return a.map((x, i) => [x[0], b2[i][0], x[1] === b2[i][1]]); });
-  ok(C.every((x) => Math.abs(x[1] / x[0] - 1.1) < .01 && x[2]), '深さ2の章の主はHP×1.1・技は同じ ' + JSON.stringify(C));
+  ok(C.every((x) => Math.abs(x[1] / x[0] - 1.1) < .01 && x[2]), '深さ2の主はHP×1.1・技は同じ ' + JSON.stringify(C));
   // 4 隊の最初の持ち物
   const Q = await p.evaluate(() => ['std', 'fast', 'guard', 'twin'].map((q) => { __rb.beginExp(q, 1); return __rb.run.relics.join(); }));
   ok(JSON.stringify(Q) === JSON.stringify(['', 'bell', 'whet', 'cloak']), '最初の持ち物 ' + JSON.stringify(Q));
@@ -41,6 +41,6 @@ const { launch, testPage } = require('./_env');
   await p.click('#rvCards .rv-card[data-i="2"]'); await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="2"]'); await p.waitForTimeout(700);
   const t4 = await p.evaluate(() => [document.getElementById('runv').classList.contains('is-map'), __rb.run.node, __rb.run.tend, __rb.run.path.length, document.getElementById('rvEvents').textContent]); ok(t4[0] && t4[1] === 2 && t4[2] === 2 && t4[3] === 2 && (t4[4].match(/鍛錬/g) || []).length >= 1, '2つ選ぶと地点が1つ進み、鍛錬が2回分 ' + JSON.stringify(t4));
   // 7 前の版で始めた遠征（強敵も印もない地図）は、そのまま続く
-  const o = await p.evaluate(() => { const R = __rb; R.beginExp('std', 2); const r = R.run; Object.values(r.map).forEach((c) => { delete c.cu; if (c.camp) { c.camp = 'rest'; delete c.foe; delete c.variant; } }); r.path = ['s1-0']; r.node = 1; r.hist = ['battle']; r.choices = R.routeChoices(); R.expShowMap([]); const d = R.expEnemy(3, null, 'chief', 0).hp; return [r.choices.map((c) => c.type + (c.elite ? '強' : '')).join(), d]; }); ok(o[0] === 'battle,rest' && o[1] === C[0][0], '前の版の遠征の続きは、休息と章の主のHPが前のまま ' + JSON.stringify(o));
+  const o = await p.evaluate(() => { const R = __rb; R.beginExp('std', 2); const r = R.run; Object.values(r.map).forEach((c) => { delete c.cu; if (c.camp) { c.camp = 'rest'; delete c.foe; delete c.variant; } }); r.path = ['s1-0']; r.node = 1; r.hist = ['battle']; r.choices = R.routeChoices(); R.expShowMap([]); const d = R.expEnemy(3, null, 'chief', 0).hp; return [r.choices.map((c) => c.type + (c.elite ? '強' : '')).join(), d]; }); ok(o[0] === 'battle,rest' && o[1] === C[0][0], '前の版の遠征の続きは、休息と主のHPが前のまま ' + JSON.stringify(o));
   ok(!er.length, 'エラーなし ' + er.join()); await b.close(); console.log(ng ? 'NG ' + ng + '件' : '全部OK'); process.exit(ng ? 1 : 0);
 })();

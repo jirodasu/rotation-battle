@@ -2,7 +2,7 @@
 //  1 JOBS の rest は全員6（神官・僧侶の相方への回復 heal は 5・6 のまま）
 //  2 倒れた仲間がいて空きマスがあるとき、休息に札（v5.10.73 から、この1枚だけ。以前は3つ目の札）「呼び戻す　名前」（HP 半分/最大）が出る。いなければ・空きがなければ出ない
 //  3 呼び戻すと最大HPの50%（切り上げ）で戻り、強化（突入技・最大HP）はそのまま。倒れた記録（run.gone）から消え、休息1回で1人だけ（最後に倒れた人）
-//  4 置く場所は回復列→補助列→攻撃列の順の空き。章の主は休息と同じく強くなる（休んだ回数+1）
+//  4 置く場所は回復列→補助列→攻撃列の順の空き。主は休息と同じく強くなる（休んだ回数+1）
 //  5 保存して読み直しても、倒れた仲間を呼び戻せる。チュートリアルでは遠征（休息）がない。ページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   const post = await p.evaluate((pre) => { const R = window.__rb.run, m = R.members.find((x) => x.name === pre.cName); return { found: !!m, hp: m && m.hp, max: m && m.max, entry: m && JSON.stringify(m.entry), bonus: m && JSON.stringify(m.bonus), fate: m && m.fate, n: R.members.length, goneF: R.gone.filter((x) => x.fate === 'fallen').map((x) => x.name), rests: R.chRests || 0 }; }, pre);
   ok(post.found && post.hp === Math.ceil(pre.cMax / 2) && post.max === pre.cMax && post.entry === pre.cEntry && post.bonus === pre.cBonus && !post.fate, '3 最大HPの50%（切り上げ）で戻り、強化・最大HPはそのまま ' + JSON.stringify({ hp: post.hp, max: post.max }));
   ok(post.n === pre.n + 1 && post.goneF.length === 1 && post.goneF[0] === pre.aName, '3 休息1回で1人だけ（最後に倒れた人）。倒れた記録から消える ' + JSON.stringify(post.goneF));
-  ok(post.rests === pre.rests + 1, '4 章の主は休息と同じく強くなる（休んだ回数 ' + pre.rests + '→' + post.rests + '）');
+  ok(post.rests === pre.rests + 1, '4 主は休息と同じく強くなる（休んだ回数 ' + pre.rests + '→' + post.rests + '）');
   const pos = await p.evaluate((pre) => { window.__rb.runGridT(); const R = window.__rb.run, m = R.members.find((x) => x.name === pre.cName); return [m.r, m.c]; }, pre);
   const cols = await p.evaluate(() => window.__rb.cols || 2); let want = null; for (const r of [2, 1, 0]) for (let c = 0; c < cols; c++) if (!want && !pre.used.some((u) => u[0] === r && u[1] === c)) want = [r, c];
   ok(JSON.stringify(pos) === JSON.stringify(want), '4 置く場所は回復列→補助列→攻撃列の順の空き ' + JSON.stringify(pos) + ' 期待 ' + JSON.stringify(want));

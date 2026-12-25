@@ -3,10 +3,10 @@
 //  1. 上書き確認：保存が無いときは「本番モード」で確認なしに始まる。保存があるときは確認が出て、保存は消えない。
 //     「やめる」・Esc・背景タップで閉じても保存はそのまま。開いた直後（0.45秒未満）の「始める」は受け付けない。
 //     「記録を消して始める」で新しい遠征になる。チュートリアル勝利後の「本番モードへ」も、保存があれば同じ確認を通る
-//  2. 地図のカードと実際の戦闘：地図にあるすべての戦闘（3章ぶん・章の主は休んだ回数込み・亜種込み・三位一体）で、
+//  2. 地図のカードと実際の戦闘：地図にあるすべての戦闘（3章ぶん・主は休んだ回数込み・亜種込み・三位一体）で、
 //     カードの敵名・HP・防御・素早さが、戦闘画面の表示と一致する（乱数の種を変えて8回ぶんの地図）
 //  3. 技名：三位一体のパネルの技名は、行動パターン（ログに出る名前）と同じ。1〜3ターン目すべて
-//  4. 勝利画面：ふつうの戦闘は「完」と出さず「地点 n / 10」。章の主に勝ったときだけ「完」
+//  4. 勝利画面：ふつうの戦闘は「完」と出さず「地点 n / 10」。主に勝ったときだけ「完」
 //  5. 三位一体のパネルに素早さの数値（3体とも、その体の素早さと一致）
 //  6. 被ダメ予告：予告（盤の数字・予告札の数字）と、実際に受けたダメージが一致する。
 //     対象外：ランダム攻撃（予告に「？」で出す仕様）、そのターンに誰か（敵・味方）が倒れたターン、戦闘が終わったターン。
@@ -107,7 +107,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
             }
             const st = { name: document.getElementById('ename').textContent, hp: +document.getElementById('ehpn').textContent, spd: num(document.getElementById('espd').getAttribute('aria-label'), /素早さ (\d+)/), def: num(document.getElementById('espd').getAttribute('aria-label'), /防御 (\d+)/) };
             const K = Object.fromEntries((card.k || []).map((x) => [x[0], +x[1]]));   // v5.5.7：HP・防・速は数字の札（k）にだけ書く（本文には書かない）
-            const cd = { name: card.t.replace(/^(章の主|戦闘|強敵)\s+/, ''), hp: K.HP, def: K['防'], spd: K['速'], tag: (card.tags || []).map((x) => x.t).find((t) => /^HP\d+ 防\d+$/.test(t)) };
+            const cd = { name: card.t.replace(/^(主|戦闘|強敵)\s+/, ''), hp: K.HP, def: K['防'], spd: K['速'], tag: (card.tags || []).map((x) => x.t).find((t) => /^HP\d+ 防\d+$/.test(t)) };
             if (cd.name !== st.name || cd.hp !== st.hp || cd.def !== undefined || cd.spd !== undefined) bad.push([id, rests, JSON.stringify(cd), JSON.stringify(st)]);
           }
         }
@@ -154,7 +154,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
     const n = await win(2, 0);
     ok(n.title === '勝利' && !/完/.test(n.small) && /地点 2 \/ 10/.test(n.small), 'ふつうの戦闘の勝利画面は「完」でなく地点を出す（' + n.small + '）');
     const c = await win(3, 'chief');
-    ok(/完/.test(c.small) && /章の主/.test(c.small), '章の主に勝ったときは「完」（' + c.small + '）');
+    ok(/完/.test(c.small) && /主/.test(c.small), '主に勝ったときは「完」（' + c.small + '）');
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();
   }

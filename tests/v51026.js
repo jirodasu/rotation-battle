@@ -19,7 +19,7 @@ const BOLT = 'M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2Z';
       bg: s.querySelectorAll('.rta-bg').length, pillar: s.querySelectorAll('rect[y="100"]').length, seals: s.querySelectorAll('.seal').length, roads: s.querySelectorAll('.rt-l').length }; });
   ok(!!m && m.arch === 0 && m.candle === 0 && m.water === 0 && m.rose === 0 && m.bg === 1 && m.pillar === 0 && m.seals > 3 && m.roads > 3, '1 地図：アーチ・薔薇窓・水路・石・ろうそくなし、両側の柱もなし（v5.10.94）、地の色・メダル・道は残る ' + JSON.stringify(m));
   const c = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
-  const bt = c.filter((t) => /^(戦闘|章の主) /.test(t));
+  const bt = c.filter((t) => /^(戦闘|主) /.test(t));
   ok(bt.length >= 1 && bt.every((t) => /HP ?\d+/.test(t) && !/防 ?\d/.test(t) && !/速 ?\d/.test(t)), '2 地図の戦闘の札に「防」「速」がない ' + JSON.stringify(bt));
   await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.click('#rvGo'); await p.waitForTimeout(1500);
   await p.click('#btnStart'); await p.waitForSelector('#btnRotate:not([hidden])', { timeout: 60000 }); await p.waitForTimeout(400);

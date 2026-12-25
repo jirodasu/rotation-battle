@@ -5,7 +5,7 @@
 //  3. 393×852・375×667・320×568 で確かめる。ページのエラーなし
 //  ※ Playwright では env(safe-area-inset-top) を作れないので、安全域を測る見えない要素の高さを書き換えて置き直させる
 const { launch, testPage } = require('./_env');
-const CH = '{"stars":1,"gauge":1,"bind":1,"entry":1,"pierce":1,"combo":1,"bench":1}';   // ためるの案内だけ残す（スクリーンショットの場面：第1章の主）
+const CH = '{"stars":1,"gauge":1,"bind":1,"entry":1,"pierce":1,"combo":1,"bench":1}';   // ためるの案内だけ残す（スクリーンショットの場面：第1主）
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 (async () => {
   const b = await launch();

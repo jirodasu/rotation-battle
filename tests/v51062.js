@@ -31,7 +31,7 @@ async function open(b, w, h, lang) {
       const dep = await p.evaluate(() => { const R = window.__rb; R.startFlow ? 0 : 0; document.querySelector('#begin') && document.querySelector('#begin').click(); return new Promise((ok) => setTimeout(() => ok({ sq: document.querySelectorAll('#runv [data-sq]:not(.lock):not([disabled])').length, dep: [...document.querySelectorAll('#runv [data-depth]')].filter((e) => !e.disabled && !e.classList.contains('lock')).length, txt: (document.getElementById('runv') || {}).textContent || '' }), 800)); });
       await p.click('#runv >> text=速攻の隊').catch(() => {}); await p.waitForTimeout(500);
       const t2 = await p.evaluate(() => (document.getElementById('runv') || {}).textContent || '');
-      ok(['速攻の隊', '堅守の隊', '双魔の隊'].every((k) => dep.txt.includes(k)) && ['章の主が硬い', '亜種が2つ重なる', '重なりが倍に'].every((k) => t2.includes(k)) && !/未解禁.*重なりが倍に/.test(t2) && (t2.match(/踏破済み/g) || []).length >= 4, '2 出発の準備に全部の隊、隊を選ぶと深さ4まで出る ' + t2.replace(/\s+/g, ' ').slice(0, 200));
+      ok(['速攻の隊', '堅守の隊', '双魔の隊'].every((k) => dep.txt.includes(k)) && ['主が硬い', '亜種が2つ重なる', '重なりが倍に'].every((k) => t2.includes(k)) && !/未解禁.*重なりが倍に/.test(t2) && (t2.match(/踏破済み/g) || []).length >= 4, '2 出発の準備に全部の隊、隊を選ぶと深さ4まで出る ' + t2.replace(/\s+/g, ' ').slice(0, 200));
     }
     ok(!errs.length, `4 ${w}×${h} エラーなし ` + errs.join(' / ')); await ctx.close();
   }

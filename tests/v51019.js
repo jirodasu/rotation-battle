@@ -64,7 +64,7 @@ const META = JSON.stringify({ runs: 3, clears: 1, best: 10, won: { 'std:1': 1 } 
       await sleep(p, 1500);
       const a = await p.evaluate((sh) => { const S = new Function('return ' + sh)(); return { title: document.getElementById('rvTitle').textContent, ev: S('#rvEvents'), evTxt: document.getElementById('rvEvents').textContent.slice(0, 30), track: S('#rvTrack'), roster: S('#rvRoster'), cards: S('#rvCards'), tap: S('#rvTap.on'), tapTxt: (document.getElementById('rvTap') || {}).textContent }; }, shown.toString());
       const hit = (x, y) => x && y && Math.min(x[2], y[2]) - Math.max(x[0], y[0]) > 1 && Math.min(x[3], y[3]) - Math.max(x[1], y[1]) > 1;
-      ok(/どちら|章の主/.test(a.title) && a.ev && !a.track && !a.roster && !a.cards, `2 ${w}px 地図の最初の段は出来事だけ「${a.evTxt}」 地図${!!a.track} 名簿${!!a.roster} 札${!!a.cards}`);
+      ok(/どちら|主/.test(a.title) && a.ev && !a.track && !a.roster && !a.cards, `2 ${w}px 地図の最初の段は出来事だけ「${a.evTxt}」 地図${!!a.track} 名簿${!!a.roster} 札${!!a.cards}`);
       ok(a.tap && /道を選ぶ/.test(a.tapTxt) && !hit(a.tap, a.ev), `2 ${w}px 案内「${a.tapTxt}」が出て、出来事の文に重ならない`);
       await p.touchscreen.tap(w / 2, 30); await sleep(p, 700);
       const c = await p.evaluate((sh) => { const S = new Function('return ' + sh)(); return { ev: S('#rvEvents'), track: S('#rvTrack'), cards: S('#rvCards') }; }, shown.toString());
