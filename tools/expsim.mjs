@@ -236,8 +236,11 @@ export function upgrade(m, U) {
   if (e.cap && e.atk > e.cap) e.atk = e.cap;   // 上限のある突入技（踏み込みは+8まで。ゲームの capEntry と同じ。v5.4.3）
 }
 // 章を越えたとき：全員全快、欠けた仲間の代わりを（職業はでたらめに）4人まで補う。空いたマスに回復列から入れる（ゲームの runGrid と同じ順）
-function reinforce(members, cfg, cols, R, uidBase) {
+// v5.10.92：代わりは来ない。倒れた仲間（lost）が、あとに倒れた順に戻る
+function reinforce(members, cfg, cols, R, uidBase, lost) {
+  while (lost && lost.length && members.length < cfg.party.length) { const m = lost.pop(), used = new Set(members.map((x) => x.r + ',' + x.c)); let pos = null; for (const r of [2, 1, 0]) for (let c = 0; c < cols; c++) if (!pos && !used.has(r + ',' + c)) pos = [r, c]; m.r = pos[0]; m.c = pos[1]; members.push(m); }
   members.forEach((m) => { m.hp = m.max; });
+  if (lost) return;
   const n = cfg.party.length; let k = 0;
   while (members.length < n) {
     const used = new Set(members.map((m) => m.r + ',' + m.c)); let pos = null;
@@ -259,7 +262,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   // v5.10.85：報酬の3択（ゲームの expReward3）。道で見える2種類から1つ（strat.type(types, 状況)）、中身3つと鍛錬（欠けていれば補充）から1つ（strat.item(候補, 状況)）。どちらも渡さなければでたらめ
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const giveReward3 = (step, ty) => {
-    const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock)), lack = members.length < cfg.party.length, L = [];
+    const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock)), lack = members.length < cfg.party.length && !(cfg.chiefs.includes(step) && step < cfg.nodes && lost.length), L = [];
     if (ty === 'relic' && !free.length) ty = 'up';
     if (ty === 'relic') shuf(free).slice(0, 3).forEach((x) => L.push({ k: 'relic', r: x }));
     else if (ty === 'up') shuf(members).slice(0, 3).forEach((m) => L.push({ k: 'up', m }));
@@ -353,7 +356,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * cfg.afterHeal)); });
     if (!last) {
       giveReward(step); if (elite) for (let q = 0; q < cfg.elite.extra; q++) giveReward(step);
-      if (chief) { if (BD) members.forEach((m) => { m.hp = m.max; }); else reinforce(members, cfg, cols, R, 's' + step); rests = 0; }   // 章を越えた（バディは仲間を補わず、全快だけ）
+      if (chief) { if (BD) members.forEach((m) => { m.hp = m.max; }); else reinforce(members, cfg, cols, R, 's' + step, lost); rests = 0; }   // 章を越えた（バディは仲間を補わず、全快だけ）
     }
   }
   // 第4章（試作・ステージ4設計書 2026-11-16）：cfg.ch4 を渡したときだけ。毒竜のあと「さらに底へ」（倒れた仲間は戻らない・章の主の休みの数え直し）。

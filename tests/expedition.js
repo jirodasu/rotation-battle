@@ -153,7 +153,7 @@ async function fight(p, seq) {
     }
     ok(!!end && !bad, '遠征を最後まで遊べる（' + (end || '止まった') + '・地点' + far + 'まで' + (bad ? '　表示に ' + bad : '') + '）');
   }
-  // 章の主を倒すと：報酬のあと次の章へ。全員全快し、欠けた仲間の代わりが合流して4人に戻る
+  // 章の主を倒すと：報酬のあと次の章へ。全員全快し、倒れた仲間が戻って4人になる（v5.10.92）
   async function goTo(step) {   // 地点 step の手前まで道を進めた状態にする
     await p.evaluate((step) => { const R = window.__rb, run = R.run; let cur = 'start'; const path = []; for (let i = 1; i < step; i++) { cur = R.ROUTE.nodes[cur].next[0]; path.push(cur); } run.path = path; run.node = step - 1; run.choices = R.routeChoices(); R.expShowMap([]); }, step);
     await sleep(p, 400);
@@ -169,13 +169,13 @@ async function fight(p, seq) {
   await p.click('#begin'); await sleep(p, 500);
   // 踏破の記録があると出発の準備（隊→深さ）が先に出る（v5.2.0）。標準の隊・深さ1を選ぶ
   for (let k = 0; k < 2 && await p.evaluate(() => /どの(隊|深さ)/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden); k++) { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await sleep(p, 500); }
-  await p.evaluate(() => { const run = window.__rb.run; run.members.pop(); run.members[0].hp = 5; run.chRests = 2; });
+  await p.evaluate(() => { const run = window.__rb.run; const m = run.members.pop(); m.hp = 0; m.fate = 'fallen'; run.gone.push(m); run.members[0].hp = 5; run.chRests = 2; });
   const w3 = await goTo(3);
   const rw3 = await p.evaluate(() => document.getElementById('rvTitle').textContent);
   await p.click('#rvCards .rv-card[data-i="1"]'); await sleep(p, 600);
   const c2 = await p.evaluate(() => { const run = window.__rb.run; return { node: run.node, n: run.members.length, full: run.members.every((m) => m.hp === m.max), ch: run.chRests, small: document.getElementById('rvSmall').textContent, ev: document.getElementById('rvEvents').textContent }; });
   ok(/勝利/.test(w3) && /勝利|報酬|レリック/.test(rw3), '第1章の主に勝つと報酬を選べる');
-  ok(c2.node === 3 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /合流/.test(c2.ev), '報酬のあと第2章へ：全員全快、欠けた仲間の代わりが合流して4人、章の休息回数は0 ' + JSON.stringify(c2));
+  ok(c2.node === 3 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /戻ってきた/.test(c2.ev), '報酬のあと第2章へ：全員全快、倒れた仲間が戻って4人（v5.10.92）、章の休息回数は0 ' + JSON.stringify(c2));
   // 最後の主（毒竜）に勝つと踏破
   const w10 = await goTo(10);
   const end10 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, boss: document.body.classList.contains('boss-stage') }));
