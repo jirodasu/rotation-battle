@@ -22,6 +22,8 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
   ok(e1.txt === '素早さ' + e1.spd + '防御' + e1.def, '1 敵の札：素早さ・防御は字と数字（v5.10.81） ' + JSON.stringify(e1));
   const fc = src.slice(src.indexOf('<span class="fc-sub">'), src.indexOf('<span class="fc-st">'));
   ok(fc.includes('ICON.spd') && fc.includes('ICON.shield') && !/<small>[速防]<\/small>/.test(fc), '2 敵が複数の札も同じ絵（字の「速」「防」なし）');
+  // 色は戦闘の始めに測る（v5.10.93：敵が硬くなり、下の4ターンのあとは攻撃列の仲間が倒れて番号が残らない）
+  const col = await p.evaluate(() => { const bg = (e) => e && getComputedStyle(e).backgroundColor; const a = [...document.querySelectorAll('#board .tok .nm .odn:not([hidden]):not(.now)')].map(bg); return { foe: bg(document.querySelector('.e-ord .odn:not(.now)')) || bg(document.querySelector('.e-ord .odn')), ally: a }; });
   let seen = [], tips = [];
   for (let t = 0; t < 4; t++) {
     if (await p.evaluate(() => window.__rb.phase) !== 'choose') break;
@@ -33,7 +35,6 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
   }
   ok(seen.length > 0 && seen.some((x) => x.inc.length) && seen.every((x) => x.n === 0 && !x.ah), '3 HPが少なくても「あと○発」は出ず、赤い数字は出る ' + JSON.stringify(seen));
   ok(tips.every((x) => !/発/.test(x)), '4 「あと○発」の説明は出ない ' + JSON.stringify(tips));
-  const col = await p.evaluate(() => { const bg = (e) => e && getComputedStyle(e).backgroundColor; const a = [...document.querySelectorAll('#board .tok .nm .odn:not([hidden]):not(.now)')].map(bg); return { foe: bg(document.querySelector('.e-ord .odn:not(.now)')) || bg(document.querySelector('.e-ord .odn')), ally: a }; });
   ok(col.ally.length > 0 && col.ally.every((c) => c === 'rgb(126, 29, 20)'), '5 仲間の行動順の番号は敵と同じ赤 ' + JSON.stringify(col));
   const tk = await p.evaluate(() => { const t = document.querySelector('.ticket'); const a = t && getComputedStyle(t, '::after'); return a ? { content: a.content, bw: a.borderTopWidth, bs: a.borderTopStyle } : null; });
   ok(!!tk && (tk.content === 'none' || tk.bs === 'none' || tk.bw === '0px'), '6 敵の行動の札に内側の白い枠線が無い ' + JSON.stringify(tk));
