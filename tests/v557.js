@@ -1,7 +1,7 @@
 // v5.5.7 地点選び A：選ぶたびに読む文字を減らす（地図をタップして選ぶ・目標は「?」・本文は「詳しく」）
 // 合格の基準（測る前に決めたもの）：
 //  1. 遠征の地図（393×852・320×568・844×390）：見えている文字が 90 字以下（v5.5.6 は約240字）。横にはみ出さない。「進む」ボタンが画面の中
-//  2. 見出しは「第1章　祈りの間」。「どちらへ進む？」は札が2つのとき出さない（文字は残す）。全10地点の目盛り（済み・いま・章の主）がある
+//  2. 見出しは「第1章　祈りの間」。「どちらへ進む？」は札が2つのとき出さない（文字は残す）。全10地点の目盛りは v5.10.94 でなくした（「地点 n/10」の字で分かる）
 //  3. 目標：初めての遠征の最初の地図だけ自動で開く。次の地図では閉じていて、「?」で開閉できる
 //  4. 札：選んだ札でも本文は隠れている。数字（HP など）は札の中で1回だけ。「詳しく」で本文が開き、「閉じる」で閉じる
 //  5. 地図の地点をタップすると、選んだ札が替わる。「進む」の文字は短く、読み上げには「…」へ進むが入る。押すとその地点へ進む
@@ -30,7 +30,7 @@ const VIS = () => { const out = []; const walk = (n) => { if (n.nodeType === 3) 
         goal: getComputedStyle(sub).display !== 'none' && /目標/.test(sub.textContent), over: document.documentElement.scrollWidth - innerWidth, goIn: go.bottom <= innerHeight + 1 && go.top >= 0,
         names: [...document.querySelectorAll('#rvRoster .rv-m > b')].map((e) => e.textContent), namesShown: [...document.querySelectorAll('#rvRoster .rv-m > b')].some((e) => getComputedStyle(e).clipPath === 'none') }; });
     ok(s.a && s.small === '' && !s.titleShown && s.title === 'どちらへ進む？', tag + ' 2 見出し（章）も「どちらへ進む？」も出さない（v5.10.27） ' + JSON.stringify({ small: s.small, title: s.titleShown }));
-    ok(s.prog === 10 && s.now === 1 && s.chief === 3, tag + ' 2 全10地点の目盛り（いま1・章の主3） ' + [s.prog, s.now, s.chief].join('/'));
+    ok(s.prog === 0, tag + ' 2 上の進み具合の帯は出さない（v5.10.94） ' + [s.prog, s.now, s.chief].join('/'));
     ok(s.goal, tag + ' 3 初めての遠征の最初の地図は、目標が開いている');
     ok(s.over <= 0 && s.goIn, tag + ' 1 横にはみ出さず、「進む」が画面の中 ' + JSON.stringify({ over: s.over, goIn: s.goIn }));
     ok(s.names.length === 4 && s.names.every(Boolean) && !s.namesShown, tag + ' 6 仲間の名前は見えないが、読み上げ用に残る ' + s.names.join('・'));

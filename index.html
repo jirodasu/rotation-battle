@@ -2129,7 +2129,7 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .route.rt-a .rt-n.mk { cursor: pointer; }
 .route.rt-a .rt-n .seal { fill: #1d2148; stroke: #8d8fbf; stroke-width: 2; stroke-dasharray: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
 .route.rt-a .rt-n .ic { fill: none; stroke: #c9cbf2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.route.rt-a .rt-n.locked { opacity: .78; }
+.route.rt-a .rt-n.locked .seal { fill: #20244a; stroke: #6e71a3; } .route.rt-a .rt-n.locked .ic { stroke: #a3a6d2; } .route.rt-a .rt-n.locked .rtfc, .route.rt-a .rt-n.locked .lb { opacity: .8; }   /* v5.10.94：メダルは透けさせない（道が下に見えていた） */
 .route.rt-a .rt-n.avail .seal { stroke: #ffc15a; stroke-width: 2.6; }
 .route.rt-a .rt-n.avail .ic { stroke: #ffc15a; }
 .route.rt-a .rt-n.avail:not(.sel) .seal { animation: rtaPulse 1.8s ease-in-out infinite; }
@@ -2157,7 +2157,7 @@ body.boss-stage .en-sun { background: radial-gradient(circle, #ffe7a3 0 50%, rgb
 .route.rt-a .rt-l.done { stroke: #e9b866; stroke-width: 3; stroke-dasharray: none; opacity: .75; }
 .route.rt-a .rt-l.go { stroke: #e9b866; stroke-width: 3; stroke-dasharray: none; opacity: .6; }
 .route.rt-a .rt-l.go.sel { stroke: #ffc15a; stroke-width: 3.6; opacity: 1; }
-.route.rt-a .rt-l.idle { stroke: #8d8fbf; stroke-width: 2.4; stroke-dasharray: 2 7; opacity: .8; }
+.route.rt-a .rt-l.idle { stroke: #8d8fbf; stroke-width: 2.4; stroke-dasharray: 2 7; opacity: .8; } .route.rt-a .rt-l.far { opacity: .45; }   /* v5.10.94：まだ先の道は薄く。いま選ぶ道を目立たせる */
 .route.rt-a .rt-dot { fill: #a9adde; stroke: #e9eaff; stroke-width: 1; pointer-events: none; }
 .route.rt-a .rt-dot.sel, .route.rt-a .rt-dot.done { fill: #ffc15a; stroke: #fff3d0; }
 .route.rt-a .rta-bg { stroke: #c9a35a; stroke-width: 1.6; }
@@ -3004,7 +3004,7 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 .rt-prog i { flex: 1 1 0; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink-soft) 28%, transparent); }
 .rt-prog i.done { background: var(--gold); }
 .rt-hd { margin: 0 6px 6px; font: 700 13px/1.3 var(--sans); color: #e9e4d2; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v5.10.79：地図の見出し */
-.runv.map-a .rt-hd { margin-right: 44px; }
+.runv.map-a .rt-hd { margin-right: 44px; line-height: 30px; margin-bottom: 8px; } @media (max-width: 350px) { .runv.map-a .rt-hd { font-size: 11.5px; letter-spacing: 0; } }   /* v5.10.94：上の帯をやめたので、「?」と同じ高さの1行に */
 .rt-lg { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; margin: 6px 4px 0; font: 600 12px/1.3 var(--sans); color: #c9cbf2; }   /* v5.10.79：凡例 */
 .rt-lg span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .rt-lg svg { width: 15px; height: 15px; fill: none; stroke: #c9cbf2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -3823,7 +3823,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.93</p>
+    <p class="c-ver" id="cVer">ver 5.10.94</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -4352,7 +4352,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "狙い　補助列（だれもいない）": "Target: Support row (empty)",
 "狙い　補助列の全員": "Target: everyone in the Support row",
 "狙い　攻撃列の全員": "Target: everyone in the Attack row",
-"倒れた仲間は戻らない。": "Fallen allies don't return.",
+"倒れた仲間は、章の主に勝つと戻る。": "Fallen allies return when you beat a Chapter Boss.",
 "灯": "Flame",
 "タップでスキップ ▶▶": "Tap to skip ▶▶",
 "縛り": "Bind",
@@ -5199,7 +5199,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "回せない： 縛られている。このターンは「回さない」だけ": "Can't rotate: bound. Hold only this turn",
 "環廊（深さ#）": "Ring Cloister (Depth #)",
 "地点#（深さ#）": "Stop # (Depth #)",
-"目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は戻らない。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・鍛錬・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies don't return. After each win, choose a reward to grow your squad (relics, skill boosts, training, allies).",
+"目標：地点#の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、章の主に勝つと戻る。勝つたびに報酬を選んで、隊を育てる（レリック・技の強化・鍛錬・仲間）。": "Goal: defeat the boss at Stop # and reach the First Flame sleeping at the bottom. Fallen allies return when you beat a Chapter Boss. After each win, choose a reward to grow your squad (relics, skill boosts, training, allies).",
 "@@@@": "@@@@",
 "@は力をためている。": "@ is charging power.",
 "@@は力をためている。": "@@ is charging power.",
@@ -5994,7 +5994,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.93';
+  const APP_VERSION = '5.10.94';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -11736,7 +11736,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const placeLabel = (n) => '地点 ' + n + ' / ' + RUN.nodes;
   /* 遠征地図の描画：いまの章を1つの島として描き、地点ごとの領地（ボロノイ分割）に分ける。
      道は ROUTE の接続そのもの。通った道は実線、いま進める道は金、その先は点線 */
-  const RT_W = 360, RT_H = 222, RT_HA = 360;   // RT_HA：遠征の地図（見本A・v5.8.20）は縦に広く、左下から右上へ進む
+  const RT_W = 360, RT_H = 222, RT_HA = 360;   // RT_HA：遠征の地図（見本A・v5.8.20）は縦に広い。v5.10.94 から左上から右下へ下る
   const rtHash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
   // 凸多角形でなくても、半平面で切り取る（Sutherland–Hodgman）
   function rtClip(poly, px, py, nx, ny) {
@@ -11762,8 +11762,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const n = ROUTE.nodes[id], j = rtHash(id) - 0.5, k = rtHash(id + 'y') - 0.5;
       const three = Object.keys(ROUTE.nodes).filter((o) => ROUTE.nodes[o].step === n.step).length === 3, dx = three ? (n.row === 1 ? (A ? 10 : 15) : A ? -5 : -7) : 0;  // 3つ並ぶ列は中央を少しずらし、文字の重なりを避ける
       const fx = (n.step - s0) / Math.max(1, s1 - s0);
-      pt[id] = A ? [X0 + (X1 - X0) * (fx < 1 ? fx * 0.9 : 1) + dx + j * 6, Y0 + (Y1 - Y0) * (0.5 + (n.y - 0.5) * 1.5) + k * 6 + 36 - 80 * fx - (fx === 1 ? 26 : 0)]   // v5.10.82：章の主は顔と名前の分だけ離して右上へ
-        : [X0 + (X1 - X0) * fx + dx + j * 8, Y0 + (Y1 - Y0) * n.y + k * 6];   // 見本A：先へ行くほど上へ（左下の入口から右上の章の主へ）
+      if (A) {   // v5.10.94（2026-12-25 Jiro さん）：左上の入口から右下の章の主へ、下っていく。地点は斜めの列にまっすぐ並べ、ずらしや揺らぎは付けない
+        const wide = Object.keys(ROUTE.nodes).filter((o) => ROUTE.nodes[o].step === n.step).length, ln = wide === 3 ? n.row - 1 : wide === 2 ? (n.row - 0.5) * 1.1 : 0, f = fx < 1 ? fx * 0.94 : 1, D = s1 - s0 >= 4 ? 62 : 74;
+        pt[id] = [46 + 252 * f - ln * D, 46 + 236 * f + ln * D]; return;
+      }
+      pt[id] = [X0 + (X1 - X0) * fx + dx + j * 8, Y0 + (Y1 - Y0) * n.y + k * 6];
     });
     // 島の輪郭：楕円を章ごとに少し崩す
     const isl = [], cx = RT_W / 2, cy = (H - 12) / 2, rx = RT_W / 2 - 6, ry = (H - 12) / 2 - 3;
@@ -11795,7 +11798,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // ★は「戦いの成績」だけに使う（v5.3.2）。遠征の地図では敵の強さを★で出さず、亜種かどうかだけを書く（強さは章で分かる）
     return { g: n.kind === 'fort' ? '主' : '戦', t: n.kind === 'fort' ? '章の主' : '戦闘', s: c.variant ? '亜種' : '' };   // v5.10.76：騎士団の30年の「★で強さ」の表示は削除
   }
-  // 地図の見本A（v5.8.20・2026-11-17 決定）：環廊の回廊を描いた地図に、大きなメダル（線画のアイコン）を置く。左下の入口から右上の章の主へ進む。
+  // 地図の見本A（v5.8.20・2026-11-17 決定）：環廊の回廊を描いた地図に、大きなメダル（線画のアイコン）を置く。左上の入口から右下の章の主へ下る（v5.10.94。それまでは左下から右上へ）。
   //   領地（.land）は見えない当たり判定として残す（タップの広さは今までどおり）。表示だけで、道の決まり・保存は変えない
   const RTA_IC = {
     gate: '<path d="M5 21V10a7 7 0 0 1 14 0v11"/><path d="M9 21v-7a3 3 0 0 1 6 0v7"/><path d="M3 21h18"/>',
@@ -11814,8 +11817,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       '<linearGradient id="rtaWater" x1="0" x2="1"><stop offset="0" stop-color="#3f6fa8" stop-opacity=".15"/><stop offset=".5" stop-color="#6fa0d8" stop-opacity=".5"/><stop offset="1" stop-color="#3f6fa8" stop-opacity=".15"/></linearGradient></defs>';
     a += '<rect class="rta-bg" x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="12" fill="url(#rtaBg)"/>';
     // v5.10.26：上のアーチの列・薔薇窓、下の地下水路・崩れた石・ろうそくは描かない（背景を簡略化。Jiro さんの指示）
-    // 両側の柱
-    a += '<g fill="rgba(10,12,32,.45)" stroke="' + T[2] + '" stroke-width="1" opacity=".9"><rect x="2" y="100" width="14" height="' + (H - 102) + '"/><rect x="' + (W - 16) + '" y="100" width="14" height="' + (H - 102) + '"/></g>';
+    // v5.10.94：両側の柱をやめ、下へ行くほど暗くなる段（下り階段）だけを薄く描く
+    [0.30, 0.52, 0.74].forEach((f, k) => { const y = H * f, x = W * f; a += '<path d="M2 ' + (y + 70).toFixed(0) + 'H' + (x - 34).toFixed(0) + 'V' + (y + 34).toFixed(0) + 'H' + (x + 34).toFixed(0) + 'V' + (y - 2).toFixed(0) + 'H' + (W - 2) + 'V' + (k === 2 ? H - 13 : H - 2) + (k === 2 ? 'a11 11 0 0 1 -11 11H13a11 11 0 0 1 -11 -11' : 'H2') + 'Z" fill="rgba(4,5,16,.26)"/>'; });
     return a;
   }
   function rtaIcon(k, x, y, sz) { return '<g class="ic" transform="translate(' + (x - sz / 2).toFixed(1) + ' ' + (y - sz / 2).toFixed(1) + ') scale(' + (sz / 24).toFixed(3) + ')">' + RTA_IC[k] + '</g>'; }
@@ -11833,9 +11836,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const H = G.H;
     rtFaces(G.all.filter((id) => rtFight(id)));
     let land = '', road = '', mark = '', glow = '';
-    G.all.forEach((id) => {
+    // v5.10.94：地図をすっきりさせる。通った地点と、ここから行ける地点だけを出す（もう行けない道は消す）。道の決まりは変えない
+    const show = new Set(seq.concat(here)), walk = (id) => ROUTE.nodes[id].next.forEach((t) => { if (G.all.includes(t) && !show.has(t)) { show.add(t); walk(t); } }); walk(here);
+    const rOf = (id) => { const k = ROUTE.nodes[id].kind, dense = G.span.length >= 5; return k === 'fort' || k === 'boss' ? (id === G.entry ? 29 : dense ? 38 : 42) : dense ? 25 : 28; };
+    G.all.filter((id) => show.has(id)).forEach((id) => {
       const n = ROUTE.nodes[id], st = id === here ? 'here' : done.has(id) ? 'done' : avail[id] != null ? 'avail' : 'locked';
-      const inf = rtInfo(id), p = G.pt[id], big = n.kind === 'fort' || n.kind === 'boss', dense = G.span.length >= 5, R = big ? (id === G.entry ? 29 : dense ? 38 : 42) : (dense ? 25 : 28), foe = rtFight(id) ? rtFoe(id) : null;   // 5列ある章（第3章）は少し小さく
+      const inf = rtInfo(id), p = G.pt[id], big = n.kind === 'fort' || n.kind === 'boss', dense = G.span.length >= 5, R = rOf(id), foe = rtFight(id) ? rtFoe(id) : null;   // 5列ある章（第3章）は少し小さく
       const cls = 'rt-n k-' + n.kind + ' ' + st + (id === sel ? ' sel' : '') + (rtElite(id) ? ' el' : '');
       const stTxt = { done: '攻略済み', here: '現在地', avail: '進める', locked: 'まだ進めない' }[st];
       const pick = avail[id] != null ? ' data-pick="' + avail[id] + '" tabindex="0" role="button" aria-pressed="' + (id === sel) + '" aria-label="地点' + n.step + '　' + inf.t + (inf.s && inf.s !== inf.t ? '　' + inf.s : '') + '（進める）"' : '';
@@ -11855,12 +11861,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
           : '<text class="lb s' + (st === 'avail' && foe ? ' rw' : '') + '" x="' + x + '" y="' + (p[1] + R + 14).toFixed(1) + '">' + (!foe ? inf.t : st === 'avail' ? (rwOf(id) ? (rtElite(id) ? '強敵 ' + RW_NM[rwOf(id)] + '2つ' : RW_NM[rwOf(id)]) : rtElite(id) ? '強敵 報酬2つ' : '報酬1つ') : inf.s) + '</text>') + (st !== 'done' && st !== 'here' && foe ? rtSign(id, Math.min(RT_W - 15, p[0] + R * .8), Math.max(15, p[1] - R * .74)) : '') + '</g>';
       // 分類の文字ラベルは付けない（UI監査 C10）。v5.10.79：次に行ける＝金で脈打つ、現在地＝白い二重の輪（明るさは次に行ける地点がいちばん。指示書 2026-12-22 項目3）
       ROUTE.nodes[id].next.forEach((t) => {
-        if (G.all.indexOf(t) < 0) return;
+        if (G.all.indexOf(t) < 0 || !show.has(t)) return;
         const q = G.pt[t], taken = seq.indexOf(t) > 0 && seq[seq.indexOf(t) - 1] === id, go = id === here && avail[t] != null;
-        const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, c1 = (p[0] + mx) / 2, k = (q[1] - p[1]) * 0.25;
         const kind = taken ? 'done' : go ? 'go' + (t === sel ? ' sel' : '') : 'idle';
-        road += '<path class="rt-l ' + kind + '" d="M' + x + ' ' + y + ' Q' + c1.toFixed(1) + ' ' + (p[1] + k).toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' T' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '"/>';
-        if (taken || go) road += '<circle class="rt-dot ' + kind + '" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4"/>';
+        // v5.10.94：道はまっすぐ。メダルの縁から縁までだけ引く（下に透けない）。途中の点は付けない
+        if (kind === 'idle' && st === 'done') return;   // 選ばなかった道は消す
+        const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, a = R + (st === 'here' ? 8 : 5), z = rOf(t) + (t === sel ? 9 : 5);
+        road += '<path class="rt-l ' + kind + (kind === 'idle' && st === 'locked' ? ' far' : '') + '" d="M' + (p[0] + ux * a).toFixed(1) + ' ' + (p[1] + uy * a).toFixed(1) + 'L' + (q[0] - ux * z).toFixed(1) + ' ' + (q[1] - uy * z).toFixed(1) + '"/>';
       });
     });
     return '<svg class="route rt-a" viewBox="0 0 ' + RT_W + ' ' + H + '" role="group" aria-label="遠征地図（' + chName(ch) + '）。' + (here === 'start' ? '出陣前' : '現在地は地点' + ROUTE.nodes[here].step) + '。光っているメダルへ進める">' +
@@ -11878,12 +11885,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const first = run.choices[0] && run.choices[0].rid, ch = first ? ROUTE.nodes[first].ch : ROUTE.nodes[here].ch;
     const G = rtGeo(ch), seq = ['start'].concat(run.path || []);
     if (EXPM()) {   // 地図の見本A（v5.8.20）
-      const prog = '<div class="rt-prog" role="img" aria-label="地点 ' + Math.min(run.node + 1, EXP.nodes) + ' / ' + EXP.nodes + '">' + Array.from({ length: EXP.nodes }, (_, i) => '<i class="' + (i < run.node ? 'done' : i === run.node ? 'now' : '') + (EXP.chiefs.includes(i + 1) ? ' chief' : '') + '"></i>').join('') + '</div>';
+// v5.10.94：地図の上の進み具合の帯はやめた（「地点 n/10」の字で分かる）
       const chips = []; for (let i = 0; i < ROUTE.chapters; i++) chips.push('<span class="' + (i < ch ? 'done' : i === ch ? 'now' : '') + '">' + chName(i) + '</span>');   // 章の名前の札（地点選びAでは隠れている。読み上げと古い画面のため残す）
       // v5.10.79（指示書 2026-12-22 項目4）：地図の見出し（深さ・章・地点 n/10）と、この地図に出ているアイコンの凡例
       const dp = +run.depth || 1, np = Math.min(run.node + 1, EXP.nodes);
       const hd = '<div class="rt-hd">' + (EN ? 'Depth ' + dp + '　Ch.' + (ch + 1) + ' ' + tr(chName(ch)) + '　Stop ' + np + '/' + EXP.nodes : '深さ' + dp + '　第' + (ch + 1) + '章 ' + chName(ch) + '　地点' + np + '/' + EXP.nodes) + '</div>';
-      return prog + hd + '<div class="rt-ch" aria-hidden="true">' + chips.join('<i></i>') + '</div>' + trackA(G, ch, here, done, avail, sel, seq);   // v5.10.82：顔と名前が出るので、下の凡例（アイコンの意味）はやめた
+      return hd + '<div class="rt-ch" aria-hidden="true">' + chips.join('<i></i>') + '</div>' + trackA(G, ch, here, done, avail, sel, seq);   // v5.10.82：顔と名前が出るので、下の凡例（アイコンの意味）はやめた
     }
     let land = '', road = '', mark = '';
     G.all.forEach((id) => {
@@ -12458,7 +12465,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const step = run.node + 1;
     const cards = run.choices.map((c) => (c.type === 'battle' ? expCard(c) : c.type === 'event' ? { ico: ICON.rot, t: '出来事', d: '道の途中で、何かに出会う。得るものと失うものの2択（安全な札もある）。章の主は強くならない。', k: [['中身', '着いてから'], ['章の主', 'そのまま']] } : (EXP.restRecallOnly ? restCard() : { ico: ICON.heart, t: '休息', d: '灯のそばで休む。着いたら「全員のHPを全快する」か「1人の突入技を鍛える」かを選ぶ' + (hpAvg() >= 100 ? '' : '（いまの平均HP ' + hpAvg() + '%）') + (relOn('chart') ? '。戦闘はない（古い地図：章の主は強くならない）。' : '。戦闘はなく、章の主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['選ぶ', '全快／鍛える'], ['章の主', relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%']] })));
     const chN = expCh(Math.min(run.node + 1, EXP.nodes)), goal = run.node === (run.skip0 ? 1 : 0) && !(+expMeta().runs);   // 地点選び A（v5.5.7）：上は「第N章 名前」だけ（地点は目盛りで）。目標は初めての遠征の最初だけ自動で開く
-    rvShow({ map: true, goal, small: '', title: run.choices.length > 1 ? 'どちらへ進む？' : step === EXP.nodes ? '最後の戦い' : '第' + (expCh(step) + 1) + '章の主', sub: expIsChief(step) ? '章の主が待つ。　' + growLine() : run.node === 0 && !run.relics.length ? '目標：地点' + EXP.nodes + 'の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は戻らない。' + growLine() : growLine(), events, cards,   // 隊の育ちを毎回見せる（v5.3.1）   // 遠征の目標は最初の地図で伝える（v5.2.2。以前は戦闘中の「★3を目指そう」）
+    rvShow({ map: true, goal, small: '', title: run.choices.length > 1 ? 'どちらへ進む？' : step === EXP.nodes ? '最後の戦い' : '第' + (expCh(step) + 1) + '章の主', sub: expIsChief(step) ? '章の主が待つ。　' + growLine() : run.node === 0 && !run.relics.length ? '目標：地点' + EXP.nodes + 'の主を倒し、底に眠る「最初の灯」へ。倒れた仲間は、章の主に勝つと戻る。' + growLine() : growLine(), events, cards,   // 隊の育ちを毎回見せる（v5.3.1）   // 遠征の目標は最初の地図で伝える（v5.2.2。以前は戦闘中の「★3を目指そう」）
       on: (i) => { if (expEnter(run.choices[i]) === false) expShowMap(['その道へは進めない。']); } });
   }
   function expEnter(c) {
