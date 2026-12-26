@@ -1,6 +1,6 @@
 // v5.6.4 QA指摘の直し（見込み・大技の狙い・数字の位置・運しだい・回せない理由・倒れる念押し）
 // 合格の基準（測る前に決めたもの）：
-//  1. 大技を「ためている」ターンの予告に「狙い」が出る（HPがいちばん低い仲間／攻撃列の全員 など）
+//  1. 大技を「ためている」ターンの予告に「狙い」が出る（攻撃列のHP最低／攻撃列の全員 など。v5.10.99 から範囲つき）
 //  2. 戦闘中に出る味方の回復・被弾の数字（.pop.dmg/.pop.heal）は、出た瞬間、その仲間の肖像の上の縁より上（肖像の上から12%より上）にある
 //  3. 見込みの札に「?」の文字が出ない（運しだいはサイコロの印と「運」）
 //  4. 気力が足りずに回せないとき、理由に「気力」が入る
@@ -24,7 +24,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"tri
   const aim = await p.evaluate(() => { const R = window.__rb; const e = R.expEnemy(3, null, 0); const i = e.pattern.findIndex((a) => a.rule === 'charge'); if (i < 0) return { none: true }; e.pattern = e.pattern.slice(i).concat(e.pattern.slice(0, i)); R.run.enemy = e; document.getElementById('runv').hidden = true; R.toPrepForTest(); return { txt: document.getElementById('ticket') ? document.getElementById('ticket').textContent : '' }; });
   await p.waitForTimeout(400);
   const tk = await p.evaluate(() => (document.getElementById('ticket') || {}).textContent || '');
-  ok(aim.none || /次大技.+(HP最低の1人|HP最多の1人|攻撃列の全員|を狙う|ランダム)/.test(tk), '1 ためのターンの予告に、次の大技の狙い（v5.10.81 から「次」の枠）：' + tk);
+  ok(aim.none || /次大技.+(攻撃列のHP最低|攻撃列のHP最多|攻撃列の全員|を狙う|ランダム)/.test(tk), '1 ためのターンの予告に、次の大技の狙い（v5.10.81 から「次」の枠）：' + tk);
   // 2〜5 戦う
   let rotDeny = '', sawQ = false, warns = 0;
   for (let i = 0; i < 400; i++) {

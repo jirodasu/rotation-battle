@@ -777,7 +777,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-r.oc-l b small { font-size: 10px; font-weight: 700; opacity: 0.7; margin-right: 3px; }
 .oc-r.oc-l b em { font-style: normal; opacity: 0.6; margin: 0 3px; font-size: 13px; }
 .oc-r.oc-l b small.oc-more { margin: 0 0 0 5px; opacity: 0.85; }
-.oc-hs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; min-height: 17px; line-height: 17px; font-size: 12px; } .oc-hs.oc-pad0 { visibility: hidden; } .oc-hs.oc-pad0 { display: block; } @media (max-height: 700px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } }
+.oc-hs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; min-height: 17px; line-height: 17px; font-size: 12px; } .oc-hs.oc-pad0 { visibility: hidden; } .oc-hs.oc-pad0 { display: block; } @media (min-height: 701px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } .oc-r.oc-l { min-height: 21px; } .oc-ico.uc-disc { width: 20px; height: 20px; } } @media (max-height: 700px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } }
 .oc-r.oc-h1 { display: inline-flex; align-items: baseline; gap: 4px; min-height: 0; } .oc-r.oc-h1 i { display: inline; font-size: 12px; max-width: none; opacity: .85; } .oc-r.oc-h1 b { font: 800 13px/17px var(--serif); font-variant-numeric: tabular-nums; } .oc-r.oc-h1 b em { font-style: normal; opacity: .6; margin: 0 1px; }
 .oc-r.oc-pad { visibility: hidden; }   /* v5.10.79：札の高さをそろえる見えない行 */
 .dock .btn.oc .oc-h { min-height: 23px; }   /* v5.10.79：「戦闘開始」と「回す・回さない」の見出しの高さをそろえる（行が3行になって、陣立てから最初の判断で盤が4px上がっていた） */
@@ -4901,6 +4901,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "倒れる": "falls",
 "最大HP+#": "Max HP +#",
 "ほか#人": "+# more",
+"回復#": "heals #", "受けるダメージなし": "no damage taken", "（回復#、受ける#）": " (heals #1, takes #2)",
 "ほか#人も受ける": "# other(s) also hit",
 "無傷。一巡りの灯で突入技強化": "Unhurt. Circuit of Flame boosts Vanguard",
 "。一巡りの灯で突入技強化": ". Circuit of Flame boosts Vanguard",
@@ -5405,7 +5406,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     i18nRule(/^(攻撃列|補助列|回復列) (.)側 (.+?)(?: HP(\d+))?(?: 攻撃補助\+(\d+))?(?: 防御補助-(\d+))?$/, (m) => ROW[m[1]] + ', ' + (SIDE[m[2]] || m[2]) + ': ' + nm(m[3]) + (m[4] ? ' HP ' + m[4] : '') + (m[5] ? ', ATK Support +' + m[5] : '') + (m[6] ? ', DEF Support -' + m[6] : ''));
     // 「X HP aからb」を並べた文：「この並びで戦闘開始：敵 HP 81から53、サギリ HP 26から14。回すと攻撃列が空になり、受けるダメージ2倍」
     const hpPart = (p) => { const q = /^(.+?) HP (\d+)から(\d+)(.*)$/.exec(p); if (q) return (q[1] === '敵' ? 'Foe' : tr(q[1])) + ' HP ' + q[2] + '→' + q[3] + tr(q[4]); return tr(p); };
-    const hpList = (x) => { const q = /^(.*?)(。.*)?$/.exec(x); return q[1].split('、').map(hpPart).join(', ') + (q[2] ? tr(q[2]) : ''); };
+    const hpList = (x) => { const q = /^(.*?)(。.*)?$/.exec(x); return q[1].split(/、(?![^（]*）)/).map(hpPart).join(', ') + (q[2] ? tr(q[2]) : ''); };
     i18nRule(/^([^：]+)：(.+ HP \d+から\d+.*)$/, (m) => tr(m[1]) + ': ' + hpList(m[2]));
     // 狙い：「戦士（一）」「HP最低のサギリ（右）」「攻撃列に騎士がいないため、HPが最も少ないツムギ」「攻撃列からランダム（3回）」
     const tgt = (x) => {
@@ -8785,7 +8786,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const L = [hs, hr, hp].filter((h) => h && !/class="why"/.test(h));
       const short = window.matchMedia && matchMedia('(max-height: 800px)').matches;   // 背の低い画面は盤の大きさが幅で決まり、札が伸びた分は上の段（敵の絵・ボタン）が詰まる。見えない行は足さず、2人以上が受けるときだけ伸ばす
       const nh = Math.max(short ? 1 : 2, ...L.map((h) => cnt(h, 'hurt'))), nc = chargeOn() && !short ? Math.max(2, ...L.map((h) => cnt(h, 'chg'))) : 0;
-      const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a0 = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k), j = a0.indexOf('<span class="oc-hs">'), a = j < 0 ? a0 : a0.slice(0, j); return pad(a, 'hurt', nh) + (j < 0 ? OC_HPAD : a0.slice(j)) + (nc ? pad(b, 'chg', nc, true) : b); })());
+      const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a0 = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k), j = a0.indexOf('<span class="oc-hs">'), a = j < 0 ? a0 : a0.slice(0, j); return pad(a, 'hurt', nh) + (j < 0 ? (tut && innerHeight <= 700 ? '' : OC_HPAD) : a0.slice(j)) + (nc ? pad(b, 'chg', nc, true) : b); })());
       hs = fix(hs); hr = fix(hr); hp = fix(hp);
     }
     if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]); if (emp[0]) hr += OC_EMP(true); if (emp[2]) hp += OC_EMP(false);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
@@ -13478,7 +13479,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const d = $('dock'); if (!d || WIDE.matches || $('app').offsetParent === null || !grid || !enemy) return;
     const key = innerWidth + 'x' + innerHeight + ':' + (document.documentElement.lang || '') + ':' + (tut ? 1 : 0); if (key === dockKey) return;
     const kids = [...d.children], sv = kids.map((e) => e.hidden), os = $('ocStay'), orr = $('ocRot'), ost = $('ocStart'), so = [os.innerHTML, orr.innerHTML, ost.innerHTML], mh = d.style.minHeight;
-    let fake = ''; try { fake = outlookHTML(outlook(grid, true, false)).split('<span class="oc-hs">')[0] + (innerHeight <= 800 ? OC_HPAD.replace('&nbsp;', '&nbsp;<br>&nbsp;') : OC_HPAD) + (chargeOn() ? chgRow(false) : ''); } catch (e) { return; }
+    let fake = ''; try { fake = outlookHTML(outlook(grid, true, false)).split('<span class="oc-hs">')[0] + (tut ? (innerHeight <= 700 ? '' : OC_HPAD) : innerHeight <= 800 ? OC_HPAD.replace('&nbsp;', '&nbsp;<br>&nbsp;') : OC_HPAD) + (chargeOn() ? chgRow(false) : ''); } catch (e) { return; }
     d.style.minHeight = '0px'; let h = 0;
     const meas = (ids) => { kids.forEach((e) => { e.hidden = !ids.includes(e.id); }); h = Math.max(h, d.getBoundingClientRect().height); };
     if (!os.innerHTML) os.innerHTML = fake; if (!orr.innerHTML) orr.innerHTML = fake; if (!ost.innerHTML) ost.innerHTML = fake;
