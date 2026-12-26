@@ -3,7 +3,7 @@
 //  1 遠征の画面（地図の全地点・戦闘の帯と「i」・主に勝ったあと・遊び方・図鑑・隊と深さ・実績）に「第n章」「章の主」「Chapter」が出ない
 //  2 場所の名前は出る（地図の見出し・戦闘の札）。英語に日本語が残らない
 //  3 地図のどの円も、中の色が同じ青。縁は 次に行ける＝金・いまいる＝白・強敵＝赤のまま
-//  4 地点3の主ジャイアントの「ぶちかまし」は20、ほかの地点の威力は v5.10.93 のまま
+//  4 地点3の主ジャイアントの「ぶちかまし」は深さ1だけ19（v5.10.98。深さ2からは20＝v51098 で確かめる）、ほかの地点の威力は v5.10.93 のまま
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const EN = process.env.RB_LANG === 'en', BAD = /第[0-9一二三四]章|章の主|[Cc]hapter|\bCh\.\d/, JA = /[ぁ-んァ-ヶ一-龠]/;
@@ -21,7 +21,7 @@ const EN = process.env.RB_LANG === 'en', BAD = /第[0-9一二三四]章|章の�
   await p.evaluate(() => { const R = window.__rb; let cur = 'start'; const path = []; for (let i = 1; i < 3; i++) { cur = R.ROUTE.nodes[cur].next[0]; path.push(cur); } R.run.path = path; R.run.node = 2; R.run.choices = R.routeChoices(); const m = R.run.members.pop(); m.hp = 0; m.fate = 'fallen'; R.run.gone.push(m); const c = R.run.choices[0], id = R.routeNodeId(c); R.run.map[id] = Object.assign({}, R.run.map[id], { rw: 'relic' }); R.run.pendId = id; R.expReward([]); }); await p.waitForTimeout(300); await p.click('#rvCards .rv-card[data-i="0"]'); const pass = await all('主に勝って次の場所へ', '#runv'); ok(EN ? /Passed through/.test(pass) : /祈りの間を抜けた。全員/.test(pass), '1 抜けた文');
   // 戦闘
   for (const st of [2, 3, 10]) { await p.evaluate((st) => { const R = window.__rb; let cur = 'start'; const path = []; for (let i = 1; i < st; i++) { cur = R.ROUTE.nodes[cur].next[0]; path.push(cur); } R.run.path = path; R.run.node = st - 1; path.concat(R.ROUTE.nodes[cur].next).forEach((x) => { if (R.run.map[x]) R.run.map[x] = Object.assign({}, R.run.map[x], { variant: null }); }); R.run.choices = R.routeChoices(); R.expEnterT(R.run.choices.find((c) => c.type === 'battle')); }, st); await p.waitForTimeout(900); const t = await all('戦闘 地点' + st, '#app .plate, #chapter, #foeIntro, #sheet, .sheet'); 
-    if (st === 3) { const q = await p.evaluate(() => { const E = window.__rb.enemy, out = []; const w = (o) => { if (o && typeof o === 'object') { if (o.name === 'ぶちかまし') out.push(o.dmg); Object.values(o).forEach((v) => typeof v === 'object' && w(v)); } }; w(E.pattern || E.pat || E.acts); return out; }); ok(q.length && q.every((x) => x === 20), '4 ぶちかまし ' + q); } }
+    if (st === 3) { const q = await p.evaluate(() => { const E = window.__rb.enemy, out = []; const w = (o) => { if (o && typeof o === 'object') { if (o.name === 'ぶちかまし') out.push(o.dmg); Object.values(o).forEach((v) => typeof v === 'object' && w(v)); } }; w(E.pattern || E.pat || E.acts); return out; }); ok(q.length && q.every((x) => x === 19), '4 ぶちかまし（深さ1は v5.10.98 から19）' + q); } }
   const d = await p.evaluate(() => window.__rb.EXP && window.__rb.EXP.dmg); if (d) ok(d.join() === '0.665,0.665,0.651,0.665,0.665,0.627,0.665,0.665,0.665,0.627', '4 地点ごとの威力 ' + d.join());
   await all('遊び方・設定・物語・図鑑（作ってある画面の文字）', '#help, #settings, .modal, [role="dialog"]');
   ok(!errs.length, 'ページのエラーなし ' + errs.slice(0, 3).join(' / ')); await b.close(); console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);
