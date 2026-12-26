@@ -20,14 +20,14 @@ const { launch, testPage } = require('./_env');
     const chk = async (lab) => { const r = await p.evaluate(() => {
       const E = __rb.enemy, P = E.pattern, L = P.length, q = (s) => document.querySelector(s).getBoundingClientRect(), hit = (a, c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1;
       const cells = [...document.querySelectorAll('#ticket .tq')], bad = [];
-      if (cells.length !== 3) bad.push('枠が3つでない');
+      if (cells.length !== 2) bad.push('枠が2つでない（v5.10.97：いま・次）'); { const m = document.getElementById('foeMore'), a = m.getBoundingClientRect(); if (m.hidden || a.width < 44 || a.height < 44 || a.right > innerWidth || cells.some((c) => hit(c.getBoundingClientRect(), a)) || Math.abs(a.top - cells[0].getBoundingClientRect().top) > 1) bad.push('≫ のボタンが正しくない'); }
       cells.forEach((c, k) => { const a = P[(__rb.turn - 1 + k) % L], nm = c.querySelector('b.disp:not(.tq-n)'); if (!nm.textContent.startsWith(a.name)) bad.push(k + '番目の技が違う'); if (nm.scrollWidth > nm.clientWidth + 1) bad.push(a.name + 'が切れる');
         const prev = k ? P[(__rb.turn - 2 + k) % L] : null; if (k && !!c.classList.contains('big') !== !!(a.dmg && (a.big || a.doom || prev.rule === 'charge'))) bad.push('大技の印が違う');
         const n = c.querySelector('.tq-n, .t-dmg'), hd = [...c.querySelectorAll('.tq-k s')].filter((e) => e.offsetParent); if (n && hd.some((e) => hit(e.getBoundingClientRect(), n.getBoundingClientRect()))) bad.push(a.name + 'の数字と見出しが重なる'); if (n && k && !n.textContent.startsWith(String(a.dmg))) bad.push('数字が違う'); });
       const t = q('#ticket'); if (hit(q('.ehp'), t) || hit(q('#ename'), t)) bad.push('予告が敵の名前・HPに重なる'); const es = document.getElementById('espd'); if (es.offsetParent && hit(es.getBoundingClientRect(), t)) bad.push('素早さ・防御が隠れる');
       if (t.bottom > q('.slot').top + 1) bad.push('予告が盤に重なる'); if (document.documentElement.scrollHeight > innerHeight + 1) bad.push('画面からはみ出す');
       document.querySelectorAll('.oc-r[data-k="foe"]').forEach((e) => { if (!e.offsetParent) return; const m = e.dataset.say.match(/HP (\d+)から(\d+)/), i = e.querySelector('.oc-bar i'), s = e.querySelector('.oc-bar s'); if (Math.abs(parseFloat(i.style.width) - m[2] / E.max * 100) > .2 || Math.abs(parseFloat(s.style.width) - Math.max(0, m[1] - m[2]) / E.max * 100) > .2 || !i.offsetHeight && +m[2]) bad.push('棒の長さが違う'); });
-      return bad; }); ok(!r.length, S + lab + (r.length ? ' ' + r.join('・') : ' 3枠・HP・棒が正しい')); };
+      return bad; }); ok(!r.length, S + lab + (r.length ? ' ' + r.join('・') : ' 2枠・≫・HP・棒が正しい')); };
     await chk('陣立て'); await p.click('#btnStart');
     for (let k = 0; k < 4; k++) { await p.waitForFunction(() => __rb.phase === 'choose' || __rb.phase === 'over', null, { timeout: 30000 }); if (await p.evaluate(() => __rb.phase === 'over')) break; await p.waitForTimeout(700); await p.evaluate(() => { const t = document.getElementById('tip'); if (!t.hidden) document.getElementById('tipOk').click(); }); await chk('ターン' + (k + 1)); await p.click('#btnStay'); await p.waitForTimeout(400); }
     if (await p.evaluate(() => __rb.phase !== 'over')) { await p.waitForFunction(() => __rb.phase === 'choose' || __rb.phase === 'over', null, { timeout: 30000 }); }

@@ -61,6 +61,9 @@ const CALLS = { save: 'S.save()', entry_cue: 'S.entry(0)', fallen: 'S.fallen()',
       ok(!bad.length, '6 [' + tag + '] 15の場面とも以前の合成音で鳴る ' + bad.join(','));
     }
     ok(!errs.length, '7 [' + tag + '] ページのエラーなし ' + errs.join('/'));
+  // v5.10.97 人間型の敵の攻撃音：通常・大技・像（低い）・祈り手（高い）。ほかの敵の音は変わらない
+  { const R = {}; for (const [k, f] of [['m', "S.foe('man', false)"], ['big', "S.foe('man', true)"], ['st', "S.foe('man:0.86', false)"], ['pr', "S.foe('man:1.12', false)"], ['horn', "S.foe('horn', false)"]]) R[k] = await p.evaluate((x) => window.__snd88.run('(S) => ' + x, 1.2), f);
+    if (Object.values(R).every((x) => x.bufs.join() === 'synth')) ok(R.m.peak > 0.02, 'v5.10.97 音のファイルが読めないときも、合成の音が鳴る'); else ok(['m', 'big', 'st', 'pr'].every((k) => R[k].bufs.join() === 'foe_man') && R.m.rates[0] === 1 && R.big.rates[0] === 0.88 && R.st.rates[0] === 0.86 && R.pr.rates[0] === 1.12 && R.horn.bufs.join() === 'foe_horn', 'v5.10.97 人間型の敵の音 ' + JSON.stringify(['m', 'big', 'st', 'pr', 'horn'].map((k) => [k, R[k].bufs.join(), R[k].rates[0], R[k].starts[0], R[k].peak.toFixed(2)]))); ok(R.m.peak <= 1 && R.big.peak <= 1, 'v5.10.97 音が割れない'); }
     await ctx.close(); await b.close();
   }
   console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);

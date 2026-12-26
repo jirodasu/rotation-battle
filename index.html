@@ -2892,10 +2892,6 @@ body:not(.boss-stage)[data-ch="2"] #runv.is-map .r-card { background-image: line
 .strip .stone rect { mix-blend-mode: overlay; }
 .strip .ck path { fill: none; stroke: rgba(10, 6, 4, 0.32); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .strip .ck.hi path { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1.1; }
-.strip .cn { position: absolute; width: 26px; height: 26px; pointer-events: none; }
-.strip .cn svg { width: 100%; height: 100%; display: block; }
-.strip .cn.tl { left: 3px; top: 3px; } .strip .cn.tr { right: 3px; top: 3px; transform: scaleX(-1); }
-.strip .cn.bl { left: 3px; bottom: 3px; transform: scaleY(-1); } .strip .cn.br { right: 3px; bottom: 3px; transform: scale(-1, -1); }
 #tip .nw { white-space: nowrap; }
 .board .rail { transform: translateX(calc(-1 * var(--bleed, 0px) + 8px)); color: #f4ead6; }
 .board .rail em { color: #f4ead6; font-size: 14px; font-weight: 800; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.12); }
@@ -3567,8 +3563,14 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 .stage.q3 .ehpm { margin-left: 0; font-size: 15px; line-height: 1; }
 .stage.q3 .e-ord { position: static; transform: none; margin-left: auto; }
 .stage.q3 .eart { top: -6px; bottom: 68px; right: -4px; max-width: 45%; }
-.ticket.q3:not(.p) { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1.12fr) minmax(0, 1.06fr) !important; gap: 4px; padding: 0 !important; background: none; filter: none; align-items: stretch; bottom: 2px; }
+.ticket.q3:not(.p) { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) !important; left: 0; right: 50px; width: auto; gap: 4px; padding: 0 !important; background: none; filter: none; align-items: stretch; bottom: 2px; }
 .ticket.q3.tip-ping { animation: none; }
+/* v5.10.97（2026-12-26 Jiro さん）：予告は「いま・次」の2つ。その先は「≫」で、i と同じ敵の詳細へ */
+.foe-more .fm-x { display: none; }
+.stage.q3 .foe-more { left: auto; right: 0; bottom: 2px; transform: none; width: 46px; height: 62px; padding: 0; border-radius: 4px; border: 0; background: rgba(27, 39, 64, .94); box-shadow: inset 0 0 0 1px #3d5273; color: #f0cf86; display: grid; place-items: center; }
+.stage.q3 .foe-more[hidden] { display: none; }
+.stage.q3 .foe-more .fm-t, .stage.q3 .foe-more > i { display: none; } .stage.q3 .foe-more .fm-x { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.stage.q3 .foe-more:active { background: rgba(60, 80, 120, .96); }
 .tq { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 62px; padding: 4px 7px; overflow: hidden; box-sizing: border-box; border-radius: 4px; background: rgba(27, 39, 64, .94); box-shadow: inset 0 0 0 1px #3d5273; color: #f3ead6; }
 .tq.now { background: rgba(34, 50, 80, .96); box-shadow: inset 0 0 0 2px #d8b56a; }
 .tq.big { background: rgba(74, 22, 24, .95); box-shadow: inset 0 0 0 2px #d2433c; }
@@ -3584,7 +3586,7 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 .tq .t-dmg { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 4px; } .tq .t-dmg b { font: 800 22px/1 var(--serif) !important; color: #ff8a62; } .tq .t-dmg small { font-size: 12px; color: #d3dcec; white-space: nowrap; } .tq .t-dmg b small, .tq-n small { font-size: 12px; color: inherit; }
 .tq .t-dmg .rl-g, .tq .t-dmg small svg { width: 12px; height: 12px; }
 @media (max-height: 700px), (max-width: 359px) {
-  .tq { height: 46px; gap: 2px; padding: 3px 5px; } .tq > .t-aim, .tq .t-main .t-aim:not(.t-doom) { display: none; } .tq b.disp:not(.tq-n) { font-size: 14px; } .tq.now .t-main > b.disp { font-size: 15px; } .tq .tq-n { font-size: 17px; right: 4px; } .tq .t-dmg b { font-size: 18px !important; }
+  .stage.q3 .foe-more { height: 46px; } .tq { height: 46px; gap: 2px; padding: 3px 5px; } .tq > .t-aim, .tq .t-main .t-aim:not(.t-doom) { display: none; } .tq b.disp:not(.tq-n) { font-size: 14px; } .tq.now .t-main > b.disp { font-size: 15px; } .tq .tq-n { font-size: 17px; right: 4px; } .tq .t-dmg b { font-size: 18px !important; }
   .stage.q3 .espd { display: none; } .app.fit .stage.q3 .ehp, .stage.q3 .ehp { top: 27px; width: 60%; } .stage.q3 .ehpn { font-size: 18px; } .stage.q3 .ehp .ebar { height: 11px; } .stage.q3 .eart, .app.fit .stage.q3 .eart { top: -8px; bottom: 50px; max-width: 38%; }
 }
 @media (max-width: 359px) { .tq-f { width: 13px; height: 13px; } .tq.big:not(.now) .tq-k s:first-of-type { display: none; } }
@@ -3750,7 +3752,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     <div class="foes" id="party" role="group" aria-label="敵の3体（タップで攻撃対象を選ぶ）"></div>
     <div class="ticket" id="ticket"></div>
     <div class="intent" id="tutIntent" aria-hidden="true" hidden></div>
-    <button class="foe-more" id="foeMore" type="button" aria-label="敵の詳細を開く（行動パターン・その次の行動）" hidden>敵の詳細（その次の行動）<i aria-hidden="true">▸</i></button>
+    <button class="foe-more" id="foeMore" type="button" aria-label="敵の詳細を開く（行動パターン・その次の行動）" hidden><span class="fm-t">敵の詳細（その次の行動）</span><i aria-hidden="true">▸</i><svg class="fm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M12.500 5l7 7-7 7"/></svg></button>
   </section>
   <div class="peek" id="peek" role="region" aria-label="仲間の詳細" aria-live="polite" hidden></div>
 
@@ -3826,7 +3828,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.10.96</p>
+    <p class="c-ver" id="cVer">ver 5.10.97</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3864,7 +3866,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     </ul>
     <ul class="steps" id="hTier2" role="tabpanel" aria-labelledby="hTab2" hidden>
       <li><span class="ico r0 disp" style="font-size:14px">突</span><div><b>突入技</b>回して攻撃列に入った仲間は、そのターンだけ職業ごとの技を出す。「回す」を長押しした先読みで「突」が付いた仲間が対象。</div></li>
-      <li><span class="ico rd disp" style="font-size:14px">次</span><div><b>予兆</b>敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。</div></li>
+      <li><span class="ico rd disp" style="font-size:14px">次</span><div><b>予兆</b>敵の予告には、このターンの攻撃が出る。「≫」を押すと「その次」の行動も見える。2手先を見て回すかどうかを決めよう。</div></li>
       <li><span class="ico rd disp" style="font-size:14px">溜</span><div><b>ちからをためる</b>そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。</div></li>
       <li><span class="ico rd disp" style="font-size:12px">防無</span><div><b>防無効（防御補助を無視）</b>防御補助で軽くできない攻撃。HPの多い仲間で受けよう。</div></li>
       <li><span class="ico rs"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12 14.4 14.4 12 21.5 9.6 14.4 2.5 12 9.6 9.6Z" fill="currentColor"/></svg></span><div><b>遠征</b>地の底の大聖堂「環廊」を、4人で下っていく。目指すのは、底に眠る「最初の灯」。回すことは、灯を受け渡すこと。祈りの間・貝殻の書庫・魔王の眠る祭壇の三つの場所を進む。道は2つから選ぶ。戦闘に勝つと、回転レリック（遠征を助ける遺物）・突入技の強化・全員の最大HPを上げる鍛錬から1つを選べる。倒れた仲間がいれば、代わりに1人を呼び戻せる。「強敵」は手強いが、報酬を2つ選べる。「出来事」は、得るものと失うものの2択。倒れた仲間がいるときは「休息」で最後の1人を呼び戻せるが、その場所の主が強くなる。地点3・6の主を倒すと次の場所へ（全員全快、倒れた仲間も戻る）。地点10の毒翼の魔王を倒せば踏破。</div></li>
@@ -4112,7 +4114,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // 縦持ち・上の帯
     'スマホを縦にしてください': 'Please hold your phone upright', '縦に戻すと、続きから遊べます': 'Turn it back to continue where you left off',
     '第#戦　ターン#': 'Battle # · Turn #', 'ターン#': 'Turn #', '履歴': 'Log', '第一章': 'Chapter I', '第二章': 'Chapter II', '第三章': 'Chapter III', '第四章': 'Chapter IV',
-    '敵の詳細（その次の行動）': 'Enemy details (next moves)', '並びを回す': 'Rotate order', '気力いらず': 'No Spirit cost', '戦闘開始': 'Start Battle', '演出を飛ばす ▶▶': 'Skip ▶▶',
+    'その先の行動を見る（敵の詳細を開く）': 'See the moves after that (enemy details)', '敵の詳細（その次の行動）': 'Enemy details (next moves)', '並びを回す': 'Rotate order', '気力いらず': 'No Spirit cost', '戦闘開始': 'Start Battle', '演出を飛ばす ▶▶': 'Skip ▶▶',
     '回す': 'Rotate', '突入技': 'Vanguard Skill', '強化': 'Boost', '回さない': 'Hold', 'これまでの出来事': 'Battle log', '終了': 'Quit', 'つぎへ': 'Next',
     'タイトルへ戻る': 'Back to title', 'これまでの出来事を全部見る': 'View the full battle log', '戦闘を2倍速にする': 'Battle speed ×2', '効果音': 'Sound effects',
     '敵（タップで詳細）': 'Enemy (tap for details)', '敵のHP': 'Enemy HP', '敵の3体（タップで攻撃対象を選ぶ）': 'Three enemies (tap to choose a target)', '敵の詳細を開く（行動パターン・その次の行動）': 'Open enemy details (pattern and next move)',
@@ -4137,7 +4139,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     '第2章から。灯を掲げるのは、戦闘開始のとき攻撃列にいた2人（炎の印）。回すたびに灯は回復列・補助列と巡り、列のランタンが1つ灯る（回さないときは消えない。戦闘ごとに消えてから始まる）。3つ目が灯る回転で2人が攻撃列に戻り、突入技が2倍になる。誰を最初に攻撃列へ置くかが作戦になる。': 'From Chapter 2. The two allies in the Attack row when battle starts carry the flame (flame mark). Each rotation moves the flame through the Heal and Support rows and lights one lantern (Hold does not put it out; it resets each battle). On the rotation that lights the third lantern, the two return to the Attack row and their Vanguard Skills are doubled. Who you place in the Attack row first is your strategy.',
     '赤く光る仲間': 'Allies glowing red', '敵が次に狙う仲間。敵は攻撃列の仲間だけを狙う。攻撃列が空だと、次の列が狙われて被害は2倍。': 'The enemy\'s next target. Enemies only target the frontmost row. If the Attack row is empty, the next row is targeted and takes double damage.',
     'もっと「くわしく」 →': 'More details →', '突': 'V', '回して攻撃列に入った仲間は、そのターンだけ職業ごとの技を出す。「回す」を長押しした先読みで「突」が付いた仲間が対象。': 'An ally who rotates into the Attack row uses their class skill that turn. Long-press Rotate to preview; allies marked "V" will use it.',
-    '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。敵をタップすると「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap the enemy to see the move after that too. Look two moves ahead to decide whether to rotate.',
+    '次': 'Next', '予兆': 'Forecast', '敵の予告には、このターンの攻撃が出る。「≫」を押すと「その次」の行動も見える。2手先を見て回すかどうかを決めよう。': 'The enemy\'s forecast shows this turn\'s attack. Tap » to see the move after that too. Look two moves ahead to decide whether to rotate.',
     '溜': 'Chg', 'ちからをためる': 'Charging', 'そのターンは攻撃してこない。次のターンに「大技」が来る合図。今のうちに回して、元気な仲間を前へ。': 'It won\'t attack this turn. A Heavy Attack is coming next turn. Rotate now and put healthy allies up front.',
     '防無': 'Prc', '防無効（防御補助を無視）': 'Pierce (ignores DEF Support)', '防御補助で軽くできない攻撃。HPの多い仲間で受けよう。': 'DEF Support cannot reduce this attack. Take it with an ally who has lots of HP.',
     '遠征': 'Expedition',
@@ -6023,7 +6025,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.10.96';
+  const APP_VERSION = '5.10.97';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6067,11 +6069,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     name: '三位一体', par: 9, allowFallen: 1, steps: [],   // v5.10.7：三位一体は出さない（敵は毎回1体。2026-11-30 承認）。しくみは止めただけで残す
     share: 1, warnAhead: { withPriest: 1, noPriest: 1 },
     foes: [
-      { id: 'statue', name: '鎮守の像', short: '像', art: 'statue', voice: 'club', hp: 30, def: 4, spd: 3, pattern: [
+      { id: 'statue', name: '鎮守の像', short: '像', art: 'statue', voice: 'man:0.86', hp: 30, def: 4, spd: 3, pattern: [
         { name: 'なぎはらい', glyph: '腕', rule: 'all', dmg: 5 }] },
-      { id: 'priest', name: '祈り手', short: '祈', art: 'priest', voice: 'bite', hp: 14, def: 0, spd: 6, pattern: [
+      { id: 'priest', name: '祈り手', short: '祈', art: 'priest', voice: 'man:1.12', hp: 14, def: 0, spd: 6, pattern: [
         { name: '癒しの祈り', glyph: '癒', rule: 'mend', heal: 5 }] },
-      { id: 'judge', name: '断罪者', short: '断', art: 'judge', voice: 'horn', hp: 22, def: 0, spd: 5, pattern: [
+      { id: 'judge', name: '断罪者', short: '断', art: 'judge', voice: 'man', hp: 22, def: 0, spd: 5, pattern: [
         { name: '断罪の一閃', glyph: '断', rule: 'lowhp', dmg: 8 }] }
     ]
   };
@@ -6325,6 +6327,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     foe_club: { url: 'snd/se_foe_club.wav', g: 1 },
     foe_horn: { url: 'snd/se_foe_horn.wav', g: 1 },
     foe_dragon: { url: 'snd/se_foe_dragon.wav', g: 1 },
+    // v5.10.97（2026-12-26 Jiro さん依頼）：人間型の敵（断罪者・鎮守の像・祈り手）の攻撃。仲間のトワの斬る音に、ElevenLabs で作った重い斬り・粘る音・毒の滴る音を重ねた（−20 LUFS、2〜6kHz −15dB、8kHz以上 −44dB）
+    foe_man: { url: 'snd/se_foe_man.wav', g: 1 },
     bgmBattle: { url: 'snd/bgm_battle.mp3', g: 0.58, ls: 11.08, le: 63.458844 },
     bgmTitle: { url: 'snd/bgm_title.mp3', g: 0.91, ls: 8.78, le: 71.936531 },     // v5.10.16 タイトル・隊選び・結果。低音が多くスマホのスピーカーで小さく聞こえるので、戦闘より少し大きく。v5.10.48 0.72→0.91（スマホで戦闘より3.5dB小さかった）
     bgmChoice: { url: 'snd/bgm_choice.mp3', g: 0.46, ls: 6.0, le: 51.002562 },    // v5.10.16 報酬・地図・入団・出来事（march）。考える画面なので戦闘の約8割
@@ -6573,6 +6577,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 敵ごとの攻撃の予備動作音（ネズミ＝かみつき、巨人＝こんぼう、鼻の獣＝突進のいななき）
   SFX.foe = (kind, big) => {
     if (!can()) return;
+    // 人間型は 'man:高さ'。踏み込みがいちばん前に出る瞬間（ふつう0.17秒・大技0.26秒）に音の山が来るよう、少し待って鳴らす
+    const mk = /^man(?::([\d.]+))?$/.exec(kind);
+    if (mk) { if (playFile('foe_man', (+mk[1] || 1) * (big ? 0.88 : 1), big ? 1.3 : 1, (big ? 0.19 : 0.1) / Math.max(1, SPD))) { if (big) duck(0.55, 0.5); return; } kind = 'club'; }
     if (playFile('foe_' + kind, big ? 0.9 : 1, big ? 1.3 : 1)) { if (big) duck(0.55, 0.5); return; }   // v5.10.28 録音した敵の攻撃音。ためた大技は少し低く大きく
     const t = now(), d = bus.sfx;
     if (kind === 'bite') {
@@ -7190,9 +7197,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       }
       ck += '<path d="' + d + '"/>';
     }
-    const cn = (c) => '<i class="cn ' + c + '"><svg viewBox="0 0 34 34"><use href="#rbCorner"/></svg></i>';
     return '<svg class="stone" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="110" filter="url(#rbSt' + r + ')"/>' +
-      '<g class="ck hi" transform="translate(.8 1.1)">' + ck + '</g><g class="ck">' + ck + '</g></svg>' + cn('tl') + cn('tr') + cn('bl') + cn('br');
+      '<g class="ck hi" transform="translate(.8 1.1)">' + ck + '</g><g class="ck">' + ck + '</g></svg>';   // v5.10.97（2026-12-26 Jiro さん）：列の四隅の金色の金具はなくした
   }
   // 盤の横幅を変える（作り直す。操作は盤への委譲なので付け直しは要らない）
   function setCols(n) {
@@ -8139,7 +8145,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     } else { ico = La.glyph; head = L.name + '　' + La.name; dmg = La.dmg || null; sub = verb(lead.desc || ''); }
     // 下の予告の札は、大技の予告のときだけ出す（普段の技・予測は、敵のパネルに集約。v5.1.57）
     const showT = !!(warn && warn.seen);
-    t.classList.toggle('off', !showT); $('stage').classList.toggle('noticket', !showT); $('foeMore').hidden = showT;
+    t.classList.toggle('off', !showT); $('stage').classList.toggle('noticket', !showT); $('foeMore').hidden = showT; $('foeMore').setAttribute('aria-label', '敵の詳細を開く（行動パターン・その次の行動）');
     t.classList.add('p');
     t.classList.toggle('busy', phase === 'resolve' || phase === 'over');
     t.classList.toggle('charge', chg);
@@ -8201,7 +8207,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function renderTicket() {
     $('stage').classList.toggle('q3', !tut && !enemy.party); $('ticket').classList.toggle('q3', !tut && !enemy.party);
     if (enemy.party) { const g = showGhost(); renderPartyTicket(g, g ? previewGrid() : grid); return; }
-    $('ticket').classList.remove('p', 'off'); $('stage').classList.remove('noticket'); $('foeMore').hidden = true;
+    $('ticket').classList.remove('p', 'off'); $('stage').classList.remove('noticket'); $('foeMore').hidden = !!tut; $('foeMore').setAttribute('aria-label', 'その先の行動を見る（敵の詳細を開く）');
     const act = curAct(), gh = showGhost(), info = targetInfo(act, gh ? previewGrid() : grid);
     if (phase === 'choose') info.desc = info.desc.replace('狙い　', gh ? '回すと　' : '回さないと　');
     const t = $('ticket');
@@ -8220,7 +8226,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const nowDmg = (chg ? '<span class="t-dmg"><b class="disp" style="font-size:18px">' + (bnd ? '縛り' : 'ため') + '</b><small>攻撃なし</small></span>'
         : (() => { const fr2 = frontRow(gh ? previewGrid() : grid), dbl = fr2 > 0 && act.rule !== 'random', raw = (dbl ? act.dmg * 2 : act.dmg) * (act.hits || 1), h = act.rule === 'random' ? null : actHit(enemy, act), cut = !!h && h.hi < raw;   // 味方ごとに違うときは範囲を出さない（味方カードの個別の予測に一本化）。全員が軽くなるとき（静けさの衣など。v5.8.0）は、いちばん大きい数字を「軽減後」で出す
           return '<span class="t-dmg' + (dbl ? ' dbl' : '') + (cut ? ' cut' : '') + '"><b class="disp">' + (cut ? String(h.hi) : (dbl ? act.dmg * 2 : act.dmg) + (act.hits > 1 ? '<small>×' + act.hits + '</small>' : '')) + '</b><small>' + (cut && h && h.rel ? gemI([1], 'tk') : '') + (cut ? (slim ? '元' + raw : '軽減後（元' + raw + '）') : dbl ? (slim ? '2倍' : '2倍ダメージ') : slim ? '' : 'ダメージ') + '</small></span>'; })());
-    const q = slim ? [tqCell(1), tqCell(2)] : [];
+    const q = slim ? [tqCell(1)] : [];   // v5.10.97：その次は出さず、「≫」から敵の詳細（i と同じ画面）で見る
     if (slim) t.innerHTML = '<span class="tq now' + (enemy.charged && !chg ? ' big' : '') + '"><span class="tq-k">' + (enemy.charged && !chg ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>いま</s></span>' + nowMain + (chg ? '' : nowDmg) + '</span>' + q.map((x) => x.html).join('');
     else t.innerHTML = nowMain + nowDmg;
     if (slim) tqFit();
@@ -8312,13 +8318,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (a.rule === 'selfheal') return '自分のHPを' + Math.round(a.rate * 100) + '%回復する';
     return '';
   }
+  const kLabel = (k) => ['いま', '次', 'その次'][k] || k + '手先';   // v5.10.97：予告の「いま・次」と同じ数え方（前は陣立て・選ぶ場面で1つずれていた）
   function partyCardHTML() {
     const rows = enemy.party.map((F) => {
       const n = F.pattern.length, cur = (turn - 1) % n, dead = F.hp <= 0;
       let list = '';
       for (let k = 0; k < n; k++) {
         const i = (cur + k) % n, a = F.pattern[i];
-        const lbl = k === 0 ? (phase === 'resolve' ? 'いま' : '次') : (k === 1 ? 'その次' : k + '手先');
+        const lbl = kLabel(k);
         const val = a.dmg ? a.dmg : a.rule === 'mend' ? '+' + a.heal : a.rule === 'charge' ? '—' : '防+' + a.def;
         list += '<span class="ep' + (k === 0 ? ' now' : '') + '"><span class="ep-n"><b class="disp"><i class="ep-badge"' + (k === 0 ? '' : ' style="background:var(--paper);color:var(--ink-soft);box-shadow:0 1.5px 0 var(--paper-line)"') + '>' + lbl + '</i>' + a.name + '</b><span>' + ruleShort2(a) + '</span></span><span class="ep-d">' + epRight(a) + '</span></span>';
       }
@@ -8346,9 +8353,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const e = enemy, p = Math.round(e.hp / e.max * 100), n = e.pattern.length, cur = (turn - 1) % n;
     const faster = units().filter((x) => x.u.spd > e.spd).map((x) => x.u.name);
     let list = '';
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < Math.max(3, n); k++) {   // 技が2つの敵でも「その次」まで出す
       const i = (cur + k) % n, a = e.pattern[i];
-      const lbl = k === 0 ? (phase === 'resolve' ? 'いま' : '次') : (k === 1 ? 'その次' : k + '手先');
+      const lbl = kLabel(k);
       const badge = '<i class="ep-badge"' + (k === 0 ? '' : ' style="background:var(--paper);color:var(--ink-soft);box-shadow:0 1.5px 0 var(--paper-line)"') + '>' + lbl + '</i>';
       list += '<span class="ep' + (k === 0 ? ' now' : '') + '">' +
         '<span class="ep-n"><b class="disp">' + badge + a.name + '</b><span>' + ruleShort(a) + '</span></span>' +
@@ -11448,18 +11455,18 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     up: { atk: 7, guard: 7, heal: 8, teamGuard: 2 },
     // v5.10.85（2026-12-23 承認・改善提案 第2弾の3）：各章に1体ずつ足す敵。絵は、出さなくなった三位一体の3体。敵は毎回1体のまま
     //   鎮守の像＝硬くて遅い、大技はHPがいちばん多い仲間へ。祈り手＝3ターン目ごとに自分を回復。断罪者＝3ターンごとに防御無効の大技（自動対戦で負ける割合0〜3%）
-    statue: { name: '鎮守の像', art: 10, voice: 'club', hp: 150, spd: 2, def: 3, par: 10, allowFallen: 0, pattern: [
+    statue: { name: '鎮守の像', art: 10, voice: 'man:0.86', hp: 150, spd: 2, def: 3, par: 10, allowFallen: 0, pattern: [
       { name: 'なぎはらい', glyph: '薙', rule: 'all', dmg: 9 },
       { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
       { name: '断ち下ろし', glyph: '断', rule: 'highhp', dmg: 34 }
     ] },
-    priest: { name: '祈り手', art: 11, voice: 'bite', hp: 190, spd: 6, def: 0, par: 10, allowFallen: 0, pattern: [
+    priest: { name: '祈り手', art: 11, voice: 'man:1.12', hp: 190, spd: 6, def: 0, par: 10, allowFallen: 0, pattern: [
       { name: '闇の灯', glyph: '灯', rule: 'lowhp', dmg: 15 },
       { name: '嘆きの光', glyph: '光', rule: 'all', dmg: 12 },
       { name: '癒しの祈り', glyph: '癒', rule: 'selfheal', rate: 0.12 },
       { name: '裁きの光', glyph: '裁', rule: 'lowhp', dmg: 20 }
     ] },
-    judge: { name: '断罪者', art: 12, voice: 'horn', hp: 215, spd: 8, def: 1, par: 12, allowFallen: 1, pattern: [
+    judge: { name: '断罪者', art: 12, voice: 'man', hp: 215, spd: 8, def: 1, par: 12, allowFallen: 1, pattern: [
       { name: '連なる刃', glyph: '刃', rule: 'random', hits: 2, dmg: 11 },
       { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
       { name: '断罪の一閃', glyph: '断', rule: 'lowhp', dmg: 36, pierce: true }
