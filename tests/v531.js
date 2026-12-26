@@ -36,7 +36,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ok(/重ね$/.test(rw.cards[tend] || ''), w + '×' + h + ' 3 2回目の手当てに「重ね」の印（v5.10.70：「合計+N」の札は印1つにした）：' + rw.cards[tend]);
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
     const after = await p.evaluate(() => ({ tend: window.__rb.run.tend, sub: document.getElementById('rvSub').textContent }));
-    ok(after.tend === 2 && /最大⁠HP⁠\+6|最大⁠HP⁠\+\d+/.test(after.sub), w + '×' + h + ' 4 手当てのあと：tend=' + after.tend + ' ' + after.sub.replace(/⁠/g, ''));
+    ok(after.tend === 3 && /最大⁠HP⁠\+6|最大⁠HP⁠\+\d+/.test(after.sub), w + '×' + h + ' 4 大きな鍛錬のあと（1回＋2回分。v5.10.96）：tend=' + after.tend + ' ' + after.sub.replace(/⁠/g, ''));
     // 6. 遠征の終わり
     await p.evaluate(() => window.__rb.expEnd(false, []));
     await p.waitForTimeout(500);

@@ -39,7 +39,7 @@ const ROWS = () => [...document.querySelectorAll('#rvCards .rv-card.rw')].map((c
       const i = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /鍛錬/.test(c.textContent)));
       await p.evaluate((i) => { const c = document.querySelector('#rvCards .rv-card[data-i="' + i + '"]'); c.click(); c.click(); }, i); await p.waitForTimeout(800);
       const t1 = await p.evaluate(() => +window.__rb.run.tend || 0);
-      ok(i >= 0 && t1 === t0 + 1, '5 続けて2回押しても報酬は1回だけ（手当ての回数 ' + t0 + '→' + t1 + '）');
+      ok(i >= 0 && t1 === t0 + 2, '5 続けて2回押しても報酬は1回だけ（大きな鍛錬＝鍛錬2回分。' + t0 + '→' + t1 + '）');
     }
     ok(!errs.length, W + ' 6 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
