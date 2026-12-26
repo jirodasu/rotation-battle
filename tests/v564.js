@@ -22,8 +22,8 @@ const HOUSE = { warrior: 'トワ', samurai: 'サギリ', witch: 'ネムリ', cle
     ok(good, '2 ' + sq + '：職業の最初の1人だけ屋号の名 ' + ms.map((m) => m.n + '/' + m.j).join(' '));
   }
   await start('std');
-  const late = await p.evaluate(() => { const r = window.__rb.run, m = r.members.shift(); m.fate = 'fallen'; r.gone.push(m); r.members.forEach((x) => { x.r = x.r; }); window.__rb.expReward([]); const nm = [...document.querySelectorAll('#rvCards .rv-card')].map((c) => c.textContent).find((t) => /仲間の(補充|入れ替え)/.test(t)) || ''; return { gone: m.name + '/' + m.job, nm }; });
-  ok(/トワ\/warrior/.test(late.gone) && !/トワ（/.test(late.nm), '3 トワが倒れたあと、戦士はトワの名では来ない ' + late.nm.slice(0, 30));
+  const late = await p.evaluate(() => { const r = window.__rb.run, m = r.members.shift(); m.fate = 'fallen'; r.gone.push(m); r.members.forEach((x) => { x.r = x.r; }); window.__rb.expReward([]); const nm = [...document.querySelectorAll('#rvCards .rv-card')].map((c) => c.textContent).find((t) => /呼び戻す/.test(t)) || ''; return { gone: m.name + '/' + m.job, nm }; });
+  ok(/トワ\/warrior/.test(late.gone) && /トワ/.test(late.nm), '3 トワが倒れたあと、戻ってくるのはトワ本人（v5.10.96） ' + late.nm.slice(0, 30));
   await p.evaluate(() => { document.getElementById('runv').hidden = true; window.__rb.beginExp('guard', 1); }); await p.waitForTimeout(400);
   await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.waitForTimeout(300); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1200);
   const ov = await p.evaluate(() => [...document.querySelectorAll('#board .tok')].filter((t) => t.getBoundingClientRect().width > 0).map((t) => { const n = [...t.querySelectorAll('*')].find((e) => e.children.length === 0 && /カスガイ|ニカワ|ネムリ/.test(e.textContent)); if (!n) return null; const a = n.getBoundingClientRect(), pr = n.parentElement.getBoundingClientRect(); return { t: n.textContent, fit: n.scrollWidth <= n.clientWidth + 1 && a.right <= pr.right + 1 && a.left >= pr.left - 1 }; }).filter(Boolean));

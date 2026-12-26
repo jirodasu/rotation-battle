@@ -38,7 +38,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(testPage({ name: 't51071.html' })); await p.waitForTimeout(400); await toWin(p, W);
     const s = await p.evaluate(SNAP), R = s.rows, hs = R.map((r) => Math.round(r.h)), nr = R.map((r) => r.numR);
-    const fmt = R.every((r) => (/最大HP/.test(r.lab) && /入れ替え|補充/.test(r.name) ? /^\d+$/.test(r.num) : r.num === '' || /^[+\-−]\d+(\/回)?$/.test(r.num)) && /^(新規|重ね)$/.test(r.mk));
+    const fmt = R.every((r) => (/呼び戻す/.test(r.name) ? /^\d+$/.test(r.num) : r.num === '' || /^[+\-−]\d+(\/回)?$/.test(r.num)) && (/呼び戻す/.test(r.name) ? r.mk === '' : /^(新規|重ね)$/.test(r.mk)));
     ok(R.length === 4 && hs.every((h) => h === hs[0]) && Math.max(...nr) - Math.min(...nr) <= 2 && fmt, W + ' 1 右端「言葉／数字／印」・高さ ' + hs[0] + '・数字の右端 ' + nr.map(Math.round).join('/') + ' ' + JSON.stringify(R.map((r) => r.lab + r.num + ' ' + r.mk)));
     ok(R.every((r) => r.lineOver <= 1 && r.lines <= 4 && r.nameCut <= 0) && s.sw <= 0, W + ' 2 効果の文は4行まで（v5.10.79：行を枠いっぱいに高くした。指示書 2026-12-22 項目6）・切れなし・名前も切れない・横はみ出し ' + s.sw + ' ' + JSON.stringify(R.map((r) => [r.lines, r.lineOver, r.nameCut])));
     ok(R.every((r) => !r.ov.length && r.after === 'none'), W + ' 3 i・言葉・数字・印の箱が重ならない・右端の「›」なし ' + JSON.stringify(R.map((r) => r.ov)));
@@ -59,7 +59,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
       const t2 = await p.evaluate(() => +window.__rb.run.tend || 0), hi = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card.rw')].findIndex((c) => /鍛錬/.test(c.textContent)));
       await p.evaluate((i) => { const c = document.querySelector('#rvCards .rv-card[data-i="' + i + '"]'); c.click(); c.click(); }, hi); await p.waitForTimeout(800);
       const t3 = await p.evaluate(() => +window.__rb.run.tend || 0);
-      ok(hi >= 0 && t3 === t2 + 1, '3 続けて2回押しても報酬は1回（手当て ' + t2 + '→' + t3 + '）');
+      ok(hi >= 0 && t3 === t2 + 2, '3 続けて2回押しても報酬は1回（大きな鍛錬＝鍛錬2回分。' + t2 + '→' + t3 + '）');
     }
     ok(!errs.length, W + ' 6 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();

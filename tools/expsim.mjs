@@ -179,8 +179,8 @@ export const STAY = () => false;
 // v5.10.85：考えて選ぶ人（報酬）。レリックを4つまで先に、次に突入技。欠けていれば仲間
 const RL_RANK = ['incense', 'shield', 'cup', 'lens', 'bell', 'stance', 'whet', 'veil', 'fang', 'chart', 'cloak', 'stone'];
 export const THINK = {
-  type: (T, s) => (s.members.length < s.party ? ['ally', 'relic', 'up'] : s.relics.length < 4 ? ['relic', 'up', 'ally'] : ['up', 'relic', 'ally']).find((t) => T.includes(t)),
-  item: (L, s) => L.find((x) => x.k === 'refill') || L.filter((x) => x.k === 'relic').sort((a, b) => RL_RANK.indexOf(a.r.id) - RL_RANK.indexOf(b.r.id))[0] || L.filter((x) => x.k === 'up').sort((a, b) => (a.m.ups || 0) - (b.m.ups || 0))[0] || L.find((x) => x.k === 'heal') || L[0]
+  type: (T, s) => (s.relics.length < 4 ? ['relic', 'up', 'big'] : ['up', 'big', 'relic']).find((t) => T.includes(t)),
+  item: (L, s) => L.find((x) => x.k === 'back') || L.filter((x) => x.k === 'relic').sort((a, b) => RL_RANK.indexOf(a.r.id) - RL_RANK.indexOf(b.r.id))[0] || L.filter((x) => x.k === 'up').sort((a, b) => (a.m.ups || 0) - (b.m.ups || 0))[0] || L.find((x) => x.k === 'heal') || L[0]
 };
 export const SMART = (s) => {
   const g = s.grid, e = s.enemy, act = e.pattern[s.turn % e.pattern.length];
@@ -219,7 +219,7 @@ export function enemyAt(step, k, cfg, vkey, rests = 0) {
   const vs = vkey ? String(vkey).split('+').filter((k) => VARIANTS[k]) : [];
   const v = vs.length ? vs.reduce((o, k) => { const x = Object.assign({}, VARIANTS[k], (cfg.vtune || {})[k] || {}); return { hp: o.hp * (x.hp || 1), dmg: o.dmg * (x.dmg || 1), def: o.def + (x.def || 0), eat: o.eat || x.eat, starve: o.starve || x.starve, layer: o.layer || x.layer }; }, { hp: 1, dmg: 1, def: 0 }) : null;   // 深さ3は亜種を2つ。cfg.vtune で亜種の数値を試せる
   const t = step - 1, rp = chief && cfg.restPen ? cfg.restPen : null;
-  const dm = (cfg.depth || 1) >= 3 && cfg.deepMul ? cfg.deepMul : { hp: 1, dmg: 1 };   // 深さ3の敵の底上げ（ゲームの EXP.deepMul と同じ）
+  const dm = (cfg.deepMul && cfg.deepMul[cfg.depth || 1]) || { hp: 1, dmg: 1 };   // 深さごとの敵の底上げ（v5.10.96：深さ5）（ゲームの EXP.deepMul と同じ）
   const kh = rp ? 1 + rp.hp * rests : 1, kd = rp ? 1 + rp.dmg * rests : 1;
   const lh = cfg.lamp && cfg.lamp.hpMul ? cfg.lamp.hpMul : 1, ld = cfg.lamp && cfg.lamp.dmgMul ? cfg.lamp.dmgMul : 1;   // 灯の試作：敵のHP・技の威力（ゲームの EXP.lampCfg と同じ）
   const pk = chief ? 'chief' + ch : String(key), pat = cfg.patch && cfg.patch[pk] ? cfg.patch[pk] : base.pattern;
@@ -259,24 +259,24 @@ export function playRun(seed, policy, strat = {}, over = {}) {
   const relics = (cfg.startRelics || []).slice(); let fallen = 0, battles = 0, rests = 0, recalls = 0;
   const lost = [];   // v5.10.69：倒れた仲間（倒れた順）。休息で最後に倒れた1人を呼び戻せる（cfg.recall：戻るときの最大HPの割合）
   const met = [];   // 戦った敵の順（v5.10.85）
-  // v5.10.85：報酬の3択（ゲームの expReward3）。道で見える2種類から1つ（strat.type(types, 状況)）、中身3つと鍛錬（欠けていれば補充）から1つ（strat.item(候補, 状況)）。どちらも渡さなければでたらめ
+  // v5.10.85：報酬の3択（ゲームの expReward3）。道で見える2種類から1つ（strat.type(types, 状況)）、中身3つと鍛錬（倒れた仲間がいれば呼び戻す）から1つ（strat.item(候補, 状況)）。どちらも渡さなければでたらめ
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const giveReward3 = (step, ty) => {
-    const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock)), lack = members.length < cfg.party.length && !(cfg.chiefs.includes(step) && step < cfg.nodes && lost.length), L = [];
+    const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock)), lack = members.length < cfg.party.length && lost.length > 0 && !(cfg.chiefs.includes(step) && step < cfg.nodes && lost.length), L = [];
     if (ty === 'relic' && !free.length) ty = 'up';
     if (ty === 'relic') shuf(free).slice(0, 3).forEach((x) => L.push({ k: 'relic', r: x }));
     else if (ty === 'up') shuf(members).slice(0, 3).forEach((m) => L.push({ k: 'up', m }));
-    else { const have = new Set(members.map((m) => m.job)); shuf(JOBS.filter((j) => !have.has(j.id))).slice(0, 3).forEach((j) => L.push({ k: lack ? 'refill' : 'swap', job: j.id })); }
-    if (lack && ty !== 'ally') { const have = new Set(members.map((m) => m.job)); L.push({ k: 'refill', job: pick(JOBS.filter((j) => !have.has(j.id))).id }); } else L.push({ k: 'heal' });
+    else { const rl = shuf(free).slice(0, 1); rl.forEach((x) => L.push({ k: 'relic', r: x })); shuf(members).slice(0, (lack ? 2 : 3) - rl.length).forEach((m) => L.push({ k: 'up', m })); L.push({ k: 'big' }); }   // v5.10.96：鍛錬の地点
+    if (lack) L.push({ k: 'back' }); else if (ty !== 'big') L.push({ k: 'heal' });
     const c = strat.item ? strat.item(L, { members, relics, party: cfg.party.length }) : pick(L);
     if (c.k === 'relic') { relics.push(c.r.id); if (c.r.hp) members.forEach((m) => { m.max += c.r.hp; m.hp += c.r.hp; }); }
     else if (c.k === 'up') { const m = c.m; upgrade(m, cfg.up); m.ups = (m.ups || 0) + 1; if (cfg.upHp && (!cfg.upHpN || m.ups <= cfg.upHpN)) { m.max += cfg.upHp; m.hp += cfg.upHp; } }
     else if (c.k === 'heal') members.forEach((m) => { m.max += cfg.healMax || 0; });
-    else if (c.k === 'refill') { const used = new Set(members.map((m) => m.r + ',' + m.c)); let pos = null; for (const r of [2, 1, 0]) for (let q = 0; q < cols; q++) if (!pos && !used.has(r + ',' + q)) pos = [r, q]; const nm = member(c.job, pos[0], pos[1], 'f' + step, cfg); nm.max = Math.round(nm.max * (cfg.refillMax || 1)); nm.hp = nm.max; members.push(nm); }
-    else { const pw = (m) => m.hp * (m.atk + (m.heal || 0) * 2 + (m.defSup || 0) + 4), out = strat.swapOut ? strat.swapOut(members, c.job, R) : members.reduce((a, b) => (pw(b) < pw(a) ? b : a)), nm = member(c.job, out.r, out.c, 'w' + step, cfg); for (let k = 0; k < cfg.swapBonus.ups; k++) upgrade(nm, cfg.up); nm.ups = cfg.swapBonus.ups; members[members.indexOf(out)] = nm; }
+    else if (c.k === 'big') members.forEach((m) => { m.max += (cfg.healMax || 0) * cfg.bigMul; });
+    else { const m = lost.pop(), used = new Set(members.map((x) => x.r + ',' + x.c)); let pos = null; for (const r of [2, 1, 0]) for (let q = 0; q < cols; q++) if (!pos && !used.has(r + ',' + q)) pos = [r, q]; m.r = pos[0]; m.c = pos[1]; m.hp = Math.ceil(m.max * cfg.recall); members.push(m); }   // 呼び戻す
   };
   const giveReward = (step) => {
-      if (cfg.rw3 && !strat.reward && !BD) { const T = cfg.chiefs.includes(step) ? ['relic'] : shuf(['relic', 'up', 'ally']).slice(0, 2); giveReward3(step, T.length < 2 ? T[0] : strat.type ? strat.type(T, { members, relics, party: cfg.party.length }) : pick(T)); return; }
+      if (cfg.rw3 && !strat.reward && !BD) { const T = cfg.chiefs.includes(step) ? ['relic'] : shuf(['relic', 'up', 'big']).slice(0, 2); giveReward3(step, T.length < 2 ? T[0] : strat.type ? strat.type(T, { members, relics, party: cfg.party.length }) : pick(T)); return; }
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
       const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
       let t = strat.reward ? strat.reward(tags, { members }) : pick(tags); if (!tags.includes(t)) t = pick(tags);

@@ -3,7 +3,7 @@
 //  （v5.10.74 から 1・2・3・6 は「勝利まとめ→報酬選択」の2枚に合わせて直した）
 //  1. 遠征の途中の勝利では勝利パネルを出さず、報酬の画面へ。題は「勝利」、★（3つの枠、取った数だけ金）、「Nターンで撃破」が出る。「報酬を1つ選ぶ」は上の一文ではなく札の見出し（v5.8.17）。報酬は4枚
 //  2. 戦闘のあとの回復は、報酬の画面の名簿と一文で見える（回復した仲間がいるとき）
-//  3. 入れ替えを「やめる」で戻っても、題は「勝利」のまま。報酬を選んで地図へ進むと「勝利」は消える
+//  3. 報酬を選んで地図へ進むと「勝利」は消える
 //  4. 負け・最後の戦い・チュートリアルは、これまでどおり勝利／全滅のパネル
 //  5. 地図の「進む」ボタン：選ぶ前は金のボタンに見せない（地の色なし）。選ぶと金になり「進む」（読み上げは「「…」へ進む」。v5.5.7）
 //  6. 画面からはみ出さない（393×759・320×568）：題・★・報酬の1枚目が見える
@@ -45,13 +45,6 @@ async function toBattle(p) {
     await p.click('#rvCards .rv-cta'); await p.waitForTimeout(600);
     const r2 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, n: document.querySelectorAll('#rvCards .rv-card').length, rows: document.querySelectorAll('#rvWin .ws-r').length, first: (() => { const c = document.querySelector('#rvCards .rv-card'); if (!c) return false; const q = c.getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight + 1; })() }));
     ok(r2.t === '報酬を1つ選ぶ' && r2.n === 4 && r2.rows === 0 && r2.first, w + '×' + h + ' 1 2枚目は報酬の4つだけ（題「' + r2.t + '」）');
-    // 3. 入れ替え→やめる
-    const sw = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /仲間の入れ替え|仲間の補充/.test(c.textContent)));
-    if (sw >= 0 && await p.evaluate((i) => /入れ替え/.test(document.querySelectorAll('#rvCards .rv-card')[i].textContent), sw)) {
-      await p.click('#rvCards .rv-card[data-i="' + sw + '"]'); await p.waitForTimeout(400);
-      await p.click('#rvCards [data-i="-1"]'); await p.waitForTimeout(400);
-      ok(await p.evaluate(() => document.getElementById('rvTitle').textContent === '報酬を1つ選ぶ' && document.querySelectorAll('#rvCards .rv-card').length === 4), w + '×' + h + ' 3 入れ替えをやめると報酬選択に戻る（v5.10.74）');
-    }
     const tend = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].findIndex((c) => /鍛錬/.test(c.textContent)));
     await p.click('#rvCards .rv-card[data-i="' + tend + '"]'); await p.waitForTimeout(700);
     ok(await p.evaluate(() => document.getElementById('runv').classList.contains('is-map') && document.getElementById('rvTitle').textContent !== '勝利' && !document.getElementById('rvStars'))   /* v5.10.76：★の場所（#rvStars）はなくなった */, w + '×' + h + ' 3 地図へ進むと「勝利」と★は消える');

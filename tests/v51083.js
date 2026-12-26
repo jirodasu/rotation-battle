@@ -33,13 +33,13 @@ const { launch, testPage } = require('./_env');
   const cta = async () => { await p.waitForSelector('.rv-cta', { state: 'visible', timeout: 40000 }); await p.click('.rv-cta'); await p.waitForTimeout(400); }; await cta();
   const t1 = await p.evaluate(() => [document.getElementById('rvTitle').textContent, __rb.run.node, __rb.run.members.map((m) => m.max).join()]);
   // 1つ目を選ぶ前に読み込み直しても、決着から選び直せる（報酬は二重に付かない）
-  await p.click('#rvCards .rv-card[data-i="2"]'); await p.waitForTimeout(500);
+  await p.click('#rvCards .rv-card[data-i="3"]'); await p.waitForTimeout(500);
   const t2 = await p.evaluate(() => [document.getElementById('rvTitle').textContent, __rb.run.node, __rb.run.tend || 0]);
-  ok(/1つ目/.test(t1[0]) && /2つ目/.test(t2[0]) && t1[1] === 1 && t2[1] === 1 && t2[2] === 1, '報酬の1つ目→2つ目（地点はまだ進まない） ' + JSON.stringify([t1, t2]));
+  ok(/1つ目/.test(t1[0]) && /2つ目/.test(t2[0]) && t1[1] === 1 && t2[1] === 1 && t2[2] === 2, '報酬の1つ目→2つ目（地点はまだ進まない） ' + JSON.stringify([t1, t2]));
   await p.reload(); await p.waitForTimeout(600); await p.evaluate(() => { document.getElementById('cover').hidden = true; __rb.resumeExp(); }); await cta();
   const t3 = await p.evaluate(() => [document.getElementById('rvTitle').textContent, __rb.run.tend || 0]); ok(/1つ目/.test(t3[0]) && t3[1] === 0, '2つ目の途中で閉じても、決着から選び直し（二重に付かない） ' + JSON.stringify(t3));
-  await p.click('#rvCards .rv-card[data-i="2"]'); await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="2"]'); await p.waitForTimeout(700);
-  const t4 = await p.evaluate(() => [document.getElementById('runv').classList.contains('is-map'), __rb.run.node, __rb.run.tend, __rb.run.path.length, document.getElementById('rvEvents').textContent]); ok(t4[0] && t4[1] === 2 && t4[2] === 2 && t4[3] === 2 && (t4[4].match(/鍛錬/g) || []).length >= 1, '2つ選ぶと地点が1つ進み、鍛錬が2回分 ' + JSON.stringify(t4));
+  await p.click('#rvCards .rv-card[data-i="3"]'); await p.waitForTimeout(500); await p.click('#rvCards .rv-card[data-i="3"]'); await p.waitForTimeout(700);
+  const t4 = await p.evaluate(() => [document.getElementById('runv').classList.contains('is-map'), __rb.run.node, __rb.run.tend, __rb.run.path.length, document.getElementById('rvEvents').textContent]); ok(t4[0] && t4[1] === 2 && t4[2] === 4 && t4[3] === 2 && (t4[4].match(/鍛錬/g) || []).length >= 1, '2つ選ぶと地点が1つ進み、大きな鍛錬が2つ（鍛錬4回分。v5.10.96） ' + JSON.stringify(t4));
   // 7 前の版で始めた遠征（強敵も印もない地図）は、そのまま続く
   const o = await p.evaluate(() => { const R = __rb; R.beginExp('std', 2); const r = R.run; Object.values(r.map).forEach((c) => { delete c.cu; if (c.camp) { c.camp = 'rest'; delete c.foe; delete c.variant; } }); r.path = ['s1-0']; r.node = 1; r.hist = ['battle']; r.choices = R.routeChoices(); R.expShowMap([]); const d = R.expEnemy(3, null, 'chief', 0).hp; return [r.choices.map((c) => c.type + (c.elite ? '強' : '')).join(), d]; }); ok(o[0] === 'battle,rest' && o[1] === C[0][0], '前の版の遠征の続きは、休息と主のHPが前のまま ' + JSON.stringify(o));
   ok(!er.length, 'エラーなし ' + er.join()); await b.close(); console.log(ng ? 'NG ' + ng + '件' : '全部OK'); process.exit(ng ? 1 : 0);

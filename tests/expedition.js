@@ -68,26 +68,18 @@ async function fight(p, seq) {
     await sleep(p, 50);
   }
   ok(boundSeen, '縛られたターンは「回す」が押せない');
-  // 誰も倒れないようにする（倒れると報酬が「入れ替え」ではなく「補充」になり、ここで確かめたい入れ替えの流れにならない。補充は tests/refill.js で確かめる）
+  // 誰も倒れないようにする（倒れると報酬に「呼び戻す」が出て並びが変わる。呼び戻しは tests/refill.js で確かめる）
   await p.evaluate(() => window.__rb.run.members.forEach((m) => { m.hp = 999; }));
   await fight(p, [false, true]);
   const r1 = await p.evaluate(() => document.getElementById('rTitle').textContent);
   await nextIf(p); await sleep(p, 500);
   const after = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => (c.querySelector('.gemc, .rli') ? '回転レリック　' : '') + c.querySelector('.rv-txt b').textContent) }));   // v5.10.70：縦リストでは名前からレリックの区分を外し、宝石のアイコンで示す
   if (/勝利/.test(r1)) {
-    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /鍛錬/.test(t)) && after.cards.some((t) => /入れ替え/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・手当て・仲間の入れ替え。v5.10.70：縦リストの名前は「入れ替え　名前」）' + JSON.stringify(after.cards));
-    // 仲間の入れ替え：「やめる」で報酬に戻れる。選ぶと、隊にいなかった職業の仲間が同じマスに入り、去った仲間は「離隊」
-    const before = await p.evaluate(() => window.__rb.run.members.map((m) => ({ uid: m.uid, job: m.job, r: m.r, c: m.c })));
-    await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 500);
-    const pickT = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, n: document.querySelectorAll('#rvCards .rv-card').length }));
-    await p.click('#rvCards .rv-skip'); await sleep(p, 500);
-    const back = await p.evaluate(() => document.getElementById('rvTitle').textContent);
-    ok(/誰と入れ替える/.test(pickT.t) && pickT.n === before.length && /勝利|報酬/.test(back), '入れ替えは相手を選べ、「やめる」で報酬に戻れる ' + JSON.stringify([pickT, back]));
-    await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 500);
-    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await sleep(p, 600);
-    const sw = await p.evaluate(() => { const run = window.__rb.run; return { members: run.members.map((m) => ({ uid: m.uid, job: m.job, r: m.r, c: m.c, hp: m.hp, max: m.max, up: m.up || null })), left: run.gone.filter((m) => m.fate === 'left').map((m) => m.uid), node: run.node }; });
-    const nm = sw.members[0], ok1 = !before.some((b) => b.job === nm.job) && nm.r === before[0].r && nm.c === before[0].c && sw.left[0] === before[0].uid && nm.hp === nm.max && !!nm.up && sw.node === 1;
-    ok(ok1, '入れ替えると、隊にいなかった職業の仲間（強化済み・全快）が同じマスに入り、去った仲間は離隊 ' + JSON.stringify(nm));
+    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /大きな鍛錬/.test(t)) && !after.cards.some((t) => /入れ替え|補充/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・大きな鍛錬。v5.10.96：仲間の入れ替えはなくした）' + JSON.stringify(after.cards));
+    const before = await p.evaluate(() => window.__rb.run.members.map((m) => ({ uid: m.uid, max: m.max })));
+    await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 600);
+    const bg = await p.evaluate(() => { const run = window.__rb.run; return { m: run.members.map((m) => ({ uid: m.uid, max: m.max })), tend: run.tend, left: run.gone.length, node: run.node }; });
+    ok(bg.m.length === before.length && bg.m.every((m, i) => m.uid === before[i].uid && m.max === before[i].max + 6) && bg.tend === 2 && !bg.left && bg.node === 1, '大きな鍛錬：同じ4人のまま、全員の最大HP+6 ' + JSON.stringify(bg));
     // 次の報酬でレリックを取る（以降の確認のため）
     await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('rb-exp-save')); o.run.relics = ['bell']; localStorage.setItem('rb-exp-save', JSON.stringify(o)); });   // 再開の確認用にレリックを1つ持たせた保存にする
     const rl = await p.evaluate(() => window.__rb.run.relics.slice());

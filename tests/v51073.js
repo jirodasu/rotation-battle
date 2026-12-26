@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
   for (let i = 0; i < 6 && !(await p.evaluate(() => !!(window.__rb.run && window.__rb.run.map))); i++) { await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); if (c) c.click(); const g = document.getElementById('rvGo'); if (g) g.click(); }); await p.waitForTimeout(600); }
   // 1・2 報酬
-  const pre = await p.evaluate(() => { const R = window.__rb.run; R.members.forEach((m) => { m.hp = Math.max(1, m.max - 10); }); window.__rb.expReward([]); return { hp: R.members.map((m) => m.hp), max: R.members.map((m) => m.max), tend: +R.tend || 0 }; });
+  const pre = await p.evaluate(() => { const R = window.__rb.run; R.members.forEach((m) => { m.hp = Math.max(1, m.max - 10); }); const c = R.choices[0], id = window.__rb.routeNodeId(c); R.map[id] = Object.assign({}, R.map[id], { rw: 'relic' }); R.pendId = id; window.__rb.expReward([]); return { hp: R.members.map((m) => m.hp), max: R.members.map((m) => m.max), tend: +R.tend || 0 }; });
   await p.waitForTimeout(500);
   const rows = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card')].map((c) => ({ i: c.dataset.i, t: c.innerText.replace(/\s+/g, ' '), lab: (c.querySelector('.rw-lab') || {}).textContent, num: (c.querySelector('.rw-num') || {}).textContent })));
   const tr = rows.find((r) => /鍛錬/.test(r.t));

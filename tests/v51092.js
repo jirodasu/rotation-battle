@@ -1,9 +1,9 @@
 // v5.10.92 主に勝つと、倒れた全員が戻る（知らない仲間の合流をやめる）・主の札に勝ったときのごほうびを出す
 // 合格の基準（測る前に決めたもの）：
 //  1 主の札（押さなくても見える所）に「勝つと レリック」「全員全快」。欠けているときだけ「倒れた仲間も戻る」。最後の主は「勝つと 踏破」だけ。320・390幅、日英で札からはみ出さない
-//  2 主に勝ったあとの報酬：欠けていても4つ目は「鍛錬」（「補充」は出ない）。主でない地点では今までどおり「補充」
+//  2 主に勝ったあとの報酬：欠けていても4つ目は「鍛錬」（「呼び戻す」は出ない）。主でない地点では「呼び戻す」（v5.10.96）
 //  3 報酬のあと：倒れた本人が戻る（同じ名前・強化と最大HPはそのまま・HPは全快・溜め0）。人数は4人まで。知らない仲間は増えない。倒れた記録（gone）から外れる
-//  4 2人倒れて1人は補充で埋まっているとき：空きの分（1人）だけ、あとに倒れた方が戻る
+//  4 2人倒れて1人分の枠がほかの仲間で埋まっているとき：空きの分（1人）だけ、あとに倒れた方が戻る
 //  5 だれも倒れていないとき：全員全快だけで、人は増えない
 //  6 一度倒れて戻った遠征を踏破しても「誰も欠けず」は取れない。倒れた人数にも数える
 //  8 本当に主と戦って勝ったとき、倒れた人の行は「倒れた」が1行だけ（「帰らなかった」は出ない）。報酬→地図まで進むと戻っている
@@ -32,7 +32,7 @@ const team = (p) => p.evaluate(() => { const r = window.__rb.run; return { m: r.
       const want = en ? !JA.test(t) && !JA.test(c.d) && c.k.length === (step === 10 ? 2 : fall ? 4 : 3) : step === 10 ? /勝つと\s*踏破/.test(t) && !/レリック|全快|戻る/.test(t) : /勝つと\s*レリック/.test(t) && /全員全快/.test(t) && /倒れた仲間も戻る/.test(t) === fall > 0 && /倒れた仲間も戻ってくる/.test(c.d);
       ok(want && !c.out && c.go, '1 ' + tag + ' 地点' + step + '・倒れ' + fall + '：' + t + (c.out ? ' はみ出し' + c.out : '') + (en ? ' / ' + c.d : '')); await ctx.close(); } }
   if (!EN) for (const fall of [0, 1, 3]) { const { ctx, p } = await open(b); const names0 = await p.evaluate(() => window.__rb.run.members.map((m) => m.name).sort().join());
-    const out = await go(p, 3, fall), n = await pay(p); ok(n.length === 4 && /鍛錬/.test(n[3]) && !n.some((x) => /補充/.test(x)), '2 主のあと（倒れ' + fall + '）の報酬：' + n.join('｜'));
+    const out = await go(p, 3, fall), n = await pay(p); ok(n.length === 4 && /鍛錬/.test(n[3]) && !n.some((x) => /補充|呼び戻す/.test(x)), '2 主のあと（倒れ' + fall + '）の報酬：' + n.join('｜'));
     await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500); const t = await team(p);
     ok(t.m.length === 4 && t.m.map((m) => m.name).sort().join() === names0 && t.m.every((m) => m.hp === m.max && !m.fate && !m.chg) && !t.gone.length && out.every((o) => t.m.some((m) => m.name === o.name && m.up === o.up && m.max >= o.max)) && (fall ? /灯のそばに戻ってきた/.test(t.ev) && /が戻った$/.test(t.log) : !/戻/.test(t.ev)) && !/合流/.test(t.ev), (fall ? '3' : '5') + ' 倒れ' + fall + '人：同じ4人が全快でそろう ' + t.m.map((m) => m.name + m.hp + '/' + m.max).join(' ') + '「' + t.ev.slice(0, 90) + '」');
     if (fall === 1) { const s0 = JSON.stringify(t.m); await p.reload(); await p.waitForTimeout(400); await p.click('#cover'); await p.waitForTimeout(250); await p.click('#resume'); await p.waitForTimeout(700); const u = await team(p); ok(JSON.stringify(u.m) === s0 && !u.gone.length, '7 閉じて開き直しても同じ4人 ' + u.m.map((m) => m.name).join());
@@ -41,7 +41,7 @@ const team = (p) => p.evaluate(() => { const r = window.__rb.run; return { m: r.
   if (!EN) { const { ctx, p } = await open(b); const out = await go(p, 3, 2); const nm = await p.evaluate(() => { const R = window.__rb, m = R.newMember('archer', 25); R.run.members.push(m); return m.name; }); await pay(p); await p.click('#rvCards .rv-card[data-i="0"]'); await p.waitForTimeout(500); const t = await team(p);
     ok(t.m.length === 4 && t.m.some((m) => m.name === nm) && t.m.some((m) => m.name === out[1].name) && t.gone.join() === out[0].name, '4 空き1つ：あとに倒れた' + out[1].name + 'だけ戻る ' + t.m.map((m) => m.name).join() + ' 残り ' + t.gone.join()); await ctx.close(); }
   if (!EN) { const { ctx, p } = await open(b); await go(p, 2, 1); await p.evaluate(() => { const R = window.__rb, c = R.run.choices.find((x) => x.type === 'battle') || R.run.choices[0], id = R.routeNodeId(c); R.run.map[id] = Object.assign({}, R.run.map[id], { rw: 'relic' }); R.run.pendId = id; R.expReward([]); }); await p.waitForTimeout(300);
-    const n = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card .rv-txt b')].map((e) => e.textContent)); ok(/補充/.test(n[n.length - 1]), '2 主でない地点：欠けていれば「補充」 ' + n.join('｜')); await ctx.close(); }
+    const n = await p.evaluate(() => [...document.querySelectorAll('#rvCards .rv-card .rv-txt b')].map((e) => e.textContent)); ok(/呼び戻す/.test(n[n.length - 1]), '2 主でない地点：欠けていれば「呼び戻す」（v5.10.96） ' + n.join('｜')); await ctx.close(); }
   { const { ctx, p } = await open(b); await go(p, 3, 0); await p.evaluate(() => { const R = window.__rb, c = R.run.choices[0], id = R.routeNodeId(c); R.run.map[id] = Object.assign({}, R.run.map[id], { rw: 'relic' }); R.run.members.forEach((m) => { m.hp = m.max; }); R.expEnterT(c); }); await p.waitForTimeout(600);
     await p.evaluate(() => { const b = document.getElementById('foeIntro'); if (b && !b.hidden) b.click(); }); await p.waitForTimeout(200);
     await p.click('#btnStart'); await p.waitForFunction(() => window.__rb.phase === 'choose', null, { timeout: 30000 });

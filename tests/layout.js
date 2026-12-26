@@ -74,7 +74,7 @@ async function measure(p, need) {
     await p.evaluate(() => { document.getElementById('result').hidden = true; window.__rb.expReward([]); }); await p.waitForTimeout(700);
     await check('reward', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-card[data-i="3"]', 'warn']]);
     await p.click('#rvCards .rv-card[data-i="3"]'); await p.waitForTimeout(700);
-    await check('swap', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'warn']]);
+    await check('map2', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn']]);   // v5.10.96：入れ替えの画面はなくなった。選ぶとすぐ地図
     await p.evaluate(() => { const R = window.__rb; R.run.events.push('地点2　テスト（戦士）が倒れた「あとは……頼んだ」'); R.expEnd(false, []); }); await p.waitForTimeout(700);
     await check('defeat', [['#rvCards .rv-card[data-i="0"], #rvCards .rv-cta', 'btn'], ['#rvCards .rv-skip', 'btn']]);
     await p.evaluate(() => { window.__rb.expEnd(true, ['主を倒した。']); }); await p.waitForTimeout(700);
