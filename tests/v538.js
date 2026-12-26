@@ -38,7 +38,7 @@ const rows = (id) => [...document.querySelectorAll('#' + id + ' .oc-r:not(.oc-pa
       const foeOk = m.foe && m.foe[1].includes(hp + '→' + Math.max(0, hp - e.dealt)); return !!(hurtOk && foeOk); };
     ok(chk(r.stay, r.es, r.hp), tag + ' 1 維持の札が盤と同じ計算 ' + JSON.stringify(r.stay) + ' / ' + JSON.stringify(r.es));
     ok(chk(r.rot, r.er, r.hp), tag + ' 1 回すの札が先読みと同じ計算 ' + JSON.stringify(r.rot) + ' / ' + JSON.stringify(r.er));
-    { const shape = (L) => L.map((x) => x[0].replace(/\d+$/, '')).filter((k, i, A) => A.indexOf(k) === i).join(); const want = h > 700 ? 'foe,hurt,chg' : 'foe,hurt'; ok(shape(r.stay) === want && shape(r.rot) === want, tag + ' 1・5 敵・仲間の行（受ける仲間は1人1行。高さ700pxより大きい画面は溜めの行も。v5.10.54・v5.10.79）'); }   // v5.10.79（指示書 2026-12-22 項目2・5）：受ける仲間・溜めは1人1行（data-k が hurt・hurt1…）
+    { const shape = (L) => L.map((x) => x[0].replace(/\d+$/, '')).filter((k, i, A) => k !== 'heal' && A.indexOf(k) === i).join(); const want = h > 700 ? 'foe,hurt,chg' : 'foe,hurt'; ok(shape(r.stay) === want && shape(r.rot) === want, tag + ' 1・5 敵・仲間の行（受ける仲間は1人1行。高さ700pxより大きい画面は溜めの行も。v5.10.54・v5.10.79。v5.10.99 の回復の行は、回復がある時だけなので除く）'); }   // v5.10.79（指示書 2026-12-22 項目2・5）：受ける仲間・溜めは1人1行（data-k が hurt・hurt1…）
     ok(r.stay.concat(r.rot).every((x) => x[4]), tag + ' 5 数字が切れない ' + JSON.stringify(r.stay.concat(r.rot).map((x) => x[1])));
     // 5 いちばん長くなる形を必ず作って測る：2人が受けて（ほか1人）、仲間のHPは2桁、敵は3桁（v5.5.6：393・375幅の「回す」で切れていた）
     await p.evaluate(() => { const R = window.__rb, a = R.actOf(R.enemy); a.rule = 'all'; a.dmg = 6; a.pierce = true; R.grid.flat().filter(Boolean).forEach((u) => { u.hp = Math.min(u.max, 47); }); R.enemy.hp = 133; R.render(); });

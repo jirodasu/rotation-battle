@@ -777,7 +777,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-r.oc-l b small { font-size: 10px; font-weight: 700; opacity: 0.7; margin-right: 3px; }
 .oc-r.oc-l b em { font-style: normal; opacity: 0.6; margin: 0 3px; font-size: 13px; }
 .oc-r.oc-l b small.oc-more { margin: 0 0 0 5px; opacity: 0.85; }
-.oc-hs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; min-height: 17px; line-height: 17px; font-size: 12px; } .oc-hs.oc-pad0 { visibility: hidden; } .oc-hs.oc-pad0 { display: block; } @media (min-height: 701px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } .oc-r.oc-l { min-height: 21px; } .oc-ico.uc-disc { width: 20px; height: 20px; } } @media (max-height: 700px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } }
+.oc-hs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; min-height: 17px; line-height: 17px; font-size: 12px; } .oc-hs.oc-pad0 { visibility: hidden; } .oc-hs.oc-pad0 { display: block; } @media (min-height: 701px) { .oc-pad + .oc-hs:not(.oc-pad0) { height: 15px; align-content: flex-end; } .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } .oc-r.oc-l { min-height: 21px; } .oc-ico.uc-disc { width: 20px; height: 20px; } } @media (max-height: 700px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } }
 .oc-r.oc-h1 { display: inline-flex; align-items: baseline; gap: 4px; min-height: 0; } .oc-r.oc-h1 i { display: inline; font-size: 12px; max-width: none; opacity: .85; } .oc-r.oc-h1 b { font: 800 13px/17px var(--serif); font-variant-numeric: tabular-nums; } .oc-r.oc-h1 b em { font-style: normal; opacity: .6; margin: 0 1px; }
 .oc-r.oc-pad { visibility: hidden; }   /* v5.10.79：札の高さをそろえる見えない行 */
 .dock .btn.oc .oc-h { min-height: 23px; }   /* v5.10.79：「戦闘開始」と「回す・回さない」の見出しの高さをそろえる（行が3行になって、陣立てから最初の判断で盤が4px上がっていた） */
@@ -13485,7 +13485,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!os.innerHTML) os.innerHTML = fake; if (!orr.innerHTML) orr.innerHTML = fake; if (!ost.innerHTML) ost.innerHTML = fake;
     meas(['btnRotate', 'btnStay']); if (!tut) meas(['prCol', 'btnStart']);
     kids.forEach((e, i) => { e.hidden = sv[i]; }); os.innerHTML = so[0]; orr.innerHTML = so[1]; ost.innerHTML = so[2];
-    if (h >= 60) { d.style.minHeight = Math.ceil(h) + 'px'; dockKey = key; } else d.style.minHeight = mh;
+    if (h >= 60) { d.style.minHeight = Math.ceil(h + .5) + 'px'; dockKey = key; } else d.style.minHeight = mh;
   }
   // v5.10.52（指示書：開示で盤面を伸縮させない）：戦闘開始の時点で、敵の舞台の高さと盤のマスの大きさを止める。
   //   はじめの3戦は陣立ての帯（陣立て タップ→タップで入れ替え）が盤の下に出て、戦闘開始で帯が消えると舞台が伸び、盤が下へ動いて大きくなっていた
