@@ -12359,7 +12359,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         if (n.step === EXP_CALM_STEP) m[id].variant = null;   // v5.10.7：三位一体だった地点5は、第2章のふつうの敵を亜種なしで（第2章の敵の素の形に慣れる）   // 三位一体：乱数の並びは変えずに、置き換えるだけ
       }
       else if (n.kind === 'camp') m[id] = { camp: 'rest' };
-      if (chief && m[id] && run && run.depth >= EXP.chiefUp.from) m[id].cu = EXP.chiefUp.hp;   // v5.10.83：主のHP。地図の中身に持たせるので、前の版で始めた遠征の途中では変わらない
+      if (chief && m[id] && run && run.depth >= EXP.chiefUp.from) m[id].cu = EXP.chiefUp.hp * bossMul(run.depth, n.step).hp;   // v5.10.83：主のHP。地図の中身に持たせるので、前の版で始めた遠征の途中では変わらない
     });
     // 深さ4（v5.9.0・案B）：章の最初の列の戦闘は、その深さで加わる敵にする（1周で新しい敵に必ず出会えるように）。深さ1〜3は乱数を引かない
     if (run && run.depth >= 4) [0, 1, 2].forEach((ch) => {
@@ -12444,10 +12444,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { name: 'ちからをためる', glyph: '溜', rule: 'charge' },
     { name: 'のしかかり', glyph: '圧', rule: 'lowhp', dmg: 23 },
     { name: 'ひっかき', glyph: '爪', rule: 'lowhp', dmg: 13 }] });
+  const bossMul = (d, step) => (EXP.stepMul[+d || 1] || {})[step] || { hp: 1, dmg: 1 };   // v5.11.1：この深さのこの主だけの倍率
   function expEnemy(step, vkey, foe, rests) {
     const ch = expCh(step), chief = expIsChief(step), k = chief ? EXP.chiefFoe[ch] : foe, t = step - 1;
-    const nr = chief && !(run && (run.relics || []).includes('chart')) ? (rests == null ? (run && (run.chRests != null ? run.chRests : run.rests)) || 0 : rests) : 0, bm = (EXP.stepMul[(run && +run.depth) || 1] || {})[step] || { hp: 1, dmg: 1 }, kh = (1 + EXP.restPen.hp * nr) * bm.hp, kd = (1 + EXP.restPen.dmg * nr) * bm.dmg;   // bm：この深さのこの主だけの倍率（v5.11.1）
+    const nr = chief && !(run && (run.relics || []).includes('chart')) ? (rests == null ? (run && (run.chRests != null ? run.chRests : run.rests)) || 0 : rests) : 0, kh = 1 + EXP.restPen.hp * nr;
     const cu = chief && run && run.map ? ((run.map['s' + step + '-0'] || {}).cu || 1) : 1;
+    // v5.11.1：深さ2〜4の主の倍率（EXP.stepMul）。HPは地図の cu に入っている。技の威力は、cu がこの版のもののときだけかける（前の版で始めた遠征の途中では、HPも威力も変わらない）
+    const bm = bossMul((run && +run.depth) || 1, step), kd = (1 + EXP.restPen.dmg * nr) * (chief && Math.abs(cu - EXP.chiefUp.hp * bm.hp) < 1e-6 ? bm.dmg : 1);
     const base = k === 'first' ? firstFoe() : k === 'boss' ? BOSS : typeof k === 'number' ? ENEMIES[k] : EXP[k] || ENEMIES[0], art = k === 'first' ? 0 : k === 'boss' ? BOSS.art : typeof k === 'number' ? k : base.art;
     const vs = vkeys(vkey), v = vs.length ? vs.reduce((o, k) => { const x = VARIANTS[k]; return { pre: o.pre + x.pre, hp: o.hp * (x.hp || 1), dmg: o.dmg * (x.dmg || 1), def: o.def + (x.def || 0), f: [o.f, x.f].filter(Boolean).join(' '), eat: o.eat || x.eat, starve: o.starve || x.starve, layer: o.layer || x.layer }; }, { pre: '', hp: 1, dmg: 1, def: 0, f: '' }) : null;   // 亜種は1つか2つ（深さ3）。重ねるときは掛け合わせる
     const sd = (EXP.stepDmg[(run && +run.depth) || 1] || {})[step] || EXP.dmg[t];   // v5.10.98：深さ1の地点3だけ威力が低い
