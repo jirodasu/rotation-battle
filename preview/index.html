@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <base href="../">
-<script>/* 試作：保存を本番と分ける */(function(){var P="pv:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};window.__rbPreview=true;})();</script>
+<script>/* 試作：保存を本番と分ける */(function(){var P="pv:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};var y=S.key;S.key=function(i){var k=y.call(this,i);return k===null?null:k.indexOf(P)===0?k.slice(P.length):"live:"+k};window.__rbPreview=true;})();</script>
 <meta charset="utf-8">
 <script>/* v5.10.6：空想曲線の部品（会話の窓・決断の札の枠・敵のHP）を使う印 */ document.documentElement.classList.add('kuso');</script>
 <script>
@@ -6038,7 +6038,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.12.0-試作3';
+  const APP_VERSION = '5.12.0-試作3.1';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -13797,6 +13797,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 (() => { if (!/[?&]tune\b/.test(location.search)) return;
   const s = document.createElement('script'); s.src = 'tune.js?v=' + Date.now(); document.body.appendChild(s); })();
 </script>
-<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.12.0-試作3 · 12-28 02:20 · 試作3</div>
+<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.12.0-試作3.1 · 12-28 07:56 · リセット修正</div>
 </body>
 </html>
