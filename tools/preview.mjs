@@ -2,6 +2,7 @@
 //   本番（ルートの index.html）は変えない。全テストは流さない（本番に入れるときに流す）。
 //   ・<base href="../"> で、絵・フォントは本番と同じものを使う。音は preview/snd/ に写して使う（新しい音を試せるように）
 //   ・保存（localStorage）は名前の頭に "pv:" を付けて本番と分ける
+//   ・key(i) も印を外した名前で返す（記録のリセットが試作の保存を見つけられるように。本番の保存は live: を付けて返し、消す対象から外す。2026-12-28）
 //   ・オフライン用の仕組み（サービスワーカー）は登録しない
 //   ・画面の左下に「試作 ver …」の札
 //   node tools/preview.mjs [メモ]   → preview/index.html を書く（コミットと push は別）
@@ -12,7 +13,7 @@ let s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const ver = (/APP_VERSION = '([^']+)'/.exec(s) || [])[1] || '?';
 const note = (process.argv[2] || '').replace(/[<>&"]/g, '');
 const stamp = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
-const head = '<head>\n<base href="../">\n<script>/* 試作：保存を本番と分ける */(function(){var P="pv:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};window.__rbPreview=true;})();</script>';
+const head = '<head>\n<base href="../">\n<script>/* 試作：保存を本番と分ける */(function(){var P="pv:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};var y=S.key;S.key=function(i){var k=y.call(this,i);return k===null?null:k.indexOf(P)===0?k.slice(P.length):"live:"+k};window.__rbPreview=true;})();</script>';
 const n0 = s.length;
 s = s.replace('<head>', head);
 s = s.replace(/<title>/, '<title>【試作】');
