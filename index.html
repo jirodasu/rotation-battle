@@ -3831,7 +3831,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.11.1</p>
+    <p class="c-ver" id="cVer">ver 5.11.2</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3904,7 +3904,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         <dt class="jw">キャラクターの<wbr>絵</dt><dd>MiMU STUDIO<br><a href="https://assetstore.unity.com/publishers/1600" target="_blank" rel="noopener noreferrer">https://assetstore.unity.com/publishers/1600</a></dd>
         <dt class="jw">背景・<wbr>画面の<wbr>絵</dt><dd>このゲームのために、コードで描いています。</dd>
         <dt class="jw">画面の<wbr>部品</dt><dd>決断の札の枠・HPのゲージ・会話の窓は、空想曲線（こ・ぱんだ）さんの素材を使っています。</dd>
-        <dt>音</dt><dd>BGMと、戦闘の主な効果音（回す・回さない・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。</dd>
+        <dt>音</dt><dd>BGMと効果音は、すべて録音音源を使用しています。</dd>
       </dl>
       <p class="set-note">進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。</p>
       <p class="set-contact"><b>不具合・ご意見</b><a href="https://github.com/jirodasu/rotation-battle/issues" target="_blank" rel="noopener noreferrer">GitHub の Issues へ</a></p>
@@ -4154,7 +4154,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     '記録': 'Records', '記録をリセット': 'Reset records', '遠征の続き・踏破記録・解放した隊などを削除して、初めて遊ぶ状態に戻す': 'Deletes your saved expedition, clear records, unlocked squads and more, returning to a fresh start', 'リセット': 'Reset',
     'このゲームについて': 'About this game', '企画・制作': 'Design & development', '制作協力': 'Development support', '書体': 'Fonts', 'キャラクターの': 'Character ', '絵': 'art', '背景・': 'Backgrounds & ', '画面の': 'screen ', '部品': 'parts',
     'このゲームのために、コードで描いています。': 'Drawn in code for this game.', '決断の札の枠・HPのゲージ・会話の窓は、空想曲線（こ・ぱんだ）さんの素材を使っています。': 'The decision card frames, HP gauges and dialogue windows use assets by Kuusou Kyokusen (Ko-Panda).',
-    '音': 'Sound', 'BGMと、戦闘の主な効果音（回す・回さない・攻撃・突入技・被弾・敵の攻撃など）には録音音源を使用し、ほかの効果音はゲーム内で合成した音を使っています。': 'Music and the main battle sounds (Rotate, Hold, attacks, Vanguard Skills, hits, enemy attacks, etc.) are recorded audio. Other sound effects are synthesized in the game.',
+    '音': 'Sound', 'BGMと効果音は、すべて録音音源を使用しています。': 'All music and sound effects are recorded audio.',
     '進行の記録は、この端末のブラウザの中にだけ保存され、サーバーには送られません。': 'Your progress is saved only in this device\'s browser and is never sent to a server.', '不具合・ご意見': 'Bugs & feedback', 'GitHub の Issues へ': 'Go to GitHub Issues',
     '閉じる': 'Close', '新しく始めますか？': 'Start a new expedition?', '記録を消して始める': 'Erase and start', 'やめる': 'Cancel', '記録を消しますか？': 'Erase all records?', 'すべて消す': 'Erase all',
     // 会話・物語・図鑑
@@ -6030,7 +6030,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.11.1';
+  const APP_VERSION = '5.11.2';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6283,6 +6283,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     charge_up: { url: 'snd/se_charge_up.wav', g: 1 },
     charge_release: { url: 'snd/se_charge_release.wav', g: 1 },
     foe_charge: { url: 'snd/se_foe_charge.wav', g: 1 },
+    // v5.11.2 最後まで残っていた合成音2つ（2026-12-27 ElevenLabs・こちらで作成し、測定で選定）。うなり＝レの低い弦の持続音（5.5秒・継ぎ目なし）、強い一撃＝低いマリンバの一打（レ）
+    foe_drone: { url: 'snd/se_foe_drone.wav', g: 0.7 },
+    heavy: { url: 'snd/se_heavy.wav', g: 1 },
     save: { url: 'snd/se_save.wav', g: 1 },
     entry_cue: { url: 'snd/se_entry_cue.wav', g: 1 },
     buff: { url: 'snd/se_buff.wav', g: 1 },
@@ -6612,7 +6615,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (big) duck(0.62, 0.18);
     // v5.10.23：録音した攻撃音があればそれを鳴らす（強打は大きく）。読めないときは以前の合成音
     if (!playFile('atk_' + (ATK[id] ? id : 'warrior'), 1, v)) INST[a[0]](t, v, bus.sfx, a[1]);
-    if (big) INST.marimba(t + 0.09, 50, 0.35, bus.sfx, 0.25);
+    if (big && !playFile('heavy', 1, 1, 0.09)) INST.marimba(t + 0.09, 50, 0.35, bus.sfx, 0.25);   // v5.11.2 録音
   };
 
   // v5.10.29 1回のタップで鳴る返事の音は1つだけ：20ms以内に重なった画面の音（押した・めくる・強化・物語・入団）は、いちばん大事な1つだけ鳴らす。
@@ -6954,6 +6957,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (on && !drone) {
         const dg = ac.createGain(); dg.gain.value = 0.42; dg.connect(bus.bgmVol);   // 以前は music(0.42) に直結。設定のBGM音量に従わせる
         const g = ac.createGain(); g.gain.value = 0.0001; g.connect(dg);
+        if (typeof window !== 'undefined' && window.__rbSnd) window.__rbSnd.push('foe_drone');   // テスト用
+        if (sndBuf.foe_drone) {   // v5.11.2 録音した持続音をループ（読めないときは下の合成音）
+          const s = ac.createBufferSource(); s.buffer = sndBuf.foe_drone; s.loop = true; s.connect(g); s.start(t);
+          g.gain.setTargetAtTime(SND.foe_drone.g, t, 0.6); drone = { g, o: [s] }; return;
+        }
         const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 3; lp.connect(g);
         const lfo = ac.createOscillator(), ld = ac.createGain(); lfo.frequency.value = 0.35; ld.gain.value = 160; lfo.connect(ld); ld.connect(lp.frequency); lfo.start();
         const o = [osc('sawtooth', mtof(38), t, t + 600, lp, -7), osc('sawtooth', mtof(38), t, t + 600, lp, 7), osc('triangle', mtof(39), t, t + 600, lp)];
