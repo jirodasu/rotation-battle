@@ -72,7 +72,7 @@ const url = testPage({ html: s, name: 't51029.html' });
   const rg = await E(() => window.__snd29.g('rotate'));
   ok(Math.abs(rg - 2.26) < 0.001 && save.rms > 0.003 && save.peak < 0.9 && ch.rms > 0.003 && ch.peak < 0.9, '5 回す（2.26）・しのいだが鳴り、予告とも音割れしない ' + JSON.stringify([save.peak.toFixed(2), ch.peak.toFixed(2)]));
   const txt = await E(() => [...document.querySelectorAll('dd')].map((d) => d.textContent).find((t) => /録音音源/.test(t)) || '');
-  ok(/突入技/.test(txt) && /攻撃/.test(txt), '5 設定の音の説明が今の音源に合っている ' + txt.slice(0, 30));
+  ok(txt === 'BGMと効果音は、すべて録音音源を使用しています。', '5 設定の音の説明が今の音源に合っている ' + txt.slice(0, 30));
   // 6 実際の戦闘で勝つまで
   await p.click('#begin'); await p.waitForTimeout(900);
   await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await p.click('#rvGo').catch(() => {}); await p.waitForTimeout(1500);
