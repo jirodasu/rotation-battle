@@ -221,7 +221,8 @@ export function enemyAt(step, k, cfg, vkey, rests = 0) {
   const t = step - 1, rp = chief && cfg.restPen ? cfg.restPen : null;
   const dm = (cfg.deepMul && cfg.deepMul[cfg.depth || 1]) || { hp: 1, dmg: 1 };   // 深さごとの敵の底上げ（v5.10.96：深さ5）（ゲームの EXP.deepMul と同じ）
   const sd = ((cfg.stepDmg && cfg.stepDmg[cfg.depth || 1]) || {})[step] || cfg.dmg[t];   // v5.10.98：この深さのこの地点だけの威力（ゲームの EXP.stepDmg と同じ）
-  const kh = rp ? 1 + rp.hp * rests : 1, kd = rp ? 1 + rp.dmg * rests : 1;
+  const bm = ((cfg.stepMul && cfg.stepMul[cfg.depth || 1]) || {})[step] || { hp: 1, dmg: 1 };   // v5.11.1：この深さのこの主だけの倍率（ゲームの EXP.stepMul と同じ）
+  const kh = (rp ? 1 + rp.hp * rests : 1) * bm.hp, kd = (rp ? 1 + rp.dmg * rests : 1) * bm.dmg;
   const lh = cfg.lamp && cfg.lamp.hpMul ? cfg.lamp.hpMul : 1, ld = cfg.lamp && cfg.lamp.dmgMul ? cfg.lamp.dmgMul : 1;   // 灯の試作：敵のHP・技の威力（ゲームの EXP.lampCfg と同じ）
   const pk = chief ? 'chief' + ch : String(key), pat = cfg.patch && cfg.patch[pk] ? cfg.patch[pk] : base.pattern;
   return Object.assign({}, base, { variant: vs.length ? vs.join('+') : null, eat: (v && v.eat) || null, starve: !!(v && v.starve), layer: !!(v && v.layer), def: base.def + ((v && v.def) || 0), hp: Math.round(base.hp * cfg.hp[t] * kh * ((v && v.hp) || 1) * dm.hp * lh), pattern: pat.map((a) => {
