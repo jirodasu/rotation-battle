@@ -3041,9 +3041,10 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 .st-txt { border-radius: 22px; background: rgba(12, 11, 20, .86); box-shadow: 0 0 18px 16px rgba(12, 11, 20, .86); }   /* v5.10.79（項目10）：背景のアーチの縦線が本文に重ならないよう、本文の下に暗い地（影で縁をぼかす。箱の大きさは変えない） */
 .st-txt.in { animation: stIn .9s ease both; }
 @keyframes stIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.st-rest { width: min(280px, 80vw); margin-top: 10px; } .st-restn { display: block; margin-top: 6px; font: 500 12px var(--sans); color: #a59eb3; } .st-rest[hidden], .st-restn[hidden] { display: none; } .st-txt .dl { display: block; text-align: left; line-height: 1.65; margin: 0 auto 10px; max-width: 17.5em; } .st-txt .dl b { display: block; font-size: .78em; color: #f2c46a; letter-spacing: .1em; } .st-prog { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; } .st-prog i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--serif); font-style: normal; border: 1.5px solid #6b6580; color: #a59eb3; } .st-prog i.d { background: #f2c46a; border-color: #f2c46a; color: #1b1206; } .st-prog i.n { border-color: #f2c46a; color: #f2c46a; }
 .st-go { width: min(280px, 80vw); margin-top: 6px; letter-spacing: .3em; }
 .st-dots { position: absolute; bottom: max(44px, calc(env(safe-area-inset-bottom) + 30px)); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
-.st-dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a3746; }
+.st-dots[hidden] { display: none; } .st-dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a3746; }
 .st-dots i.on { background: #f2c46a; }
 .st-tap { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center; font: 500 12px var(--sans); color: #7d7888; letter-spacing: .2em; pointer-events: none; }
 .st-lamp { animation: stFlick 3.2s ease-in-out infinite; }   /* transform-origin: center にすると、小さい灯ほど右下へずれていた（v5.6.1） */
@@ -3960,6 +3961,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     <div class="st-num disp" id="stNum" aria-hidden="true"></div>
     <p class="st-txt disp" id="stTxt" aria-live="polite"></p>
     <button class="btn primary big st-go" id="stGo" type="button" hidden>遠征へ</button>
+    <button class="btn st-rest" id="stRest" type="button" hidden>今日はここまで</button><small class="st-restn" id="stRestN" hidden>続きは、いつでもここから</small>
   </div>
   <div class="st-dots" id="stDots" aria-hidden="true"></div>
   <p class="st-tap" id="stTap" aria-hidden="true">タップで次へ</p>
@@ -6033,7 +6035,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.12.0-試作';
+  const APP_VERSION = '5.12.0-試作2';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -12565,7 +12567,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     phase = 'map';
     // 初めての遠征の最初（v5.8.7）：地図の二択は出さず、物語のあとすぐ初戦へ。地図の見方（目標）は1戦勝ってから見せる
     if (run && run.node === 0 && firstRun() && !firstMapDone()) { const c0 = run.choices.find((c) => c.type === 'battle'); if (c0) { try { localStorage.setItem('rb-firstmap', '1'); } catch (e) { /* 保存できない環境 */ } run.skip0 = 1; expSave(); if (expEnter(c0) !== false) return; } }
-    storyCont(() => {});   // 第2章へ入るとき：物語の続き（初めてだけ）。閉じる音は今までどおり「出発」（v5.10.63：一巡りの灯の説明はなくした）
+    if (!storyCont(() => diveStory())) diveStory();   // 第2章へ入るとき：物語の続き（初めてだけ）。閉じる音は今までどおり「出発」（v5.10.63：一巡りの灯の説明はなくした）
     bsave = null;
     expSave();
     try { actTick(); const mm = expMeta(); mm.last = { node: run.node, at: Date.now() }; localStorage.setItem(EXP_META, JSON.stringify(mm)); } catch (e) { /* 記録できなくても進行は止めない */ }
@@ -13200,12 +13202,73 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { a: 'bottom', t: '門をくぐり、<br>環廊の底へ。<br>そこに<em>「最初の灯」</em>はあった。' },
       { a: 'ring', t: '宝ではなかった。<br>倒れた者たちが残した灯が、<br>輪になって燃えていた。' },
       { a: 'names', t: fallen.length ? nm + '――<br>道の途中で渡された灯も、<br>その輪の中にあった。' : '誰ひとり欠けずに、ここまで来た。<br>それでも輪の中には、<br>名も知らぬ者たちの灯があった。' },
+      { a: 'ring', t: '輪の中に、ならんだ灯が二つ。<br>先代のトワと、先代のオリ。<br><em>「拾う物は決まってる」</em>とは、<br>この灯のことだった。' },
       { a: 'rise', t: 'ずっとなくならない宝とは、<br>受け渡されてきた<em>この灯</em>のこと。<br>灯は、また次の者へ。' }   // 冒頭の「ずっとなくならない宝」（v5.9.1）に合わせた
     ];
   }
+  /* 試作：深さごとの物語。主を倒すたびに、先に潜った隊の足あとが1つずつ分かる。最後の1枚は、選んだ隊の2人の会話（隊ごとに違う） */
+  Object.assign(STORY_SC, {
+    dv1: { bg: [112, 560, 800], dim: 0.42, vig: 'radial-gradient(28% 32% at 50% 52%, rgba(255,200,110,.34), transparent 75%)', lamp: [[50, 52, 22, 0.95]] },
+    dv1b: { bg: [312, 465, 400], dim: 0.5, vig: 'radial-gradient(40% 45% at 50% 50%, rgba(255,200,110,.24), transparent 75%)', lamp: [[50, 50, 34, 1]] },
+    dv2: { bg: [0, 300, 1024], dim: 0.4, vig: 'radial-gradient(50% 45% at 50% 70%, rgba(110,224,222,.2), transparent 75%)', who: [['goblin', 72, 90, 30, 0, 'dark']], lamp: [[30, 70, 18, 0.8]] },
+    dv2b: { bg: [112, 420, 800], dim: 0.42, who: [['warrior', 50, 92, 34, 0, 'dark']], lamp: [[72, 62, 16, 0.9]] },
+    dv3: { bg: [112, 780, 800], dim: 0.3, vig: 'radial-gradient(50% 45% at 50% 70%, rgba(140,110,220,.24), transparent 75%)', who: [['f_shade', 50, 92, 32, 0, 'dark']] },
+    dv3b: { bg: [112, 900, 800], dim: 0.22, vig: 'radial-gradient(30% 36% at 50% 62%, rgba(200,220,255,.14), transparent 75%)', who: [['f_master', 50, 84, 18, 0, 'dark']] },
+    dv4: { bg: [312, 465, 400], dim: 0.5, who: [['f_master', 50, 92, 38, 0]], vig: 'radial-gradient(40% 45% at 50% 60%, rgba(255,214,140,.2), transparent 75%)' },
+    dv4b: { bg: [112, 780, 800], dim: 0.4, who: [['f_master', 34, 88, 30, 0]], lamp: [[40, 62, 18, 1, [74, 92]]] }
+  });
+  const DV_TITLE = ['残された灯', '同じ名前', '祈る声', '師の灯'];
+  const dvL = (n, t) => '<span class="dl"><b>' + n + '</b>' + t + '</span>';
+  const DV_PAGES = [
+    [{ a: 'dv1', t: '巨人が倒れると、奥の壁に<br>小さな灯がひとつ残っていた。<br>だれかが前に、ここを通ったのだ。' },
+      { a: 'dv1b', t: '壁には、四人の名前が<br>ほってある。<br>けずれていて、読めない。<br>分かるのは、四人とも<br><em>もっと下へ行った</em>ことだけ。' }],
+    [{ a: 'dv2', t: '書守が守っていた本には、<br>環廊へ下りた人の名前が<br>ずらりと書かれていた。' },
+      { a: 'dv2b', t: 'いちばん新しいページに、<br><em>「トワ」</em>の名がある。<br>今のトワではない。<br>同じ名を持っていた、<br><em>先代のトワ</em>だ。' }],
+    [{ a: 'dv3', t: '影縫いの番人が消えると、<br>黒い布の切れはしが残った。<br>白い十字のぬい取りがある。<br>オリの衣と、同じしるしだ。' },
+      { a: 'dv3b', t: '下のほうから、<br>だれかの祈る声が聞こえる。<br>やさしいのに、<br><em>灯のぬくもりがない</em>声だった。' }],
+    [{ a: 'dv4', t: '先代のオリは、<br>ゆっくりとひざをついた。<br>「トワは、先に下りました。<br>わたしは灯をなくして、<br>ずっとここにいたのです」' },
+      { a: 'dv4b', t: '黒い衣の奥から、<br>なくしたはずの灯がうかび出た。<br>灯はだれの手にも止まらず、<br><em>いちばん底へ</em>下りていった。' }]
+  ];
+  const DV_TALK = {
+    std: { who: ['warrior', 'cleric'], l: [
+      [['トワ', '先に行った奴らがいる。<br>なら、この道で合ってる。'], ['オリ', 'ええ。灯も、待っていてくれました。']],
+      [['トワ', '先代の口ぐせは<br>「拾う物は決まってる」だ。'], ['オリ', '……わたしの師も、<br>同じことを言いました。']],
+      [['オリ', 'この声を、わたしは知っています。'], ['トワ', '急ぐぞ。離れるな。']],
+      [['オリ', '師の灯は、底へ帰ったのですね。'], ['トワ', 'ああ。先代も、きっとそこだ。']]] },
+    fast: { who: ['samurai', 'archer'], l: [
+      [['ツムギ', '見て、まだ燃えてる！<br>風も消さなかったんだね。'], ['サギリ', 'ならば、拙者らが<br>消すわけにはいかぬ。']],
+      [['サギリ', '名が残るとは、よいものでござる。'], ['ツムギ', 'わたしたちの名前も書いておこうよ。']],
+      [['ツムギ', '風が止まった。<br>ここから先、ちょっとこわいな。'], ['サギリ', '拙者が先に行く。離れるでないぞ。']],
+      [['サギリ', '一人で祈り続けるとは、<br>強きお方でござった。'], ['ツムギ', 'うん。オリに、ちゃんと伝えよう。']]] },
+    guard: { who: ['knight', 'monk'], l: [
+      [['カスガイ', '四人とも、ここは越えたのだな。'], ['ニカワ', '拙僧たちも続きましょう。喝！']],
+      [['ニカワ', '先代のトワ殿も、<br>前に立つお人だったのでしょうな。'], ['カスガイ', 'だろうな。<br>名は、背中で受け継ぐものだ。']],
+      [['カスガイ', 'この十字は、オリの衣と同じだ。'], ['ニカワ', '……どうか、<br>思いちがいであってほしい。']],
+      [['ニカワ', '合掌。長いおつとめでした。'], ['カスガイ', '灯は見届けた。<br>オリには、私から話そう。']]] },
+    twin: { who: ['witch', 'warrior'], l: [
+      [['ネムリ', 'ふふ……眠そうな灯ね。<br>でも、まだ起きてる。'], ['トワ', 'なら、起こしておけ。落とすなよ。']],
+      [['ネムリ', 'あなたと同じ名前。お知り合い？'], ['トワ', '……ああ。<br>昔、俺を助けてくれた人だ。']],
+      [['ネムリ', '眠れない人の声ね。<br>早く、眠らせてあげたい。'], ['トワ', '……行くぞ。']],
+      [['ネムリ', 'おやすみなさい。<br>やっと眠れるわね。'], ['トワ', '先代は、この下だ。']]] }
+  };
+  const dvSeen = () => { try { return JSON.parse(localStorage.getItem('rb-dive-st') || '{}') || {}; } catch (e) { return {}; } };
+  const dvTalkPage = (d, sq) => { const T = DV_TALK[sq] || DV_TALK.std, sc = 'dvT' + sq; if (!STORY_SC[sc]) STORY_SC[sc] = { bg: [302, 507, 420], dim: 0.8, vig: 'radial-gradient(42% 50% at 50% 50%, rgba(255,214,140,.3), transparent 75%)', who: [[T.who[0], 27, 94, 34, 0], [T.who[1], 73, 94, 34, 1]] }; return { a: sc, t: T.l[d - 1].map((x) => dvL(x[0], x[1])).join('') }; };
+  const dvRestPage = (d, sq) => ({ a: dvTalkPage(d, sq).a, t: '<span class="st-prog" role="img" aria-label="深さ' + d + 'まで越えた">' + [1, 2, 3, 4, 5].map((k) => '<i class="' + (k <= d ? 'd' : k === d + 1 ? 'n' : '') + '">' + k + '</i>').join('') + '</span>灯のそばで、ひと息ついた。<br>次は深さ' + (d + 1) + '<br><em>「' + chName(d) + '」</em>' });
+  let stDive = 0;
+  // 深さを越えた直後の地図で1回だけ：初めて見る隊なら物語、もう見た隊なら「ひと息」の1枚
+  function diveStory() {
+    if (qaOn || !run || (navigator.webdriver && !window.__rbDive)) return false;
+    const d = EXP.chiefs.indexOf(run.node) + 1; if (d < 1 || d >= EXP.chiefs.length || run.dvs === d) return false;
+    const seen = dvSeen(), sq = run.sq || 'std', any = Object.keys(seen).some((k) => k.split(':')[0] === String(d));
+    stPages = (seen[d + ':' + sq] ? [] : (any ? [] : DV_PAGES[d - 1]).concat([dvTalkPage(d, sq)])).concat([dvRestPage(d, sq)]);
+    stDive = d; stOff = 0; $('story').setAttribute('aria-label', '深さ' + d + 'の物語'); openStory(() => {}); return true;
+  }
+  function diveReplay(d) {
+    const seen = dvSeen(); stPages = DV_PAGES[d - 1].concat(XSQ.filter((q) => seen[d + ':' + q.id]).map((q) => dvTalkPage(d, q.id))); stOff = 0; $('story').setAttribute('aria-label', '深さ' + d + 'の物語'); openStory(null);
+  }
   let stPages = STORY, stEnd = false;
   const stSfx = (i) => { if (stEnd) SFX.ending(i); else SFX.story(i); };
-  const endingSeen = () => { try { return !!localStorage.getItem('rb-ending'); } catch (e) { return true; } };
+  const endingSeen = () => { try { return !!localStorage.getItem('rb-dive-end'); } catch (e) { return true; } };
   // v5.10.18：結末を開くと結末の曲（1回だけ・ループしない）
   function openEnding(fallen, then) { try { Music.charge(false); Music.set('ending'); } catch (e) { /* */ } stPages = endingPages(fallen); stEnd = true; $('story').setAttribute('aria-label', '環廊の結末'); openStory(then); }
   let stI = 0, stThen = null;
@@ -13224,25 +13287,28 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('stNum').textContent = ST_NUM[i + stOff] || '';
     const t = $('stTxt'); t.innerHTML = pg.t; t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
     $('stDots').innerHTML = stPages.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
-    $('stGo').hidden = !last; $('stGo').textContent = stEnd ? '結果へ' : stCont ? '貝殻の書庫へ' : stThen ? '遠征へ' : 'タイトルへ';
-    $('stTap').textContent = last ? '' : 'タップで次へ';
+    $('stGo').hidden = !last; $('stGo').textContent = stEnd ? '結果へ' : stDive ? '深さ' + (stDive + 1) + 'へ' : stCont ? '貝殻の書庫へ' : stThen ? '遠征へ' : 'タイトルへ';
+    $('stTap').textContent = last ? '' : 'タップで次へ'; $('stRest').hidden = $('stRestN').hidden = !(last && stDive); $('stSkip').hidden = !!(last && stDive);
+    $('stNum').hidden = !!stDive; $('stDots').hidden = !!(last && stDive);
     if (last) $('stGo').focus();
   }
   function openStory(then) { stThen = then || null; $('story').hidden = false; storyShow(0); stSfx(0); try { $('story').focus(); } catch (e) { /* */ } }
   function closeStory(go) {
-    $('story').hidden = true; try { localStorage.setItem(stEnd ? 'rb-ending' : stCont ? 'rb-story2' : 'rb-story', '1'); } catch (e) { /* 保存できない */ }
+    if (stDive) { const d = stDive, sq = (run && run.sq) || 'std', o = dvSeen(); o[d + ':' + sq] = 1; try { localStorage.setItem('rb-dive-st', JSON.stringify(o)); } catch (e) { /* 保存できない */ } stDive = 0; if (run) run.dvs = d; stPages = STORY; stThen = null; $('story').hidden = true; $('stSkip').hidden = false; $('storyBtn').hidden = false; $('story').setAttribute('aria-label', '環廊の物語'); expSave(); return; }
+    $('story').hidden = true; try { localStorage.setItem(stEnd ? 'rb-dive-end' : stCont ? 'rb-story2' : 'rb-story', '1'); } catch (e) { /* 保存できない */ }
     $('storyBtn').hidden = false;
     // v5.10.18：結末（wasEnding）を閉じたらタイトルの曲へ
     const wasEnd = stEnd || stCont, wasEnding = stEnd; stPages = STORY; stEnd = false; stCont = false; stOff = 0; $('story').setAttribute('aria-label', '環廊の物語');
     const f = stThen; stThen = null; if (wasEnd) { if (wasEnding) { try { Music.set('title'); } catch (e) { /* */ } } if (f) f(); return; } if (go && f) f(); else { try { $('storyBtn').focus(); } catch (e) { /* */ } }
   }
-  $('story').addEventListener('click', (ev) => { if (ev.target.closest('#stSkip, #stGo')) return; if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } });   // ページごとの音（v5.6.0）
-  $('stSkip').addEventListener('click', () => { SFX.tap(); closeStory(true); });
+  $('story').addEventListener('click', (ev) => { if (ev.target.closest('#stSkip, #stGo, #stRest')) return; if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } });   // ページごとの音（v5.6.0）
+  $('stSkip').addEventListener('click', () => { SFX.tap(); if (stDive && stI < stPages.length - 1) { storyShow(stPages.length - 1); return; } closeStory(true); });   // 深さごとの物語は、とばしても「ひと息」の1枚は出す
+  $('stRest').addEventListener('click', () => { SFX.tap(); closeStory(true); goTitle(); });
   $('stGo').addEventListener('click', () => { if (stThen && !stEnd) SFX.start(); else SFX.tap(); closeStory(true); });   // 「遠征へ」は出発の音
   $('storyBtn').addEventListener('click', () => { SFX.tap(); storyList(); });   // 物語：冒頭の物語と会話の一覧（v5.10）
   document.addEventListener('keydown', (ev) => { if ($('story').hidden) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); closeStory(true); return; }
-    if ((ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') && document.activeElement !== $('stSkip') && document.activeElement !== $('stGo')) { ev.preventDefault(); if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } }
+    if (ev.key === 'Escape') { ev.preventDefault(); $('stSkip').click(); return; }
+    if ((ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') && document.activeElement !== $('stSkip') && document.activeElement !== $('stGo') && document.activeElement !== $('stRest')) { ev.preventDefault(); if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } }
     else if (ev.key === 'ArrowLeft' && stI > 0) { ev.preventDefault(); storyShow(stI - 1); $('story').focus(); } });   // 開いたときは物語そのものに焦点（Enter で「とばす」が押されないように・v5.6.0）。← で1枚戻る
   $('storyBtn').hidden = !storySeen();
   /* ===== 図鑑（v5.10 試作・2026-11-26 承認）：仲間7人と本編の敵13体。一覧から1体を選ぶと、その1体だけの頁（1画面に判断は1つ）。
@@ -13374,7 +13440,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (navigator.webdriver && !window.__rbTalk) { run.talkNew = null; next(); return; }   // 自動テストでは札を出さない（会話は開いたまま記録）。札のテストは __rbTalk を立てる
     run.talkNew = null;
     const c = $('talkCard');
-    $('tcTitle').textContent = '深さ' + t.d + '「' + t.title + '」';
+    $('tcTitle').textContent = '「' + t.title + '」';
     $('tcWho').textContent = t.who.map((j) => HOUSE[j]).join('と') + 'の会話';
     c.hidden = false; try { $('tcGo').focus(); } catch (e) { /* */ }
     const done = (see) => { c.hidden = true; $('tcGo').onclick = $('tcLater').onclick = null; if (see) talkPlay(t, next); else next(); };
@@ -13386,7 +13452,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const v = $('talkView');
     const art = (j) => (MIMU && MIMU.chars[j] ? mimuSVG(j, 230, 300, 115, 292, 270, 230, 'mimuOL', '') : '');
     $('tkL').innerHTML = art(t.who[0]); $('tkR').innerHTML = art(t.who[1]);
-    $('tkSmall').textContent = '深さ' + t.d + 'の会話'; $('tkTitle').textContent = t.title;
+    $('tkSmall').textContent = '隊の会話'; $('tkTitle').textContent = t.title;
     let mPrev = null; try { const d = Music.debug(); if (d.files.indexOf('bgmTalk') >= 0) { mPrev = d.state; Music.set('talk'); } } catch (e) { /* 音が無くても会話は進む */ }   // v5.10.18 会話の曲
     tkCur = { t, i: 0, then, mPrev }; v.hidden = false; talkStep();
     try { v.focus(); } catch (e) { /* */ }
@@ -13427,16 +13493,17 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // タイトルの「物語」：冒頭の物語と、深さ1〜4の会話の一覧
   function storyList() {
     const z = zkGet(), x = xmeta(), L = $('slList');
-    L.innerHTML = '<button class="sl-item" type="button" data-k="open"><b>環廊の物語</b><small>はじまりの物語</small></button>' +
+    L.innerHTML = '<button class="sl-item" type="button" data-k="open"><b>環廊の物語</b><small>はじまりの物語</small></button>' + DV_TITLE.map((t, i) => { const n = XSQ.filter((q) => dvSeen()[(i + 1) + ':' + q.id]).length; return '<button class="sl-item' + (n ? '' : ' lock') + '" type="button" data-k="dv' + (i + 1) + '"' + (n ? '' : ' aria-disabled="true"') + '><b>深さ' + (i + 1) + 'の物語　' + (n ? t : '？？？') + '</b><small>' + (n ? '隊の会話 ' + n + ' / ' + XSQ.length + (n < XSQ.length ? '　·　ほかの隊で越えると増える' : '') : '深さ' + (i + 1) + 'の主を倒すと開く') + '</small></button>'; }).join('') +
       TALKS.map((t) => { const open = !!z.talk[t.d], dOpen = xDepthOpen(t.d, x);
-        return '<button class="sl-item' + (open ? '' : ' lock') + '" type="button" data-k="' + t.d + '"' + (open ? '' : ' aria-disabled="true"') + '><b>深さ' + t.d + '　' + (open ? t.title : '？？？') + '</b><small>' +
-          (open ? t.who.map((j) => HOUSE[j]).join('・') + (z.talk[t.d] === 1 ? '　·　<em>まだ読んでいない</em>' : '') : dOpen ? '会話：' + t.cond : '深さ' + t.d + 'で開く') + '</small></button>'; }).join('');
+        return '<button class="sl-item' + (open ? '' : ' lock') + '" type="button" data-k="' + t.d + '"' + (open ? '' : ' aria-disabled="true"') + '><b>隊の会話　' + (open ? t.title : '？？？') + '</b><small>' +
+          (open ? t.who.map((j) => HOUSE[j]).join('・') + (z.talk[t.d] === 1 ? '　·　<em>まだ読んでいない</em>' : '') : t.cond) + '</small></button>'; }).join('');
     $('storyList').hidden = false;
   }
   $('slX').addEventListener('click', () => { SFX.tap(); $('storyList').hidden = true; try { $('storyBtn').focus(); } catch (e) { /* */ } });
   $('slList').addEventListener('click', (ev) => {
     const b = ev.target.closest('.sl-item'); if (!b || b.classList.contains('lock')) return; SFX.tap();
     if (b.dataset.k === 'open') { $('storyList').hidden = true; stPages = story2Seen() ? STORY_OPEN.concat(STORY_CONT) : STORY_OPEN; openStory(null); return; }
+    if (/^dv/.test(b.dataset.k)) { $('storyList').hidden = true; diveReplay(+b.dataset.k.slice(2)); return; }
     const t = TALKS.find((x) => x.d === +b.dataset.k); if (t) talkPlay(t, () => storyList());
   });
   $('zukanBtn').addEventListener('click', () => { SFX.tap(); zkTab = 0; $('zukan').hidden = false; zkList(); try { $('zkX').focus(); } catch (e) { /* */ } });
@@ -13700,6 +13767,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 (() => { if (!/[?&]tune\b/.test(location.search)) return;
   const s = document.createElement('script'); s.src = 'tune.js?v=' + Date.now(); document.body.appendChild(s); })();
 </script>
-<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.12.0-試作 · 12-27 23:17 · 深さ1〜5を続ける形</div>
+<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 5.12.0-試作2 · 12-28 00:01 · 深さごとの物語</div>
 </body>
 </html>
