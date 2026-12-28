@@ -3041,6 +3041,16 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 .st-txt.in { animation: stIn .9s ease both; }
 @keyframes stIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .st-rest { width: min(280px, 80vw); margin-top: 10px; } .st-restn { display: block; margin-top: 6px; font: 500 12px var(--sans); color: #a59eb3; } .st-rest[hidden], .st-restn[hidden] { display: none; } .st-txt .dl { display: block; text-align: left; line-height: 1.65; margin: 0 auto 10px; max-width: 17.5em; } .st-txt .dl b { display: block; font-size: .78em; color: #f2c46a; letter-spacing: .1em; } .st-prog { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; } .st-prog i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--serif); font-style: normal; border: 1.5px solid #6b6580; color: #a59eb3; } .st-prog i.d { background: #f2c46a; border-color: #f2c46a; color: #1b1206; } .st-prog i.n { border-color: #f2c46a; color: #f2c46a; }
+.st-ask { display: grid; gap: 10px; width: min(300px, 84vw); margin-top: 6px; } .st-ask[hidden] { display: none; } .st-ask small { text-align: center; font: 500 12px var(--sans); color: #b9b3c6; }
+.runv.map-a .dv-road { margin: 0 64px -32px 4px; min-height: 32px; display: flex; align-items: center; text-align: left; font: 500 12.5px/1.35 var(--serif); color: #c3bbd2; animation: stIn .9s ease both; } .runv.map-a.more .dv-road { display: none; } .dv-road { margin: 0; }
+.dv-wall, .dv-book { position: absolute; inset: 8% 10%; display: grid; place-content: center; font-family: var(--serif); font-weight: 800; color: #e9dcc0; text-shadow: 0 1px 0 #000, 0 0 8px #000; }
+.dv-wall { gap: 6px; font-size: 25px; line-height: 1.25; text-align: center; letter-spacing: .12em; } .dv-wall span, .dv-book span { position: relative; justify-self: center; }
+.dv-book { grid-template-columns: repeat(3, auto); gap: 7px 16px; inset: 12% 13%; background: linear-gradient(90deg, #cdbb94, #e6d7b3 48%, #a8946c 50%, #e6d7b3 52%, #cdbb94); border-radius: 4px; box-shadow: 0 6px 18px #000; color: #3a2a1a; text-shadow: none; font-size: 17px; line-height: 1.3; }
+.dv-wall .cut::after, .dv-book span::after { content: ""; position: absolute; left: -6%; top: 52%; height: 3px; width: 108%; background: #d9573f; border-radius: 2px; transform-origin: 0 50%; } .dv-book .old { opacity: .62; } .dv-book .old::after { background: #5a2018; height: 2px; } .dv-book .half::after { width: 54%; } .dv-book .half { outline: 1.5px solid rgba(217,87,63,.7); outline-offset: 2px; }
+.dv-tag { position: absolute; left: 0; right: 0; top: 5%; text-align: center; font: 800 22px/1.3 var(--serif); color: #f2c46a; letter-spacing: .14em; text-shadow: 0 0 6px #000, 0 1px 2px #000; } .dv-tag i { font-style: normal; opacity: 0; }
+.sc-ch.wsh.gone { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .dv-wall .cut::after, .dv-book .half::after { animation: dvCut .9s .7s ease-out both; } .dv-tag i { animation: dvFade .7s both; } .sc-ch.wsh.gone { animation: dvFadeS 1.1s .9s both; } .sc-ch.wsh.back { animation: dvFadeS 1.1s .6s reverse both; } }
+@keyframes dvCut { from { transform: scaleX(0); } to { transform: scaleX(1); } } @keyframes dvFade { from { opacity: 1; } to { opacity: 0; } } @keyframes dvFadeS { from { opacity: .62; } to { opacity: 0; } }
 .st-go { width: min(280px, 80vw); margin-top: 6px; letter-spacing: .3em; }
 .st-dots { position: absolute; bottom: calc(max(44px, calc(env(safe-area-inset-bottom) + 30px)) + 26px); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
 .st-dots[hidden] { display: none; } .st-dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a3746; }
@@ -3961,6 +3971,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     <div class="st-art" id="stArt" aria-hidden="true"></div>
     <div class="st-num disp" id="stNum" aria-hidden="true"></div>
     <p class="st-txt disp" id="stTxt" aria-live="polite"></p>
+    <div class="st-ask" id="stAsk" hidden><button class="btn big" id="stAskX" type="button">このまま、まかせる</button><button class="btn big" id="stAskY" type="button"></button><small>強さは変わりません。結末が変わります</small></div>
     <button class="btn primary big st-go" id="stGo" type="button" hidden>遠征へ</button>
     <button class="btn st-rest" id="stRest" type="button" hidden>今日はここまで</button><small class="st-restn" id="stRestN" hidden>続きは、いつでもここから</small>
   </div>
@@ -5937,7 +5948,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     return (u) => {
       const job = u.job || u.id, j = J[job]; if (!j) return face(u);
       // MiMU の絵（部品で動かす）。高さは枠の86%にして、足を名前の札の上に出し、足もとに影を2重に置く
-      if (MIMU && MIMU.chars[job]) return mimuSVG(job, 100, 124, 50, 106.6, 106.6, 78, 'mimuOL', '<ellipse class="cb-sh" cx="50" cy="106.6" rx="30" ry="6.5" style="opacity:.7"/><ellipse cx="50" cy="106.6" rx="18" ry="3" fill="rgba(0,0,0,.72)"/>');
+      if (MIMU && MIMU.chars[job]) return mimuSVG(job, 100, 124, 50, 106.6, 106.6, 78, 'mimuOL', dvNoSh(u) ? '' : '<ellipse class="cb-sh" cx="50" cy="106.6" rx="30" ry="6.5" style="opacity:.7"/><ellipse cx="50" cy="106.6" rx="18" ry="3" fill="rgba(0,0,0,.72)"/>');
       const f = face(u), k = job + ':' + (u.phase || '') + ':' + f.length; if (memo[k]) return memo[k];
       const inner = f.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
       if (job === 'warrior') return (memo[k] = rigWarrior(j, inner));
@@ -6036,7 +6047,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.12.0-試作3.1';
+  const APP_VERSION = '5.12.0-試作4';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -10212,6 +10223,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   async function runTurn() {
     previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) { e.classList.remove('sum'); e.textContent = ''; } }
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });   // 飢えた：そのターンの技は、ターンの始まりのHPで決める（見込みと食い違わないように）
+    if (run && run.mode === 'exp' && !tut && !opd) { run.ft = run.ft || {}; grid[0].forEach((u) => { if (u && u.hp > 0 && u.name === HOUSE[u.job]) run.ft[u.job] = (run.ft[u.job] || 0) + 1; }); }
     phase = 'resolve';
     Music.set('resolve');
     sel = null; inspect = null;
@@ -12088,7 +12100,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // v5.10.17：地図の札の説明は文節で折る（休息の札の「全快する」／か」のように助詞が行頭に来ていた）。報酬の札は高さが変わると1画面に収まらなくなるので、今はそのまま
     $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick' + (o.pickNote ? ' rv-pick-n' : '') + '">' + (o.pickNote ? '' : '報酬を1つ選ぶ') + '<small>（遠征のあいだ隊に残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) && !o.rw ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + (c.row.mark ? '（' + c.row.mark + '）' : '') + '。' + c.row.line + '。' + c.row.vals.map((v) => v.lab.join('') + v.num).join('、')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (c.el ? ' el' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line).replace(/（[^（）]*?）/g, (m) => { const t = m.replace(/<wbr>/g, ''); return t.length <= 12 ? '<span class="nw">' + t + '</span>' : m; }) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r' + (c.row.vals.length > 1 ? ' two' : '') + '">' + (c.row.vals.length > 1 ? c.row.vals.map((v) => '<span class="rw-pr"><span class="rw-lab">' + v.lab.join('') + '</span><b class="rw-num disp">' + v.num + '</b></span>').join('') : c.row.vals.map((v) => '<span class="rw-lab">' + v.lab.join('<br>') + '</span><b class="rw-num disp">' + v.num + '</b>').join('')) + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span>' + (c.side || '') + '</button>').join('') +
       (o.aux ? '<div class="rv-btnrow">' : '') + (o.skip ? '<button type="button" class="btn rv-skip" data-i="-1">' + o.skip + '</button>' : '') + (o.aux ? '<button type="button" class="btn rv-skip rv-aux" data-i="-2">' + o.aux + '</button></div>' : '') +
-      (o.map && EXPM() ? '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
+      (o.map && EXPM() ? dvRoad() + '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
       (o.map ? '<button type="button" class="btn primary rv-go" id="rvGo" data-go="1"></button>' : '') +
       (o.rw ? '<div class="rw-pv ph" id="rwPv" aria-live="polite"><p class="rp-t">行を押すと、<wbr>取ったあとの変化が<wbr>ここに出る</p></div>' + rwOwn() + '<button type="button" class="btn primary rv-go" id="rwGo" data-go="1" disabled>報酬を選ぶ</button>' : '') +
       (o.cta ? '<button type="button" class="btn primary rv-cta" data-i="-1">' + o.cta + '</button>' : '');
@@ -13205,12 +13217,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let h = '<div class="sc-bg" style="background-size:' + (SC_BG.W / bw * 100).toFixed(2) + '% auto;background-position:' + pct(bx, SC_BG.W - bw) + ' ' + pct(by, SC_BG.H - bh) + '"></div>' + (S.dim < 1 ? '<i class="sc-dim" style="opacity:' + (1 - S.dim).toFixed(2) + '"></i>' : '');
     if (S.hide) { const lx = (SC_BG.lamp[0] - bx) / bw * 100, ly = (SC_BG.lamp[1] - by) / bh * 100; h += '<i class="sc-hide" style="left:' + lx.toFixed(1) + '%;top:' + ly.toFixed(1) + '%;width:' + (260 / bw * 100).toFixed(1) + '%;height:' + (300 / bh * 100).toFixed(1) + '%"></i>'; }
     if (S.vig) h += '<i class="sc-vig" style="background:' + S.vig + '"></i>';
-    const sqW = S.sq ? ((XSQ.find((q) => q.id === ((run && run.sq) || dvSq)) || XSQ[0]).party.map((q) => q[0])) : null;
-    if (S.sq === 2) [22, 50, 78].forEach((x, i) => { h += '<div class="sc-ch wsh" style="left:' + (x + 3) + '%;top:80%;width:30%">' + mimuSVG(sqW[i], 100, 124, 50, 116, 112, 90, 'mimuOL', '') + '</div>'; });   // 壁の影は三つだけ
-    (sqW ? sqW.map((j, i) => [j, 20 + i * 20, 93, 22, i > 1 ? 1 : 0]) : S.who || []).forEach(([key, x, y, w, l, c]) => { if (!MIMU.chars[key]) return; const hum = MIMU.chars[key].rig === 'human';
+    const sqW = S.sq ? ((XSQ.find((q) => q.id === dvC.sq) || XSQ[0]).party.map((q) => q[0])) : null;
+    const sqX = sqW ? sqW.indexOf(dvC.x) : -1;
+    if (S.sq >= 2) sqW.forEach((j, i) => { h += '<div class="sc-ch wsh' + (i === sqX ? (S.sq === 2 ? ' gone' : ' back') : '') + '" style="left:' + (14 + i * 24) + '%;top:72%;width:23%">' + mimuSVG(j, 100, 124, 50, 116, 112, 90, 'mimuOL', '') + '</div>'; });   // 壁の影は三つだけ
+    (sqW ? sqW.map((j, i) => [j, 20 + i * 20, 95, 20, i > 1 ? 1 : 0]) : S.one ? [[dvC.x, 50, 94, 36, 0]] : S.who || []).forEach(([key, x, y, w, l, c]) => { if (!MIMU.chars[key]) return; const hum = MIMU.chars[key].rig === 'human';
       h += '<div class="sc-ch' + (l ? ' l' : '') + (c ? ' ' + c : '') + '" style="left:' + x + '%;top:' + y + '%;width:' + w + '%">' + mimuSVG(key, 100, 124, 50, 116, hum ? 112 : 100, 90, 'mimuOL', '<ellipse cx="50" cy="116" rx="26" ry="5" fill="#000" opacity=".45"/>') + '</div>'; });
     (S.eye || []).forEach(([x, y]) => { h += '<i class="sc-eye" style="left:' + x + '%;top:' + y + '%"></i>'; });
     (S.lamp || []).forEach(([x, y, w, a, to]) => { h += '<div class="sc-lp' + (to ? ' hand' : '') + '" style="left:' + (to ? to[0] : x) + '%;top:' + (to ? to[1] : y) + '%;width:' + w + '%' + (to ? ';--x0:' + x + '%;--y0:' + y + '%;--x1:' + to[0] + '%;--y1:' + to[1] + '%' : '') + '"><svg viewBox="-80 -80 160 160">' + stLamp(0, 0, 1, a) + '</svg></div>'; });
+    if (DV_OVER[k]) h += DV_OVER[k]();
     return h;
   }
   /* ===== 踏破の結末（v5.6.1・案A）：底の「最初の灯」は宝ではなく、受け渡されてきた灯そのもの。初めて踏破したときだけ流す ===== */
@@ -13223,79 +13237,114 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   });
   function endingPages(fallen) {
     const nm = fallen.slice(0, 4).map((n) => '「' + String(n).replace(/[<>&"]/g, '') + '」').join('') + (fallen.length > 4 ? 'ほか' + (fallen.length - 4) + '人' : '');
-    return [
+    if (run && !stRep) { const x = dvPick(), sq = run.sq || 'std'; dvC = { x, y: dvMate(x, sq), sq, v: run.dvc || 'x' }; }
+    const A = dvC.v !== 'y';
+    return dvSub([
       { a: 'bottom', t: '門をくぐり、<br>環廊の底へ。<br>そこに<em>「最初の灯」</em>はあった。' },
-      { a: 'ring', t: '宝ではなかった。<br>倒れた者たちが残した灯が、<br>輪になって燃えていた。' },
-      { a: 'names', t: fallen.length ? nm + '――<br>道の途中で渡された灯も、<br>その輪の中にあった。' : '誰ひとり欠けずに、ここまで来た。<br>それでも輪の中には、<br>名も知らぬ者たちの灯があった。' },
-      { a: 'names', t: '壁の名も、名簿の字も、<br>ここの灯が書いたものだった。<br>通った者を、忘れないように。' },
-      { a: 'ring', t: 'けれど、輪の中に四つだけ、<br>火のない場所がある。<br>そこには、もう<br><em>今の四人の名</em>がほられていた。' },
-      { a: 'rise', t: 'ずっとなくならない宝とは、<br>受け渡されてきた<em>この灯</em>のこと。<br>灯は、また次の者へ。' }   // 冒頭の「ずっとなくならない宝」（v5.9.1）に合わせた
-    ];
+      { a: 'ring', t: '宝ではなかった。<br>たくさんの灯が輪になり、<br>それぞれが<em>だれかの名前</em>を<br>小さな声でくり返していた。' }
+    ].concat(fallen.length ? [{ a: 'names', t: nm + '――<br>道の途中で渡された灯も、<br>その輪の中にあった。' }] : [], [
+      { a: 'dvE1', t: A ? '名前のない仲間が、<br>灯を輪へ近づけた。<br>灯たちが、いっせいに呼んだ。<br><em>「{X}！」</em>' : '{Y}は灯を下に置いて、<br>仲間の手をにぎった。<br>名前は、もう口から出ていた。<br><em>「{X}！」</em>' },
+      { a: 'dvE2', t: '床に、影が四つならぶ。<br>名前は、消えたのではない。<br>次の者が来るまで、<br><em>灯があずかっていた</em>のだ。' },
+      { a: 'rise', t: 'ずっとなくならない宝とは、<br>受け渡されてきた<em>この灯</em>のこと。<br>灯は、また次の者へ。' },
+      { a: 'dvE3', t: A ? '帰り道、壁に名前がひとつ。<br>{X}の字で、まだ新しい。<br>けれど、{X}も知らない<br><em>だれかの名前</em>だった。' : '帰り道、{X}の名から<br>線が消えていた。<br>かわりに、{Y}の名に<br><em>短い線がひとつ</em>。' }
+    ]));
   }
   /* 試作：深さごとの物語。主を倒すたびに、先に潜った隊の足あとが1つずつ分かる。最後の1枚は、選んだ隊の2人の会話（隊ごとに違う） */
   Object.assign(STORY_SC, {
     dv1: { bg: [162, 330, 700], dim: 0.95 },
-    dv1b: { bg: [312, 465, 400], dim: 0.95, vig: 'radial-gradient(40% 45% at 50% 50%, rgba(255,200,110,.24), transparent 75%)', sq: 1 },
+    dv1b: { bg: [312, 250, 400], dim: 0.75, vig: 'radial-gradient(45% 50% at 50% 50%, rgba(255,200,110,.3), transparent 75%)' },
     dv2: { bg: [112, 420, 800], dim: 0.75, who: [['goblin', 50, 92, 40, 0]] },
-    dv2b: { bg: [112, 780, 800], dim: 0.85, vig: 'radial-gradient(50% 45% at 50% 70%, rgba(110,224,222,.2), transparent 75%)', sq: 1, lamp: [[50, 30, 16, 0.8]] },
+    dv2b: { bg: [112, 780, 800], dim: 0.6, vig: 'radial-gradient(50% 45% at 50% 50%, rgba(255,214,140,.2), transparent 75%)' },
     dv3: { bg: [112, 560, 800], dim: 0.7, vig: 'radial-gradient(50% 45% at 50% 70%, rgba(140,110,220,.3), transparent 75%)', who: [['f_shade', 50, 92, 40, 0]] },
     dv3b: { bg: [302, 507, 420], dim: 0.95, sq: 2 },
     dv4: { bg: [312, 465, 400], dim: 0.85, who: [['f_master', 50, 94, 42, 0]] },
-    dv4b: { bg: [112, 780, 800], dim: 0.6, who: [['f_master', 32, 90, 34, 0]], lamp: [[42, 58, 18, 1, [74, 96]]] }
+    dv4b: { bg: [302, 507, 420], dim: 0.9, one: 1 },
+    dvE1: { bg: [302, 507, 420], dim: 1, vig: 'radial-gradient(48% 52% at 50% 50%, rgba(255,214,140,.4), transparent 75%)', one: 1 },
+    dvE2: { bg: [302, 507, 420], dim: 1, vig: 'radial-gradient(48% 52% at 50% 50%, rgba(255,214,140,.35), transparent 75%)', sq: 3 },
+    dvE3: { bg: [162, 330, 700], dim: 0.95 }
   });
-  const DV_TITLE = ['閉じた扉', '半分の線', '足りない影', '底で待つもの'];
+  const DV_TITLE = ['線のある名前', '同じ名前の本', '足りない影', '呼べない名前'];
   const dvL = (n, t) => '<span class="dl"><b>' + n + '</b>' + t + '</span>';
+  // 試作4：話の主役は「いちばん長く攻撃列に立った仲間」（X）。遊び方で変わる。Y は X に声をかける相手
+  let dvC = { x: 'warrior', y: 'cleric', sq: 'std' };
+  const DV_PAIR = { warrior: ['cleric', 'witch'], cleric: ['warrior', 'witch'], samurai: ['archer', 'witch', 'warrior'], archer: ['samurai'], knight: ['monk', 'witch'], monk: ['knight'], witch: ['warrior', 'knight', 'archer', 'samurai'] };
+  const dvJobs = (sq) => (XSQ.find((q) => q.id === sq) || XSQ[0]).party.map((p) => p[0]).filter((j, i, a) => a.indexOf(j) === i);
+  const dvPick = () => { const js = dvJobs(run.sq || 'std'), f = run.ft || {}; if (run.dvx && js.includes(run.dvx)) return run.dvx; return js.reduce((a, b) => ((f[b] || 0) > (f[a] || 0) ? b : a)); };
+  const dvMate = (x, sq) => { const js = dvJobs(sq); return (DV_PAIR[x] || []).find((j) => js.includes(j)) || js.find((j) => j !== x); };
+  const dvS = (t) => t.replace(/\{X\}/g, HOUSE[dvC.x]).replace(/\{Y\}/g, HOUSE[dvC.y]);
+  // 影：書守を倒したあとの深さ3から、主役の足もとの影だけが消える（見た目だけ。気づいた人への先ぶれ）
+  const dvNoSh = (u) => !!(run && run.mode === 'exp' && run.dvx && run.node >= 8 && (u.job || u.id) === run.dvx && u.name === HOUSE[run.dvx]);
+  // 道中のひとこと：地図の「詳しく」の左に1行だけ。押さなくてよい
+  const DV_ROAD = { 1: '壁に、だれかの名前がある。', 2: '名前は、どれも線で消されていた。', 3: '奥の扉が、風もないのにゆれた。',
+    5: '足音が、五人ぶん聞こえる。', 6: '{X}を呼ぶ声。だれも呼んでいない。', 7: 'ひとつだけ、あたたかい本がある。',
+    9: '灯が、{X}の足もとだけ照らさない。', 10: '来た道の足あとは、三人ぶんだった。', 11: '{X}の返事が、少しおくれて聞こえる。',
+    13: 'だれかが祈っている。「来ないで」と。', 14: 'きのうの{X}の顔が、おもい出せない。', 15: '壁の{X}の線が、またのびた。',
+    17: '名前のない仲間が、先を歩いている。', 18: '灯が、底のほうへかたむいている。', 19: '下から、四人を呼ぶ声がする。' };
+  function dvRoad() { if (!run || run.mode !== 'exp' || !DV_ROAD[run.node]) return ''; if (run.node > 4) dvC = { x: dvPick(), y: dvMate(dvPick(), run.sq || 'std'), sq: run.sq || 'std' }; return '<p class="dv-road">' + dvS(DV_ROAD[run.node]) + '</p>'; }
   const DV_PAGES = [
     [{ a: 'dv1', t: '巨人が倒れると、うしろの扉が<br>ひとりでに閉まった。<br>来た道の灯が、<br>ひとつずつ消えていく。' },
-      { a: 'dv1b', t: '壁に、四人の名前がほってある。<br>ほられたばかりの、新しい傷だ。<br>それは、<br><em>今ここにいる四人の名前</em>だった。' }],
+      { a: 'dv1b', t: '壁に、四人の名前がほってある。<br>まだ新しい傷だ。<br>その中で、<br><em>{X}の名にだけ線がある</em>。' }],
     [{ a: 'dv2', t: '書守は、古い本を<br>かかえたまま倒れていた。<br>だれにも見せまいとするように。' },
-      { a: 'dv2b', t: '環廊へ下りた者の名が並び、<br>どの名にも線が引いてある。<br>最後のページに、四人の名。<br>ひとつだけ、<em>線が半分</em><br>引かれていた。' }],
-    [{ a: 'dv3', t: '影縫いの番人が消えると、<br>頭巾だけが床に残った。<br>中は、はじめから<br>からっぽだった。' },
-      { a: 'dv3b', t: '灯をかかげて、四人は気づく。<br>壁にうつる影が、<br><em>三つしかない</em>。' }],
-    [{ a: 'dv4', t: '先代のオリは、<br>倒れながら首をふった。<br>「来てはいけないと、<br>ずっと祈っていたのに」' },
-      { a: 'dv4b', t: '「底のあれは、<br>灯を待っているのです」<br>言い終える前に、その灯は<br><em>底へ吸いこまれていった</em>。' }]
+      { a: 'dv2b', t: 'どのページにも、同じ名前。<br>ぜんぶ、線で消されている。<br>さいごのひとつだけ、<br>まだ<em>線が半分</em>だった。' }],
+    [{ a: 'dv3', t: '番人が消え、頭巾が残った。<br>からっぽの中から、<br><em>{X}の声</em>がした。<br>「まだ、来るな」' },
+      { a: 'dv3b', t: '{X}は、しゃべっていない。<br>壁にうつる影は、三つ。<br><em>{X}の影だけが、ない</em>。' }],
+    [{ a: 'dv4', t: '先代のオリは倒れながら、<br>{X}の手をつかんだ。<br>「灯を長く持った者から、<br><em>名前を取られるのです</em>」' },
+      { a: 'dv4b', t: '三人が、名を呼ぼうとした。<br>声が出ない。<br>ずっととなりにいた、<br>この人の<em>名前がわからない</em>。' }]
   ];
-  const DV_REST = ['残った灯は、ひとつだけ。', '灯が、少し小さくなった。', '灯のゆれが、止まらない。', '灯が、底へ引かれている。'];
-  const DV_TALK = {
-    std: { who: ['warrior', 'cleric'], l: [
-      [['トワ', 'おれたちの前に、<br>同じ名の隊がいたのか？'], ['オリ', 'いいえ。この傷は、<br>今日ついたものです。']],
-      [['オリ', '線が引かれているのは、<br>わたしの名です……。'], ['トワ', '見るな。本を閉じろ。']],
-      [['トワ', '数え直せ。ここにいるのは四人だ。'], ['オリ', 'はい、四人います。<br>……影だけが、足りないのです。']],
-      [['オリ', '先代は、わたしたちを<br>止めようとしていたのです。'], ['トワ', '……それでも行く。<br>戻る道は、もうない。']]] },
-    fast: { who: ['samurai', 'archer'], l: [
-      [['ツムギ', 'これ、わたしの字だよ。<br>でも、書いた覚えがない……。'], ['サギリ', '拙者の名も、拙者の字でござる。']],
-      [['サギリ', '書いた者は、まだ近くにおるぞ。'], ['ツムギ', '今、風がないのに<br>ページがめくれたよ……？']],
-      [['ツムギ', 'ねえ、サギリ。足もとを見て。'], ['サギリ', '拙者の影が……ない、だと？']],
-      [['サギリ', '「来るな」とは、<br>何から守ろうとしたのだ。'], ['ツムギ', 'わかんない。<br>オリに、なんて言えばいいの……。']]] },
-    guard: { who: ['knight', 'monk'], l: [
-      [['カスガイ', '扉は、押しても動かない。'], ['ニカワ', '外から閉めた者が<br>いるということですな……。']],
-      [['ニカワ', '線を引かれたお人は、<br>どうなったのでしょう。'], ['カスガイ', '……考えるな。<br>足を止めるほうが危ない。']],
-      [['カスガイ', 'ニカワ。お前のうしろに、<br>だれか立っていないか。'], ['ニカワ', '……拙僧が、<br>いちばんうしろのはずですが。']],
-      [['ニカワ', '拙僧らは、灯を<br>届けに来たのでしたな。'], ['カスガイ', '届けるのか、食わせるのか。<br>私にも、もう分からない。']]] },
-    twin: { who: ['witch', 'warrior'], l: [
-      [['ネムリ', 'あなたの名前だけ、<br>いちばん深くほってあるわ。'], ['トワ', '……おれじゃない。']],
-      [['ネムリ', 'まだインクがぬれているわ。'], ['トワ', '今、だれかが<br>書いたってことか。']],
-      [['ネムリ', '三つね。だれの影が、<br>先に眠ったのかしら。'], ['トワ', '全員、灯から離れるな。']],
-      [['ネムリ', 'あの人、ふるえていたわ。<br>底のものが、こわかったのね。'], ['トワ', '……おれたちは、<br>何のところへ向かってるんだ。']]] }
+  const DV_REST = ['いちばん長く前に立ったのは、<br>{X}だった。', '{X}が前に立つたび、<br>線はのびていく。', '{X}の声は、<br>まだ底から聞こえている。', '灯が、底へ引かれている。'];
+  // 1人ずつの言葉：x＝自分の名前が消えていくとき、y＝消えていく仲間へ
+  const DV_SAY = {
+    warrior: { x: ['かまうな。ただの傷だ。', 'おれは、こんな本に<br>名を書いた覚えはない。', 'おれは、ここにいる。<br>……いるよな？', '……今、おれを呼んだか？'],
+      y: ['{X}、うしろを見るな。<br>戻る道は、もうない。', '線が動いてる。<br>{X}、本からはなれろ。', '全員、灯からはなれるな。<br>{X}、おれの前を歩け。', 'おまえの名は……くそ、<br>さっきまで言えたのに。'] },
+    samurai: { x: ['拙者の名に線とは、<br>気の早い者がおる。', '同じ名の者が、これほど。<br>……拙者は、何人めだ？', '足もとが軽い。<br>影とは、重いものだったか。', '名がなくとも、刃はふれる。<br>……手は、ふるえておるが。'],
+      y: ['傷はまだ新しい。<br>{X}を知る者が近くにおる。', 'すみのあとが、まだぬれておる。<br>{X}、拙者のうしろへ。', '今の声、たしかに{X}。<br>では、となりにいるのは……。', '顔はわかる。声もわかる。<br>名だけが、出てこぬ……。'] },
+    witch: { x: ['あら、わたしだけ特別？<br>……うれしくないわね。', 'ぜんぶ、わたしの字だわ。<br>書いたゆめなら、見たけれど。', '眠いの。影のほうが、<br>先に眠ってしまったみたい。', 'ねえ、だれか呼んで。<br>呼ばれないと、眠ってしまう。'],
+      y: ['線を引いた、指のあと。<br>{X}の手と、同じ形よ。', '見て。{X}の線だけ、<br>今ものびているわ。', '灯を動かしても同じ。<br>{X}の影だけ、生まれないの。', 'わすれる魔法なら知っているわ。<br>でも、これは魔法じゃない。'] },
+    cleric: { x: ['だいじょうぶです。<br>……少し、さむいだけですよ。', '先代も、オリでした。<br>その前も……ずっと、オリ？', 'わたしの声でしたね。<br>とても、かなしそうな……。', '先代も、こうやって<br>わすれられたのですね。'],
+      y: ['この傷は、今日のものです。<br>{X}、手を見せてください。', '{X}、あなたの前にも、<br>{X}がいたのですか……？', '祈っても、影が戻りません。<br>{X}、手をはなさないで。', 'ごめんなさい……。<br>あなたの名を、祈れません。'] },
+    archer: { x: ['なんで、わたしだけ？<br>……風が、答えてくれない。', 'これ、わたしの字だよ。<br>でも、書いた覚えがない……。', 'やだ。足もと、見たくない。', 'みんな、なんでだまってるの？<br>わたしだよ。わたしは……。'],
+      y: ['{X}の名前だけ……。<br>ねえ、前に来たことあるの？', '風がないのに、<br>{X}のページがめくれたよ。', '{X}の声、下から聞こえた。<br>ここにいるのに、なんで？', '待って、今言うから。<br>えっと……あれ……？'] },
+    knight: { x: ['線の一本で、<br>私の盾は下がらない。', '前に立つほど、消えるのか。<br>……それでも、私が前だ。', '影がなくても、盾は持てる。<br>前を見ろ。', '名はわすれていい。<br>私のうしろにいろ。'],
+      y: ['扉は、外から閉められた。<br>{X}を知る者がいる。', '{X}、少し下がれ。<br>これ以上、線をのばすな。', '{X}、私の影に入れ。<br>二人でひとつなら、足りる。', '守ると言った相手の名を、<br>私は……言えないのか。'] },
+    monk: { x: ['喝！　……と言っても、<br>線は消えませんな。', '拙僧が、こんなに大勢。<br>悪いゆめでしょうか。', 'いちばんうしろの拙僧に、<br>うしろから声がしましたぞ。', '合掌。……はて、<br>だれのために、でしたかな。'],
+      y: ['まだ生きているお人に、<br>線を引くとは。{X}殿……。', '{X}殿と同じ名のお人らは、<br>どこへ行かれたのでしょう。', '拙僧が灯を持ちます。<br>{X}殿、壁を見ないでくだされ。', '喝！　おもい出せ、拙僧！<br>……出てきませぬ。'] }
   };
-  const dvSeen = () => { try { return JSON.parse(localStorage.getItem('rb-dive-st') || '{}') || {}; } catch (e) { return {}; } };
-  const dvTalkPage = (d, sq) => { const T = DV_TALK[sq] || DV_TALK.std, sc = 'dvT' + sq; if (!STORY_SC[sc]) STORY_SC[sc] = { bg: [302, 507, 420], dim: 0.8, vig: 'radial-gradient(42% 50% at 50% 50%, rgba(255,214,140,.3), transparent 75%)', who: [[T.who[0], 27, 94, 34, 0], [T.who[1], 73, 94, 34, 1]] }; return { a: sc, t: T.l[d - 1].map((x) => dvL(x[0], x[1])).join('') }; };
-  const dvRestPage = (d, sq) => ({ a: dvTalkPage(d, sq).a, t: '<span class="st-prog" role="img" aria-label="深さ' + d + 'まで越えた">' + [1, 2, 3, 4, 5].map((k) => '<i class="' + (k <= d ? 'd' : k === d + 1 ? 'n' : '') + '">' + k + '</i>').join('') + '</span>' + DV_REST[d - 1] + '<br>次は深さ' + (d + 1) + '<br><em>「' + chName(d) + '」</em>' });
+  const dvSeen = () => { try { return JSON.parse(localStorage.getItem('rb-dive-st4') || '{}') || {}; } catch (e) { return {}; } };
+  const dvPut = (k, v) => { const o = dvSeen(); o[k] = v; try { localStorage.setItem('rb-dive-st4', JSON.stringify(o)); } catch (e) { /* 保存できない */ } };
+  const dvSub = (ps) => ps.map((p) => ({ a: p.a, t: dvS(p.t), c: Object.assign({}, dvC) }));
+  function dvTalkPage(d) {
+    const { x, y } = dvC, sc = 'dvT' + x + y;
+    if (!STORY_SC[sc]) STORY_SC[sc] = { bg: [302, 507, 420], dim: 0.8, vig: 'radial-gradient(42% 50% at 50% 50%, rgba(255,214,140,.3), transparent 75%)', who: [[y, 27, 94, 34, 0], [x, 73, 94, 34, 1]] };
+    return { a: sc, t: dvS(dvL('{Y}', DV_SAY[y].y[d - 1]) + dvL(d === 4 ? '？？？' : '{X}', DV_SAY[x].x[d - 1])), c: Object.assign({}, dvC) };
+  }
+  const dvRestPage = (d) => ({ a: dvTalkPage(d).a, t: '<span class="st-prog" role="img" aria-label="深さ' + d + 'まで越えた">' + [1, 2, 3, 4, 5].map((k) => '<i class="' + (k <= d ? 'd' : k === d + 1 ? 'n' : '') + '">' + k + '</i>').join('') + '</span>' + dvS(DV_REST[d - 1]) + '<br>次は深さ' + (d + 1) + '<br><em>「' + chName(d) + '」</em>', c: Object.assign({}, dvC) });
+  const dvAskPage = () => ({ a: 'dv4b', ask: 1, t: dvS('灯を持っているのは、<br>名前のない仲間。<br><em>だれが灯を持って進む？</em>'), c: Object.assign({}, dvC) });
   let stDive = 0, dvSq = 'std';
-  // 深さを越えた直後の地図で1回だけ：初めて見る隊なら物語、もう見た隊なら「ひと息」の1枚
+  // 深さを越えた直後の地図で1回だけ：その主役で初めてなら物語、もう見た主役なら「ひと息」の1枚。深さ4のあとは、灯を持つ人を毎回選ぶ
   function diveStory() {
     if (qaOn || !run || (navigator.webdriver && !window.__rbDive)) return false;
     const d = EXP.chiefs.indexOf(run.node) + 1; if (d < 1 || d >= EXP.chiefs.length || run.dvs === d) return false;
-    const seen = dvSeen(), sq = run.sq || 'std', any = Object.keys(seen).some((k) => k.split(':')[0] === String(d));
-    stPages = (seen[d + ':' + sq] ? [] : (any ? [] : DV_PAGES[d - 1]).concat([dvTalkPage(d, sq)])).concat([dvRestPage(d, sq)]);
+    const x = dvPick(), sq = run.sq || 'std'; run.dvx = x; dvC = { x, y: dvMate(x, sq), sq };
+    stPages = (dvSeen()[d + ':' + x] ? [] : dvSub(DV_PAGES[d - 1]).concat([dvTalkPage(d)])).concat(d === 4 ? [dvAskPage()] : [], [dvRestPage(d)]);
     stDive = d; stOff = 0; $('story').setAttribute('aria-label', '深さ' + d + 'の物語'); openStory(() => {}); return true;
   }
+  const dvWho = (d) => Object.keys(HOUSE).filter((j) => dvSeen()[d + ':' + j]);
   function diveReplay(d) {
-    const seen = dvSeen(); stPages = DV_PAGES[d - 1].concat(XSQ.filter((q) => seen[d + ':' + q.id]).map((q) => dvTalkPage(d, q.id))); stOff = 0; $('story').setAttribute('aria-label', '深さ' + d + 'の物語'); openStory(null);
+    const seen = dvSeen(); stPages = [];
+    dvWho(d).forEach((x, i) => { const v = seen[d + ':' + x]; dvC = { x, y: v.y, sq: v.sq }; stPages = stPages.concat(dvSub(i ? DV_PAGES[d - 1].slice(1) : DV_PAGES[d - 1]), [dvTalkPage(d)]); });
+    stOff = 0; stRep = true; $('story').setAttribute('aria-label', '深さ' + d + 'の物語'); openStory(null);
   }
+  let stRep = false;
+  // 場面の上に重ねる絵：壁の名前・本のページ・消える名札。線は、その場で引かれる
+  const DV_OVER = {
+    dv1b: () => '<div class="dv-wall">' + (XSQ.find((q) => q.id === dvC.sq) || XSQ[0]).party.map((p, i, a) => { const j = p[0], dup = a.findIndex((q) => q[0] === j) !== i; const m = dup && run && run.members ? run.members.filter((u) => u.job === j)[1] : null; return '<span class="' + (j === dvC.x && !dup ? 'cut' : '') + '">' + (dup ? (m ? m.name : '・・・') : HOUSE[j]) + '</span>'; }).join('') + '</div>',
+    dv2b: () => '<div class="dv-book">' + Array.from({ length: 12 }, (_, i) => '<span class="' + (i < 11 ? 'old' : 'half') + '">' + HOUSE[dvC.x] + '</span>').join('') + '</div>',
+    dv4b: () => '<div class="dv-tag">' + [...HOUSE[dvC.x]].map((c, i) => '<i style="animation-delay:' + (0.7 + i * 0.35).toFixed(2) + 's">' + c + '</i>').join('') + '</div>'
+  };
   let stPages = STORY, stEnd = false;
   const stSfx = (i) => { if (stEnd) SFX.ending(i); else SFX.story(i); };
-  const endingSeen = () => { try { return !!localStorage.getItem('rb-dive-end'); } catch (e) { return true; } };
+  const endKey = () => 'end:' + ((run && run.dvc) || 'x');
+  const endingSeen = () => !!dvSeen()[endKey()];
   // v5.10.18：結末を開くと結末の曲（1回だけ・ループしない）
   function openEnding(fallen, then) { try { Music.charge(false); Music.set('ending'); } catch (e) { /* */ } stPages = endingPages(fallen); stEnd = true; $('story').setAttribute('aria-label', '環廊の結末'); openStory(then); }
   let stI = 0, stThen = null;
@@ -13309,33 +13358,36 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     stPages = STORY_CONT; stOff = STORY_OPEN.length; stCont = true; $('story').setAttribute('aria-label', '環廊の物語（続き）'); openStory(then); return true;
   }
   function storyShow(i) {
-    stI = i; const pg = stPages[i], last = i === stPages.length - 1;
-    const scH = !stEnd && storyScene(pg.a), art = $('stArt'); art.classList.toggle('sc', !!scH);
+    stI = i; const pg = stPages[i], last = i === stPages.length - 1; if (pg.c) dvC = pg.c;
+    $('stAsk').hidden = !pg.ask; if (pg.ask) $('stAskY').textContent = dvS('{Y}が、かわりに持つ');
+    const scH = (!stEnd || /^dvE/.test(pg.a)) && storyScene(pg.a), art = $('stArt'); art.classList.toggle('sc', !!scH);
     art.innerHTML = (scH || '') + '<svg viewBox="-160 -110 320 220"' + (scH ? ' width="0" height="0" style="position:absolute"' : '') + '><defs><radialGradient id="stGlow"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".95"/><stop offset=".35" stop-color="#f5b04a" stop-opacity=".45"/><stop offset="1" stop-color="#f5b04a" stop-opacity="0"/></radialGradient></defs>' + (scH ? '' : STORY_ART[pg.a]) + '</svg>';
     $('stNum').textContent = ST_NUM[i + stOff] || '';
     const t = $('stTxt'); t.innerHTML = pg.t; t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
     $('stDots').innerHTML = stPages.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
     $('stGo').hidden = !last; $('stGo').textContent = stEnd ? '結果へ' : stDive ? '深さ' + (stDive + 1) + 'へ' : stCont ? '貝殻の書庫へ' : stThen ? '遠征へ' : 'タイトルへ';
-    $('stTap').textContent = last ? '' : 'タップで次へ'; $('stRest').hidden = $('stRestN').hidden = !(last && stDive); $('stSkip').hidden = !!(last && stDive);
-    $('stNum').hidden = !!stDive; $('stDots').hidden = !!(last && stDive);
+    $('stTap').textContent = last || pg.ask ? '' : 'タップで次へ'; $('stRest').hidden = $('stRestN').hidden = !(last && stDive); $('stSkip').hidden = !!((last && stDive) || pg.ask);
+    $('stNum').hidden = !!stDive; $('stDots').hidden = !!((last && stDive) || pg.ask); if (stRep || (stEnd && stOff < 0)) $('stNum').hidden = true;
     if (last) $('stGo').focus();
   }
   function openStory(then) { stThen = then || null; $('story').hidden = false; storyShow(0); stSfx(0); try { $('story').focus(); } catch (e) { /* */ } }
   function closeStory(go) {
-    if (stDive) { const d = stDive, sq = (run && run.sq) || 'std', o = dvSeen(); o[d + ':' + sq] = 1; try { localStorage.setItem('rb-dive-st', JSON.stringify(o)); } catch (e) { /* 保存できない */ } stDive = 0; if (run) run.dvs = d; stPages = STORY; stThen = null; $('story').hidden = true; $('stSkip').hidden = false; $('storyBtn').hidden = false; $('story').setAttribute('aria-label', '環廊の物語'); expSave(); return; }
-    $('story').hidden = true; try { localStorage.setItem(stEnd ? 'rb-dive-end' : stCont ? 'rb-story2' : 'rb-story', '1'); } catch (e) { /* 保存できない */ }
+    if (stDive) { const d = stDive, sq = (run && run.sq) || 'std', o = dvC; dvPut(d + ':' + o.x, { y: o.y, sq }); stDive = 0; if (run) run.dvs = d; stPages = STORY; stThen = null; $('story').hidden = true; $('stSkip').hidden = false; $('storyBtn').hidden = false; $('story').setAttribute('aria-label', '環廊の物語'); expSave(); return; }
+    $('story').hidden = true; if (stEnd && !stRep) dvPut(endKey(), Object.assign({}, dvC)); try { if (!stEnd && !stRep) localStorage.setItem(stCont ? 'rb-story2' : 'rb-story', '1'); } catch (e) { /* 保存できない */ }
     $('storyBtn').hidden = false;
     // v5.10.18：結末（wasEnding）を閉じたらタイトルの曲へ
-    const wasEnd = stEnd || stCont, wasEnding = stEnd; stPages = STORY; stEnd = false; stCont = false; stOff = 0; $('story').setAttribute('aria-label', '環廊の物語');
+    const wasEnd = stEnd || stCont, wasEnding = stEnd; stPages = STORY; stEnd = false; stCont = false; stRep = false; stOff = 0; $('story').setAttribute('aria-label', '環廊の物語');
     const f = stThen; stThen = null; if (wasEnd) { if (wasEnding) { try { Music.set('title'); } catch (e) { /* */ } } if (f) f(); return; } if (go && f) f(); else { try { $('storyBtn').focus(); } catch (e) { /* */ } }
   }
-  $('story').addEventListener('click', (ev) => { if (ev.target.closest('#stSkip, #stGo, #stRest')) return; if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } });   // ページごとの音（v5.6.0）
-  $('stSkip').addEventListener('click', () => { SFX.tap(); if (stDive && stI < stPages.length - 1) { storyShow(stPages.length - 1); return; } closeStory(true); });   // 深さごとの物語は、とばしても「ひと息」の1枚は出す
+  $('story').addEventListener('click', (ev) => { if (ev.target.closest('#stSkip, #stGo, #stRest, #stAsk') || stPages[stI].ask) return; if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } });   // ページごとの音（v5.6.0）
+  $('stSkip').addEventListener('click', () => { SFX.tap(); if (stDive && stI < stPages.length - 1) { const q = stPages.findIndex((p) => p.ask); storyShow(q >= 0 ? q : stPages.length - 1); return; } closeStory(true); });   // 深さごとの物語は、とばしても「ひと息」の1枚は出す
+  [['stAskX', 'x'], ['stAskY', 'y']].forEach(([id, v]) => $(id).addEventListener('click', () => { if (!run || !stPages[stI].ask) return; run.dvc = v; expSave(); SFX.go(); storyShow(stI + 1); }));   // 灯を持つ人：強さは変わらず、結末だけが変わる
   $('stRest').addEventListener('click', () => { SFX.tap(); closeStory(true); goTitle(); });
   $('stGo').addEventListener('click', () => { if (stThen && !stEnd) SFX.start(); else SFX.tap(); closeStory(true); });   // 「遠征へ」は出発の音
   $('storyBtn').addEventListener('click', () => { SFX.tap(); storyList(); });   // 物語：冒頭の物語と会話の一覧（v5.10）
   document.addEventListener('keydown', (ev) => { if ($('story').hidden) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); $('stSkip').click(); return; }
+    if (ev.key === 'Escape') { ev.preventDefault(); if (!stPages[stI].ask) $('stSkip').click(); return; }
+    if (stPages[stI].ask) return;   // 選ぶ場面：ボタンだけで進む
     if ((ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') && document.activeElement !== $('stSkip') && document.activeElement !== $('stGo') && document.activeElement !== $('stRest')) { ev.preventDefault(); if (stI < stPages.length - 1) { storyShow(stI + 1); stSfx(stI); } }
     else if (ev.key === 'ArrowLeft' && stI > 0) { ev.preventDefault(); storyShow(stI - 1); $('story').focus(); } });   // 開いたときは物語そのものに焦点（Enter で「とばす」が押されないように・v5.6.0）。← で1枚戻る
   $('storyBtn').hidden = !storySeen();
@@ -13521,7 +13573,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // タイトルの「物語」：冒頭の物語と、深さ1〜4の会話の一覧
   function storyList() {
     const z = zkGet(), x = xmeta(), L = $('slList');
-    L.innerHTML = '<button class="sl-item" type="button" data-k="open"><b>環廊の物語</b><small>はじまりの物語</small></button>' + DV_TITLE.map((t, i) => { const n = XSQ.filter((q) => dvSeen()[(i + 1) + ':' + q.id]).length; return '<button class="sl-item' + (n ? '' : ' lock') + '" type="button" data-k="dv' + (i + 1) + '"' + (n ? '' : ' aria-disabled="true"') + '><b>深さ' + (i + 1) + 'の物語　' + (n ? t : '？？？') + '</b><small>' + (n ? '隊の会話 ' + n + ' / ' + XSQ.length + (n < XSQ.length ? '　·　ほかの隊で越えると増える' : '') : '深さ' + (i + 1) + 'の主を倒すと開く') + '</small></button>'; }).join('') +
+    L.innerHTML = '<button class="sl-item" type="button" data-k="open"><b>環廊の物語</b><small>はじまりの物語</small></button>' + DV_TITLE.map((t, i) => { const n = dvWho(i + 1).length; return '<button class="sl-item' + (n ? '' : ' lock') + '" type="button" data-k="dv' + (i + 1) + '"' + (n ? '' : ' aria-disabled="true"') + '><b>深さ' + (i + 1) + 'の物語　' + (n ? t : '？？？') + '</b><small>' + (n ? '主役 ' + n + ' / 7人' + (n < 7 ? '　·　前に立つ仲間で変わる' : '') : '深さ' + (i + 1) + 'の主を倒すと開く') + '</small></button>'; }).join('') + ['x', 'y'].map((v) => { const e = dvSeen()['end:' + v]; return '<button class="sl-item' + (e ? '' : ' lock') + '" type="button" data-k="end' + v + '"' + (e ? '' : ' aria-disabled="true"') + '><b>結末　' + (e ? (v === 'x' ? '知らない名前' : '短い線') : '？？？') + '</b><small>' + (e ? '踏破の物語' : '深さ4のあとの選び方で変わる') + '</small></button>'; }).join('') +
       TALKS.map((t) => { const open = !!z.talk[t.d], dOpen = xDepthOpen(t.d, x);
         return '<button class="sl-item' + (open ? '' : ' lock') + '" type="button" data-k="' + t.d + '"' + (open ? '' : ' aria-disabled="true"') + '><b>隊の会話　' + (open ? t.title : '？？？') + '</b><small>' +
           (open ? t.who.map((j) => HOUSE[j]).join('・') + (z.talk[t.d] === 1 ? '　·　<em>まだ読んでいない</em>' : '') : t.cond) + '</small></button>'; }).join('');
@@ -13531,6 +13583,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   $('slList').addEventListener('click', (ev) => {
     const b = ev.target.closest('.sl-item'); if (!b || b.classList.contains('lock')) return; SFX.tap();
     if (b.dataset.k === 'open') { $('storyList').hidden = true; stPages = STORY_OPEN; openStory(null); return; }
+    if (/^end/.test(b.dataset.k)) { $('storyList').hidden = true; dvC = Object.assign({}, dvSeen()['end:' + b.dataset.k.slice(3)]); stRep = true; stPages = endingPages([]); stOff = 0; $('story').setAttribute('aria-label', '環廊の結末'); openStory(null); return; }
     if (/^dv/.test(b.dataset.k)) { $('storyList').hidden = true; diveReplay(+b.dataset.k.slice(2)); return; }
     const t = TALKS.find((x) => x.d === +b.dataset.k); if (t) talkPlay(t, () => storyList());
   });
