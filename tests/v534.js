@@ -57,7 +57,7 @@ async function toPrep(p) {
     // 当たる相手が毎回変わる攻撃
     await p.evaluate(() => { const R = window.__rb, a = R.actOf(R.enemy); a.rule = 'random'; a.hits = 2; R.render(); });
     const rnd = await p.evaluate(() => { const r = document.querySelector('#ocStart .oc-r[data-k="hurt"]'); return r ? r.querySelector('b').textContent : ''; });
-    ok(/運しだい/.test(rnd), w + '×' + h + ' 3 当たる相手が変わる攻撃は「運しだい」：' + rnd);
+    ok(/最悪\d+/.test(rnd), w + '×' + h + ' 3 当たる相手が変わる攻撃は、いちばん悪い場合の数字を「最悪」と出す（v5.11.3 で「運しだい」から変更）：' + rnd);
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

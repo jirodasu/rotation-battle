@@ -772,6 +772,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-luck { display: inline-flex; align-items: center; gap: 1px; margin-left: 3px; vertical-align: -1px; font-size: 0.72em; font-weight: 700; color: var(--ink-soft); }
 .oc-luck svg { width: 1.15em; height: 1.15em; }
 .oc-luck s { text-decoration: none; }
+.oc-r.oc-l b small.oc-w { display: inline !important; font-size: 12px; font-weight: 700; margin: 0 1px 0 0; opacity: 1; } .dock .btn.oc.luk .oc-chg { visibility: hidden; } .oc-tag .lk-s { display: none; } @media (max-height: 700px) { .oc-tag .lk-l { display: none; } .oc-tag .lk-s { display: inline; } }
 .oc-r.oc-l i { font-size: 12px; max-width: 4.6em; overflow: hidden; text-overflow: ellipsis; }
 .oc-r.oc-l b { font: 800 16px/1.1 var(--serif); font-variant-numeric: tabular-nums; text-decoration: none; }
 .oc-r.oc-l b small { font-size: 10px; font-weight: 700; opacity: 0.7; margin-right: 3px; }
@@ -2922,7 +2923,7 @@ body:not(.boss-stage)[data-ch="2"] #runv.is-map .r-card { background-image: line
 /* 吹き出し：押したものの上に重ねる。レイアウトは動かさない */
 /* 画面の上に重なる窓（あそびかた・設定・敵の詳細・履歴）が開いている間は、吹き出しを出さない（v5.3.7） */
 body:has(#help:not([hidden])) .rb-bubble, body:has(#settings:not([hidden])) .rb-bubble, body:has(#logSheet:not([hidden])) .rb-bubble, body:has(#foeSheet:not([hidden])) .rb-bubble { display: none !important; }
-.rb-bubble { text-wrap: pretty; }
+.rb-bubble { text-wrap: pretty; } #tkTip { white-space: pre-line; max-width: min(92vw, 340px); } @media (max-height: 700px) { #tkTip { font-size: 13px; line-height: 1.35; padding: 5px 10px; } }
 .jw { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }   /* v5.10.1：jaWrap() で <wbr> を入れた文は、その切れ目だけで折る（v5.10.17 から切れ目は BudouX の文節） */
 #help, .set-about, .zk-detail, .tut-band { word-break: auto-phrase; line-break: strict; }   /* v5.10.1：<wbr> を入れていない所も、Chrome は文節で・Safari は長音や小さい字を行頭にしない */
 @media (orientation: portrait) { .rv-card { word-break: auto-phrase; line-break: strict; } }   /* v5.10.1：横の画面では文節で折ると行が増え、突破の画面の「とばす」が下にはみ出した（縦の画面だけ） */
@@ -3831,7 +3832,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 5.11.2</p>
+    <p class="c-ver" id="cVer">ver 5.11.3</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -6030,7 +6031,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '5.11.2';
+  const APP_VERSION = '5.11.3';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7280,7 +7281,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const L = []; for (let c = 0; c < src[fr].length; c++) if (src[fr][c]) L.push(c);
     return L.length === 1 ? L[0] : null;
   }
+  let luckPick = null;   // ランダムの当たり方を1通りずつ決めて数えるとき（luckAll）だけ入る
   function incoming(src, fresh, entering) {
+    if (luckPick) luckPick.at = 0;
     const out = {}, used = {}, fr = frontRow(src), per = [];
     Object.defineProperty(out, 'per', { value: per });   // 技ごと・列ごとの内訳（予告の数字に使う。数えるときは列挙されない）
     if (fr < 0) return out;
@@ -7318,8 +7321,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         for (let i = 0; i < (act.hits || 1); i++) {
           const g = live(), f = frontRow(g); if (f < 0) break;
           const L = []; for (let c = 0; c < COLS; c++) if (g[f][c]) L.push(c);
-          if (L.length !== 1) { if (i > 0) rmaybe = true; break; }
-          hit(F, act, f, L[0], true);
+          if (L.length !== 1 && !luckPick) { if (i > 0) rmaybe = true; break; }
+          let k = 0; if (L.length !== 1) { const q = luckPick.at++; k = luckPick.seq[q] || 0; luckPick.n[q] = L.length; }   // 最悪を調べるとき：決めた順に当てる
+          hit(F, act, f, L[k], true);
         }
         return;
       }
@@ -7654,7 +7658,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const nextActOf = (F) => F.pattern[turn % F.pattern.length];
   const nextAct = () => nextActOf(enemy);
   // 大技の狙い方（v5.6.4）：ためているターンから出す。だれに当たるかは、次のターンの並びで決まるので、決まり方を言う
-  const aimOf = (n) => (!n || !n.dmg ? '' : n.rule === 'all' ? '攻撃列の全員' : n.rule === 'random' ? '攻撃列からランダム' : n.rule === 'job' ? n.job + '（いなければ攻撃列のHP最低）' : n.rule === 'lowhp' ? '攻撃列でHPがいちばん低い仲間' + (n.vsEntered ? '（入ったばかりなら×' + n.vsEntered + '）' : '') + (n.vsStayed ? '（居続けると×' + n.vsStayed + '）' : '') : n.rule === 'highhp' ? '攻撃列でHPがいちばん多い仲間（同じなら左）' : n.rule === 'back' ? '回復列の全員' : n.rule === 'mid' ? '補助列の全員' : '') + (n.dmg && n.vsStayed && n.rule !== 'lowhp' ? '（居続けると×' + n.vsStayed + '）' : '');
+  const jobIn = (j) => !run || !run.members || run.members.some((m) => m.hp > 0 && m.jname === j);
+  const aimOf = (n) => (!n || !n.dmg ? '' : n.rule === 'all' ? '攻撃列の全員' : n.rule === 'random' ? '攻撃列からランダム' : n.rule === 'job' ? (jobIn(n.job) ? n.job + '（いなければ攻撃列のHP最低）' : '攻撃列でHPがいちばん低い仲間') : n.rule === 'lowhp' ? '攻撃列でHPがいちばん低い仲間' + (n.vsEntered ? '（入ったばかりなら×' + n.vsEntered + '）' : '') + (n.vsStayed ? '（居続けると×' + n.vsStayed + '）' : '') : n.rule === 'highhp' ? '攻撃列でHPがいちばん多い仲間（同じなら左）' : n.rule === 'back' ? '回復列の全員' : n.rule === 'mid' ? '補助列の全員' : '') + (n.dmg && n.vsStayed && n.rule !== 'lowhp' ? '（居続けると×' + n.vsStayed + '）' : '');
   function targetInfo(act, g, F, hpOf) {   // hpOf：予測で、その時点のHP（祝福の回復・先の敵の攻撃のあと）で狙いを決める（v5.5.6）
     if (act.rule === 'bind') return { cols: [], desc: '縛られると、次のターンは隊列を回せない' };
     if (act.rule === 'selfheal') return { cols: [], desc: '自分のHPを' + Math.round(act.rate * 100) + '%回復する' };
@@ -7683,7 +7688,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       return { cols: [h.c], desc: '狙い　' + ROWLBL[fr] + 'でHP最多の' + h.u.name + '（' + colN(h.c) + '）' };
     }
     const t = L.reduce((a, b) => (HP(b.u) < HP(a.u) ? b : a));
-    return { cols: [t.c], desc: (act.rule === 'job' ? '狙い　攻撃列に' + act.job + 'がいないため、HPが最も少ない' + t.u.name : '狙い　' + ROWLBL[fr] + 'でHP最低の' + t.u.name + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
+    return { cols: [t.c], desc: ('狙い　' + ROWLBL[fr] + 'でHP最低の' + t.u.name + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
   }
   // 時告げの砂時計（v5.9.0）：終の刻（doom）まであと何ターンか。3ターン前から数える（突然には来ない）。0＝数えない
   const doomIn = (F) => { if (!F || !F.pattern) return 0; const n = F.pattern.length, d = F.pattern.findIndex((a) => a.doom); if (d < 0) return 0; const k = (d - (((turn || 1) - 1) % n) + n) % n; return k >= 1 && k <= 3 ? k : 0; };
@@ -8318,6 +8323,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   const FOE = { foe: true };
   function ruleShort(a) {
+    if (a.rule === 'job' && !jobIn(a.job)) return ruleShort(Object.assign({}, a, { rule: 'lowhp' }));   // v5.11.3：隊にいない職業の名前は出さない
     if (a.rule === 'job') return a.job + 'を狙う（攻撃列にいなければ、HPが最も低い仲間）';   // v5.10.68：ほかの行（攻撃列でHPが最も低い仲間）と言い方をそろえる
     const st = a.vsStayed ? '（前のターンも攻撃列にいたら×' + a.vsStayed + '）' : '';   // 影縫い（第4章の試作）
     if (a.rule === 'lowhp') return '攻撃列でHPが最も低い仲間' + (a.vsEntered ? '（回して入ったばかりなら×' + a.vsEntered + '）' : '') + st + (a.pierce ? '・防無効' : '');
@@ -8652,7 +8658,27 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      敵の技／受ける（誰がいくつ・倒れるか）／攻撃（誰がいくつ）／敵（与える合計と残りHP）。数字は盤の剣・赤い数字と同じ計算。決めるのはプレイヤー
      背の低い画面では「受ける」と「敵」の2行だけ（CSS の .oc-r.x） */
   const selfHeal = (F, a) => Math.round((F.max || F.hp) * a.rate);
+  /* ランダムの技（v5.11.3）：当たり方は多くて数通りなので全部数え、仲間ごとの最悪・敵の残りHPの最悪を札に出す。
+     o.maybe＝結果が当たり方で変わるか、koMaybe＝誰かが倒れる当たり方があるか、foeMaybe＝敵の残りHPが変わるか */
   function outlook(src, fresh, ent) {
+    const L = outlook0(src, fresh, ent); if (enemy.party || !(L.o.maybe || L.foeMaybe || L.koMaybe)) return L;
+    const us = units(src).map(({ u }) => u), at = new Map(us.map((u) => [u, { from: u.hp, lo: Infinity, hi: -1, st: u.hp }]));
+    let fLo = Infinity, fHi = -1, mend = 0, seq = [], cnt = 0, W = null;
+    try {
+      for (;;) {
+        luckPick = { seq, n: [], at: 0 }; const K = outlook0(src, fresh, ent), n = luckPick.n; cnt += 1;
+        const hp = new Map(us.map((u) => [u, u.hp])); K.heals.forEach((h) => hp.set(h.u, h.from + h.g)); us.forEach((u) => { at.get(u).st = hp.get(u); });
+        K.hurt.forEach((h) => hp.set(h.u, Math.max(0, hp.get(h.u) - h.d))); us.forEach((u) => { const a = at.get(u), v = hp.get(u); a.lo = Math.min(a.lo, v); a.hi = Math.max(a.hi, v); });
+        fLo = Math.min(fLo, K.left); if (K.left > fHi) { fHi = K.left; mend = K.mended; W = K; }
+        const s = n.map((_, i) => seq[i] || 0); let i = s.length - 1; while (i >= 0 && s[i] + 1 >= n[i]) i -= 1; if (i < 0 || cnt >= 300) break; seq = s.slice(0, i).concat(s[i] + 1);
+      }
+    } finally { luckPick = null; }
+    L.hurt = us.filter((u) => at.get(u).lo < at.get(u).st).map((u) => { const a = at.get(u); return { n: u.name, u, d: a.st - a.lo, heal: a.st - a.from, ko: a.hi <= 0, luck: a.lo !== a.hi, koM: a.lo <= 0 && a.hi > 0, lo: a.lo, hi: a.hi }; }).sort((x, y) => (x.lo > 0) - (y.lo > 0) || y.d - x.d);
+    L.foeMaybe = fLo !== fHi; L.left = fHi; L.leftBest = fLo; L.mended = mend; L.dealt = W.dealt; L.who = W.who;
+    L.koMaybe = L.hurt.some((h) => h.koM); L.o.maybe = L.foeMaybe || L.hurt.some((h) => h.luck); L.luckN = cnt;
+    return L;
+  }
+  function outlook0(src, fresh, ent) {
     const o = outcomeOf(src, fresh, ent), inc = incoming(src, fresh, ent);
     const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: src[r][c].name, u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
     /* 敵に与える量は、行動順どおりに数える（v5.5.6）：敵の攻撃で先に倒れる仲間の分は数えない（以前は数えていて、敵の残りHPが少なく見えた）。
@@ -8708,6 +8734,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 
   const ocIco = (html, c) => '<span class="oc-ico uc-disc' + (c ? ' c-' + c : '') + '" aria-hidden="true">' + html + '</span>';
   const OC_LUCK = '<span class="oc-luck" title="運しだい">' + ICON.dice + '<s>運</s></span>';   // 見込みが運しだい：小さなサイコロと「運」（v5.6.4）
+  const OC_WORST = '<small class="oc-w">' + (EN ? 'worst ' : '最悪') + '</small>';
   const ocNum = (a, b, g) => '<small>HP</small>' + a + (g ? '<small class="oc-hl">+' + g + '</small>' : '') + '<em>→</em>' + b;   // g：敵より先に入る回復（v5.10.57。差し引きで消さず、内訳として小さく添える）
   // v5.10.81（改善提案1）：敵のHPがどれだけ減るかの棒。残る分は赤、減る分は斜線
   const ocBar = (a, b, m) => { const w = (v) => Math.max(0, Math.min(100, v / (m || a || 1) * 100)).toFixed(1); return '<u class="oc-bar" aria-hidden="true"><i style="width:' + w(b) + '%"></i><s style="left:' + w(b) + '%;width:' + w(Math.max(0, a - b)) + '%"></s></u>'; };
@@ -8716,11 +8743,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.84（改善提案 第2弾の6）：灯は「誰も倒れずに勝てる」札だけ。勝てても倒れる仲間がいる札は光らせず、下の帯に名前を出す
   const ocLit = (L) => ocWin(L) && !ocKo(L).length && !L.koMaybe, ocCost = (L) => ocWin(L) && !!(ocKo(L).length || L.koMaybe);
   const ocTag = (L) => { const k = ocKo(L), t = k.length === 1 ? k[0].n + '倒れる' : k.length ? k.length + '人倒れる' : '誰か倒れるかも'; return '<span class="oc-tag" data-say="勝てるが、' + (k.length ? k.map((h) => h.n).join('・') + 'が倒れる' : '誰か倒れるかもしれない') + '">' + (EN ? '<s>Win</s><i>, but ' + (k.length === 1 ? tr(k[0].n) + ' falls' : k.length ? k.length + ' fall' : 'someone may fall') + '</i>' : '<s>勝てる</s><i>・' + t + '</i>') + '</span>'; };
+  // 当たり方しだいで倒れる仲間がいる札（v5.11.3）：溜めの行の場所に、名前で出す
+  const ocLuk = (L) => !!L && L.hurt.some((h) => h.koM), ocLukTag = (L) => { const k = L.hurt.filter((h) => h.koM), t = k.length === 1 ? (EN ? tr(k[0].n) + ' may fall' : k[0].n + 'が倒れるかも') : (EN ? k.length + ' may fall' : k.length + '人が倒れるかも'); return '<span class="oc-tag" data-say="' + k.map((h) => h.n).join('・') + 'が倒れるかもしれない"><i class="lk-l">' + t + '</i><i class="lk-s">' + (EN ? 'KO?' : '倒？') + '</i></span>'; };
   const OC_EMP = (rot) => '<span class="oc-tag em" data-say="' + (rot ? '回すと攻撃列が空になり、受けるダメージ2倍' : '攻撃列が空で、受けるダメージ2倍') + '">攻撃列が空<i class="lg">・被害2倍</i></span>';
   function outlookHTML(L) {
     const T = L.T, kill = T && L.dealt > 0 && L.left <= 0;
     const fq = L.foeMaybe ? '?' : '';   // ランダムの技で、攻撃する仲間が先に倒れうる（v5.5.6）
-    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + L.left + (L.mended ? '（敵の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, L.left) + (fq ? OC_LUCK : '') + '</b>' + ocBar(T.hp, L.left, T.max) + '</span>';
+    const foe = !T ? '' : '<span class="oc-r oc-l" data-k="foe" data-say="敵 HP ' + T.hp + 'から' + (fq ? '最悪' : '') + L.left + (L.mended ? '（敵の回復+' + L.mended + 'を含む）' : '') + (kill ? '、撃破' : '') + (fq ? '、運しだい' : '') + '">' + ocIco(foeMini(enemy.party ? T : null), 'enemy') + '<i>敵</i><b' + (kill ? ' class="good"' : '') + '>' + ocNum(T.hp, (fq ? OC_WORST : '') + L.left) + '</b>' + ocBar(T.hp, L.left, T.max) + '</span>';
     const h = L.hurt[0], more = L.hurt.length - 1;
     let ally;
     /* 回復の予告の決まり（v5.10.99・指示書 2026-12-26 項目2）：敵が動く前の回復でHPが増える仲間は、必ず全員「名前 HP 前→後」を出す。
@@ -8733,7 +8762,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       // v5.10.79（指示書 2026-12-22 項目2）：受ける仲間は全員、1人1行で「名前 HP 前→後」。倒れる人には、その行に「倒」（以前は2人目から「ほか1人」「+1」だけだった）
       ally = L.hurt.map((x, k) => {
         const aft = Math.max(0, Math.min(x.u.max, x.u.hp + (x.heal || 0)) - x.d);
-        return '<span class="oc-r oc-l' + (k ? ' oc-l2' : '') + '" data-k="hurt' + (k || '') + '" data-say="' + x.n + ' HP ' + x.u.hp + 'から' + aft + (x.heal ? '（回復' + x.heal + '、受ける' + x.d + '）' : '') + (x.ko ? '、倒れる' : '') + (!k && L.o.maybe ? '、運しだい' : '') + '">' + ocIco(face(x.u), x.u.cls) + '<i>' + x.n + '</i><b class="' + (x.ko ? 'ko' : 'bad') + '">' + ocNum(x.u.hp, aft, x.heal) + (!k && L.o.maybe ? OC_LUCK : '') + '</b></span>';
+        return '<span class="oc-r oc-l' + (k ? ' oc-l2' : '') + '" data-k="hurt' + (k || '') + '" data-say="' + x.n + ' HP ' + x.u.hp + 'から' + (x.luck ? '最悪' : '') + aft + (x.heal ? '（回復' + x.heal + '、受ける' + x.d + '）' : '') + (x.ko ? '、倒れる' : x.koM ? '、倒れるかも' : '') + (x.luck ? '、当たり方は運しだい' : '') + '">' + ocIco(face(x.u), x.u.cls) + '<i>' + x.n + '</i><b class="' + (x.ko ? 'ko' : 'bad') + '">' + ocNum(x.u.hp, (x.luck ? OC_WORST : '') + aft, x.luck ? 0 : x.heal) + '</b></span>';
       }).join('');
     }
     const heal = rest.length ? '<span class="oc-hs">' + rest.map((x, k) => '<span class="oc-r oc-h1" data-k="heal' + (k || '') + '" data-say="' + x.n + ' HP ' + x.from + 'から' + (x.from + x.g) + '、回復' + x.g + '"><i>' + x.n + '</i><b class="good">' + x.from + '<em>→</em>' + (x.from + x.g) + '</b></span>').join('') + '</span>' : '';
@@ -8774,18 +8803,18 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
     [rb, sb, st].forEach((b) => b.classList.add('oc'));
     rb.classList.toggle('chgmax', ch && chargeOn() && enterChg() >= CHARGE.cap);   // v5.10.57（UI指示書v2 A1）：回す札の金は、溜めが最大のときの枠だけ
-    let hs = '', hr = '', hp = '', lit = [false, false, false], cost = [null, null, null];
+    let hs = '', hr = '', hp = '', lit = [false, false, false], cost = [null, null, null], luk = [null, null, null];
     if (ch) {
       const Ls = outlook(grid, false, false), Lr = rb.disabled ? null : outlook(previewGrid(), true, true);
-      lit = [ocLit(Lr), ocLit(Ls), false]; cost = [ocCost(Lr) ? Lr : null, ocCost(Ls) ? Ls : null, null];
+      lit = [ocLit(Lr), ocLit(Ls), false]; cost = [ocCost(Lr) ? Lr : null, ocCost(Ls) ? Ls : null, null]; luk = [ocLuk(Lr) ? Lr : null, ocLuk(Ls) ? Ls : null, null];
       hs = outlookHTML(Ls);
       hr = rb.disabled ? ocRow('', (rb.dataset.why || '回せない').replace(/・/g, '・<wbr>').replace(/。/g, '。<wbr>'), 'why') : outlookHTML(Lr);
       if (chargeOn()) { hs += chgRow(false); if (!rb.disabled) hr += chgRow(true); }
     }
-    if (pr) { const Lp = prepOutlook(); lit = [false, false, ocLit(Lp)]; cost = [null, null, ocCost(Lp) ? Lp : null]; hp = outlookHTML(Lp); }
+    if (pr) { const Lp = prepOutlook(); lit = [false, false, ocLit(Lp)]; cost = [null, null, ocCost(Lp) ? Lp : null]; luk = [null, null, ocLuk(Lp) ? Lp : null]; hp = outlookHTML(Lp); }
     // v5.10.87：攻撃列が空になる注意は、盤に重なる吹き出しをやめて、押す札の中に書く（溜めの行の場所に重ねるので、札の高さは変わらない）
     const emp = [ch && !rb.disabled && !tut && rotEmpties(), false, pr && !tut && !grid[0].some(Boolean)];
-    [rb, sb, st].forEach((b, i) => { b.classList.toggle('lit', lit[i]); b.classList.toggle('cost', !!cost[i]); b.classList.toggle('emp', emp[i]); });
+    [rb, sb, st].forEach((b, i) => { b.classList.toggle('lit', lit[i]); b.classList.toggle('cost', !!cost[i]); b.classList.toggle('emp', emp[i]); luk[i] = luk[i] && !cost[i] && !emp[i] ? luk[i] : null; b.classList.toggle('luk', !!luk[i]); });
     if (pr && tut && tut.stayPrep) hs = hp;   // v5.10.40：練習の1ターン目は「回さない」で始めるので、その結果を「回さない」のボタンに出す
     // v5.10.79：受ける仲間と溜めを1人1行にしたので、行の数で札の高さが変わり、盤がターンごとに上下しないよう、
     //   見えない行（.oc-pad）で「受ける」2行・「溜め」2行ぶんを確保する（3人以上のときだけ伸びる）。2枚の札は同じ行数にそろえる
@@ -8798,7 +8827,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const fix = (h) => (!h || /class="why"/.test(h) ? h : (() => { const k = h.indexOf('<span class="oc-r oc-chg'); const a0 = k < 0 ? h : h.slice(0, k), b = k < 0 ? '' : h.slice(k), j = a0.indexOf('<span class="oc-hs">'), a = j < 0 ? a0 : a0.slice(0, j); return pad(a, 'hurt', nh) + (j < 0 ? (tut && innerHeight <= 700 ? '' : OC_HPAD) : a0.slice(j)) + (nc ? pad(b, 'chg', nc, true) : b); })());
       hs = fix(hs); hr = fix(hr); hp = fix(hp);
     }
-    if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]); if (emp[0]) hr += OC_EMP(true); if (emp[2]) hp += OC_EMP(false);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
+    if (cost[0]) hr += ocTag(cost[0]); if (cost[1]) hs += ocTag(cost[1]); if (cost[2]) hp += ocTag(cost[2]); if (luk[0]) hr += ocLukTag(luk[0]); if (luk[1]) hs += ocLukTag(luk[1]); if (luk[2]) hp += ocLukTag(luk[2]); if (emp[0]) hr += OC_EMP(true); if (emp[2]) hp += OC_EMP(false);   // 溜めの行の場所に重ねて出す（札の高さは変えない）
     const key = hs + '|' + hr + '|' + hp; if (key === ocKey) { if (pr && $('ocStart').textContent !== ocStartT) $('ocStart').innerHTML = hp; ocAria(ch, pr); return; } ocKey = key;
     $('ocStay').innerHTML = hs; $('ocRot').innerHTML = hr; $('ocStart').innerHTML = hp; ocStartT = $('ocStart').textContent;
     ocRollIn();
@@ -8829,6 +8858,29 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const bubbleT = {};
   /* v5.10.87：吹き出しは「押して聞いたときの答え」だけに使う（予告の札・持ち物・報酬の i・先読み・3体の技）。自動では出さない。
      説明は「はじめての仕掛け」の札（#tip。タップで閉じる）、注意は押す札の中（.oc-tag）に出す。次に画面のどこかを押したら消える */
+  /* 予告の吹き出しの文。1行目＝だれに当たるか、2行目から＝狙い方とダメージが増える条件。
+     英語と3体の戦いは、今までの文（dataset.why）のまま */
+  function tkSay(why) {
+    if (EN || enemy.party) return why + '（もう一度で詳細）';
+    const gh = showGhost(), g = gh ? previewGrid() : grid, fr = frontRow(g), a = curAct(), row = ROWLBL[fr], end = 'もう一度押すと、くわしく見られる。';
+    if (fr < 0) return why + '\n' + end;
+    const pre = phase === 'choose' ? (gh ? '回すと、' : '回さないと、') : 'この並びだと、', st = startHp(g, fr, gh), L = [];
+    if (a.rule === 'charge') { const n = nextAct(); L.push('このターンは力をためるだけで、攻撃してこない。'); if (n && n.dmg) L.push('次に「' + n.name + '」が来る。'); }
+    else if (a.rule === 'bind') L.push('このターンは攻撃してこない。', '次のターンは、隊列を回せなくなる。');
+    else if (a.rule === 'selfheal') L.push('このターンは攻撃してこない。', '敵が自分のHPを' + Math.round(a.rate * 100) + '%回復する。');
+    else {
+      const f = targetInfo(a, g, null, (u) => st.get(u)), to = f.row != null ? f.row : fr, u = f.cols && f.cols.length ? g[to][f.cols[0]] : null;
+      if (a.rule === 'random') L.push(pre + row + 'のだれかに' + a.hits + '回当たる。', 'だれに当たるかは、運しだい。');
+      else if (a.rule === 'all') L.push(pre + row + 'の全員に当たる。');
+      else if (a.rule === 'back' || a.rule === 'mid') { const n = ROWLBL[a.rule === 'back' ? 2 : 1]; L.push(u ? pre + n + 'の全員に当たる。' : pre + 'だれにも当たらない。'); if (!u) L.push(n + 'の仲間を狙う技。'); }
+      else if (u) { L.push(pre + u.name + 'に当たる。'); L.push(a.rule === 'job' && (u.jname || u.name) === a.job ? a.job + 'を狙う技。' : row + 'でHPがいちばん' + (a.rule === 'highhp' ? '多い' : '少ない') + '仲間を狙う技。'); }
+      if (fr > 0 && a.rule !== 'back' && (u || a.rule === 'random')) L.push('攻撃列にだれもいないので、ダメージ2倍。');
+      if (a.vsEntered && fr === 0) L.push('攻撃列に入った直後の仲間には、ダメージ' + a.vsEntered + '倍。');
+      if (a.vsStayed && fr === 0) L.push('回さずに残った仲間には、ダメージ' + a.vsStayed + '倍。');
+    }
+    if (innerHeight <= 700 && L.length > 2) return L.join('\n');   // 背の低い画面で3行あるときは、盤に重ならないよう最後の案内を省く
+    return L.concat(end).join('\n');
+  }
   function bubble(text, el, ms, id) {
     if (!el || !text || opd || document.body.classList.contains('tip-on')) return;
     document.querySelectorAll('.rb-bubble.on').forEach((o) => { if (o.id !== id) hideBubble(o.id); });   // 同時に出るのは1つだけ
@@ -9788,7 +9840,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const tk = ev.target.closest && ev.target.closest('#ticket');
     //   吹き出しが出ている間にもう一度押すと、これまでどおり敵の詳細を開く（詳しい行動表への入口は残す）
     const tb = $('tkTip'), tipUp = tb && !tb.hidden && tb.classList.contains('on');
-    if (tk && !tut && tk.dataset.why && (phase === 'prep' || phase === 'choose') && !inspect && !tipUp) { ev.stopPropagation(); SFX.tap(); bubble(tk.dataset.why + '（もう一度で詳細）', tk, 0, 'tkTip'); return; }
+    if (tk && !tut && tk.dataset.why && (phase === 'prep' || phase === 'choose') && !inspect && !tipUp) { ev.stopPropagation(); SFX.tap(); bubble(tkSay(tk.dataset.why), tk, 0, 'tkTip'); return; }
     if (tipUp) hideBubble('tkTip');
     toggleFoe();
   });
@@ -10424,7 +10476,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         grid = cp; enemy = E; turn = 1; stayN = 0; phase = 'prep'; previewOn = false;
         for (let t = 1; t <= 3; t++) {
           const rot = t > 1 && !!(mk >> (t - 2) & 1); if (rot && (bound || enemy.bindTurn === t)) { ok = false; break; }
-          const g = rot ? previewGrid() : grid, L = outlook(g, t === 1 || rot, rot), a = curAct(), fr = frontRow(g), S0 = startHp(g, fr, rot);
+          const g = rot ? previewGrid() : grid, L = outlook0(g, t === 1 || rot, rot), a = curAct(), fr = frontRow(g), S0 = startHp(g, fr, rot);
           if (L.o.maybe) { maybe = true; const V = fr >= 0 ? g[fr].filter((u) => u && u.hp > 0) : []; if (a && a.rule === 'random' && V.length > 1 && L.left > 0) for (let i = 0; i < (a.hits || 1); i++) { const u = V[i % V.length], m = i < V.length && !a.pierce && fr === 0 ? g[1][g[0].indexOf(u)] : null, d = Math.max(1, a.dmg * (fr ? 2 : 1) - (m && m.defSup > 0 ? m.defSup : 0)), h = L.hurt.find((x) => x.u === u); if (h) h.d += d; else L.hurt.push({ u, d, heal: 0 }); } }   // 運しだいの技は、均等に当たったとして数え、「?」を付ける
           const sD = new Set(); if (a && a.dmg && !a.pierce && fr === 0) L.hurt.forEach((h) => { const c = g[0].indexOf(h.u); if (c >= 0 && g[1][c] && g[1][c].defSup > 0) sD.add(g[1][c]); });
           const sA = g[0].map((u, c) => (u ? g[1][c] : null)).filter((m) => m && m.atkSup > 0);
