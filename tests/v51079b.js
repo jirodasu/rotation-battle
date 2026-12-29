@@ -30,13 +30,13 @@ const toWin = async (p, W) => {
         await p.evaluate((k) => { const R = window.__rb, N = R.ROUTE.nodes; let id = 'start'; const path = []; for (let i = 0; i < k; i++) { id = N[id].next[0]; path.push(id); } R.run.path = path; R.run.node = k; R.run.choices = R.routeChoices(); R.expShowMap([]); }, k);
         await p.waitForTimeout(500);
         const m = await p.evaluate(() => { const B = (e) => e.getBoundingClientRect(); const sv = document.querySelector('#rvTrack svg'), r = B(sv);
-          const seals = [...sv.querySelectorAll('.rt-n.mk:has(.seal)')].map((g) => B(g.querySelector('.seal')));
+          const seals = [...sv.querySelectorAll('.rt-n.mk:has(.seal):not(.gone)')].map((g) => B(g.querySelector('.seal')));
           const glows = [...sv.querySelectorAll('circle[fill="url(#rtaGlow)"]')].map(B);
           const ov = glows.filter((gb) => seals.some((sd) => { const d = Math.hypot((sd.left + sd.right) / 2 - (gb.left + gb.right) / 2, (sd.top + sd.bottom) / 2 - (gb.top + gb.bottom) / 2); return d > 2 && d < gb.width / 2 + sd.width / 2 - 1; })).length;
           const edge = glows.filter((gb) => gb.left < r.left - .5 || gb.right > r.right + .5 || gb.top < r.top - .5 || gb.bottom > r.bottom + .5).length;
           const lum = (st) => { const e = sv.querySelector('.rt-n.mk.' + st + ' .seal'); if (!e) return -1; const c = getComputedStyle(e).stroke.match(/\d+/g).map(Number); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
           const hd = document.querySelector('.rt-hd'), lg = document.querySelector('.rt-lg'), lb = [...sv.querySelectorAll('.lb')];   // v5.10.82：凡例はやめ、地点の下の字と敵の顔に替えた
-          const icons = new Set([...sv.querySelectorAll('.rt-n.mk:has(.seal)')].map((g) => g.getAttribute('class').match(/k-(\w+)/)[1]));
+          const icons = new Set([...sv.querySelectorAll('.rt-n.mk:has(.seal):not(.gone)')].map((g) => g.getAttribute('class').match(/k-(\w+)/)[1]));
           const cut = [hd, ...lb].filter((e) => (e === hd && e.scrollWidth > e.clientWidth + 1) || B(e).right > innerWidth + .5 || B(e).left < -.5).length;
           return { txt: /いまここ/.test(document.getElementById('runv').innerText), hd: hd.textContent, lg: !!lg, face: [...sv.querySelectorAll('.k-battle.mk:has(.seal), .k-fort.mk:has(.seal), .k-boss.mk:has(.seal)')].every((g) => g.querySelector('.rtfc')), camp: sv.querySelectorAll('.rt-labs .k-camp.mk.avail .lb, .rt-labs .k-camp.mk.locked .lb').length === sv.querySelectorAll('.k-camp.mk.avail:has(.seal), .k-camp.mk.locked:has(.seal)').length, icons: [...icons], ov, edge, av: lum('avail'), here: lum('here'), ring: !!sv.querySelector('.here-o'), cut, sw: document.documentElement.scrollWidth - innerWidth }; });
         ok(!m.txt && /深さ\d+　(祈りの間|貝殻の書庫|影の回廊|灯の消えた礼拝堂|魔王の眠る祭壇)　地点\d+\/20/.test(m.hd) && !m.lg && m.face && m.camp, W + ' M' + k + ' 文字の札なし・見出し「' + m.hd + '」・戦う地点に顔・休息と出来事に字（凡例なし）');

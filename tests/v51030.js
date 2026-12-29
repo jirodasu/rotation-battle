@@ -16,7 +16,7 @@ const url = 'file://' + path.join(OUT, 't51030.html'); fs.writeFileSync(path.joi
   const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP', reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.addInitScript(() => { try { localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 })); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-set', JSON.stringify({ bgm: 0.5, sfx: 1, vib: true, text: 1, bg: true })); } catch (e) { /* */ } });
+  await p.addInitScript(() => { try { if (localStorage.getItem('test-seeded')) return; localStorage.setItem('test-seeded', '1'); localStorage.setItem('rb-tips', JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1 })); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-set', JSON.stringify({ bgm: 0.5, sfx: 1, vib: true, text: 1, bg: true })); } catch (e) { /* */ } });
   await p.goto(url); await p.waitForTimeout(600);
   const E = (f, a) => p.evaluate(f, a);
   // 1

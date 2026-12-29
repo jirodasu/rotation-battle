@@ -136,7 +136,7 @@ async function fight(p, seq) {
       if (st.rv) {
         // v5.10.73：押せない札（倒れた仲間がいないときの休息）は選ばない。押せない札を押すと、押せるようになるまで待ってしまう
         const en = await p.$$eval('#rvCards .rv-card[data-i]:not([disabled])', (cs) => cs.map((c) => c.dataset.i).filter((x) => +x >= 0));
-        if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]', { force: /まだ残っている/.test(st.title) }).catch(() => {});   // やり直しの札は、この横向きの画面（844×390）だけ5px 上下にゆれ続けて「止まるまで待つ」と進めなくなる（縦の画面ではゆれない。v6.0.0 の既知の不具合・6.0.1 で直す）
+        if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]').catch(() => {});
         else if (await p.$('#rvCards .rv-cta')) await p.click('#rvCards .rv-cta').catch(() => {});   // v5.10.74：勝利まとめの「報酬を選ぶ」
         if (await p.evaluate(() => { const g = document.getElementById('rvGo'); return !!g && !g.disabled; })) await p.click('#rvGo').catch(() => {});   // v5.10.74：押せない「進む」を押すと、押せるようになるまで30秒待ってしまう
         await sleep(p, 300); continue;

@@ -46,6 +46,8 @@ const INVARIANTS = () => {
     const [w, h, mob] = SIZES[k % SIZES.length];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
+    // v6.0.1：押せないものを押そうとして何十秒も待ったときは、どこで何が押せなかったかを出す（以前は時間切れになるだけで理由が残らなかった）
+    { const cl = p.click.bind(p); let slow = 0; p.click = (sel, o) => { const t1 = Date.now(); return cl(sel, Object.assign({ timeout: 6000 }, o || {})).catch(async (e) => { if (Date.now() - t1 > 2500 && slow++ < 12) { const q = await p.evaluate((s1) => { const el = document.querySelector(s1), r = el && el.getBoundingClientRect(), a = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { t: document.getElementById('rvTitle').textContent, node: window.__rb.run && window.__rb.run.node, dis: el && el.disabled, at: a && (a.id || a.className || a.tagName) + '' }; }, sel).catch(() => null); console.log('  押せなかった ' + sel + ' ' + JSON.stringify(q) + ' ' + String(e).split('\n').filter((x) => /stable|intercept|enabled|outside|visible/.test(x)).slice(0, 3).join(' | ').replace(/\u001b\[\d+m/g, '').slice(0, 260)); } throw e; }); }; }
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url); await p.waitForTimeout(400);
     await gate(p); await p.click('#begin'); await p.waitForTimeout(500);
@@ -88,7 +90,7 @@ const INVARIANTS = () => {
         let pickI = choices.length ? choices[Math.floor(rnd() * choices.length)] : '-1';
         if (ok.includes('-1') && rnd() < 0.15) pickI = '-1';
         await p.click(`#rvCards [data-i="${pickI}"]`).catch(() => {});
-        if (await p.evaluate(() => !!document.getElementById('rvGo'))) await p.click('#rvGo').catch(() => {});
+        if (await p.evaluate(() => { const g = document.getElementById('rvGo'); return !!g && !g.disabled; })) await p.click('#rvGo').catch(() => {});
         await p.waitForTimeout(80);
         continue;
       }
@@ -111,7 +113,7 @@ const INVARIANTS = () => {
       }
       if (st.choose) {
         const rot = style === 'smart' ? (st.ko > 0 || rnd() < 0.2) : rnd() < 0.5;
-        if (rnd() < 0.1) { await p.click('#btnPreview').catch(() => {}); await p.waitForTimeout(50); }
+        if (rnd() < 0.1 && await p.evaluate(() => { const e = document.getElementById('btnPreview'); return !!e && !e.disabled && e.offsetParent !== null; })) { await p.click('#btnPreview').catch(() => {}); await p.waitForTimeout(50); }
         const dis = await p.evaluate(() => document.getElementById('btnRotate').disabled);   // 縛り・気力不足のときは押せない
         await p.click(rot && !dis ? '#btnRotate' : '#btnStay', { timeout: 3000 }).catch(() => {});
         await p.waitForTimeout(60);
