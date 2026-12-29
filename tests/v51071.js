@@ -2,7 +2,7 @@
 //  1 右端は「何が（言葉）／数字／新規・重ね」。増える量は +N・-N、入れ替え・補充の最大HPは「+」なし。4行とも同じ高さ、数字の右端がそろう（2px以内）
 //  2 効果の文は2行に収まり切れない（行の箱からはみ出さない）。名前も切れない。横はみ出し0px
 //  3 i・右端の言葉・数字・印の箱が重ならない。i を押すと説明が出て、報酬は選ばれない。続けて2回押しても報酬は1回
-//  4 注記は「（遠征のあいだ隊に残る・iで説明）」で、色は赤・橙・金でなく、背景とのコントラスト4.5以上。右端の「›」はない
+//  4 注記は「（敵からこぼれた灯。遠征中は残る・iで説明）」で、色は赤・橙・金でなく、背景とのコントラスト4.5以上。右端の「›」はない
 //  5 上の顔のバッジは「HP+N」（戦闘のあとの回復）と「強化N」（突入技の強化の回数）で、11px以上・重ならない
 //    （v5.10.74 から：勝利まとめの行の「回復+N」と「強化N」）
 //  6 行の読み上げ（aria-label）に、画面の数字がそのまま入る。ページのエラーなし
@@ -43,7 +43,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     ok(R.every((r) => r.lineOver <= 1 && r.lines <= 4 && r.nameCut <= 0) && s.sw <= 0, W + ' 2 効果の文は4行まで（v5.10.79：行を枠いっぱいに高くした。指示書 2026-12-22 項目6）・切れなし・名前も切れない・横はみ出し ' + s.sw + ' ' + JSON.stringify(R.map((r) => [r.lines, r.lineOver, r.nameCut])));
     ok(R.every((r) => !r.ov.length && r.after === 'none'), W + ' 3 i・言葉・数字・印の箱が重ならない・右端の「›」なし ' + JSON.stringify(R.map((r) => r.ov)));
     const cr = s.note ? contrast(s.note.c, s.note.bg) : 0, m = s.note ? s.note.c.match(/\d+/g).map(Number) : [0, 0, 0], warm = m[0] > 150 && m[0] > m[2] + 40;
-    ok(s.note && s.note.t === '（遠征のあいだ隊に残る・iで説明）' && !warm && cr >= 4.5, W + ' 4 注記の文と色（' + (s.note ? s.note.c + ' / ' + s.note.bg : '') + '・コントラスト ' + cr.toFixed(2) + '）');
+    ok(s.note && s.note.t === '（敵からこぼれた灯。遠征中は残る・iで説明）' && !warm && cr >= 4.5, W + ' 4 注記の文と色（' + (s.note ? s.note.c + ' / ' + s.note.bg : '') + '・コントラスト ' + cr.toFixed(2) + '）');
     ok(s.badges.some((x) => /^回復\+\d+$/.test(x[0])) && s.badges.some((x) => /^強化\d+$/.test(x[0])) && s.badges.every((x) => x[1] >= 11) && !s.bOv.length, W + ' 5 顔のバッジ ' + JSON.stringify(s.badges) + ' 重なり ' + JSON.stringify(s.bOv));
     ok(R.every((r) => r.aria.includes(r.lab + r.num) && r.aria.includes(r.mk)), W + ' 6 読み上げに画面の数字 ' + JSON.stringify(R.map((r) => r.aria.slice(-16))));
     if (W === 320) {

@@ -1,5 +1,5 @@
 // v5.10.11 公開版の確認3件
-//  1 勝利の画面で倒れた仲間がいたら、最初の段は名簿（v5.10.17 から回復の説明の行があればその行）のすぐ下に「〜は帰らなかった。」と最期の言葉が全文見える（320×568・375×667・390×844）。
+//  1 勝利の画面で倒れた仲間がいたら、最初の段は名簿（v5.10.17 から回復の説明の行があればその行）のすぐ下に「〜は灯の光から外れた。」と最期の言葉が全文見える（320×568・375×667・390×844）。
 //    報酬の札は次の段（タップ）で出て、選ぶと地図へ進める
 //  2 効果音0にすると、冒頭の物語の音（合成の効果音とその残響）が無音になる。効果音を戻すと鳴る。BGMの音量は別に変えられる
 //  3 設定の「このゲームについて」：絵と音の説明が分かれ、音は録音音源と合成音の両方を書く
@@ -30,10 +30,10 @@ const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, 
     // 地点1：神官オリが倒れた状態で勝つ（ほかの1人は傷ついていて、勝利後の回復の演出も出る）
     await p.evaluate(() => { const R = window.__rb; const m = R.run.members.find((x) => /オリ/.test(x.name)); m.hp = 0; const t = R.run.members.find((x) => x !== m); t.hp = Math.ceil(t.max / 3); R.finishForTest('win'); });
     await p.waitForFunction(() => !document.getElementById('runv').hidden && document.getElementById('rvTitle').textContent === '勝利', null, { timeout: 15000 }); await p.waitForTimeout(900);
-    const r = await p.evaluate(() => { const card = document.querySelector('#runv .r-card'), c = card.getBoundingClientRect(), ro = document.querySelector('#rvWin .ws').getBoundingClientRect(), e = [...document.querySelectorAll('#rvWin .ws-dead')].find((x) => /帰らなかった/.test(x.textContent));   /* v5.10.74：勝利まとめの仲間の行のすぐ下 */ const q = e && e.getBoundingClientRect(); const cards = document.getElementById('rvCards');
+    const r = await p.evaluate(() => { const card = document.querySelector('#runv .r-card'), c = card.getBoundingClientRect(), ro = document.querySelector('#rvWin .ws').getBoundingClientRect(), e = [...document.querySelectorAll('#rvWin .ws-dead')].find((x) => /灯の光から外れた/.test(x.textContent));   /* v5.10.74：勝利まとめの仲間の行のすぐ下 */ const q = e && e.getBoundingClientRect(); const cards = document.getElementById('rvCards');
       return { txt: e ? e.textContent : '', top: q ? Math.round(q.top) : -1, bot: q ? Math.round(q.bottom) : -1, cTop: Math.round(c.top), cBot: Math.round(c.bottom), vh: innerHeight, roster: Math.round(Math.max(ro.bottom, (() => { const hn = document.getElementById('rvHealNote'); if (!hn || hn.hidden || getComputedStyle(hn).display === 'none') return 0; return hn.getBoundingClientRect().bottom; })())), vis: e ? getComputedStyle(e).visibility : '', cardsShown: !!document.querySelector('#rvCards .rv-card') && getComputedStyle(cards).display !== 'none' && getComputedStyle(cards).visibility !== 'hidden', scroll: card.scrollTop, clip: e ? e.scrollHeight > e.clientHeight + 1 : true }; });
     const tag = w + '×' + h;
-    ok(/オリ（神官）は帰らなかった。「.+」/.test(r.txt), '1 [' + tag + '] 最期の言葉の行がある ' + r.txt);
+    ok(/オリ（神官）は、灯の光から外れた。「.+」/.test(r.txt), '1 [' + tag + '] 最期の言葉の行がある ' + r.txt);
     ok(r.vis === 'visible' && r.top >= r.cTop && r.bot <= Math.min(r.cBot, r.vh) && r.scroll === 0 && !r.clip, '1 [' + tag + '] スクロールせずに全文が枠の中に見える 行' + r.top + '〜' + r.bot + ' 枠' + r.cTop + '〜' + r.cBot + ' 画面' + r.vh);
     ok(r.top - r.roster >= 0 && r.top - r.roster <= 40, '1 [' + tag + '] 名簿のすぐ下に出る（名簿の下端' + r.roster + '→行' + r.top + '）');
     ok(!r.cardsShown, '1 [' + tag + '] 最初の段では報酬の札はまだ出ない（場所も取らない）');

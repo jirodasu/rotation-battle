@@ -24,7 +24,7 @@ async function open(b, lang) {
       steps.push([s.text, c]); looks.push(c);
     });
     const t = steps.map((x) => x[0]);
-    const iBack = t.indexOf('補助列と回復列にも仲間がいる'), iChg = t.indexOf('「回さない」を選ぶと、攻撃列の仲間に溜めが1つたまる（駒の印が1つ増える）'), iRot = t.findIndex((x) => /^「回す」：並びが1段ずつずれる/.test(x));   // v5.10.64：文が変わり、後ろの列と溜めの間にキャラ紹介（6画面）、溜めと回すの間に「溜めは3つまで」が入った
+    const iBack = t.indexOf('補助列と回復列にも仲間がいる'), iChg = t.indexOf('「回さない」を選ぶと、灯の熱が攻撃列の仲間に移り、溜めが1つたまる（駒の印が増える）'), iRot = t.findIndex((x) => /^「回す」：並びが1段ずつずれる/.test(x));   // v5.10.64：文が変わり、後ろの列と溜めの間にキャラ紹介（6画面）、溜めと回すの間に「溜めは3つまで」が入った
     const iEnt = t.indexOf('攻撃列に入った瞬間に技が出る'), iUse = t.findIndex((x) => /の溜めは\d+つ。攻撃が\d+から\d+になる$/.test(x));
     ok(iBack >= 0 && iChg === iBack + 7 && iRot === iChg + 2, '1 「後ろの列」→キャラ紹介→「溜めがたまる」→「溜めは3つまで」→「回す」の順 ' + JSON.stringify(t.slice(iBack, iBack + 10)));
     ok(iChg >= 0 && steps[iChg][1].front === 1, '1 「溜めが1つたまる」のとき、攻撃列の仲間の溜めは1（v5.10.59：本人の溜め） ' + JSON.stringify(iChg >= 0 ? steps[iChg][1].front : null));
@@ -36,7 +36,7 @@ async function open(b, lang) {
     await ctx.close(); }
   { const { ctx, p, errs } = await open(b, 'en');
     const t = []; await tutWalk(p, 'end', async (p, s) => { t.push(s.text); });
-    ok(t.includes('Choose Hold to give each ally in the Attack row 1 Charge (one more mark on the piece)') && t.some((x) => /^\w+ has \d+ Charge\. ATK goes from \d+ to \d+$/.test(x)), '3 英語版：溜めの文（たまる・戻って使う。v5.10.64 の文）が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
+    ok(t.includes("Choose Hold: the flame's heat gives each ally in the Attack row 1 Charge (one more mark on the piece)") && t.some((x) => /^\w+ has \d+ Charge\. ATK goes from \d+ to \d+$/.test(x)), '3 英語版：溜めの文（たまる・戻って使う。v5.10.64 の文）が訳されて出る ' + JSON.stringify(t.filter((x) => /Charge/.test(x))));
     ok(!t.some((x) => /[ぁ-んァ-ン一-龥]/.test(x)), '3 英語版：日本語が残らない');
     ok(!errs.length, '3 エラーなし ' + errs.join(' / '));
     await ctx.close(); }
