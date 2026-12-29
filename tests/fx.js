@@ -13,7 +13,7 @@ const TIPS_ALL = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,
 async function page(b, url, rm) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage(); p.__errs = []; p.on('pageerror', (e) => p.__errs.push(e.message));
-  await p.clock.setFixedTime(new Date('2026-11-05T12:00:00+09:00'));
+  await p.addInitScript(() => { const off = Date.parse('2026-11-05T12:00:00+09:00') - Date.now(), D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; });   // v6.0.0：日付だけ11月にして、時計は進める。以前は時計を止めていて、止まった時計のときだけ1ターンが0.4秒短くなる版と、ならない版があった（ふつうの時計では、どの版も約4.4秒）
   await p.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-fast', '0'); } catch (e) { /* */ }
     window.__vib = []; navigator.vibrate = (x) => { window.__vib.push(x); return true; }; }, TIPS_ALL);
   await p.goto(url); await p.waitForTimeout(300);

@@ -25,13 +25,13 @@ async function open(b, w, h, lang) {
       const r3 = await p.evaluate(() => ({ note: document.getElementById('setDbgNote').textContent, meta: localStorage.getItem('rb-exp') }));
       ok(r3.note === '知らないコマンド' && !r3.meta, '3 知らないコマンドは記録を変えない ' + JSON.stringify(r3));
       await p.type('#setDbg', 'ai'); await p.waitForTimeout(200);
-      const r2 = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('rb-exp') || '{}'); return { note: document.getElementById('setDbgNote').textContent, val: document.getElementById('setDbg').value, bought: Object.keys(m.bought || {}).sort(), won: Object.keys(m.won || {}).length, talk: Object.keys((m.zk || {}).talk || {}).length, clears: m.clears }; });
-      ok(r2.note === '全ての深さ・隊・会話を開いた' && r2.val === '' && r2.bought.join() === 'fast,guard,twin' && r2.won === 20 && r2.talk >= 4 && r2.clears >= 1, '2 「ai」で全ての隊・深さ・会話が開く ' + JSON.stringify(r2));
+      const r2 = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('rb-exp') || '{}'); return { note: document.getElementById('setDbgNote').textContent, val: document.getElementById('setDbg').value, bought: Object.keys(m.bought || {}).sort(), deep: Object.values(m.deep || {}).join(), st: Object.keys(JSON.parse(localStorage.getItem('rb-dive-st6') || '{}')).length, talk: Object.keys((m.zk || {}).talk || {}).length, clears: m.clears }; });
+      ok(r2.note === '全ての深さ・隊・会話を開いた' && r2.val === '' && r2.bought.join() === 'fast,guard,twin' && r2.deep === '5,5,5,5' && r2.st === 30 /* 主役7人×4つの深さ＋結末2つ */ && r2.talk >= 4 && r2.clears >= 1, '2 「ai」で全ての隊・深さ・会話が開く ' + JSON.stringify(r2));
       await p.evaluate(() => { document.getElementById('settings').hidden = true; });
       const dep = await p.evaluate(() => { const R = window.__rb; R.startFlow ? 0 : 0; document.querySelector('#begin') && document.querySelector('#begin').click(); return new Promise((ok) => setTimeout(() => ok({ sq: document.querySelectorAll('#runv [data-sq]:not(.lock):not([disabled])').length, dep: [...document.querySelectorAll('#runv [data-depth]')].filter((e) => !e.disabled && !e.classList.contains('lock')).length, txt: (document.getElementById('runv') || {}).textContent || '' }), 800)); });
       await p.click('#runv >> text=速攻の隊').catch(() => {}); await p.waitForTimeout(500);
       const t2 = await p.evaluate(() => (document.getElementById('runv') || {}).textContent || '');
-      ok(['速攻の隊', '堅守の隊', '双魔の隊'].every((k) => dep.txt.includes(k)) && ['主が硬い', '亜種が2つ重なる', '重なりが倍に'].every((k) => t2.includes(k)) && !/未解禁.*重なりが倍に/.test(t2) && (t2.match(/踏破済み/g) || []).length >= 4, '2 出発の準備に全部の隊、隊を選ぶと深さ4まで出る ' + t2.replace(/\s+/g, ' ').slice(0, 200));
+      ok(['速攻の隊', '堅守の隊', '双魔の隊'].every((k) => dep.txt.includes(k)) && (dep.txt.match(/踏破済み/g) || []).length === 4 && !/未解禁/.test(dep.txt) && /出発の前に|どちらへ/.test(t2), '2 出発の準備に全部の隊が踏破済みで並び、選ぶと始まる ' + t2.replace(/\s+/g, ' ').slice(0, 200));
     }
     ok(!errs.length, `4 ${w}×${h} エラーなし ` + errs.join(' / ')); await ctx.close();
   }

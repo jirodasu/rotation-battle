@@ -6,7 +6,7 @@
 //  4 2回当たる技（ランダム）で、攻撃列の1人目が1回目で倒れると、2回目は補助列へ2倍で当たる。予告にもその仲間が入る（以前は入らなかった）
 //  5 狙いが決まった技（HP最低）が2回当たり、1回目で倒れたら、2回目は同じ列の後ろの列にいない限り当たらない。予告と実際が同じ
 //  どれもページのエラーなし
-const { launch, testPage } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 async function scene(b, o) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -29,7 +29,7 @@ async function scene(b, o) {
     return { hurt: f.hurt.map((h) => h.n + ':' + h.d).sort(), ko: f.hurt.filter((h) => h.ko).map((h) => h.n).sort(), safe: !f.o.d && !f.o.maybe, maybe: f.o.maybe, btn };
   }, o);
   const before = await p.evaluate(() => window.__rb.grid.flat().filter(Boolean).map((u) => [u.name, u.hp, u.max]));
-  await p.click(o.rot ? '#btnRotate' : '#btnStay'); await p.waitForTimeout(300);
+  await clickDock(p, o.rot ? '#btnRotate' : '#btnStay'); await p.waitForTimeout(300);   // v6.0.0：説明の札が盤の下（ボタンの上）に出るので、出ていたら閉じてから押す
   for (let i = 0; i < 80 && !(await p.evaluate(() => window.__rb.phase === 'choose' || window.__rb.phase === 'over')); i++) { await tip(); await p.waitForTimeout(200); }
   const after = await p.evaluate(() => window.__rb.grid.flat().filter(Boolean).map((u) => [u.name, u.hp]));
   // 受けたダメージ：回復（回復列で休む・祝福など）を引いた正味ではなく、倒れたか・減ったかで見る

@@ -61,7 +61,7 @@ async function winNow(p) {
               rows.forEach((r) => { const nm = r.querySelector('.ep-n b').textContent, d = r.querySelector('.ep-d b').textContent.trim();
                 if (/縛る/.test(nm)) { seen.bind++; if (d !== '—') bad.push(['bind', nm, d]); }
                 else if (/ためる|吸いこむ/.test(nm)) { seen.charge++; if (d !== '—') bad.push(['charge', nm, d]); }
-                else if (/^\+\d+%$/.test(d)) { seen.heal = (seen.heal || 0) + 1; if (!/癒しの祈り/.test(nm)) bad.push(['heal', nm, d]); }   // v5.10.85：祈り手の自分の回復
+                else if (/^\+\d+%$/.test(d)) { seen.heal = (seen.heal || 0) + 1; if (!/癒しの祈り|よみがえり|師の祈り/.test(nm)) bad.push(['heal', nm, d]); }   // v5.10.85：祈り手の自分の回復
                 else { seen.dmg++; if (!/^(各)?\d+(×\d+)?ダメ$/.test(d)) bad.push(['dmg', nm, d]); } });   // v5.10.79（指示書 2026-12-22 項目8）：数字に単位（各8ダメ・7×3ダメ）
             }
           }
@@ -142,7 +142,7 @@ async function winNow(p) {
     await p.reload(); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300);
     await p.click('#begin'); await p.waitForTimeout(100);
     const body2 = await p.evaluate(() => document.getElementById('ncBody').textContent);
-    ok(!/戦闘/.test(body2) && /^いまの遠征（地点 \d+ \/ 10）の記録は消えて、元に戻せません。$/.test(body2), '戦闘中でない保存は従来の文面：' + body2);
+    ok(!/戦闘/.test(body2) && /^いまの遠征（地点 \d+ \/ 20）の記録は消えて、元に戻せません。$/.test(body2), '戦闘中でない保存は従来の文面：' + body2);
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();
   }

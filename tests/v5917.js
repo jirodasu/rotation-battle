@@ -28,7 +28,7 @@ async function toggle(p) {
   const b = await launch();
   // 3 オン（初め）→ 2 オフ → 1 開き直してもオフ（毒竜戦：霧と泡が出る）
   {
-    const { ctx, p } = await open(b, '?qa&ch=3&loc=10');
+    const { ctx, p } = await open(b, '?qa&ch=5&loc=20');
     await p.click('#btnStart'); for (let k = 0; k < 200; k++) { if (await p.evaluate(() => window.__rb.phase === 'choose')) break; await p.waitForTimeout(80); }
     await p.waitForTimeout(500);
     const on = await p.evaluate(ANIMS, BG), lookOn = await p.evaluate(LOOK);
@@ -69,7 +69,7 @@ async function toggle(p) {
   }
   // 4 動きを減らす＋オフ
   {
-    const { ctx, p } = await open(b, '?qa&ch=3&loc=10', true);
+    const { ctx, p } = await open(b, '?qa&ch=5&loc=20', true);
     await p.click('#btnStart'); for (let k = 0; k < 200; k++) { if (await p.evaluate(() => window.__rb.phase === 'choose')) break; await p.waitForTimeout(80); }
     await toggle(p);
     const a = await p.evaluate(ANIMS, ['bubble', 'fog']);

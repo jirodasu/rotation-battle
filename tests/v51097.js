@@ -26,7 +26,7 @@ const EN = process.env.RB_LANG === 'en', JA = /[ぁ-んァ-ヶ一-龠]/, TIPS = 
     await p.click('#cardClose'); await p.waitForTimeout(300); await p.click('#eart'); await p.waitForTimeout(400); ok(await p.evaluate((x) => document.getElementById('foeSheet').innerHTML === x && !document.getElementById('foeSheet').hidden, d.html), S + '1 i から開く画面と同じ'); await c.close();
   }
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), v = [...src.matchAll(/name: '(鎮守の像|祈り手|断罪者)'[^\n]*?voice: '([^']+)'/g)].map((m) => m[1] + m[2]);
-  ok(v.length === 6 && v.every((x) => x === '鎮守の像man:0.86' || x === '祈り手man:1.12' || x === '断罪者man') && (src.match(/voice: 'man/g) || []).length === 6, '4 人間型の3体だけが新しい音 ' + v);
+  ok(v.filter((x) => /^(鎮守の像|祈り手|断罪者)/.test(x)).length === 6 && v.every((x) => x === '鎮守の像man:0.86' || x === '祈り手man:1.12' || x === '断罪者man') && (src.match(/voice: 'man/g) || []).length === 9 /* 影縫いの番人・灯を忘れた亡者・先代オリの3体を足した（v6.0.0） */, '4 人間型の敵だけが新しい音 ' + v);
   ok(/SHELL[^\n]*se_foe_man\.wav/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8')) && /foe_man: \{ url/.test(src), '4 音のファイルが読み込みの一覧にある');
   ok(!errs.length, '5 ページのエラーなし ' + errs.slice(0, 3).join(' / ')); await b.close(); console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);
 })();

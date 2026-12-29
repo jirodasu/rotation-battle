@@ -16,7 +16,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
   await p.goto(testPage()); await p.waitForTimeout(800);
   const list = await p.evaluate((block) => { const out = [];
     for (const v of [{ f: 0, par: 5, ex: true }, { f: 1, par: 6, ex: false }]) {
-      const enemy = { allowFallen: v.f, par: v.par }, EXP = { rot: { cost: 2, gain: 1, cap: 3 } }, RUN = { sortie: 4 }, EXPM = () => v.ex;   // eslint-disable-line no-unused-vars
+      const enemy = { allowFallen: v.f, par: v.par }, EXP = { rot: { cost: 2, gain: 1, cap: 3 } }, RUN = { sortie: 4 }, run = { depth: 5, node: 17, members: [] }, EXPM = () => v.ex;   // eslint-disable-line no-unused-vars
       const TIPS = eval('(()=>{' + block.replace('const TIPS', 'var TIPS') + ';return TIPS;})()');
       for (const k in TIPS) { window.swDemoHTML = () => '';   /* v5.10.81：並べ替えの手本の絵 */ const [t, bo] = TIPS[k](); out.push([k, t, bo]); } }
     return out; }, block);
@@ -46,15 +46,15 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
   }
   { const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const q = await c3.newPage(); q.on('pageerror', (e) => errs.push(e.message));
     await q.addInitScript(SEEN); await q.goto(testPage()); await q.waitForTimeout(500); await q.click('#cover').catch(() => {}); await q.waitForTimeout(300);
-    await q.evaluate(() => { const R = window.__rb; R.beginExp('std', 1); const r = R.run; r.node = 9; for (let k = 0; k < 3; k++) { const m = r.members.pop(); m.fate = 'fallen'; r.gone.push(m); } R.expEnd(true, []); }); await q.waitForTimeout(500);
+    await q.evaluate(() => { const R = window.__rb; R.beginExp('std', 1); const r = R.run; r.node = 19; r.dvc = 'x'; for (let k = 0; k < 3; k++) { const m = r.members.pop(); m.fate = 'fallen'; r.gone.push(m); } R.expEnd(true, []); }); await q.waitForTimeout(500);
     for (let k = 0; k < 2; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
     const st = await q.evaluate(() => document.getElementById('stTxt').innerText);
-    for (let k = 0; k < 1; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
+    for (let k = 0; k < 4; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
     await q.click('#stGo'); await q.waitForTimeout(600);
     const res = await q.evaluate(() => document.getElementById('runv').innerText);
-    await q.evaluate(() => { const e = [...document.querySelectorAll('#runv button')].find((x) => /Choose squad/.test(x.textContent)); if (e) e.click(); }); await q.waitForTimeout(700);
+    await q.evaluate(() => { const e = [...document.querySelectorAll('#runv button')].find((x) => /Choose a different squad/.test(x.textContent)); if (e) e.click(); }); await q.waitForTimeout(700);
     const sqs = await q.evaluate(() => document.getElementById('runv').innerText);
-    ok(/handed over along the way/.test(st) && !jp.test(st) && !JPL(res).length && /Medals \+\d/.test(res) && /Unlocked:/.test(res) && !JPL(sqs).length && /Unlock: Achievement/.test(sqs),
+    ok(/they handed over/.test(st) && !jp.test(st) && !JPL(res).length && /Unlocked:/.test(res) && /Which squad/.test(sqs) && !JPL(sqs).length,
       '5 結末の名前の行・結果・隊選びに日本語が残らない ' + JSON.stringify({ st: st.replace(/\n/g, ' / '), res: JPL(res), sqs: JPL(sqs) }));
     await c3.close(); }
   ok(!errs.length, '6 ページのエラーなし（4・5） ' + errs.join(' / '));

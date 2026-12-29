@@ -11,7 +11,7 @@
 //  B2 振動できる端末：沈む演出は出ず、vibrate が呼ばれる
 //  B3 動きを減らす設定：振動できない端末でも沈む演出は出ない
 //  すべて ページのエラーなし
-const { launch, testPage } = require('./_env');
+const { launch, testPage, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const med = (xs) => xs.slice().sort((x, y) => x - y)[Math.floor(xs.length / 2)];
 async function open(b, o) {
@@ -37,7 +37,7 @@ async function open(b, o) {
 async function toChoosePhase(p, sturdy) {
   await p.goto(testPage() + '?qa&ch=1&loc=1&foe=0&v=none'); await p.waitForTimeout(900);
   const toChoose = async () => { for (let k = 0; k < 150; k++) { await p.waitForTimeout(80); if (await p.evaluate(() => window.__rb.phase === 'choose' || window.__rb.phase === 'over')) break; } };
-  await p.click('#btnStart'); await toChoose(); await p.click('#btnStay'); await toChoose();
+  await clickDock(p, '#btnStart'); await toChoose(); await clickDock(p, '#btnStay'); await toChoose();
   await p.evaluate((st) => { const R = window.__rb; R.enemy.hp = 999; R.enemy.max = 999; if (st) { R.grid[0].forEach((u) => { if (u) u.hp = 1; }); R.grid[1].forEach((u) => { if (u) { u.max = 99; u.hp = 99; } }); } R.render(); }, !!sturdy);
   await p.evaluate(() => {
     const M = window.__M, f = M.set; window.__ev = null; window.__t0 = 0;

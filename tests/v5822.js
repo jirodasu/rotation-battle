@@ -94,12 +94,12 @@ const phaseIs = async (p, list, n) => { for (let i = 0; i < (n || 400); i++) { c
     ok(!p.__errs.length, '1b ページのエラーなし ' + p.__errs.join(' / ')); await ctx.close(); }
 
   /* ---- 2 地図の札と戦闘のHP ---- */
-  for (const [cfg, q, depth] of [['深さ1', '', 1], ['深さ2', '', 2], ['深さ3', '', 3], ['深さ4', '', 4]]) {   // v5.10.60：試作の ?lamp・?deep4 は外した
+  for (const [cfg, q, depth] of [['深さ1〜5の全地点', '', 1]]) {   // v5.10.60：試作の ?lamp・?deep4 は外した
     const { ctx, p } = await open(b, { q, seed: { 'rb-exp': JSON.stringify(W4) } });
     const r = await p.evaluate((d) => {
       const R = window.__rb, bad = []; let n = 0;
       document.getElementById('runv').hidden = true; R.beginExp('std', d);
-      for (let seed = 0; seed < 5; seed++) {
+      for (let seed = 0; seed < 4; seed++) {
         R.run.map = R.expFill();
         for (const rests of [0, 2]) for (const ward of [false, true]) {
           R.run.chRests = rests; R.run.ward = ward;

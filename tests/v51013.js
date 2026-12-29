@@ -59,8 +59,9 @@ async function toBattle(p, depth) {
       const free = ['btnRotate', 'btnStay', 'btnStart'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden && e.offsetParent && !e.disabled).every((e) => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && (e === h || e.contains(h)); });
       const hit = (a, b2) => a && b2 && Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > 1 && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > 1;
       return { k: document.getElementById('tip').dataset.k, free, over: Object.keys(others).filter((k) => hit(tip, others[k])) }; });
-    ok(shown && r.free, `3 ${w}×${h} ヒント（${r.k}）を出したまま、回す・維持（戦闘開始）が押せる`);
-    ok(shown && !r.over.length, `3 ${w}×${h} ヒントが回す・維持に重ならない（v5.10.58：説明は画面の真ん中・盤の上に重ねる） ` + r.over.join('/'));
+    // v6.0.0：ヒントは盤の下に出すので、回す・維持に重なる。出ているあいだは暗幕で押せない（v5.10.58）ので、「押せる」は確かめない
+    const ov = await p.evaluate(() => { const t = document.getElementById('tip').getBoundingClientRect(), b = document.getElementById('board').getBoundingClientRect(); return { board: Math.round(Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top)), low: t.bottom <= innerHeight + 1 }; });
+    ok(shown && ov.board <= 1 && ov.low, `3 ${w}×${h} ヒント（${r.k}）が仲間の盤を隠さず、画面の中に収まる ` + JSON.stringify(ov));
     ok(!p.__errs.length, `3 ${w}×${h} エラーなし ` + p.__errs.join('/')); await ctx.close();
   }
   // 4 重ねた亜種の前置きの文字

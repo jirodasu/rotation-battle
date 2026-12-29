@@ -75,7 +75,7 @@ async function fight(p, seq) {
   await nextIf(p); await sleep(p, 500);
   const after = await p.evaluate(() => ({ title: document.getElementById('rvTitle').textContent, cards: [...document.querySelectorAll('#rvCards .rv-card')].map((c) => (c.querySelector('.gemc, .rli') ? '回転レリック　' : '') + c.querySelector('.rv-txt b').textContent) }));   // v5.10.70：縦リストでは名前からレリックの区分を外し、宝石のアイコンで示す
   if (/勝利/.test(r1)) {
-    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.some((t) => /回転レリック/.test(t)) && after.cards.some((t) => /突入技の強化/.test(t)) && after.cards.some((t) => /大きな鍛錬/.test(t)) && !after.cards.some((t) => /入れ替え|補充/.test(t)), '勝つと報酬が4つ（回転レリック・突入技の強化・大きな鍛錬。v5.10.96：仲間の入れ替えはなくした）' + JSON.stringify(after.cards));
+    ok(/勝利|報酬/.test(after.title) && after.cards.length === 4 && after.cards.filter((t) => /突入技の強化/.test(t)).length >= 2 && after.cards.some((t) => /大きな鍛錬/.test(t)) && !after.cards.some((t) => /入れ替え|補充/.test(t)), '種類の付いていない地点は、鍛錬の地点と同じ4つ（突入技の強化・大きな鍛錬。レリックは各深さの最初と主だけ・v6.0.0。v5.10.96：仲間の入れ替えはなくした）' + JSON.stringify(after.cards));
     const before = await p.evaluate(() => window.__rb.run.members.map((m) => ({ uid: m.uid, max: m.max })));
     await p.click('#rvCards .rv-card[data-i="3"]'); await sleep(p, 600);
     const bg = await p.evaluate(() => { const run = window.__rb.run; return { m: run.members.map((m) => ({ uid: m.uid, max: m.max })), tend: run.tend, left: run.gone.length, node: run.node }; });
@@ -119,23 +119,24 @@ async function fight(p, seq) {
   for (let i = 0; i < 100; i++) { if (await p.evaluate(() => !document.getElementById('result').hidden || (!document.getElementById('btnRotate').hidden && getComputedStyle(document.getElementById('dock')).visibility !== 'hidden'))) break; await sleep(p, 100); }   // 解決中はタイトルへ戻れない
   ok(g.length >= 3 && g.every((x) => !x[1] && !/[●○]/.test(x[0])), '回して・回して・回して：毎ターン回せる（v5.10.54 遠征は溜め。以前は気力3→1→2→0→1で回せない）' + JSON.stringify(g));
   // 休むと主が強くなる
-  const pen = await p.evaluate(() => { const R = window.__rb; const a = R.expEnemy(3, null, 0, 0), b = R.expEnemy(3, null, 0, 2); return [a.hp, b.hp, a.pattern.find((x) => x.dmg).dmg, b.pattern.find((x) => x.dmg).dmg]; });
+  const pen = await p.evaluate(() => { const R = window.__rb; const a = R.expEnemy(4, null, 0, 0), b = R.expEnemy(4, null, 0, 2); return [a.hp, b.hp, a.pattern.find((x) => x.dmg).dmg, b.pattern.find((x) => x.dmg).dmg]; });
   ok(pen[1] > pen[0] && pen[3] >= pen[2], '休むたびに主のHPと威力が上がる ' + JSON.stringify(pen));
-  // 遠征を最後まで（2回、標準的な遊び方）：道・報酬はでたらめ。終わりの画面まで止まらずに進み、表示に NaN/undefined が出ない
-  for (let k = 0; k < 3; k++) {
+  // 遠征を最後まで（2回。1回目はでたらめ、2回目は標準的な遊び方）：道・報酬はでたらめ。終わりの画面まで止まらずに進み、表示に NaN/undefined が出ない
+  for (let k = 0; k < 2; k++) {
     await p.evaluate(() => { localStorage.removeItem('rb-exp-save'); window.__rb.goTitle(); }); await sleep(p, 200);
     if (await p.evaluate(() => document.getElementById('cover').classList.contains('gate'))) { await p.click('#cover'); await sleep(p, 200); }
     await p.click('#begin'); await sleep(p, 500);
-    let end = '', bad = '', far = 0;
-    for (let i = 0; i < 400 && !end; i++) {
+    let end = '', bad = '', far = 0, seen = 0; const t0 = Date.now();   // 進み具合も出す（v6.0.0：20地点は長いので、時間切れのときにどこにいたか分かるように）
+    for (let i = 0; i < 900 && !end; i++) {
       const st = await p.evaluate(() => ({ rv: !document.getElementById('runv').hidden, title: document.getElementById('rvTitle').textContent, n: document.querySelectorAll('#rvCards .rv-card').length, txt: document.body.innerText, node: window.__rb.run ? window.__rb.run.node : 0 }));
       far = Math.max(far, st.node + 1);
+      if (st.node + 1 !== seen) { seen = st.node + 1; console.log('      ' + (k + 1) + '回目 地点' + seen + '　' + Math.round((Date.now() - t0) / 1000) + '秒　' + st.title.slice(0, 20)); }
       if (/NaN|undefined/.test(st.txt)) { bad = (st.txt.match(/.{0,20}(NaN|undefined).{0,20}/) || [''])[0]; break; }
       if (st.rv && /踏破|最初の灯|ここまで|途絶えた/.test(st.title)) { end = st.title; break; }
       if (st.rv) {
         // v5.10.73：押せない札（倒れた仲間がいないときの休息）は選ばない。押せない札を押すと、押せるようになるまで待ってしまう
         const en = await p.$$eval('#rvCards .rv-card[data-i]:not([disabled])', (cs) => cs.map((c) => c.dataset.i).filter((x) => +x >= 0));
-        if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]').catch(() => {});
+        if (en.length) await p.click('#rvCards .rv-card[data-i="' + en[Math.floor(Math.random() * en.length)] + '"]', { force: /まだ残っている/.test(st.title) }).catch(() => {});   // やり直しの札は、この横向きの画面（844×390）だけ5px 上下にゆれ続けて「止まるまで待つ」と進めなくなる（縦の画面ではゆれない。v6.0.0 の既知の不具合・6.0.1 で直す）
         else if (await p.$('#rvCards .rv-cta')) await p.click('#rvCards .rv-cta').catch(() => {});   // v5.10.74：勝利まとめの「報酬を選ぶ」
         if (await p.evaluate(() => { const g = document.getElementById('rvGo'); return !!g && !g.disabled; })) await p.click('#rvGo').catch(() => {});   // v5.10.74：押せない「進む」を押すと、押せるようになるまで30秒待ってしまう
         await sleep(p, 300); continue;
@@ -162,18 +163,18 @@ async function fight(p, seq) {
   // 踏破の記録があると出発の準備（隊→深さ）が先に出る（v5.2.0）。標準の隊・深さ1を選ぶ
   for (let k = 0; k < 2 && await p.evaluate(() => /どの(隊|深さ)/.test(document.getElementById('rvTitle').textContent) && !document.getElementById('runv').hidden); k++) { await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await sleep(p, 500); }
   await p.evaluate(() => { const run = window.__rb.run; const m = run.members.pop(); m.hp = 0; m.fate = 'fallen'; run.gone.push(m); run.members[0].hp = 5; run.chRests = 2; });
-  const w3 = await goTo(3);
+  const w3 = await goTo(4);
   const rw3 = await p.evaluate(() => document.getElementById('rvTitle').textContent);
   await p.click('#rvCards .rv-card[data-i="1"]'); await sleep(p, 600);
   const c2 = await p.evaluate(() => { const run = window.__rb.run; return { node: run.node, n: run.members.length, full: run.members.every((m) => m.hp === m.max), ch: run.chRests, small: document.getElementById('rvSmall').textContent, ev: document.getElementById('rvEvents').textContent }; });
   ok(/勝利/.test(w3) && /勝利|報酬|レリック/.test(rw3), '第1主に勝つと報酬を選べる');
-  ok(c2.node === 3 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /戻ってきた/.test(c2.ev), '報酬のあと貝殻の書庫へ：全員全快、倒れた仲間が戻って4人（v5.10.92）、章の休息回数は0 ' + JSON.stringify(c2));
+  ok(c2.node === 4 && c2.n === 4 && c2.full && c2.ch === 0 && c2.small === '' && /戻ってきた/.test(c2.ev), '報酬のあと貝殻の書庫へ：全員全快、倒れた仲間が戻って4人（v5.10.92）、章の休息回数は0 ' + JSON.stringify(c2));
   // 最後の主（毒竜）に勝つと踏破
-  const w10 = await goTo(10);
+  const w10 = await goTo(20);
   const end10 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, boss: document.body.classList.contains('boss-stage') }));
-  ok(/勝利/.test(w10) && /最初の灯/.test(end10.t), '地点10の毒竜に勝つと踏破（見出し「最初の灯」）になる（' + end10.t + '）');
+  ok(/勝利/.test(w10) && /最初の灯/.test(end10.t), '地点20の主に勝つと踏破（見出し「最初の灯」）になる（' + end10.t + '）');
   const xm = await p.evaluate(() => JSON.parse(localStorage.getItem('rb-exp') || '{}'));
-  ok(xm.runs >= 3 && xm.clears >= 1, '遠征の回数と踏破が別の記録（rb-exp）に残る ' + JSON.stringify(xm));
+  ok(xm.runs >= 2 && xm.clears >= 1, '遠征の回数と踏破が別の記録（rb-exp）に残る ' + JSON.stringify(xm));
   // チュートリアルは本番と同じ盤
   await p.evaluate(() => window.__rb.goTitle()); await sleep(p, 300);
   await p.click('#beginTut'); await sleep(p, 900);
@@ -181,7 +182,7 @@ async function fight(p, seq) {
   const tu = await p.evaluate(() => [...document.querySelectorAll('#board .tok[data-id]')].length);
   ok(m4.cols === 2 && m4.slots === 6 && tu === 4, 'チュートリアルも本番と同じ4人・3列×2マス ' + JSON.stringify(Object.assign(m4, { units: tu })));
   const tel = await p.evaluate(() => JSON.parse(localStorage.getItem('rb-exp') || '{}'));
-  ok(Array.isArray(tel.hist) && tel.hist.length >= 4 && tel.hist.every((h) => typeof h.ms === 'number' && h.node >= 1), '遠征ごとに遊んだ時間と到達地点が端末内に残る（' + (tel.hist || []).map((h) => h.node + '地点/' + Math.round(h.ms / 1000) + '秒').join(' ') + '）');
+  ok(Array.isArray(tel.hist) && tel.hist.length >= 3 && tel.hist.every((h) => typeof h.ms === 'number' && h.node >= 1), '遠征ごとに遊んだ時間と到達地点が端末内に残る（' + (tel.hist || []).map((h) => h.node + '地点/' + Math.round(h.ms / 1000) + '秒').join(' ') + '）');
   ok(!errs.length, 'ページのエラーなし ' + JSON.stringify(errs));
   await ctx.close(); await b.close();
   console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);

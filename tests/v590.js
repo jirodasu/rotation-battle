@@ -1,6 +1,6 @@
 // v5.9.0 深さ4の新しい敵（第1弾）：重石の番兵・重い扉の番人・時告げの砂時計と、深さ4の「章の最初の列の戦闘は新しい敵」（2026-11-18 承認・案B）
 // 合格の基準（測る前に決めたもの）：
-//  1 地図：深さ1〜3では新しい敵は出ない。深さ4では、章の最初の列（地点1・4・7）の戦闘がその章の新しい敵になり、ほかの戦闘にも候補として出る
+//  1 地図：深さごとに決まった敵が出る（v6.0.0。スライムは深さ2・5、番兵は深さ3・5、大鴉は深さ4）
 //  2 重石の番兵：押し潰しは攻撃列でHPがいちばん多い仲間に当たる。同じHPなら左。予告の数字と実際の被ダメージが一致する
 //  3 粘りつく大スライム（v5.10.55 から）：1ターン目（戦闘開始）は陣立てで並べ替えられる・2ターン目（最初の選ぶ場面）は縛りで回せない・3ターン目からは回せる（以前は「最初の回転は気力3」）
 //  4 時告げの砂時計：5ターン目に「終の刻まで あと3ターン」、7ターン目に「あと1ターン」。8ターン目は「終の刻」（防無効）で、数えの表示は出ない
@@ -9,7 +9,7 @@
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const ALL = { stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, lamp: 1, stayed: 1, mid: 1, highhp: 1, gate: 1, doom: 1 };
-const META = { clears: 3, best: 13, ach: { first: 1, mid: 1 }, won: { 'std:1': 1, 'std:2': 1, 'std:3': 1 } };
+const META = { runs: 3, clears: 3, best: 13, ach: { first: 1, mid: 1 }, won: { 'std:1': 1, 'std:2': 1, 'std:3': 1 } };
 async function open(b, q, tips) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -28,18 +28,8 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   const b = await launch();
   // 1 地図
   { const { ctx, p, errs } = await open(b);
-    const r = await p.evaluate(() => {
-      const R = window.__rb, NEW = ['sentinel', 'gate', 'hourglass'], out = {};
-      for (const d of [1, 2, 3, 4]) {
-        R.run.depth = d; let newAny = 0, first = { 1: [], 4: [], 7: [] }, other = 0;
-        for (let i = 0; i < 60; i++) { const m = R.expFill(); Object.keys(m).forEach((id) => { const n = R.ROUTE.nodes[id], f = m[id].foe; if (f == null || !n) return; if (NEW.includes(f)) newAny++; if (first[n.step]) first[n.step].push(f); else if (NEW.includes(f)) other++; }); }
-        out[d] = { newAny, other, s1: [...new Set(first[1])].join(','), s4: [...new Set(first[4])].join(','), s7: [...new Set(first[7])].join(',') };
-      }
-      return out;
-    });
-    ok(r[1].newAny === 0 && r[2].newAny === 0 && r[3].newAny === 0, '1 深さ1〜3では新しい敵は出ない ' + JSON.stringify([r[1].newAny, r[2].newAny, r[3].newAny]));
-    ok(r[4].s1 === 'sentinel' && r[4].s4 === 'gate' && r[4].s7 === 'hourglass', '1 深さ4：地点1・4・7の戦闘は新しい敵 ' + JSON.stringify(r[4]));
-    ok(r[4].other > 0, '1 深さ4：ほかの戦闘にも新しい敵が候補として出る（' + r[4].other + '回）');
+    const r = await p.evaluate(() => { const R = window.__rb, o = {}; for (let i = 0; i < 60; i++) { const m = R.expFill(); Object.keys(m).forEach((id) => { const n = R.ROUTE.nodes[id], f = m[id].foe; if (f == null || !n || R.expIsChief(n.step)) return; const d = R.dvDT(n.step); (o[d] = o[d] || {})[f] = 1; }); } return Object.keys(o).map((d) => Object.keys(o[d]).filter((k) => k !== 'first').sort().join(',')); });
+    ok(JSON.stringify(r) === JSON.stringify(['0,bat,binder,statue', 'binder,gate,priest,skel', 'judge,sentinel,statue,zombie', 'beholder,chorus,hourglass,lizard', 'beholder,gate,judge,lizard,sentinel']), '1 深さごとに出る敵（v6.0.0） ' + JSON.stringify(r));
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 2 重石の番兵：1ターン目＝押し潰し（HP最多）
   for (const tie of [false, true]) {
@@ -73,7 +63,7 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
     ok(!errs.length, '3 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   // 4 時告げの砂時計
   { const { ctx, p, errs } = await open(b);
-    await prep(p, 8, 'hourglass'); await p.click('#btnStart'); await waitChoose(p);
+    await prep(p, 14, 'hourglass'); await p.click('#btnStart'); await waitChoose(p);
     const at = async (t) => { await p.evaluate((x) => window.__rb.setTurn(x), t); await p.waitForTimeout(80); return p.evaluate(() => ({ t: document.getElementById('ticket').textContent.replace(/\s+/g, ' '), name: window.__rb.actOf(window.__rb.enemy).name, pierce: !!window.__rb.actOf(window.__rb.enemy).pierce })); };
     const t4 = await at(4), t5 = await at(5), t7 = await at(7), t8 = await at(8);
     ok(!/終の刻まで/.test(t4.t) && /終の刻まで あと3ターン/.test(t5.t) && /終の刻まで あと1ターン/.test(t7.t), '4 5ターン目に「あと3」、7ターン目に「あと1」（4ターン目は出ない） ' + JSON.stringify([t4.t, t5.t, t7.t]));
@@ -90,7 +80,7 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
     ok(!errs.length, '5 エラーなし ' + errs.join(' / ')); await ctx.close();
   }
   // 6 QA
-  for (const [f, q] of [['sentinel', 'ch=1&loc=2'], ['gate', 'ch=2&loc=4'], ['hourglass', 'ch=3&loc=7']]) {
+  for (const [f, q] of [['sentinel', 'ch=1&loc=2'], ['gate', 'ch=2&loc=5'], ['hourglass', 'ch=4&loc=13']]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-ending', '1'); } catch (e) { /* */ } });
     await p.goto(testPage() + '?qa&depth=4&v=none&foe=' + f + '&' + q); await p.waitForTimeout(1200);

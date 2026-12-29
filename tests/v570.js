@@ -39,7 +39,7 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
     await q.goto(testPage() + '?qa&ch=1&loc=1&foe=0&v=none'); await q.waitForTimeout(900);
     const toChoose = async () => { for (let k = 0; k < 150; k++) { await q.waitForTimeout(80); if (await q.evaluate(() => window.__rb.phase === 'choose' || window.__rb.phase === 'over')) break; } };
     await q.click('#btnStart'); await toChoose(); await q.click('#btnStay'); await toChoose();
-    await q.evaluate((st) => { const R = window.__rb; R.enemy.hp = 999; R.enemy.max = 999; R.grid[0].forEach((u) => { if (u) u.hp = 1; }); if (st) R.grid[1].forEach((u) => { if (u) { u.max = 99; u.hp = 99; } }); R.render(); }, sturdy);
+    await q.evaluate((st) => { const R = window.__rb; R.enemy.hp = 999; R.enemy.max = 999; R.grid[0].forEach((u) => { if (u) u.hp = 1; }); R.grid[1].forEach((u) => { if (u) { if (st) u.max = 99; u.hp = st ? 99 : 1; } }); R.render(); }, sturdy);
     const pre = await q.evaluate(() => { const R = window.__rb; return { stayKo: R.outlook(R.grid, false, false).hurt.some((h) => h.ko), rotKo: R.outlook(R.previewGrid(), true, true).hurt.some((h) => h.ko) }; });
     await q.evaluate(() => { window.__snd = 0; const S = window.__rb.SFX, f = S.save; S.save = function () { window.__snd += 1; return f && f.apply(this, arguments); }; });   // v5.7.1：専用の音
     await q.evaluate(() => { window.__saves = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('save')) window.__saves.push(n.textContent); }))).observe(document.getElementById('fx'), { childList: true }); });

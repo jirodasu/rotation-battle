@@ -11,14 +11,14 @@ let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m);
   // 1 本番の地図：検査（行き止まり・孤立・終点到達・各分岐が戦闘1＋休息系1）
   ok((await ev(() => window.__rb.routeValidate())).length === 0, '1. 本番の地図：開始から終点まで行け、行き止まり・孤立がなく、どの分岐も「戦闘1＋休息系1」');
   // 1 全経路を列挙して、どの道でも終点に着く
-  const paths = await ev(() => { const R = window.__rb, N = R.ROUTE.nodes; let n = 0, okAll = true; const walk = (id, d) => { if (id === R.ROUTE.goal) { n++; if (d !== 10) okAll = false; return; } if (!N[id].next.length) { okAll = false; return; } N[id].next.forEach((t) => walk(t, d + 1)); }; walk('start', 0); return { n, okAll }; });
-  ok(paths.okAll && paths.n > 8, '1. 全' + paths.n + '通りの道すべてが、10地点目の決戦に着く');
+  const paths = await ev(() => { const R = window.__rb, N = R.ROUTE.nodes; let n = 0, okAll = true; const memo = {}, cnt = (id) => (memo[id] != null ? memo[id] : (memo[id] = id === R.ROUTE.goal ? 1 : N[id].next.reduce((a, t) => a + cnt(t), 0))); const walk = (id) => { if (N[id].step !== 20 && !N[id].next.length) okAll = false; if (N[id].next.some((t) => N[t].step !== N[id].step + 1)) okAll = false; }; Object.keys(N).forEach((id) => walk(id)); if (N[R.ROUTE.goal].step !== 20) okAll = false; n = cnt('start'); return { n, okAll }; });   // v6.0.0：20地点になり道の数が多いので、1本ずつ歩く代わりに「どの道も1地点ずつ進み、行き止まりは20地点目だけ」を確かめる
+  ok(paths.okAll && paths.n > 8, '1. 全' + paths.n + '通りの道すべてが、20地点目の決戦に着く');
   // 5/6 分岐で次が変わる・合流
-  const g = await ev(() => { const N = window.__rb.ROUTE.nodes; return { a: N['s1-0'].next, b: N['s1-1'].next, f2: Object.keys(N).filter((k) => N[k].step === 2).map((k) => N[k].next) }; });
+  const g = await ev(() => { const N = window.__rb.ROUTE.nodes; return { a: N['s1-0'].next, b: N['s1-1'].next, f2: Object.keys(N).filter((k) => N[k].step === 3).map((k) => N[k].next) }; });
   ok(JSON.stringify(g.a) !== JSON.stringify(g.b), '5. 地点1の選び方で、地点2で進める領地が変わる（' + g.a + ' / ' + g.b + '）');
   const shared = g.a.filter((x) => g.b.includes(x));
   ok(shared.length >= 1, '6. 別の道から同じ領地（' + shared + '）に合流できる');
-  ok(g.f2.every((n) => n.length === 1 && n[0] === 's3-0'), '6. 地点2のすべての領地が、地点3の砦で合流する');
+  ok(g.f2.every((n) => n.length === 1 && n[0] === 's4-0'), '6. 地点3のすべての領地が、地点4の砦で合流する');
   // テスト用の地図（指示書の例：A/B に分かれ、D で合流、F が終点）
   const t = await ev(() => {
     const R = window.__rb, mk = (id, step, kind, next) => ({ id, step, kind, next });

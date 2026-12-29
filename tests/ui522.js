@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ok(/環廊へ/.test(cover) && !/本番モード/.test(cover), w + '×' + h + ' 表紙は「環廊へ」（本番モードの文字なし）');
     await p.click('#begin'); await p.waitForTimeout(600);
     const sub = await p.evaluate(() => document.getElementById('rvSub').textContent);
-    ok(/目標：地点10の主を倒し、底に眠る「最初の灯」へ/.test(sub),   // v5.5.9：冒頭の物語に合わせた言い回し
+    ok(/目標：地点20の主を倒し、底に眠る「最初の灯」へ/.test(sub),   // v5.5.9：冒頭の物語に合わせた言い回し
        '1a 最初の地図に遠征の目標が出る：' + sub);
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200);
     if (await p.evaluate(() => !!document.getElementById('rvGo') && !document.getElementById('runv').hidden)) await p.click('#rvGo');
@@ -29,8 +29,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
       if (await p.evaluate(() => !document.getElementById('tip').hidden)) await p.waitForTimeout(600);   // 出てくる動きが終わってから測る
       const s = await p.evaluate(() => { const t = document.getElementById('tip'); if (t.hidden) return null; const R = (e) => e.getBoundingClientRect(), r = R(t);
         const ov = (e) => { const a = R(e); return a.width > 0 && Math.min(r.bottom, a.bottom) - Math.max(r.top, a.top) > 1 && Math.min(r.right, a.right) - Math.max(r.left, a.left) > 1; };
-        // v5.10.58：説明は画面の真ん中に1枚（後ろは暗くなり押せない）。盤や予告札に重なってよい。真ん中にあるか（上の安全域で下げたときを除く）
-        return { k: t.dataset.k, mid: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) <= 2 || r.top <= 80, out: r.top < -1 || r.bottom > innerHeight + 1, btn: document.getElementById('tipOk').textContent }; });
+        // v6.0.0：説明の札は、仲間の盤を隠さないよう盤の下へ（入らない高さなら、画面の下の端に寄せる）。以前は → v5.10.58：説明は画面の真ん中に1枚（後ろは暗くなり押せない）。盤や予告札に重なってよい。真ん中にあるか（上の安全域で下げたときを除く）
+        return { k: t.dataset.k, mid: r.top >= document.getElementById('board').getBoundingClientRect().bottom - 1 || r.bottom >= innerHeight - 31, out: r.top < -1 || r.bottom > innerHeight + 1, btn: document.getElementById('tipOk').textContent }; });
       if (s) { seen.push(s.k); if (!s.mid || s.out || s.k === 'stars' || s.btn !== 'わかった') bad.push(s); await p.click('#tipOk'); await p.waitForTimeout(150); }
       else {
         // v5.3.7：案内は、ダメージの数字が消えてから出る。選ぶ場面になったら少し待ってから押す
@@ -40,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
       if (await p.evaluate(() => !document.getElementById('result').hidden)) break;
     }
     ok(seen.length >= 1 && !seen.includes('stars'), '1a 戦闘中に「★3を目指そう」は出ない（出た案内：' + seen.join('・') + '）');
-    ok(!bad.length, '1b 案内は画面の真ん中に出て、はみ出さない。ボタンは「わかった」 ' + JSON.stringify(bad));
+    ok(!bad.length, '1b 案内は盤（仲間）の下に出て、はみ出さない。ボタンは「わかった」 ' + JSON.stringify(bad));
     // 2つ目の地図には目標を出さない
     await p.evaluate(() => { const R = window.__rb; document.getElementById('result').hidden = true; R.run.node = 1; R.run.choices = R.routeChoices(); R.expShowMap([]); }); await p.waitForTimeout(400);
     ok(!/目標：/.test(await p.evaluate(() => document.getElementById('rvSub').textContent)), '1a 2つ目以降の地図には目標を出さない');

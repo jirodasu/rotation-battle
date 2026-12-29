@@ -43,7 +43,7 @@ const SEEN = (p) => p.addInitScript(() => { try { ['rb-swapdemo', 'rb-ending', '
   // 4
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await SEEN(p);
     await p.goto(testPage({ name: 'v51044-d.html' })); await p.waitForTimeout(500); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(1000);
-    await p.evaluate(() => { const R = window.__rb; R.run.node = 2; R.run.enemy = R.expEnemy(3, null, R.run.map && Object.values(R.run.map).find((x) => x && x.foe != null) ? 1 : 1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const R = window.__rb; R.run.node = 3; R.run.enemy = R.expEnemy(4, null, R.run.map && Object.values(R.run.map).find((x) => x && x.foe != null) ? 1 : 1); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(400);
     let t = ''; for (let i = 0; i < 80; i++) { t = await p.evaluate(() => document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent); if (t) break; await p.waitForTimeout(100); }
     ok(t === '敵の先の行動', '4 主の陣立てで「敵の先の行動」が先に出る（出た案内：' + (t || 'なし') + '）');
     ok(errs.length === 0, '5 ページのエラーなし（主） ' + errs.join(' / ')); await ctx.close(); }

@@ -28,7 +28,7 @@ const toChoose = async (p) => { for (let k = 0; k < 250; k++) { await p.waitForT
 (async () => {
   const b = await launch();
   // 2 ほえるの予報（第2章・地点6・亜種なし／群れ）
-  for (const q of ['?qa&ch=2&loc=6&v=none', '?qa&ch=2&loc=6&v=armor']) {
+  for (const q of ['?qa&ch=2&loc=8&v=none', '?qa&ch=2&loc=8&v=armor']) {
     const { ctx, p } = await open(b, 390, 844, q);
     await p.click('#btnStart'); await toChoose(p);
     let res = null;

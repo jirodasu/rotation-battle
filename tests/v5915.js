@@ -54,7 +54,7 @@ const SMALL = (skip) => [...document.querySelectorAll('body *')].filter((e) => e
     {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
       await toBattle(p, w, { 'rb-teach-inc': '3', 'rb-teach-num': '{"dm":1,"n":1}', 'rb-teach-hold': '1', 'rb-teach-empty': '2' });
-      await p.evaluate(() => { const R = window.__rb; R.enemy.hp = R.enemy.max = 9999; });
+      await p.evaluate(() => { const R = window.__rb; R.enemy.hp = R.enemy.max = 499;   /* v6.0.0：ゲームで出る最大の桁（3桁）で測る。4桁だと、札からはみ出さないように字を縮めるしくみが働く */ });
       await p.click('#btnStart');
       // 解決中に光る番号
       let now = false; for (let i = 0; i < 80 && !now; i++) { now = await p.evaluate(() => !!document.querySelector('#board .odn.now, #eOrd .odn.now')); if (!now) await p.waitForTimeout(50); }

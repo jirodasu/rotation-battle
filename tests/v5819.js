@@ -15,7 +15,7 @@ async function open(b, q, tips) {
   await p.goto(testPage() + (q || '')); await p.waitForTimeout(400); await p.click('#cover').catch(() => {}); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(700);
   return { ctx, p, errs };
 }
-const prep = (p, foe) => p.evaluate((f) => { const R = window.__rb; R.run.node = 7; R.run.enemy = R.expEnemy(8, null, f); document.getElementById('runv').hidden = true; R.toPrepForTest(); R.enemy.hp = R.enemy.max = 900; R.render(); }, foe);
+const prep = (p, foe) => p.evaluate((f) => { const R = window.__rb; R.run.node = 9; R.run.enemy = R.expEnemy(10, null, f); document.getElementById('runv').hidden = true; R.toPrepForTest(); R.enemy.hp = R.enemy.max = 900; R.render(); }, foe);
 const waitChoose = async (p) => { for (let i = 0; i < 300; i++) { const s = await p.evaluate(() => [window.__rb.phase, !document.getElementById('tip').hidden]); if (s[1]) await p.evaluate(() => document.getElementById('tipOk').click()); else if (s[0] === 'choose' || s[0] === 'over') return s[0]; await p.waitForTimeout(40); } return ''; };
 // 予告（incoming）を「仲間の uid → ダメージ」に。ghost=true は回したあとの並び
 const fc = (p, ghost) => p.evaluate((gh) => { const R = window.__rb, g = gh ? R.previewGrid() : R.grid, o = R.incoming(g, R.phase === 'prep', gh), m = {};
@@ -25,9 +25,9 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
   const b = await launch();
   { const { ctx, p, errs } = await open(b, '');
     const a = await p.evaluate(() => ({ f: window.__rb.EXP.foes[2].join(','), hp: window.__rb.EXP.hp[7], dmg: window.__rb.EXP.dmg[7] }));
-    ok(a.f === 'lizard,chorus,judge' && a.hp === 0.483 && a.dmg === 0.665, '1 第3章の敵は今までどおり・倍率は v5.10.93 の値（v5.10.63：?deep4 の試作はなくした） ' + JSON.stringify(a));
+    ok(a.f === 'zombie,judge,sentinel,statue' && a.hp === 0.74 && a.dmg === 0.62, '1 深さ3の敵と、地点8の倍率は v6.0.0 の値 ' + JSON.stringify(a));
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  // 2 影縫い（地点8の倍率）。1ターン目は「影縫い」、2ターン目は「影踏み」。どちらも居続けて×2
+  // 2 影縫い（地点10の倍率。v6.0.0：地点8は主なので、ふつうの戦闘の地点で）。1ターン目は「影縫い」、2ターン目は「影踏み」。どちらも居続けて×2
   for (const act of ['stay', 'rot']) {
     const { ctx, p, errs } = await open(b, '');
     await prep(p, 'shade');

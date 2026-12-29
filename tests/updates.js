@@ -10,7 +10,7 @@
 //  更新6. 表紙に「攻撃／補助／回復」の3列の実演がある。動きを減らさない設定では、約2.3秒ごとに3人の列が1つずつ進み（先頭は後ろへ）、3回で元に戻る。
 //         動きを減らす設定では止まったまま。実演中でも「本番モード」「設定」等のボタンがすぐ押せる（実演が前面でクリックを奪わない）。
 //         見た目（通常／ハロウィン）を切り替えると、実演の3人の絵も入れ替わる。表紙を閉じると止まる。3列・各ボタンが画面幅からはみ出さない
-//  更新4. 章ごとの背景：body の data-ch が、いま・次に行く地点の章（地点1〜3＝0、4〜6＝1、7〜10＝2）と一致（戦闘・地図・報酬・タイトル）。
+//  更新4. 章ごとの背景：body の data-ch が、いま・次に行く地点の章（v6.0.0：深さ1〜5＝0・1・0・1・2。深さの印は data-dp＝1〜5）と一致（戦闘・地図・報酬・タイトル）。
 //         重ね絵は、その章の1枚だけが見え（他は透明）、3枚の絵が互いに違う。切り替えはふつうの設定で1秒以上かけて入れ替わる。
 //         最後の戦い（boss-stage）は従来の毒の色のままで、重ね絵は出ない。通常・ハロウィンのどちらでも同じ。
 //         文字の読みやすさ：通常の見た目の3章の戦闘画面で、コントラスト4.5未満の文字が増えない（0件）
@@ -135,24 +135,24 @@ async function toChoose(p) {
     await p.click('#begin'); await p.waitForTimeout(400);
     const layers = () => p.evaluate(() => ['c0', 'c1', 'c2'].map((c) => +getComputedStyle(document.querySelector('.chl.' + c)).opacity));
     const rows = [];
-    for (const [node, ch] of [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1], [5, 1], [6, 2], [7, 2], [8, 2]]) {
+    for (const [node, ch] of [0, 3, 4, 7, 8, 11, 12, 15, 16, 18].map((n) => [n, [0, 1, 0, 1, 2][Math.floor(n / 4)]])) {
       await p.evaluate((node) => { const R = window.__rb; R.run.node = node; R.run.enemy = R.expEnemy(node + 1, null, 0); document.getElementById('runv').hidden = true; R.toPrepForTest(); }, node);
       await p.waitForTimeout(80);
-      const d = await p.evaluate(() => document.body.dataset.ch), l = await layers();
+      const d = await p.evaluate(() => document.body.dataset.ch), l = await layers(); if (await p.evaluate(() => document.body.dataset.dp) !== String(Math.floor(node / 4) + 1)) ok(false, '地点' + (node + 1) + ' の深さの印');
       rows.push([node + 1, ch, d, l.join('/')]);
       if (d !== String(ch) || l.map((x, i) => (i === ch ? x === 1 : x === 0)).includes(false)) ok(false, sk.name + '：地点' + (node + 1) + ' で章の背景が違う ' + JSON.stringify([ch, d, l]));
     }
-    ok(rows.every((r) => r[2] === String(r[1])), sk.name + '：戦闘の背景は、地点1〜3＝第1章・4〜6＝第2章・7〜9＝第3章 ' + rows.map((r) => r[0] + ':' + r[2]).join(' '));
+    ok(rows.every((r) => r[2] === String(r[1])), sk.name + '：戦闘の背景は、深さ1〜5で 暖色・青緑・暖色・青緑・赤（深さの印 data-dp は5通り） ' + rows.map((r) => r[0] + ':' + r[2]).join(' '));
     // 地図・報酬：次に行く地点の章
-    for (const [node, ch] of [[2, 0], [3, 1], [6, 2]]) { await p.evaluate((node) => { const R = window.__rb; R.run.node = node; R.expShowMap([]); }, node); await p.waitForTimeout(80);
-      ok(await p.evaluate((ch) => document.body.dataset.ch === String(ch) && !document.getElementById('runv').hidden, ch), sk.name + '：地図（いま地点' + (node + 1) + 'に進む前）は第' + (ch + 1) + '章の色'); }
+    for (const [node, ch] of [[3, 0], [4, 1], [16, 2]]) { await p.evaluate((node) => { const R = window.__rb; R.run.node = node; R.expShowMap([]); }, node); await p.waitForTimeout(80);
+      ok(await p.evaluate((ch) => document.body.dataset.ch === String(ch) && !document.getElementById('runv').hidden, ch), sk.name + '：地図（いま地点' + (node + 1) + 'に進む前）は深さに合う色'); }
     // 三つの絵がちがう・ふつうの設定では切り替えに時間をかける
     const bg = await p.evaluate(() => ['c0', 'c1', 'c2'].map((c) => getComputedStyle(document.querySelector('.chl.' + c)).backgroundImage));
     ok(new Set(bg).size === 3 && bg.every((x) => /gradient/.test(x)), sk.name + '：3枚の絵は互いに違う');
     const cm = await p.evaluate(() => ['c0', 'c1', 'c2'].map((c) => ['::before', '::after'].map((pe) => getComputedStyle(document.querySelector('.chl.' + c), pe).backgroundImage.replace(/\(.*$/, ''))));
     ok(cm.every((r) => r.every((x) => x !== 'none')), sk.name + '：どの章にも2つの飾り（柱・床の絵）がある ' + JSON.stringify(cm.map((r) => r.map((x) => x.slice(0, 6)))));
     // 最後の戦い
-    await p.evaluate(() => { const R = window.__rb; R.run.node = 9; R.run.enemy = R.expEnemy(10, null, 'chief'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(100);
+    await p.evaluate(() => { const R = window.__rb; R.run.node = 19; R.run.enemy = R.expEnemy(20, null, 'chief'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(100);
     const bo = await p.evaluate(() => ({ boss: document.body.classList.contains('boss-stage'), l: ['c0', 'c1', 'c2'].map((c) => +getComputedStyle(document.querySelector('.chl.' + c)).opacity) }));
     ok(bo.boss && bo.l.every((x) => x === 0), sk.name + '：最後の戦いは重ね絵なし（毒の色のまま）');
     ok(!p.__errs.length, sk.name + '：ページのエラーなし ' + p.__errs.join(' / '));

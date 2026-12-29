@@ -4,7 +4,7 @@
 //  2. 育ったあとの地図に「隊の育ち：レリック「…」・技の強化 N回・最大HP+N」が出て、名簿の顔に「技N」の札が付く
 //  3. 報酬の札：突入技の強化に「強化 N回目」、手当てに2回目以降は「合計+N」。説明に「この遠征のあいだ隊に残る」
 //  4. 手当てを選ぶと、次の地図の「隊の育ち」に最大HPが出る
-//  5. 表紙：まだ踏破していない人には「地点7まで行くと新しい隊」。全部開いた人には出さない
+//  5. 表紙：まだ踏破していない人には「深さ2を越えると新しい隊」。全部開いた人には出さない
 //  6. 遠征の終わり：まだ開いていないものがあれば「次に開く：…」が出る
 //  7. 画面からはみ出さない（地図・報酬、393×759・320×568）
 const { launch, testPage } = require('./_env');
@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.addInitScript(() => { try { localStorage.setItem('rb-tips', JSON.stringify({ hmIntro: 1 })); } catch (e) { /* */ } });   // 第2章の扉（v5.5.2）は v552 で確かめる
     await p.goto(testPage()); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(400);
     const bs = await p.evaluate(() => document.getElementById('beginSub').textContent);
-    ok(/地点7まで行くと新しい隊/.test(bs), w + '×' + h + ' 5 表紙に次に開くもの：' + bs);
+    ok(/深さ2を越えると新しい隊/.test(bs), w + '×' + h + ' 5 表紙に次に開くもの：' + bs);
     await p.click('#begin'); await p.waitForTimeout(700);
     const sub0 = await p.evaluate(() => document.getElementById('rvSub').textContent);
     ok(/勝つたびに報酬を選んで、隊を育てる/.test(sub0), w + '×' + h + ' 1 最初の地図：' + sub0);
@@ -42,7 +42,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     await p.waitForTimeout(500);
     const end = await p.evaluate(() => document.getElementById('rvCards').textContent);
     ok(await p.evaluate(() => !!document.querySelector('#rvCards .rv-skip') && /タイトルへ/.test(document.querySelector('#rvCards .rv-skip').textContent)), w + '×' + h + ' 6 遠征の終わりに「タイトルへ」がある');
-    ok(/次に開く：地点7まで行くと新しい隊/.test(end), w + '×' + h + ' 6 遠征の終わりに次に開くもの');
+    ok(/次に開く：深さ2を越えると新しい隊/.test(end), w + '×' + h + ' 6 遠征の終わりに次に開くもの');
     ok(!errs.length, 'ページのエラーなし ' + errs.join('/'));
     await ctx.close();
   }

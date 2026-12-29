@@ -20,7 +20,7 @@ const DUMP = () => { const o = {}; for (let i = 0; i < localStorage.length; i++)
     localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-order-n', '5'); } } catch (e) { /* */ } }, TIPS);
   await p.goto(base); await p.waitForTimeout(300); await p.click('#cover'); await p.waitForTimeout(300); await p.click('#begin'); await p.waitForTimeout(800);
   await p.evaluate(() => { localStorage.setItem('rb-stars', '[3,2,1]'); localStorage.setItem('rb-run-best', '4'); localStorage.setItem('rb-set', '{"bgm":0.5,"sfx":0.4,"vib":true,"text":1}'); localStorage.setItem('rb-snd', '0'); localStorage.setItem('rb-fast', '1'); localStorage.setItem('other-key', 'keep');
-    const m = JSON.parse(localStorage.getItem('rb-exp') || '{}'); m.runs = 3; m.won = { 'std:1': 2 }; localStorage.setItem('rb-exp', JSON.stringify(m)); });
+    const m = JSON.parse(localStorage.getItem('rb-exp') || '{}'); m.runs = 3; m.clears = 2; localStorage.setItem('rb-exp', JSON.stringify(m)); });
   await p.reload(); await p.waitForTimeout(500);
   const before = await p.evaluate(DUMP);
   ok(before['rb-exp-save'] && before['rb-exp'] && before['rb-tips'] && before['rb-story'], '準備：遠征の続き・記録・既読がある');
@@ -49,7 +49,7 @@ const DUMP = () => { const o = {}; for (let i = 0; i < localStorage.length; i++)
   await p.waitForTimeout(600);
   const after = await p.evaluate(DUMP);
   const left = Object.keys(after).filter((k) => /^rb-/.test(k));
-  ok(left.every((k) => /^rb-(set|snd|fast|skin|tune|tune-css)$/.test(k)) && after['rb-set'] === before['rb-set'] && after['rb-snd'] === '0' && after['rb-fast'] === '1' && after['other-key'] === 'keep', '4 記録は消え、設定と rb- 以外のキーは残る（残り：' + left.join(',') + '）');
+  ok(left.every((k) => /^rb-(set|snd|fast|skin|tune|tune-css|v6)$/.test(k) /* rb-v6：前の版からの引き継ぎが済んだ印（開き直すと付く） */) && after['rb-set'] === before['rb-set'] && after['rb-snd'] === '0' && after['rb-fast'] === '1' && after['other-key'] === 'keep', '4 記録は消え、設定と rb- 以外のキーは残る（残り：' + left.join(',') + '）');
   const cov = await p.evaluate(() => ({ cover: !document.getElementById('cover').hidden, resume: (() => { const e = document.getElementById('resume'); return !!e && !e.hidden && e.offsetParent !== null; })(), q: location.search }));
   ok(cov.cover && !cov.resume && cov.q === '', '4 開き直したタイトルに「続きから」は出ない ' + JSON.stringify(cov));
   ok(!errs.length, '7 ページのエラーなし ' + errs.join(' / '));
@@ -59,13 +59,13 @@ const DUMP = () => { const o = {}; for (let i = 0; i < localStorage.length; i++)
   const q = await c2.newPage(); const qerrs = [], logs = []; q.on('pageerror', (e) => qerrs.push(e.message)); q.on('console', (m) => logs.push(m.text()));
   await q.addInitScript((t) => { try { localStorage.setItem('rb-tips', t); localStorage.setItem('rb-swapdemo', '1'); localStorage.setItem('rb-order-n', '5'); localStorage.setItem('rb-stars', '[1]'); } catch (e) { /* */ } }, TIPS);
   const jump = async (s) => { logs.length = 0; await q.goto(base + '?qa&' + s); await q.waitForTimeout(900); return q.evaluate(() => { const R = window.__rb, run = R.run, E = R.enemy; return { phase: R.phase, node: run && run.node, depth: run && run.depth, sq: run && run.sq, name: E && E.name, variant: E && E.variant, party: !!(E && E.party), restUp: E && E.restUp, hp: run ? run.members.map((m) => m.hp / m.max) : [], ids: run ? run.members.map((m) => m.job || m.id) : [] }; }); };
-  let s = await jump('ch=3&loc=8&depth=3&foe=lizard&v=eater+starve&hp=60');
-  ok(s.phase === 'prep' && s.node === 7 && s.depth === 3 && s.variant === 'eater+starve' && /灯喰いの飢えた/.test(s.name) && s.hp.every((r) => Math.abs(r - 0.6) < 0.05), '6 depth=3・foe=lizard・v=eater+starve・hp=60 が効く ' + JSON.stringify({ phase: s.phase, depth: s.depth, name: s.name, variant: s.variant, hp: s.hp }));
+  let s = await jump('ch=3&loc=10&foe=lizard&v=eater+starve&hp=60');
+  ok(s.phase === 'prep' && s.node === 9 && s.depth === 3 && s.variant === 'eater+starve' && /灯喰いの飢えた/.test(s.name) && s.hp.every((r) => Math.abs(r - 0.6) < 0.05), '6 深さ3の地点・foe=lizard・v=eater+starve・hp=60 が効く ' + JSON.stringify({ phase: s.phase, depth: s.depth, name: s.name, variant: s.variant, hp: s.hp }));
   ok(await q.evaluate(() => document.getElementById('setReset').disabled), '5 QAの中ではリセットのボタンが押せない');
   s = await jump('ch=2&loc=5&foe=chorus&v=none&sq=guard');
   ok(s.node === 4 && !s.party && !s.variant && s.sq === 'guard' && /聖歌の亡霊/.test(s.name + '') , '6 三位一体の地点でも foe=chorus・v=none・sq=guard が効く ' + JSON.stringify({ name: s.name, variant: s.variant, sq: s.sq }));
-  s = await jump('ch=1&loc=3&rests=3&foe=lizard');
-  ok(s.node === 2 && s.restUp === 3 && !/リザ|lizard/i.test(s.name) && logs.some((l) => /使えない指定.*foe=lizard/.test(l)), '6 主の地点：rests=3 は効き、foe は無視して console に出す ' + JSON.stringify({ name: s.name, restUp: s.restUp }));
+  s = await jump('ch=1&loc=4&rests=3&foe=lizard');
+  ok(s.node === 3 && s.restUp === 3 && !/リザ|lizard/i.test(s.name) && logs.some((l) => /使えない指定.*foe=lizard/.test(l)), '6 主の地点：rests=3 は効き、foe は無視して console に出す ' + JSON.stringify({ name: s.name, restUp: s.restUp }));
   s = await jump('ch=1&loc=2&depth=9&v=armor+layer&hp=0&sq=zzz');
   ok(s.phase === 'prep' && s.node === 1 && s.depth === 1 && s.sq === 'std' && s.hp.every((r) => r === 1) && ['depth=9', 'v=armor+layer', 'hp=0', 'sq=zzz'].every((k) => logs.some((l) => l.includes(k))), '6 正しくない指定は無視してジャンプは続く ' + JSON.stringify({ depth: s.depth, sq: s.sq, variant: s.variant }));
   ok(!qerrs.length, '7 QA：ページのエラーなし ' + qerrs.join(' / '));

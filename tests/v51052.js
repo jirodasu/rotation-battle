@@ -7,7 +7,7 @@
 //  4 下のボタンの段の高さは、戦闘開始の時点で決まっている（あとから伸びない）。ページのエラーなし
 //  ※敵の絵・仲間の呼吸の揺れ（アニメーション）は止めた位置で測る。行動の動きの最中は測らない
 const fs = require('fs'), path = require('path');
-const { launch, testPage, tutWalk } = require('./_env');
+const { launch, testPage, tutWalk, clickDock } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const url = testPage({ html: fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), name: 't51052.html' });
 const SNAP = () => {
@@ -39,7 +39,7 @@ const diff = (a, b) => Object.keys(a).filter((k) => k !== 'dock' && b[k] && JSON
       await p.waitForTimeout(1500);
       const S = [], at = async (name) => { await p.waitForTimeout(400); S.push({ name, s: await p.evaluate(SNAP) }); };
       await at('陣立て');
-      await p.click('#btnStart'); await p.waitForTimeout(120); await at('戦闘開始の直後');
+      await clickDock(p, '#btnStart'); await p.waitForTimeout(120); await at('戦闘開始の直後');
       for (let i = 0; i < 30; i++) { if (await p.evaluate(() => window.__rb.phase === 'choose' && !document.getElementById('btnStay').hidden)) break; await p.waitForTimeout(300); }
       await p.evaluate(() => { const t = document.getElementById('tip'); if (t && !t.hidden) t.querySelector('button').click(); });
       await at('最初の判断の場面');

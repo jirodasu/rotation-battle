@@ -18,7 +18,7 @@ async function toBattle(p, w, tips, foe) {
 const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g.classList.contains('a') ? 'a' : 'd', on: g.classList.contains('on'), used: g.classList.contains('used'), lines: g.querySelectorAll('line').length, ds: g.querySelectorAll('.ds').length, lb: g.querySelectorAll('.lb').length }));
 (async () => {
   const b = await launch();
-  // 3 ヒント札が回す・維持・盤・予告に重ならない
+  // 3 ヒント札が仲間の盤に重ならない（v6.0.0）
   for (const [w, h] of [[390, 844], [375, 667], [320, 568], [852, 393], [1024, 768], [1280, 720]]) {
     const tag = w + '×' + h;
     const T = Object.assign({}, ALL); delete T.gate;   // v5.10.55：遠征から気力をなくしたので、選ぶ場面で出るヒントは粘りつく大スライムの「ねばつく体」で確かめる（以前は気力のヒント）
@@ -35,7 +35,7 @@ const SA = () => [...document.querySelectorAll('#supAr .sa')].map((g) => ({ k: g
       return { k: document.getElementById('tip').dataset.k, dock: Math.round(hit(R(document.getElementById('dock')))), board: Math.round(hit(R(document.getElementById('board')))), ticket: Math.round(hit(R(document.getElementById('ticket')))), inView: t.top >= 0 && t.bottom <= innerHeight + 1 && t.left >= 0 && t.right <= innerWidth + 1, okLow: (() => { const o = R(document.getElementById('tipOk')); return (o.top + o.bottom) / 2 > innerHeight / 2; })() };
     });
     const portrait = h > w;
-    ok(shown && r.dock === 0 && r.inView, tag + ' 3 ヒント札が回す・維持に重ならず画面の中（v5.10.58：盤・予告の上の真ん中に出す） ' + JSON.stringify(r));
+    ok(shown && r.board === 0 && r.inView, tag + ' 3 ヒント札が仲間の盤を隠さず、画面の中（v6.0.0：盤の下に出す。回す・回さないには重なるが、出ているあいだは後ろが暗くなり押せない。このテストでは暗幕を外している） ' + JSON.stringify(r));
     ok(!errs.length, tag + ' 5 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }

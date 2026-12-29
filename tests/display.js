@@ -6,7 +6,7 @@
 //  2. 地図のカードと実際の戦闘：地図にあるすべての戦闘（3章ぶん・主は休んだ回数込み・亜種込み・三位一体）で、
 //     カードの敵名・HP・防御・素早さが、戦闘画面の表示と一致する（乱数の種を変えて8回ぶんの地図）
 //  3. 技名：三位一体のパネルの技名は、行動パターン（ログに出る名前）と同じ。1〜3ターン目すべて
-//  4. 勝利画面：ふつうの戦闘は「完」と出さず「地点 n / 10」。主に勝ったときだけ「完」
+//  4. 勝利画面：ふつうの戦闘は「完」と出さず「地点 n / 20」。主に勝ったときだけ「完」
 //  5. 三位一体のパネルに素早さの数値（3体とも、その体の素早さと一致）
 //  6. 被ダメ予告：予告（盤の数字・予告札の数字）と、実際に受けたダメージが一致する。
 //     対象外：ランダム攻撃（予告に「？」で出す仕様）、そのターンに誰か（敵・味方）が倒れたターン、戦闘が終わったターン。
@@ -39,7 +39,7 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
     await p.evaluate(() => { const nc = document.getElementById('newConf'); window.__early = null; const mo = new MutationObserver(() => { if (!nc.hidden && window.__early == null) { const g = document.getElementById('ncGo'); window.__early = g.disabled; g.click(); mo.disconnect(); } }); mo.observe(nc, { attributes: true, attributeFilter: ['hidden'] }); });
     await p.click('#begin'); await p.waitForTimeout(80);
     const s1 = await p.evaluate(() => ({ open: !document.getElementById('newConf').hidden, body: document.getElementById('ncBody').textContent, focus: document.activeElement && document.activeElement.id, cover: !document.getElementById('cover').hidden }));
-    ok(s1.open && /地点 4 \/ 10/.test(s1.body) && s1.cover, '保存があると確認が出る（' + s1.body + '）');
+    ok(s1.open && /地点 4 \/ 20/.test(s1.body) && s1.cover, '保存があると確認が出る（' + s1.body + '）');
     ok(s1.focus === 'ncNo', '既定の選択は「やめる」');
     // 開いた直後（0.45秒の守りの間）に押す。テストの外から時間を決めて押すと、並べて流したときに守りが終わってから届くことがあるので、
     //   ページの中で「まだ守りの間か」を確かめたその場で押す（v5.5.6）。基準は同じ：開いた直後の「始める」は受け付けない
@@ -152,8 +152,8 @@ const vis = (p, id) => p.evaluate((id) => !document.getElementById(id).hidden, i
       return p.evaluate(() => ({ small: document.getElementById('rSmall').textContent, title: document.getElementById('rTitle').textContent }));
     };
     const n = await win(2, 0);
-    ok(n.title === '勝利' && !/完/.test(n.small) && /地点 2 \/ 10/.test(n.small), 'ふつうの戦闘の勝利画面は「完」でなく地点を出す（' + n.small + '）');
-    const c = await win(3, 'chief');
+    ok(n.title === '勝利' && !/完/.test(n.small) && /地点 2 \/ 20/.test(n.small), 'ふつうの戦闘の勝利画面は「完」でなく地点を出す（' + n.small + '）');
+    const c = await win(4, 'chief');
     ok(/完/.test(c.small) && /主/.test(c.small), '主に勝ったときは「完」（' + c.small + '）');
     ok(!p.__errs.length, 'ページのエラーなし ' + p.__errs.join(' / '));
     await ctx.close();

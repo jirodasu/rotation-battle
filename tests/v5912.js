@@ -5,7 +5,7 @@
 //  3 地図の画面でも 1 と同じ
 //  4 安全な余白が 0 の画面（PCのブラウザ）では、今までと同じ 16px の余白
 //  5 ページのエラーなし。320・375・390・393px で撮る（tests/out/v5912/）
-const { launch, testPage, OUT } = require('./_env');
+const { launch, testPage, OUT, clickDock } = require('./_env');
 const fs = require('fs'), path = require('path');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 const DIR = path.join(OUT, 'v5912'); fs.mkdirSync(DIR, { recursive: true });
@@ -34,7 +34,7 @@ const MEASURE = () => {
     await p.screenshot({ path: path.join(DIR, 'map_' + tag + '.png') });
     const i = await p.evaluate(() => window.__rb.run.choices.findIndex((x) => x.type === 'battle'));
     await p.click('#rvCards .rv-card[data-i="' + i + '"]'); await p.waitForTimeout(200); await p.click('#rvGo'); await p.waitForTimeout(900);
-    await p.click('#btnStart').catch(() => {}); await p.waitForTimeout(800);
+    await clickDock(p, '#btnStart').catch(() => {}); await p.waitForTimeout(800);
     await p.evaluate(() => window.__rb.finishForTest('win')); await p.waitForTimeout(2500);
     for (let k = 0; k < 4; k++) { if (await p.evaluate(() => !!document.querySelector('#runv:not([hidden]) .rv-card'))) break; await p.mouse.click(w / 2, h / 2); await p.waitForTimeout(700); }
     const r = await p.evaluate(MEASURE);

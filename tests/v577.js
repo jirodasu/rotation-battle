@@ -41,9 +41,9 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   { const { ctx, p, errs } = await open({ runs: 1, best: 1, hist: [{ clear: false, node: 2, fal: 4 }] }); const v = await view(p);
     const wi = v.cards.findIndex((c) => /灯の加護/.test(c));
     ok(v.cards.length === 4 && wi === 3, '3 前の隊が地点2 → 4枚目に灯の加護 ' + v.cards.map((c) => c.slice(0, 8)).join('｜'));
-    const base = await p.evaluate(() => { const R = window.__rb; return { s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(3, null, 0).hp, ch2: R.expEnemy(4, null, 'binder').hp }; });
+    const base = await p.evaluate(() => { const R = window.__rb; return { s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(4, null, 0).hp, ch2: R.expEnemy(5, null, 'binder').hp }; });
     await p.click('#rvCards .rv-card[data-i="' + wi + '"]'); await p.waitForTimeout(700);
-    const w = await p.evaluate(() => { const R = window.__rb; return { ward: R.run.ward, s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(3, null, 0).hp, ch2: R.expEnemy(4, null, 'binder').hp }; });
+    const w = await p.evaluate(() => { const R = window.__rb; return { ward: R.run.ward, s1: R.expEnemy(1, null, 0).hp, chief: R.expEnemy(4, null, 0).hp, ch2: R.expEnemy(5, null, 'binder').hp }; });
     ok(w.ward === 1 && Math.abs(w.s1 - base.s1 * 0.75) <= 1 && Math.abs(w.chief - base.chief * 0.75) <= 1 && w.ch2 === base.ch2, '3 灯の加護：第1章 ' + base.s1 + '→' + w.s1 + '・主 ' + base.chief + '→' + w.chief + '、第2章は ' + base.ch2 + '→' + w.ch2);
     await p.reload(); await p.waitForTimeout(500); if (await p.evaluate(() => document.getElementById('cover').classList.contains('gate'))) { await p.click('#cover'); await p.waitForTimeout(300); }
     await p.click('#resume'); await p.waitForTimeout(800);

@@ -268,7 +268,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     if (ty === 'relic' && !free.length) ty = 'up';
     if (ty === 'relic') shuf(free).slice(0, 3).forEach((x) => L.push({ k: 'relic', r: x }));
     else if (ty === 'up') shuf(members).slice(0, 3).forEach((m) => L.push({ k: 'up', m }));
-    else { const rl = shuf(free).slice(0, 1); rl.forEach((x) => L.push({ k: 'relic', r: x })); shuf(members).slice(0, (lack ? 2 : 3) - rl.length).forEach((m) => L.push({ k: 'up', m })); L.push({ k: 'big' }); }   // v5.10.96：鍛錬の地点
+    else { const rl = cfg.dive ? [] : shuf(free).slice(0, 1); rl.forEach((x) => L.push({ k: 'relic', r: x })); shuf(members).slice(0, (lack ? 2 : 3) - rl.length).forEach((m) => L.push({ k: 'up', m })); L.push({ k: 'big' }); }   // v5.10.96：鍛錬の地点
     if (lack) L.push({ k: 'back' }); else if (ty !== 'big') L.push({ k: 'heal' });
     const c = strat.item ? strat.item(L, { members, relics, party: cfg.party.length }) : pick(L);
     if (c.k === 'relic') { relics.push(c.r.id); if (c.r.hp) members.forEach((m) => { m.max += c.r.hp; m.hp += c.r.hp; }); }
@@ -278,7 +278,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     else { const m = lost.pop(), used = new Set(members.map((x) => x.r + ',' + x.c)); let pos = null; for (const r of [2, 1, 0]) for (let q = 0; q < cols; q++) if (!pos && !used.has(r + ',' + q)) pos = [r, q]; m.r = pos[0]; m.c = pos[1]; m.hp = Math.ceil(m.max * cfg.recall); members.push(m); }   // 呼び戻す
   };
   const giveReward = (step) => {
-      if (cfg.rw3 && !strat.reward && !BD) { const T = cfg.chiefs.includes(step) ? ['relic'] : shuf(['relic', 'up', 'big']).slice(0, 2); giveReward3(step, T.length < 2 ? T[0] : strat.type ? strat.type(T, { members, relics, party: cfg.party.length }) : pick(T)); return; }
+      if (cfg.rw3 && !strat.reward && !BD) { const T = cfg.chiefs.includes(step) || (cfg.dive && (step === 1 || cfg.chiefs.includes(step - 1))) ? ['relic'] : cfg.dive ? ['up', 'big'] : shuf(['relic', 'up', 'big']).slice(0, 2); giveReward3(step, T.length < 2 ? T[0] : strat.type ? strat.type(T, { members, relics, party: cfg.party.length }) : pick(T)); return; }
       const free = cfg.relics.filter((x) => !relics.includes(x.id) && (cfg.relicAll || !x.unlock));   // v5.8.0：解放のいる回転レリックは relicAll のときだけ（既定は初めから出る4つ＝これまでの数字と同じ）
       const tags = (free.length ? ['relic'] : []).concat(['up', 'heal'], BD ? ['train'] : cfg.swap ? ['swap'] : []);
       let t = strat.reward ? strat.reward(tags, { members }) : pick(tags); if (!tags.includes(t)) t = pick(tags);
@@ -304,7 +304,10 @@ export function playRun(seed, policy, strat = {}, over = {}) {
       else if (cfg.healFull === false) members.forEach((m) => { m.max += cfg.healMax || 0; });   // v5.10.73「鍛錬」：全快なし、最大HPだけ+healMax（いまのHPは増えない。ゲームと同じ）
       else members.forEach((m) => { m.max += cfg.healMax || 0; m.hp = m.max; });   // 手当て：全快（＋最大HP）
   };
+  let snap = null, retried = 0;   // v6.0.0：1度だけのやり直し（cfg.retry）。深さ2〜5に入ったときの隊へ戻る。乱数は続きから（敵と亜種は引き直し。ゲームでは道と敵は同じ）
   for (let step = 1; step <= cfg.nodes; step++) {
+    if (cfg.retry && !retried && cfg.chiefs.includes(step - 1)) snap = JSON.stringify({ step, members, relics, lost, met, rests });
+    if (cfg.dive) cfg.depth = chapterOf(step, cfg) + 1;   // 試作（1つの隊で深さ1〜5）：深さは地点で決まる
     const ch = chapterOf(step, cfg), chief = cfg.chiefs.includes(step);
     const type = chief ? 'battle' : (strat.node ? strat.node(['battle', 'rest'], step, R, { members, party: cfg.party.length, lost: lost.length }) : pick(['battle', 'rest']));
     // v5.10.73：休息は呼び戻すだけ（cfg.restRecallOnly）。呼び戻せないときは休息を選べないので、戦闘へ進む（ゲームでは地図の休息が灰色）
@@ -328,12 +331,12 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     const elite = !chief && cfg.elite && cfg.elite.steps.includes(step) && !(cfg.recall && lost.length && members.length < cfg.party.length) && !!strat.elite && strat.elite({ step, members, party: cfg.party.length });
     battles++;
     // v5.10.85：直前に戦った敵は出さず、できるだけまだ会っていない敵を選ぶ（ゲームの expArrange。cfg.rw3 のとき）。深さ4の章の最初は深さ4の敵
-    const pool0 = cfg.rw3 && (cfg.depth || 1) >= 4 && cfg.deepFoes && [1, 4, 7].includes(step) ? cfg.deepFoes[ch] : cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : []);
+    const pool0 = !cfg.dive && cfg.rw3 && (cfg.depth || 1) >= 4 && cfg.deepFoes && [1, 4, 7].includes(step) ? cfg.deepFoes[ch] : cfg.foes[ch].concat((cfg.depth || 1) >= 4 && cfg.deepFoes ? cfg.deepFoes[ch] : []);
     const pool1 = cfg.rw3 ? [pool0.filter((x) => !met.includes(x)), pool0.filter((x) => x !== met[met.length - 1]), pool0].find((a) => a.length) : pool0;
     const fk = pick(pool1), last = step === cfg.nodes; met.push(chief ? cfg.chiefFoe[ch] : fk);   // v5.10.14：深さ4の新しい敵も候補に（ゲームは章の最初の列に必ず出す。ここでは候補に混ぜるだけ）
     const dp = cfg.depth || 1, VK = Object.keys(VARIANTS).filter((k) => !VARIANTS[k].deep), VKD = Object.keys(VARIANTS);
     const pairV = () => { for (;;) { const a = pick(VKD), b = pick(VKD); if (a !== b && !['armor+layer', 'layer+armor', 'swarm+starve', 'starve+swarm'].includes(a + '+' + b)) return a + '+' + b; } };
-    const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (dp >= 2 ? 1 : cfg.variantRate) ? (dp >= 3 && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
+    const vk = (!chief || (cfg.chiefVariant && !last)) && R() < (cfg.variantBy ? cfg.variantBy[dp] : dp >= 2 ? 1 : cfg.variantRate) ? ((cfg.variantBy ? (cfg.pairRate || {})[dp] : dp >= 3) && R() < ((cfg.pairRate || {})[dp] != null ? cfg.pairRate[dp] : 0.5) ? pairV() : pick(VK)) : null;   // v5.10.14：重ねる割合はゲームの EXP.pairRate（以前は深さ3から毎回重ねていた）   // 深さ（v5.6.7）：2＝かならず亜種、3＝亜種を2つ重ねる
     const en0 = enemyAt(step, fk, cfg, vk, relics.includes('chart') ? 0 : rests), bseed = Math.floor(R() * 1e9);
     if (elite) { en0.hp = Math.round(en0.hp * cfg.elite.hp); en0.pattern = en0.pattern.map((a) => (a.dmg ? Object.assign({}, a, { dmg: Math.round(a.dmg * cfg.elite.dmg) }) : a)); }
     if (chief && cfg.chiefUp && (cfg.depth || 1) >= cfg.chiefUp.from) en0.hp = Math.round(en0.hp * cfg.chiefUp.hp);   // v5.10.83：深さ2から章の主のHP×1.1
@@ -354,7 +357,8 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     fallen += members.filter((m) => m.hp <= 0).length;
     members.filter((m) => m.hp <= 0).forEach((m) => lost.push(m));
     members = members.filter((m) => m.hp > 0);
-    if (!res.win || !members.length) return { clear: false, reached: step, fallen, battles, relics, rests, recalls };
+    if ((!res.win || !members.length) && snap && !retried) { const o = JSON.parse(snap); retried = step; members = o.members; lost.splice(0, lost.length, ...o.lost); relics.splice(0, relics.length, ...o.relics); met.splice(0, met.length, ...o.met); rests = o.rests; step = o.step - 1; continue; }
+    if (!res.win || !members.length) return { clear: false, reached: step, fallen, battles, relics, rests, recalls, retried };
     members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * cfg.afterHeal)); });
     if (!last) {
       giveReward(step); if (elite) for (let q = 0; q < cfg.elite.extra; q++) giveReward(step);
@@ -390,7 +394,7 @@ export function playRun(seed, policy, strat = {}, over = {}) {
     }
     return { clear: true, reached: cfg.nodes, fallen, battles, relics, ch4: { win: true, reached: cfg.nodes + 3 } };
   }
-  return { clear: true, reached: cfg.nodes, fallen, battles, relics, rests, recalls };
+  return { clear: true, reached: cfg.nodes, fallen, battles, relics, rests, recalls, retried };
 }
 
 export function report(n = 200, over = {}) {

@@ -1,10 +1,10 @@
 // v5.8.15 結果の画面：次の挑戦のボタンと、勲章の使い道（表示だけ。ルール・セーブの形は変えない）
 // 合格の基準（測る前に決めたもの）：
-//  1 初めての踏破（標準・深さ1）：大きい札が「深さ2へ挑む」になり、説明に「標準・深さ2」。押すと標準・深さ2で始まる
-//  2 速攻・深さ2を初めて踏破（深さ3が開く）：札が「深さ3へ挑む」、説明に「速攻・深さ3」。押すと速攻・深さ3で始まる
-//  3 地点7まで進んで負け（速攻の隊が開く）：札が「速攻の隊で挑む」、説明に「速攻・深さ1」。押すと速攻・深さ1で始まる
-//  4 何も開かない回：札は今までどおり「もう一度、環廊へ」。押すと同じ隊・深さで始まる
-//  5 勲章：実績の行に「いま3枚。「双魔の隊」を開ける」（3枚以上）／「いま1枚・あと2枚で「双魔の隊」」（足りない）。双魔が開いていれば添えない
+//  （v6.0.0：深さを選ばなくなり、勲章の使い道もなくしたので書き直した）
+//  1 踏破：大きい札は「もう一度、環廊へ」。押すと同じ隊で、深さ1から始まる
+//  3 深さ2を越えて終わると「開いた：速攻の隊」。次に開くものは重ねて出さない
+//  4 何も開かない回は「次に開く」を出す。隊が選べる人には隊の名前を添える
+//  5 勲章の枚数は出さない
 //  6 320×568・390×844 で、札と下の2つのボタンが画面の中に収まる。どれもページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -23,30 +23,23 @@ const go = async (p) => { await p.click('#rvCards .rv-card[data-i="0"], #rvCards
   const b = await launch();
   { const { ctx, p, errs } = await open(b, null);
     await end(p, null, 0, true); const v = await view(p);
-    ok(v.n === 1 && v.t === '深さ2へ挑む' && /標準・深さ2/.test(v.d), '1 初めての踏破：「' + v.t + '」' + v.d);
-    ok(/勲章\+3 いま3枚。「双魔の隊」を開ける/.test(v.ev), '5 勲章3枚：' + v.ev);
-    const s = await go(p); ok(s[0] === 'std' && s[1] === 2, '1 押すと標準・深さ2 ' + s);
+    ok(v.n === 1 && v.t === 'もう一度、環廊へ' && /踏破 1回/.test(v.d) && !/次に開く/.test(v.d), '1 初めての踏破：「' + v.t + '」' + v.d);
+    ok(!/勲章/.test(v.ev), '5 勲章は出ない：' + v.ev);
+    const s = await go(p); ok(s[0] === 'std' && s[1] === 1, '1 押すと同じ隊・深さ1から ' + s);
     ok(!errs.length, '1 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  { const { ctx, p, errs } = await open(b, { runs: 1, clears: 1, best: 10, ach: { first: 1, mid: 1, tri: 1 }, won: { 'std:1': 1 } });
-    await end(p, 'fast', 2, true); const v = await view(p);
-    ok(v.t === '深さ3へ挑む' && /速攻・深さ3/.test(v.d), '2 速攻・深さ2の初踏破：「' + v.t + '」' + v.d);
-    ok(/いま4枚。「双魔の隊」を開ける/.test(v.ev), '5 勲章4枚：' + v.ev);
-    const s = await go(p); ok(s[0] === 'fast' && s[1] === 3, '2 押すと速攻・深さ3 ' + s);
-    ok(!errs.length, '2 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   { const { ctx, p, errs } = await open(b, null);
-    await end(p, null, 0, false, 6); const v = await view(p);
-    ok(v.t === '速攻の隊で挑む' && /速攻・深さ1/.test(v.d), '3 地点7で負け：「' + v.t + '」' + v.d);
-    ok(/いま1枚・あと2枚で「双魔の隊」/.test(v.ev), '5 勲章1枚：' + v.ev);
-    const s = await go(p); ok(s[0] === 'fast' && s[1] === 1, '3 押すと速攻・深さ1 ' + s);
+    await end(p, null, 0, false, 9); const v = await view(p);
+    ok(/開いた：速攻の隊/.test(v.ev) && !/次に開く/.test(v.d), '3 深さ2を越えて負け：「開いた：速攻の隊」。次に開くものは重ねない ' + v.ev + '｜' + v.d);
     ok(!errs.length, '3 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  { const { ctx, p, errs } = await open(b, { runs: 2, clears: 2, best: 10, ach: { first: 1, mid: 1, tri: 1, nofall: 1 }, won: { 'std:1': 1, 'fast:2': 1 } });
-    await end(p, 'fast', 2, true); const v = await view(p);
-    ok(v.t === 'もう一度、環廊へ' && /速攻・深さ2/.test(v.d) && !/いま\d+枚/.test(v.ev), '4 何も開かない回：「' + v.t + '」' + v.d);
-    const s = await go(p); ok(s[0] === 'fast' && s[1] === 2, '4 押すと同じ速攻・深さ2 ' + s);
+  { const { ctx, p, errs } = await open(b, null);
+    await end(p, null, 0, false, 5); await p.evaluate(() => { document.getElementById('runv').hidden = true; window.__rb.beginExp('std', 1); window.__rb.run.node = 4; window.__rb.expEnd(false, []); }); const v = await view(p);
+    ok(/次に開く：深さ2を越えると新しい隊/.test(v.d) && /標準|新しい4人/.test(v.d), '4 何も開かない回は、次に開くものを出す ' + v.d);
     ok(!errs.length, '4 エラーなし ' + errs.join(' / ')); await ctx.close(); }
-  { const { ctx, p } = await open(b, { runs: 1, clears: 0, best: 3, bought: { twin: 1 }, spent: 3, ach: { tri: 1, first: 1, mid: 1 } });
-    await end(p, 'twin', 1, true); const v = await view(p);
-    ok(/勲章\+1/.test(v.ev) && !/いま\d+枚/.test(v.ev), '5 双魔が開いていれば添えない：' + v.ev); await ctx.close(); }
+  { const { ctx, p, errs } = await open(b, { runs: 2, clears: 2, best: 20, ach: { first: 1, mid: 1, d3: 1, d4: 1, nofall: 1 }, deep: { std: 5, fast: 5 } });
+    await end(p, 'fast', 1, true); const v = await view(p);
+    ok(v.t === 'もう一度、環廊へ' && /　速攻$/.test(v.d), '4 隊が選べる人には、いまの隊の名前を添える ' + v.d);
+    const s = await go(p); ok(s[0] === 'fast' && s[1] === 1, '4 押すと同じ速攻 ' + s);
+    ok(!errs.length, '4 エラーなし ' + errs.join(' / ')); await ctx.close(); }
   for (const [w, h] of [[320, 568], [390, 844]]) {
     const { ctx, p, errs } = await open(b, null, w, h);
     await end(p, null, 0, true); await p.waitForTimeout(300);

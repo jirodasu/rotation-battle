@@ -17,6 +17,7 @@ const pngSize = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return [
   const b = await launch();
   const start = async (w, h, seed) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    if (seed) seed = Object.assign({ 'rb-v6': '1' }, seed);   // v6.0.0 のお知らせは tests/v600.js で確かめる
     if (seed) await p.addInitScript((s) => { try { for (const k in s) localStorage.setItem(k, s[k]); } catch (e) { /* */ } }, seed);
     await p.goto(testPage()); await p.waitForTimeout(500); await p.click('#cover'); await p.waitForTimeout(400); await p.click('#begin'); await p.waitForTimeout(400);
     for (let i = 0; i < 6; i++) { if (await p.evaluate(() => { const g = document.getElementById('stGo'); return !!(g && g.getBoundingClientRect().width > 0); })) break; await p.mouse.click(w / 2, h * 0.6); await p.waitForTimeout(350); }

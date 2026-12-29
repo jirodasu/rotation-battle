@@ -46,7 +46,7 @@ async function toRest(p) {
     await p.click('#rvCards .rv-card >> nth=0'); await sleep(p, 500);
     const s1 = await snap(p), t1 = await p.textContent('#rvTitle');
     ok(s1.ch === 1 && s1.rests === 1 && s1.node === s0.node + 1 && /どちらへ|主/.test(t1) && s1.hp.length === s0.hp.length + 1, '1 呼び戻したあと、章の休息回数+1・仲間+1・次の地図 ' + t1);
-    const pen = await p.evaluate(() => { const R = window.__rb, e0 = R.expEnemy(3, null, null, 0), e1 = R.expEnemy(3, null, null, 1); return { h: e1.hp / e0.hp, d: (e1.pattern.find((a) => a.dmg) || {}).dmg / (e0.pattern.find((a) => a.dmg) || {}).dmg }; });
+    const pen = await p.evaluate(() => { const R = window.__rb, e0 = R.expEnemy(4, null, null, 0), e1 = R.expEnemy(4, null, null, 1); return { h: e1.hp / e0.hp, d: (e1.pattern.find((a) => a.dmg) || {}).dmg / (e0.pattern.find((a) => a.dmg) || {}).dmg }; });
     ok(Math.abs(pen.h - 1.1) < 0.02 && pen.d >= 1.0, '2 休み1回で主のHP×' + pen.h.toFixed(3) + '・威力×' + pen.d.toFixed(3));
     ok(!p.__errs.length, '1 エラーなし ' + p.__errs.join('/')); await ctx.close();
   }
@@ -62,7 +62,7 @@ async function toRest(p) {
   // 4 粘りつく大スライム
   { const { ctx, p } = await open(b, META);
     await p.evaluate(() => window.__rb.beginExp('std', 4)); await sleep(p, 400);
-    await p.evaluate(() => { const R = window.__rb; R.run.node = 3; R.run.enemy = R.expEnemy(4, null, 'gate'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
+    await p.evaluate(() => { const R = window.__rb; R.run.node = 5; R.run.enemy = R.expEnemy(6, null, 'gate'); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await sleep(p, 400);
     await clickDock(p, '#btnStart'); for (let i = 0; i < 40 && !(await p.isVisible('#btnRotate')); i++) await sleep(p, 100);
     // v5.10.55：仕掛けを「最初の回転は気力3」から「2ターン目は回せない（縛り）」に変えた（遠征の気力をなくしたため）
     const dis = () => p.evaluate(() => document.getElementById('btnRotate').disabled);
@@ -81,12 +81,10 @@ async function toRest(p) {
     ok(!p.__errs.length, '4 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   // 5 深さを選ぶ画面
   { const { ctx, p } = await open(b, META);
-    await p.click('#begin'); await sleep(p, 500);
-    await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta').catch(() => {}); await sleep(p, 500);
-    const cards = await p.$$eval('#rvCards .rv-card', (cs) => cs.map((c) => c.textContent.replace(/\s+/g, ' ')));
-    const d4 = cards[3] || '', d1 = cards[0] || '', d2 = cards[1] || '';
-    ok(/＋主が硬い/.test(d2) && /＋重なりが倍に/.test(d4) && /新しい敵3体/.test(d4), '5 深さの札に、その段で増える決まりだけが出る（v5.10.83） ' + d4.slice(0, 120));
-    ok(!/＋/.test(d1), '5 深さ1の札には決まりが出ない');
+    // v6.0.0：深さを選ぶ画面はなくなった。深さが変わる地図で、その深さで増える決まりを1行で伝える
+    const ev = []; await p.evaluate(() => window.__rb.beginExp('std', 1)); await sleep(p, 300);
+    for (const n of [4, 8, 12, 16]) ev.push(await p.evaluate((k) => { const R = window.__rb, r = R.run; r.node = k - 1; r.depth = R.dvDT(k); r.pendId = null; r.path = []; R.expAdvanceT([]); return document.getElementById('runv').textContent.replace(/\s+/g, ' '); }, n));
+    ok(/深さ2「貝殻の書庫」へ降りた。亜種が出る/.test(ev[0]) && /深さ3「影の回廊」へ降りた。亜種は必ず/.test(ev[1]) && /深さ4「灯の消えた礼拝堂」へ降りた。亜種が重なる/.test(ev[2]) && /深さ5「魔王の眠る祭壇」へ降りた。底の渦/.test(ev[3]), '5 深さが変わる地図に、その深さで増える決まりが出る ' + ev.map((x) => (x.match(/深さ\d「[^」]+」へ降りた。[^。]*/) || ['なし'])[0]).join('｜'));
     ok(!p.__errs.length, '5 エラーなし ' + p.__errs.join('/')); await ctx.close(); }
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);

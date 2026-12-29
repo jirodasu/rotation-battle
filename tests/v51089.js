@@ -1,6 +1,6 @@
 // v5.10.89 深さ5「底の渦」：敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列→攻撃列、攻撃列→補助列、補助列→回復列）
 // 合格の基準（測る前に決めたもの）：
-//  1 深さ5は、どれかの隊で深さ4を踏破すると開く（深さ3だけでは開かない）。準備中ではない
+//  1 v6.0.0：地点17〜20が深さ5。決まりは「底の渦」
 //  2 深さ5の戦闘：敵が「ちからをためる」を使ったターンの終わりに、隊列が逆に1つ回る。ほかのターンは「回さない」なら並びは変わらない
 //  3 渦はゲージを使わない。渦で攻撃列に入った仲間は「突入」扱いにならない
 //  4 敵の予告（行動パターンの説明）に「ターンの終わりに渦」が出る。記録に渦の文が出る
@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-s = s.replace('  function enterRun() {', "  window.__d5 = { open: (w) => xDepthOpen(5, { ach: { first: 1 }, won: w, bought: {}, spent: 0, pick: {} }), soon: () => !!XDEPTH.find((d) => d.d === 5).soon, rule: () => ruleShort({ rule: 'charge' }), async empty() { const g0 = grid.map((r) => r.slice()), nm = () => grid.map((r) => r.map((u) => (u ? u.name : '-')).join('/')); grid[2] = grid[2].map(() => null); renderBoard(); const b = nm(); await whirlParty(); const a = nm(); grid = g0; renderBoard(); return { b, a }; } };\n  function enterRun() {");
+s = s.replace('  function enterRun() {', "  window.__d5 = { at: () => ROUTE && [16, 17, 20].map((n) => dvD(n)), up: () => XDEPTH.find((d) => d.d === 5).up, rule: () => ruleShort({ rule: 'charge' }), async empty() { const g0 = grid.map((r) => r.slice()), nm = () => grid.map((r) => r.map((u) => (u ? u.name : '-')).join('/')); grid[2] = grid[2].map(() => null); renderBoard(); const b = nm(); await whirlParty(); const a = nm(); grid = g0; renderBoard(); return { b, a }; } };\n  function enterRun() {");
 const base = testPage({ html: s, name: 't51089.html' });
 const TIPS = JSON.stringify({ stars: 1, gauge: 1, bind: 1, entry: 1, charge: 1, pierce: 1, stamina: 1, trinity: 1, bench: 1, combo: 1, hmIntro: 1, whirl5: 1, einfo: 1, highhp: 1 });
 const rows = (p) => p.evaluate(() => window.__rb.grid.map((r) => r.map((u) => (u ? u.name : '-')).join('/')));
@@ -36,8 +36,8 @@ async function battle(b, depth) {
 (async () => {
   const b = await launch();
   { const ctx = await b.newContext(); const p = await ctx.newPage(); await p.goto(base); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ soon: window.__d5.soon(), d4: window.__d5.open({ 'std:4': 1 }), d4b: window.__d5.open({ 'fast:4': 1 }), d3: window.__d5.open({ 'std:3': 1 }) }));
-    ok(!r.soon && r.d4 && r.d4b && !r.d3, '1 深さ5はどれかの隊で深さ4を踏破すると開く（準備中ではない） ' + JSON.stringify(r)); await ctx.close(); }
+    const r = await p.evaluate(() => ({ at: window.__d5.at(), up: window.__d5.up() }));
+    ok(r.at.join() === '4,5,5' && r.up === '底の渦', '1 地点17〜20が深さ5で、決まりは「底の渦」（v6.0.0） ' + JSON.stringify(r)); await ctx.close(); }
   const d5 = await battle(b, 5), d4 = await battle(b, 4);
   const rev = (bf, af) => af[0] === bf[2] && af[1] === bf[0] && af[2] === bf[1];
   const ch5 = d5.turns.filter((t) => t.act === 'charge'), other5 = d5.turns.filter((t) => t.act !== 'charge');

@@ -29,7 +29,7 @@ const OLD = ['shield', 'incense', 'bell', 'stance'], MID = ['whet', 'cup', 'cloa
     ok(await pool(p) === S(OLD), '1 初めての遠征：出るのは4つ ' + await pool(p));
     const st = await p.evaluate(() => { const R = window.__rb, b = R.run.members.map((m) => [m.max, m.hp]); R.relGet('stone'); return { b, a: R.run.members.map((m) => [m.max, m.hp]), has: R.run.relics.includes('stone') }; });
     ok(st.has && st.a.every((x, i) => x[0] === st.b[i][0] + 6 && x[1] === st.b[i][1] + 6), '3 灯の石：全員の最大HP+6・HP+6 ' + JSON.stringify(st.b) + '→' + JSON.stringify(st.a));
-    const ch = await p.evaluate(() => { const R = window.__rb, h = (r) => { const e = R.expEnemy(3, null, 0, r); return e.hp + '/' + e.pattern.filter((a) => a.dmg).map((a) => a.dmg).join('-'); };
+    const ch = await p.evaluate(() => { const R = window.__rb, h = (r) => { const e = R.expEnemy(4, null, 0, r); return e.hp + '/' + e.pattern.filter((a) => a.dmg).map((a) => a.dmg).join('-'); };
       const without = [h(0), h(3)]; R.run.relics.push('chart'); const withC = [h(0), h(3)]; return { without, withC }; });
     ok(ch.without[0] !== ch.without[1] && ch.withC[0] === ch.withC[1] && ch.withC[0] === ch.without[0], '4 古い地図：休んでも主はそのまま ' + JSON.stringify(ch));
     // 休息の札

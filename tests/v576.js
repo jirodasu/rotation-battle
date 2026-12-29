@@ -1,5 +1,6 @@
 // v5.7.6 物語の続き（提案C）：冒頭は4枚、残り3枚は第1主を倒して第2章の地図に入るとき
 // 合格の基準（測る前に決めたもの）：
+//  （v6.0.0 で書き直し：20地点の遠征では、この続き3枚は出さない。下の1〜3は前の版の基準）
 //  1. 第2章の地図（地点4）に入ると、まだ見ていなければ「物語の続き」3枚が出る。番号は「五」から、1枚目は「冒険者」を含む、最後のボタンは「貝殻の書庫へ」
 //  2. 「貝殻の書庫へ」で閉じると、一巡りの灯の説明（hmIntro）が続けて出る（まだ見ていなければ）。rb-story2 が記録される
 //  3. もう一度第2章の地図を開いても、続きは出ない
@@ -19,24 +20,15 @@ const TIPS = '{"stars":1,"gauge":1,"bind":1,"entry":1,"charge":1,"pierce":1,"sta
   await p.evaluate(() => { const R = window.__rb; R.run.node = 1; R.run.choices = R.routeChoices(); R.expShowMap([]); }); await p.waitForTimeout(300);
   const c1 = await st();
   ok(!c1.open, '4 第1章（地点2）の地図では続きは出ない');
-  // 1：第2章（地点4）の地図
-  await p.evaluate(() => { const R = window.__rb; R.run.node = 3; R.run.choices = R.routeChoices(); R.expShowMap([]); }); await p.waitForTimeout(300);
-  const s0 = await st(); const pages = [s0];
-  for (let k = 0; k < 2; k++) { await p.mouse.click(195, 200); await p.waitForTimeout(150); pages.push(await st()); }
-  ok(s0.open && s0.n === 3 && s0.num === '五' && /冒険者/.test(s0.text) && !s0.hm, '1 第2章の地図で物語の続き（3枚・五から） ' + JSON.stringify({ num: s0.num, n: s0.n, t: s0.text.slice(0, 12) }));
-  ok(pages[2].num === '七' && pages[2].go === '貝殻の書庫へ' && !pages[0].go && !pages[1].go, '1 最後（七）だけ「貝殻の書庫へ」 ' + JSON.stringify(pages.map((x) => x.num + ':' + x.go)));
-  await p.click('#stGo'); await p.waitForTimeout(300);
-  const a = await st(), seen = await p.evaluate(() => localStorage.getItem('rb-story2'));
-  ok(!a.open && !a.hm && seen === '1', '2 閉じると rb-story2 が記録される（v5.10.63：一巡りの灯の説明は画面からなくした） ' + JSON.stringify({ open: a.open, hm: a.hm, seen }));
-  // 3：もう一度
-  await p.evaluate(() => { const R = window.__rb; R.expShowMap([]); }); await p.waitForTimeout(300);
-  ok(!(await st()).open, '3 もう一度開いても続きは出ない');
-  // 4：タイトルの「物語」は7枚
+  // 1：深さ2（地点5）の地図でも、10地点のころの「物語の続き」は出ない（v6.0.0：深さごとの物語に替わった。中身は tests/v601.js）
+  await p.evaluate(() => { const R = window.__rb; R.run.node = 4; R.run.choices = R.routeChoices(); R.expShowMap([]); }); await p.waitForTimeout(300);
+  ok(!(await st()).open, '1 深さ2の地図で、前の版の「続き」は出ない');
+  // 4：タイトルの「物語」は4枚
   await p.evaluate(() => { localStorage.removeItem('rb-exp-save'); }); await p.reload(); await p.waitForTimeout(400);
   if (await p.evaluate(() => document.getElementById('cover').classList.contains('gate'))) { await p.click('#cover'); await p.waitForTimeout(300); }
   await p.click('#storyBtn'); await p.waitForTimeout(200); await p.click('#slList .sl-item[data-k="open"]'); await p.waitForTimeout(200);   // v5.10：物語は一覧（冒頭の物語＋会話）から開く
   const t0 = await st();
-  ok(t0.open && t0.n === 7 && t0.num === '一', '4 続きを見たあと、タイトルの「物語」は7枚 ' + JSON.stringify({ n: t0.n, num: t0.num }));
+  ok(t0.open && t0.n === 4 && t0.num === '一', '4 タイトルの「環廊の物語」は冒頭の4枚 ' + JSON.stringify({ n: t0.n, num: t0.num }));
   ok(!errs.length, '4 ページのエラーなし ' + errs.join(' / '));
   await b.close();
   console.log(fails ? '不合格 ' + fails + ' 件' : '全て合格'); process.exit(fails ? 1 : 0);
