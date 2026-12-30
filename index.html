@@ -3866,7 +3866,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.2.4</p>
+    <p class="c-ver" id="cVer">ver 6.2.5</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -6075,7 +6075,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.2.4';
+  const APP_VERSION = '6.2.5';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6389,9 +6389,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     bgmTalk: { url: 'snd/bgm_talk.mp3', g: 0.41, ls: 5.62, le: 45.69517 },       // v5.10.18 会話。文字を読む邪魔をしないよう、通常戦闘の約7割
     bgmEnding: { url: 'snd/bgm_ending.mp3', g: 0.73 }    // v5.10.18 初めて踏破したときの結末。ループしない（終わったら無音）
   };
-  const sndBuf = {}, sndWait = {};   // sndWait：曲の読み込み中（true の間は、代わりの合成曲を鳴らさずに待つ。読めた・読めないと分かったら Music.fileDone が鳴らし直す）
+  // v6.2.5：曲（bgm…）を読み込んでいる間は、代わりの合成曲を鳴らさずに待つ。前は、通信が遅いと昔の合成曲が始まり、読めたあとも画面が変わるまで鳴り続けた
+  const sndBuf = {}, sndWait = {};
   let sndLoading = false;
-  const sndDone = (k) => { if (!sndWait[k]) return; delete sndWait[k]; try { Music.fileDone(); } catch (e) { /* 音が無くても進む */ } };
+  const sndDone = (k) => { if (!sndWait[k]) return; delete sndWait[k]; try { Music.fileDone(); } catch (e) { /* 音が無くても進む */ } };   // 読めた・読めないと分かった
   function sndLoad() {
     if (sndLoading || !ac || typeof XMLHttpRequest === 'undefined') return;
     sndLoading = true;
@@ -6841,7 +6842,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'], fbattle: ['file'], ftitle: ['file'], fchoice: ['file'], fboss: ['file'], ftalk: ['file'], fending: ['file'] };
     const FILE_OF = { fbattle: 'bgmBattle', ftitle: 'bgmTitle', fchoice: 'bgmChoice', fboss: 'bgmBoss', ftalk: 'bgmTalk', fending: 'bgmEnding' };   // 録音した曲のグループ → 音源（v5.10.16）
     // fbattle（v5.10.9）：通常戦闘の準備・選択・自動進行で、録音した曲が読めていればそれを流す。報酬・地図など（march）は以前の合成のまま
-    const fileFor = (st) => (st === 'title' ? 'bgmTitle' : st === 'march' ? 'bgmChoice' : st === 'talk' ? 'bgmTalk' : st === 'ending' ? 'bgmEnding' : st === 'off' ? '' : FILE_MIX[st] ? (boss ? 'bgmBoss' : 'bgmBattle') : '');
+    const fileFor = (st) => (st === 'title' ? 'bgmTitle' : st === 'march' ? 'bgmChoice' : st === 'talk' ? 'bgmTalk' : st === 'ending' ? 'bgmEnding' : st !== 'off' && FILE_MIX[st] ? (boss ? 'bgmBoss' : 'bgmBattle') : '');
     const groupOf = (st) => (sndWait[fileFor(st)] ? null : st === 'title' ? (sndBuf.bgmTitle ? 'ftitle' : 'title') : (st === 'march' && sndBuf.bgmChoice) ? 'fchoice' : st === 'talk' ? (sndBuf.bgmTalk ? 'ftalk' : null) : st === 'ending' ? (sndBuf.bgmEnding ? 'fending' : 'ending') : st === 'off' ? null : boss ? ((FILE_MIX[st] && sndBuf.bgmBoss) ? 'fboss' : 'boss') : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
     const bufs = {}, pend = {}, filePos = {};
     let queue = Promise.resolve(), cur = { group: null, srcs: [] }, token = 0;
@@ -7031,7 +7032,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         if (s === 'off') setDrone(false);
         applyMix(prev === 'off' ? 0.05 : 0.35);
       },
-      fileDone() { if (!can()) return; const g = groupOf(state); if (g !== cur.group) { layers(); startGroup(g); applyMix(0.2); } },   // 曲が読めた（または読めないと分かった）とき
+      fileDone() { if (!can()) return; const g = groupOf(state); if (g !== cur.group) { layers(); startGroup(g); applyMix(0.2); } },   // v6.2.5
       charge(on) { charged = !!on; if (!can()) return; setDrone(charged); applyMix(0.4); },
       // 最後の戦いの曲へ切り替える（録音は地点10に着いた時点で先に始めておく）
       boss(on) { on = !!on; if (on === boss) return; boss = on; if (!can()) return; layers(); const g = groupOf(state); if (g && g !== cur.group) startGroup(g); },
