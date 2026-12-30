@@ -45,7 +45,7 @@ export function battle(en, party, policy, o) {
   // 回転コンボ：o.combo = { max, mul }。回すたびに+1、満タンになった回転で入った仲間の突入技を強化して0に戻す。戦闘ごとに0から
   const CB = o.combo || null; let combo = 0; const boosted = new Map(); if (CB) CSTAT.battles++;
   // 灯：o.lamp = { start, gain, max, atk, mul:[段0,段1,…], after, fall }。攻撃列に宿り、維持で育ち（攻撃列の攻撃+atk×段）、回すと入った仲間の突入技を mul[段] 倍にして after 段に戻る
-  const CG = o.charge || null; let charge = 0, streakN = 0; const chg = new Map(); if (CHSTAT.on) CHSTAT.battles++;   /* 数えるのは CHSTAT.on のときだけ（溜めなしの比べる相手も同じ数え方） */   // 溜め（試作）：回さないで+1（最大 cap）、回すと入った仲間の突入技の攻撃を ×(1+per×溜め) 切り上げ
+  const CG = o.charge || null, TY = (u) => (CG.by && CG.by[u.job || u.id]) || CG; let charge = 0, streakN = 0; const chg = new Map(); if (CHSTAT.on) CHSTAT.battles++;   /* 数えるのは CHSTAT.on のときだけ（溜めなしの比べる相手も同じ数え方） */   // 溜め（試作）：回さないで+1（最大 cap）、回すと入った仲間の突入技の攻撃を ×(1+per×溜め) 切り上げ
   const LP = o.lamp || null, lmax = LP ? LP.max + (rel.has('wick') ? 1 : 0) : 0; let lamp = LP ? LP.start : 0;   /* 発動の平均は、コンボのある戦闘（第2章から）だけで数える */
   const eaten = () => { if (e.eat && e.hpNow > 0) { e.hpNow = Math.min(e.hp, e.hpNow + Math.round(e.hp * e.eat.heal)); e.pattern.forEach((a) => { if (a.dmg) a.dmg += e.eat.dmg; }); } };   // 灯喰いの（v5.6.7）
   const RN = (id, k) => (rel.has(id) && RD[id] ? RD[id][k] || 0 : 0);   // v5.8.0 の回転レリック（研ぎ石・癒しの杯・守りの外套・静けさの衣・見抜きの眼鏡・狩人の牙）
@@ -135,7 +135,7 @@ export function battle(en, party, policy, o) {
         if (e.variant) power += RN('fang', 'atk');   // 狩人の牙（v5.8.0）：亜種への攻撃は1回ごとに+
         const x1 = r === 0 && ent.get(u) && ent.get(u).hits ? (ent.get(u).atk || 0) + (rel.has('bell') ? RD.bell.entryAtk : 0) : 0;
         // 溜めの案（2026-12-14・試算だけ）：CG.mode==='first' のとき、回された仲間の最初の一撃（突入技の上がる分を含む）に倍率。order 'pre'＝補助を足す前にかける／'post'＝足したあと
-        const CM = CG && CG.mode === 'first' && r === 0 && chg.has(u) ? 1 + CG.per * chg.get(u) : 1;
+        const CM = CG && CG.mode === 'first' && r === 0 && chg.has(u) ? 1 + TY(u).per * chg.get(u) : 1;
         let tot = 0; for (let i = 0; i < hitsN; i++) { const raw = i === 0 ? (CM === 1 ? power + sup + x1 : CG.order === 'post' ? Math.ceil((power + sup + x1) * CM) : Math.ceil((power + x1) * CM) + sup) : power; tot += Math.max(1, raw - dfn); }
         e.hpNow -= tot;
         if (e.hpNow <= 0) return { win: true, turns: turn, fallen, hp: hpMap() };
@@ -169,7 +169,7 @@ export function battle(en, party, policy, o) {
         if (LSTAT.on) { LSTAT.n++; LSTAT.sum += lamp; if (lamp >= lmax) LSTAT.top++; }
         lamp = LP.after;
       }
-    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); if (CG && CG.unit) grid[0].forEach((u) => { if (u) u.chgS = Math.min(CG.cap, (u.chgS || 0) + 1); }); else if (CG) charge = Math.min(CG.cap, charge + 1); streakN++; if (CHSTAT.on) CHSTAT.stays++; }
+    } else { stay++; if (LP) lamp = Math.min(lmax, lamp + LP.gain); if (CG && CG.unit) grid[0].forEach((u) => { if (u) u.chgS = Math.min(TY(u).cap, (u.chgS || 0) + 1); }); else if (CG) charge = Math.min(CG.cap, charge + 1); streakN++; if (CHSTAT.on) CHSTAT.stays++; }
   }
   return { win: false, turns: 40, fallen, hp: hpMap(), timeout: true };
 }

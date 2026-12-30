@@ -4,6 +4,7 @@
 //  3 回す（2回目）：溜めた仲間が補助列へ。「回す」の札の溜めの行は「一撃+100%」（溜め2×50%）
 //  4 回す（3回目）：溜めた仲間が攻撃列に戻り、溜めを使う。予告の敵HPと実際が一致。記録に「が溜め2を放つ」。駒の点は消える
 //  5 一巡りの灯は働かない（第2章でも、3回回して灯の目盛りは0・灯の印なし）
+//  v6.2.0（2026-12-30 承認）：サムライ・アーチャー・魔女・神官・僧侶は1つで満タン。待つべき数は、戦士・騎士が2、ほかは1（下の W）
 //  6 どれもページのエラーなし
 const { launch, testPage } = require('./_env');
 let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fail++; };
@@ -21,23 +22,24 @@ async function waitChoose(p) { for (let i = 0; i < 150; i++) { const s = await p
   await p.waitForTimeout(300); await p.click('#btnStart'); await waitChoose(p);
   const st = () => p.evaluate(() => { const R = window.__rb, id = (u) => u && u.uid;
     const dots = (u) => { const el = u && document.querySelector('#board .tok[data-id="' + u.uid + '"] .uchg'); return el ? el.querySelectorAll('s').length : 0; };
-    return { rows: R.grid.map((row) => row.map((u) => (u ? dots(u) : null))), front: R.grid[0].map(id), meter: !!document.querySelector('.rail .chg'), rot: (document.querySelector('#ocRot [data-k="chg"] b') || {}).textContent || null, stay: (document.querySelector('#ocStay [data-k="chg"] b') || {}).textContent || null,
+    const want = (u) => (['warrior', 'knight'].includes(u.job) ? 2 : 1);
+    return { full: R.grid.map((row) => row.every((u) => !u || dots(u) === want(u))), rows: R.grid.map((row) => row.map((u) => (u ? dots(u) : null))), front: R.grid[0].map(id), meter: !!document.querySelector('.rail .chg'), rot: (document.querySelector('#ocRot [data-k="chg"] b') || {}).textContent || null, stay: (document.querySelector('#ocStay [data-k="chg"] b') || {}).textContent || null,
       fc: (() => { const s = document.querySelector('#ocRot [data-k="foe"]'); const m = s && /から(\d+)/.exec(s.dataset.say); return m ? +m[1] : null; })(), hp: R.enemy.hp, combo: R.combo, torch: !!document.querySelector('#board .torch') }; });
   // 1
   await p.click('#btnStay'); await waitChoose(p); await p.click('#btnStay'); await waitChoose(p);
   const s1 = await st();
-  ok(s1.rows[0].filter((x) => x != null).every((x) => x === 2) && s1.rows[1].concat(s1.rows[2]).filter((x) => x != null).every((x) => x === 0) && !s1.meter, '1 「回さない」2回：攻撃列の駒に点2つ、ほかの列は0・列の目盛りなし ' + JSON.stringify(s1.rows));
-  ok(/^(溜め )?2→3$/.test(s1.stay || ''), '1 「回さない」の札の溜めの行は「2→3」：' + s1.stay);   // v5.10.79：行の左に名前、数字の前に「溜め」（指示書 2026-12-22 項目5）
+  ok(s1.full[0] && s1.rows[1].concat(s1.rows[2]).filter((x) => x != null).every((x) => x === 0) && !s1.meter, '1 「回さない」2回：攻撃列の駒に点2つ、ほかの列は0・列の目盛りなし ' + JSON.stringify(s1.rows));
+  ok(s1.front.length && /^(溜め )?2→3$/.test(s1.stay || ''), '1 「回さない」の札の溜めの行は「2→3」：' + s1.stay);   // v5.10.79：行の左に名前、数字の前に「溜め」（指示書 2026-12-22 項目5）
   const charged = s1.front.filter(Boolean);
   // 2
   ok(s1.rot === 'なし', '2 入る仲間に溜めがないとき、「回す」の札の溜めは「なし」：' + s1.rot);
   await p.click('#btnRotate'); await waitChoose(p);
   const s2 = await st();
-  ok(s2.rows[2].filter((x) => x != null).every((x) => x === 2), '2 溜めた仲間は回復列に下がっても点が残る ' + JSON.stringify(s2.rows));
+  ok(s2.full[2], '2 溜めた仲間は回復列に下がっても点が残る ' + JSON.stringify(s2.rows));
   // 3
   await p.click('#btnRotate'); await waitChoose(p);
   const s3 = await st();
-  ok(s3.rows[1].filter((x) => x != null).every((x) => x === 2) && /一撃\+100%/.test(s3.rot || ''), '3 補助列に溜め2の仲間：「回す」の札は一撃+100%：' + s3.rot);
+  ok(s3.full[1] && /一撃\+100%/.test(s3.rot || ''), '3 補助列に溜め2の仲間：「回す」の札は一撃+100%：' + s3.rot);
   // 4
   const pre = s3.fc;
   await p.click('#btnRotate'); await waitChoose(p);

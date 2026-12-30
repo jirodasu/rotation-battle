@@ -2316,6 +2316,10 @@ html[data-chg] .board .rail.r0 { position: relative; }
 /* v5.10.59：本人の溜め。駒の右上に金の点（たまっている数）。回して攻撃列に戻ったときの最初の一撃で使う */
 .tok .uchg { position: absolute; top: 2px; right: 4px; z-index: 3; display: flex; gap: 2px; padding: 2px 3px; border-radius: 6px; background: rgba(20, 14, 8, 0.66); box-shadow: inset 0 0 0 1px rgba(246, 200, 110, 0.55); pointer-events: none; }
 .tok .uchg s { width: 6px; height: 6px; border-radius: 50%; background: #f6c35a; box-shadow: 0 0 4px rgba(246, 195, 90, 0.8); }
+.tok .uchg u { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(246, 210, 122, 0.6); }   /* v6.2.0：あと何個入るか（戦士・騎士だけ空の丸が出る） */
+.peek .uc-tag.tg-hs { display: none; }
+@media (max-width: 359px) { .peek .uc-tag.tg-role, .peek .uc-tag.tg-hl { display: none; } .peek .uc-tag.tg-hs { display: inline-flex; } }   /* v6.2.0：320px では札が細く折れて読めないので、役割の札を外し（職業の札は残る）、回復の札は短くする */
+.pk-hp .pk-chg { font-size: 11px; line-height: 1.1; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .tok .uchg.full { box-shadow: inset 0 0 0 1px #f6c35a, 0 0 8px rgba(246, 195, 90, 0.6); }
 /* ---- 気力：上の札の目盛り と「回す」ボタンの目盛り（v5.1.28） ---- */
 #chipTurn .gz { display: inline-flex; align-items: center; gap: 3px; margin-left: 2px; padding: 0 2px; border-radius: 3px; }
@@ -3854,7 +3858,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.1.1</p>
+    <p class="c-ver" id="cVer">ver 6.2.0</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5605,7 +5609,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       '攻撃 #→#': 'ATK #→#',
       '灯は攻撃列でいちばん熱い。だから前は戦い、補助列は助け、回復列は休む': 'The flame is hottest in the Attack row: the front fights, the Support row helps, the Heal row rests',
       '「回さない」を選ぶと、灯の熱が攻撃列の仲間に移り、溜めが1つたまる（駒の印が増える）': 'Choose Hold: the flame\'s heat gives each ally in the Attack row 1 Charge (one more mark on the piece)',
-      '溜めは#つまで。回しても消えない': 'Charge goes up to #. Rotating does not clear it',
+      '@と@の溜めは#つまで。ほかの仲間は#つで満タン。回しても消えない': '@1 and @2 hold up to #1 Charge; the others are full at #2. Rotating does not clear it',
+      '溜め#つで+#%': 'Chg #1: +#2%',
       '「回す」：並びが1段ずつずれる。攻撃列の仲間は回復列へ': 'Rotate: everyone shifts one row. The Attack-row ally moves to the Heal row',
       '回復列では、HPが戻る': 'Allies in the Heal row recover HP',
       '溜めを持った仲間が回って一周し、攻撃列に戻ってくると…': 'When a charged ally rotates all the way around and returns to the Attack row…',
@@ -6061,7 +6066,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.1.1';
+  const APP_VERSION = '6.2.0';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7060,7 +7065,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     document.documentElement.dataset.chg = '1';
     window.__rbChg = () => ({ charge, chargeUsed });   // 確かめ用（予告と実際の突き合わせで、回したときの溜めを数える）
     const pr = document.getElementById('btnPrepRot'); if (pr) pr.setAttribute('aria-label', '隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は何度でも回せる');
-    document.querySelectorAll('.steps li').forEach((li) => { const b = li.querySelector('b'); if (b && b.textContent === '気力') li.innerHTML = '<span class="ico rr disp" style="font-size:14px">溜</span><div><b>溜め</b>毎ターン回せる。「回さない」を選ぶたびに、攻撃列の仲間に溜めが1つたまる（最大' + CHARGE.cap + '）。溜めた仲間が一周して攻撃列に戻ると、最初の一撃が溜め1つにつき+' + Math.round(CHARGE.per * 100) + '%。</div>'; });
+    document.querySelectorAll('.steps li').forEach((li) => { const b = li.querySelector('b'); if (b && (b.textContent === '気力' || b.textContent === 'Spirit')) li.innerHTML = EN ? '<span class="ico rr disp" style="font-size:14px">Chg</span><div><b>Charge</b>You can rotate every turn. Each Hold gives every ally in the Attack row 1 Charge. When a charged ally rotates all the way back to the Attack row, their first strike is stronger. A Warrior or Knight holds up to ' + CHARGE.cap + ' (+' + Math.round(CHARGE.per * 100) + '% each); the others are full at 1 (+100%).</div>' : '<span class="ico rr disp" style="font-size:14px">溜</span><div><b>溜め</b>毎ターン回せる。「回さない」を選ぶたびに、攻撃列の仲間に溜めが1つたまる。溜めた仲間が一周して攻撃列に戻ると、最初の一撃が強くなる。戦士と騎士は' + CHARGE.cap + 'つまで（1つにつき+' + Math.round(CHARGE.per * 100) + '%）、ほかの仲間は1つで満タン（+100%）。</div>'; });
   });   // chargeUsed：このターンの回転で使った溜め（突入技に効かせる。ターンの始めで0）   // 第4章の試作（ステージ4設計書・手順2）。URL に ?deep4 を付けたときだけ
   // 溜め（試作）の目盛り：攻撃列の左の帯（攻撃の字の下）に、数字と●×最大。ここだけに出す（同じ状態を2か所に出さない）
   function chargeMeter() {
@@ -7083,7 +7088,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const chgOf = (u) => (u ? (u.chgUse || 0) + uChg(u) : 0);   // 予告（選ぶ場面）はたまっている数、回したあとは使う数
   const frontChg = () => Math.max(0, ...grid[0].map(uChg));
   const enterChg = () => Math.max(0, ...grid[1].map(uChg));   // 次に回すと攻撃列に入る仲間（補助列）の溜め
-  function chgFirst(raw, sup, n) { return n > 0 ? Math.ceil(raw * (1 + CHARGE.per * n)) + sup : raw + sup; }
+  // v6.2.0（2026-12-30 承認）：溜めの固有差。戦士・騎士は3つまで（1つ+50%）、ほかの5人は1つで満タン（+100%）。数値は EXP.charge と EXP.charge.by の1か所
+  const chgT = (u) => (CHARGE.by && u && CHARGE.by[u.job || u.id]) || CHARGE, chgCap = (u) => chgT(u).cap, chgPct = (u, n) => Math.round(chgT(u).per * n * 100);
+  const enterPct = () => Math.max(0, ...grid[1].map((u) => chgPct(u, uChg(u))));   // 次に回すと放つ一撃の、いちばん大きい上がり幅（%）
+  function chgFirst(raw, sup, n, u) { return n > 0 ? Math.ceil(raw * (1 + chgT(u).per * n)) + sup : raw + sup; }
   const gaugeOn = () => false;   // v5.10.54：遠征の気力をなくした（溜め）。v5.10.55：チュートリアルも溜めにしたので、気力はどこにも出ない
   // 粘りつく大スライム（v5.9.0）：回すのに要る気力が増える。v5.10.14（Jiro さん承認・案B）：増えるのはその戦闘で最初に回すときだけ（2回目からはふだんどおり）。回した回数は stats.rot（戦闘の保存に入る）
   const rotCost = () => (enemy && enemy.rotCost && !(stats && stats.rot) ? enemy.rotCost : EXP.rot.cost);
@@ -7207,8 +7215,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function sumCells(u, r, en, rp, sup, dfn, half, hs, total, cn) {
     if (hs.length > 1) return hs.slice(0, 5).map((d, i) => ({ v: (i ? '+' : '') + d, t: (i + 1) + '本目' })).concat([{ v: total, t: 'ダメージ', k: 't' }]);
     const base = r === 0 ? u.atk : u.ranged, add = rp.filter((x) => !x.hit), fg = rp.find((x) => x.id === 'fang'), ea = en && en.atk ? en.atk : 0, rs = add.reduce((a, x) => a + x.n, 0);
-    let raw = base + rs + ea, v = (cn ? Math.ceil(raw * (1 + CHARGE.per * cn)) : raw) + sup + (fg ? fg.n : 0) - dfn; if (half || v !== total) return null;
-    const mk = (m) => [{ v: base, t: '攻撃' }].concat(m ? (rs ? [{ v: '+' + rs, t: 'レリック', k: 'r' }] : []) : add.map((x) => ({ v: '+' + x.n, t: relD(x.id).name, k: 'r' })), ea ? [{ v: '+' + ea, t: '突入技' }] : [], cn ? [{ v: '×' + (1 + CHARGE.per * cn), t: '溜め' + cn, k: 'c' }] : [], sup ? [{ v: '+' + sup, t: '補助' }] : [], fg ? [{ v: '+' + fg.n, t: '狩人の牙', k: 'r' }] : [], dfn ? [{ v: '-' + dfn, t: '敵の防御', k: 'd' }] : [], [{ v: total, t: 'ダメージ', k: 't' }]);
+    let raw = base + rs + ea, v = (cn ? Math.ceil(raw * (1 + chgT(u).per * cn)) : raw) + sup + (fg ? fg.n : 0) - dfn; if (half || v !== total) return null;
+    const mk = (m) => [{ v: base, t: '攻撃' }].concat(m ? (rs ? [{ v: '+' + rs, t: 'レリック', k: 'r' }] : []) : add.map((x) => ({ v: '+' + x.n, t: relD(x.id).name, k: 'r' })), ea ? [{ v: '+' + ea, t: '突入技' }] : [], cn ? [{ v: '×' + (1 + chgT(u).per * cn), t: '溜め' + cn, k: 'c' }] : [], sup ? [{ v: '+' + sup, t: '補助' }] : [], fg ? [{ v: '+' + fg.n, t: '狩人の牙', k: 'r' }] : [], dfn ? [{ v: '-' + dfn, t: '敵の防御', k: 'd' }] : [], [{ v: total, t: 'ダメージ', k: 't' }]);
     const C = mk(false); if (C.length > 6 || (innerWidth < 360 && C.length > 5)) return mk(true).map((c) => (c.t === '敵の防御' ? Object.assign(c, { t: '防御' }) : c.t === '狩人の牙' ? Object.assign(c, { t: '牙' }) : c));
     if (C.length > (innerWidth < 360 ? 4 : 5)) C.forEach((c) => { if (c.k === 'r') { const x = rp.find((y) => relD(y.id).name === c.t); if (x) c.t = RSN[x.id]; } }); return C;   // 枠が多いときは、ほかの所と同じ短い名前（構え・鐘）
   }
@@ -7266,7 +7274,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady) && !(hpAt && hpAt.get(m) <= 0)) sup = m.atkSup; }
     let t = 0;
     const T = F || targetFoe(), cn = r === 0 && entering && chargeOn() ? chgOf(u) : 0;
-    for (let i = 0; i < hitsN; i++) t += foeHit(i === 0 ? chgFirst(power + ue1, sup, cn) : power, T, r === 0 && entering);
+    for (let i = 0; i < hitsN; i++) t += foeHit(i === 0 ? chgFirst(power + ue1, sup, cn, u) : power, T, r === 0 && entering);
     const rel = relAtk(u, r, r === 0 && entering && R.entry && !!u.entry, entering ? 0 : stayFc(), T, r === 0 && entering);   // 表示だけ（v5.8.14）
     return { val: t, buf: sup > 0, half: foeShare(T) < 1, rel };
   }
@@ -7412,7 +7420,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp" title="突入技 ' + u.entry.name + '">突</i>' : '';
     return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent +
       '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="val' + (p <= 35 ? ' low' : '') + '" cx="50" cy="50" r="47" stroke-dasharray="' + (p / 100 * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1) + '"/></svg>' + '<i class="hpb' + (p <= 35 ? ' low' : '') + '"><b style="width:' + p + '%"></b></i>' +
-      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= CHARGE.cap ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
+      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= chgCap(u) ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '<u></u>'.repeat(Math.max(0, chgCap(u) - uChg(u))) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
   }
   const ROWLBL = ['攻撃列', '補助列', '回復列'];
 
@@ -7665,9 +7673,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     let sup = 0;
     if (r === 0) { const m = src[1][c]; if (m && m.atkSup > 0 && (fresh || m.atkReady)) sup = m.atkSup; }
     const T = targetFoe(), hs = [], cn = r === 0 && entering && chargeOn() ? chgOf(u) : 0; let total = 0;
-    for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + ue1, sup, cn) : power, T, r === 0 && entering); hs.push(d); total += d; }
+    for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + ue1, sup, cn, u) : power, T, r === 0 && entering); hs.push(d); total += d; }
     const rp = relAtk(u, r, r === 0 && entering && R.entry && !!u.entry, entering ? 0 : stayFc(), T, r === 0 && entering);
-    return { txt: hitText(u, power, sup, foeDef(T), foeShare(T) < 1, hs, total, rp) + (cn ? '（1発目は溜め' + cn + 'で×' + (1 + CHARGE.per * cn) + '）' : ''), total, T };
+    return { txt: hitText(u, power, sup, foeDef(T), foeShare(T) < 1, hs, total, rp) + (cn ? '（1発目は溜め' + cn + 'で×' + (1 + chgT(u).per * cn) + '）' : ''), total, T };
   }
   function fxWinDmg(r, c) {
     const src = fxCur.plan === 'rot' ? previewGrid() : grid, u = src[r][c]; if (!u) return false;
@@ -8428,10 +8436,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function peekHTML(u) {
     const pos = posOfUnit(u), r = pos ? pos.r : -1, act = activeStats(r, u), p = pct(u);
     return '<div class="pk-head"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' +
-      '<span class="pk-id"><b class="disp">' + u.name + '</b><span class="uc-tags">' + (u.age != null ? '<span class="uc-tag ph-' + u.phase + '">' + u.jname + (EXPM() ? '' : '・' + u.age + '歳・' + u.phaseLabel) + '</span>' : '') + '<span class="uc-tag">' + ROLE[u.cls] + '</span>' +
+      '<span class="pk-id"><b class="disp">' + u.name + '</b><span class="uc-tags">' + (u.age != null ? '<span class="uc-tag ph-' + u.phase + '">' + u.jname + (EXPM() ? '' : '・' + u.age + '歳・' + u.phaseLabel) + '</span>' : '') + '<span class="uc-tag tg-role">' + ROLE[u.cls] + '</span>' +
       (r >= 0 ? '<span class="uc-tag pk-row r' + r + '">' + [ICON.sword, ICON.star, ICON.plus][r] + ROWLBL[r] + '</span>' : '') +
-      (u.heal ? '<span class="uc-tag r2">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span>' : '') + '</span></span>' +
-      '<span class="pk-hp"><b class="disp">' + ICON.heart + u.hp + '<small> / ' + u.max + '</small></b><span class="uc-hpbar' + (p <= 35 ? ' low' : '') + '"><i style="width:' + p + '%"></i></span></span>' +
+      (u.heal ? '<span class="uc-tag r2 tg-hl">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span><span class="uc-tag r2 tg-hs">' + ICON.plus + '+' + u.heal + '</span>' : '') + '</span></span>' +
+      '<span class="pk-hp"><b class="disp">' + ICON.heart + u.hp + '<small> / ' + u.max + '</small></b><span class="uc-hpbar' + (p <= 35 ? ' low' : '') + '"><i style="width:' + p + '%"></i></span>' + (chargeOn() ? '<small class="pk-chg">溜め' + chgCap(u) + 'つで+' + chgPct(u, chgCap(u)) + '%</small>' : '') + '</span>' +   // v6.2.0：この仲間の溜めは何個で満タンか・そのときの一撃
       '<button type="button" class="pk-x" aria-label="閉じる">' + ICON.x + '</button></div>' +
       (r >= 0 ? '<p class="pk-role">' + roleText(u, r) + '</p>' : '') +
       ((RX().entry && u.entry) ? '<p class="pk-extra">' + (RX().entry && u.entry ? '<span><b class="disp">突入技「' + u.entry.name + '」</b>' + u.entry.desc + '<em class="pk-when">回して攻撃列に入ったターンだけ出る</em></span>' : '') + (u.inherit ? '<span>' + u.inherit.from + '（' + u.inherit.fromJob + '）から継承</span>' : '') + (u.trait ? '<span>素質「' + TRAITS[u.trait].name + '」' + TRAITS[u.trait].desc + '</span>' : '') + (run && run.mentors && run.mentors[u.job] && run.mentors[u.job].uid !== u.uid ? '<span>教官' + run.mentors[u.job].name + 'の指導：攻撃+' + RUN.mentorAtk + '・最大HP+' + RUN.mentorHp + '</span>' : '') + (u.equips && u.equips.length ? '<span>装備：' + u.equips.join('・') + '</span>' : '') + '</p>' : '') +
@@ -8661,7 +8669,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // ボタンには●だけを出す。回せない理由は、押したときの吹き出しで返す（v5.1.58：常に文字を並べない）
     b.dataset.why = bound ? '縛られている。このターンは「回さない」だけ' : low ? '気力が足りない・' + (wait <= 1 ? '次のターンに回せる' : 'あと' + wait + 'ターンで回せる') : '';   // 何が足りないかを先に言う（v5.6.4）
     setMeter(m, on ? (h ? '<span class="pips">' + h + '</span>' : '') : '');
-    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : gaugeOn() ? '隊列を回す（気力' + cost + 'を使う。今' + g + '）' : '隊列を回す' + (chargeOn() && enterChg() ? '（溜め' + enterChg() + 'を使う。一撃+' + Math.round(CHARGE.per * enterChg() * 100) + '%）' : '')));
+    b.setAttribute('aria-label', (bound ? '回せない：縛られている。このターンは「回さない」のみ' : low ? '回せない：気力' + g + '／' + cost + '。' + sub : gaugeOn() ? '隊列を回す（気力' + cost + 'を使う。今' + g + '）' : '隊列を回す' + (chargeOn() && enterChg() ? '（溜め' + enterChg() + 'を使う。一撃+' + enterPct() + '%）' : '')));
   }
   /* 選ぶ前に結果を見せる（v5.3.0）：「回す」「維持」のボタンに、それぞれを選んだときにこのターン受けるダメージを出す。
      盤の赤い数字（-17）と同じ計算・同じ見た目。敵の予告（上）と盤を見比べなくても、押す場所で決められる。数値・計算は変えない */
@@ -8753,14 +8761,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 背の低い画面（高さ700px以下）と三位一体では、ほかの「おまけの行」（.x）と同じく出さない（溜めの数は攻撃列の左の目盛りに出ている。v5.10.54）
   function chgRow(rot) {   // v5.10.59：本人の溜め。「回す」は入る仲間の溜め、「回さない」は攻撃列の仲間に+1
     // v5.10.79（指示書 2026-12-22 項目5）：誰の溜めかを名前で。攻撃列（入る列）に2人いれば2人分を1行ずつ（以前は多いほうの数だけ）
-    const cap = CHARGE.cap, pct = (k) => Math.round(CHARGE.per * k * 100);
     const row = (u, say, txt, cls, k) => '<span class="oc-r oc-chg x" data-k="chg' + (k || '') + '" data-say="' + say + '"><i>' + (u ? u.name : '溜め') + '</i><b class="' + cls + '">' + txt + '</b></span>';
     if (rot) { const L = grid[1].filter((u) => uChg(u));
       if (!L.length) return row(null, '溜めなし', 'なし', '');
-      return L.map((u, k) => row(u, u.name + 'が溜め' + uChg(u) + 'を使う、一撃+' + pct(uChg(u)) + '%', '溜め' + uChg(u) + ' 一撃+' + pct(uChg(u)) + '%', 'up', k)).join(''); }
+      return L.map((u, k) => row(u, u.name + 'が溜め' + uChg(u) + 'を使う、一撃+' + chgPct(u, uChg(u)) + '%', '溜め' + uChg(u) + ' 一撃+' + chgPct(u, uChg(u)) + '%', 'up', k)).join(''); }
     const F = grid[0].filter((u) => u && u.hp > 0);
     if (!F.length) return '<span class="oc-r oc-chg x" data-k="chg" data-say="攻撃列が空で、溜めはたまらない"><i>溜め</i><b class="max">なし</b></span>';   // v5.10.61：攻撃列が空のときは「0→1」と出さない（たまる仲間がいない）
-    return F.map((u, k) => { const n = uChg(u), full = n >= cap; return row(u, u.name + (full ? 'の溜め' + n + '、最大で増えない' : 'の溜め' + n + 'から' + Math.min(cap, n + 1)), '溜め ' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)), full ? 'max' : 'up', k); }).join('');
+    return F.map((u, k) => { const n = uChg(u), cap = chgCap(u), full = n >= cap; return row(u, u.name + (full ? 'の溜め' + n + '、最大で増えない' : 'の溜め' + n + 'から' + Math.min(cap, n + 1)), '溜め ' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)), full ? 'max' : 'up', k); }).join('');
   }
 
 
@@ -8850,7 +8857,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const ch = phase === 'choose' && !!enemy, pr = phase === 'prep' && !!enemy && !!grid;
     const rb = $('btnRotate'), sb = $('btnStay'), st = $('btnStart');
     [rb, sb, st].forEach((b) => b.classList.add('oc'));
-    rb.classList.toggle('chgmax', ch && chargeOn() && enterChg() >= CHARGE.cap);   // v5.10.57（UI指示書v2 A1）：回す札の金は、溜めが最大のときの枠だけ
+    rb.classList.toggle('chgmax', ch && chargeOn() && enterPct() >= 150);   // v5.10.57（UI指示書v2 A1）：回す札の金は、溜めが最大のときの枠だけ。v6.2.0：一撃+150%（戦士・騎士の溜め3）のときだけ。1つで満タンの仲間では付けない（毎回金になると「今すぐ回せ」に見えるため）
     let hs = '', hr = '', hp = '', lit = [false, false, false], cost = [null, null, null], luk = [null, null, null];
     if (ch) {
       const Ls = outlook(grid, false, false), Lr = rb.disabled ? null : outlook(previewGrid(), true, true);
@@ -10009,10 +10016,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const en1 = (en && en.atk && en.hits ? en.atk : 0) + (r === 0 && en && en.hits && relOn('bell') ? relD('bell').entryAtk : 0);   // 勢いの鐘も1本目の矢だけ（v5.9.9）
     const cn = r === 0 && u.entered && chargeOn() ? u.chgUse || 0 : 0;   // 溜め（v5.10.57）：回されて入った仲間の最初の一撃
     if (cn) {   // v5.10.91：溜めを放つ音は、攻撃の前に仲間が光る瞬間に（前は攻撃の音と重なっていた）。ダメージの計算と文より先に
-      try { SFX.combo(cn, true); } catch (e) { /* 音なし */ }
+      try { SFX.combo(Math.max(1, Math.round(chgPct(u, cn) / 50)), true); } catch (e) { /* 音なし */ }
       actPlay(tokEl(r, c), 'flash'); actGlow(tokEl(r, c), 'chg', 420); await wait(300);
     }
-    for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + en1, sup, cn) : power, T, r === 0 && !!u.entered); hs.push(d); total += d; }
+    for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + en1, sup, cn, u) : power, T, r === 0 && !!u.entered); hs.push(d); total += d; }
     T.hp = Math.max(0, T.hp - total); syncParty();
     if (stats) { stats.dealt[u.uid] = (stats.dealt[u.uid] || 0) + total; stats.who[u.uid] = u; if (u.dealt != null) u.dealt += total; }
     say(u.name + (r === 1 ? 'の間接攻撃' : 'の攻撃') + (enemy.party ? '　→' + T.name : '') + (sup ? '（攻撃補助+' + sup + '）' : '') + (half ? '（像が肩代わりして半減）' : '') + (rp.length ? '（' + relTxt(rp) + '）' : '') + '　' + total + 'ダメージ');
@@ -10371,7 +10378,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       await wait(RM ? 60 : 520);
       await mainBand('entry26', '攻撃列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
-    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('攻撃列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + CHARGE.per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('攻撃列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + chgT(cu).per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
@@ -10422,7 +10429,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rotateGrid();
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
-    if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + Math.round(CHARGE.per * u.chgUse * 100) + '%。')); }
+    if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + chgPct(u, u.chgUse) + '%。')); }
     if (stats) stats.rot = (stats.rot || 0) + 1;   // v5.10.14：この戦闘で回した回数（粘りつく大スライムの気力）
     say('隊列を回した。補助が再び使える。');
     if (relOn('incense')) {
@@ -10535,7 +10542,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
           const sD = new Set(); if (a && a.dmg && !a.pierce && fr === 0) L.hurt.forEach((h) => { const c = g[0].indexOf(h.u); if (c >= 0 && g[1][c] && g[1][c].defSup > 0) sD.add(g[1][c]); });
           const sA = g[0].map((u, c) => (u ? g[1][c] : null)).filter((m) => m && m.atkSup > 0);
           units(g).forEach(({ u }) => { const h = L.hurt.find((x) => x.u === u), f = S0.get(u); u.hp = Math.max(0, (f != null ? f : u.hp) - (h ? h.d : 0)); });
-          if (rot) { stayN = 0; units(g).forEach(({ u, r }) => { u.atkReady = u.defReady = true; if (r === 0) u.chg = 0; }); } else if (t > 1) { stayN += 1; g[0].forEach((u) => { if (u && u.hp > 0) u.chg = Math.min(CHARGE.cap, (u.chg || 0) + 1); }); }
+          if (rot) { stayN = 0; units(g).forEach(({ u, r }) => { u.atkReady = u.defReady = true; if (r === 0) u.chg = 0; }); } else if (t > 1) { stayN += 1; g[0].forEach((u) => { if (u && u.hp > 0) u.chg = Math.min(chgCap(u), (u.chg || 0) + 1); }); }
           sA.forEach((m) => { m.atkReady = false; }); sD.forEach((m) => { m.defReady = false; });
           enemy.hp = L.left; grid = g.map((R) => R.map((u) => (u && u.hp > 0 ? u : null))); if (enemy.hp <= 0 || !units().length) break;
           bound = !!a && a.rule === 'bind'; turn = t + 1; phase = 'choose';
@@ -10577,7 +10584,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
-    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; stayPose = !RM; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < CHARGE.cap) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false, RM ? null : 0.3 / SPD); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; stayPose = !RM; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < chgCap(u)) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false, RM ? null : 0.3 / SPD); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   function coverProgress() {
@@ -10840,7 +10847,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       await tutSay('灯は攻撃列でいちばん熱い。だから前は戦い、補助列は助け、回復列は休む', null, 'bottom')   /* 3列を光らせると、背の低い画面で見出しの置き場がない */; if (!T()) return;
       // D 溜めと回す（23〜25）
       await tutSay('「回さない」を選ぶと、灯の熱が攻撃列の仲間に移り、溜めが1つたまる（駒の印が増える）', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;   // v5.10.55：気力の代わりに溜め（1つ前のターンで「回さない」を押している）
-      await tutSay('溜めは' + CHARGE.cap + 'つまで。回しても消えない', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;
+      await tutSay('戦士と騎士の溜めは' + CHARGE.cap + 'つまで。ほかの仲間は1つで満タン。回しても消えない', () => bd().querySelector('.strip.r0 .uchg') || bd().querySelector('.strip.r0'), 'bottom'); if (!T()) return;
       tut.rotShown = true; render();
       tut.arrows = true;
       tutAsk('「回す」：並びが1段ずつずれる。攻撃列の仲間は回復列へ', () => $('btnRotate'), 'btnRotate', 'top');
@@ -11568,7 +11575,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       recall: 0.5,   // 休息・報酬の「呼び戻す」：最後に倒れた仲間が、最大HPのこの割合で戻る（強化と最大HPはそのまま）
     // 気力：回すには cost が要り、毎ターン gain たまる（考えずに毎ターン回すだけでは勝てないように）
     rot: { start: 2, gain: 1, cost: 2, cap: 3 },   // 気力（v5.10.54 からはチュートリアルだけ。遠征は溜め）
-    charge: { per: 0.5, cap: 3, mode: 'first', order: 'pre', unit: true },   /* v5.10.59（2026-12-17 承認）：溜めは攻撃列で待った本人に乗り、一周して攻撃列に戻ったときの最初の一撃で使う。1つ+50%。一巡りの灯はなし */   // 溜め：「回さない」で+1（最大 cap）、回すと全部使う。v5.10.57（2026-12-14 承認）：回されて攻撃列に入った仲間の、そのターンの最初の一撃（突入技の上がる分を含む・補助は足す前）×(1+per×溜め) 切り上げ。以前（v5.10.54〜56）は突入技の上がる分だけ ×(1+0.5×溜め)。mode・order は自動プレイ（tools/expsim.mjs）と同じ決まりにするための印
+    charge: { per: 0.5, cap: 3, mode: 'first', order: 'pre', unit: true, by: { samurai: { per: 1, cap: 1 }, archer: { per: 1, cap: 1 }, witch: { per: 1, cap: 1 }, cleric: { per: 1, cap: 1 }, monk: { per: 1, cap: 1 } } },   /* by：v6.2.0（2026-12-30 承認）職業ごとの溜め。書いていない戦士・騎士は per・cap のまま */   /* v5.10.59（2026-12-17 承認）：溜めは攻撃列で待った本人に乗り、一周して攻撃列に戻ったときの最初の一撃で使う。1つ+50%。一巡りの灯はなし */   // 溜め：「回さない」で+1（最大 cap）、回すと全部使う。v5.10.57（2026-12-14 承認）：回されて攻撃列に入った仲間の、そのターンの最初の一撃（突入技の上がる分を含む・補助は足す前）×(1+per×溜め) 切り上げ。以前（v5.10.54〜56）は突入技の上がる分だけ ×(1+0.5×溜め)。mode・order は自動プレイ（tools/expsim.mjs）と同じ決まりにするための印
     // 回転コンボ（v5.4.5）：回すたびに+1。満タン（max）になる回転で、その回転で攻撃列に入った仲間の突入技が mul 倍になり、0に戻る。戦闘ごとに0から
     combo: { max: 3, mul: 2, from: 1 },
     // 灯（試作・段階3。URL に ?lamp を付けたときだけ。2026-11-15 ユーザー承認の数値）：攻撃列に宿り、維持で gain 段育つ（最大 max）。攻撃列の攻撃+atk×段。
@@ -12496,7 +12503,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     grid = B.grid.map((row) => row.map(U));
     toPrep(false);
     enemy = B.enemy;
-    run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); } }); supTrim();   // 旧セーブのスタミナ（sta）は読み捨てる。なくした補助も0に（v5.10.91）
+    run.members.forEach((m) => { const x = B.units[m.uid]; if (x) { const { sta, ...rest } = x; Object.assign(m, rest); if (m.chg) m.chg = Math.min(chgCap(m), m.chg); } }); supTrim();   /* v6.2.0：前の版で2つ以上ためた仲間は、その仲間の満タンまでにする */   // 旧セーブのスタミナ（sta）は読み捨てる。なくした補助も0に（v5.10.91）
     turn = B.turn; gauge = B.gauge; charge = frontChg(); chargeUsed = 0;   /* v5.10.59：溜めは仲間ごと（units の chg）。前の版の列の溜めは読み捨てる */ stayN = B.stayN;
     tgtId = B.tgtId; swappedOnce = true;
     snapshot = B.snap.map((x) => ({ u: U(x.uid), r: x.r, c: x.c })).filter((x) => x.u);
