@@ -37,7 +37,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const { p, errs, ctx } = await page({ runs: 3, clears: 1, ach: { first: 1 }, won: { 'std:1': 1 }, zk: { seen: {}, kill: {}, talk: { 1: 1 } } });
     await p.click('#storyBtn'); await p.waitForTimeout(300);
     const L = await p.evaluate(() => [...document.querySelectorAll('#slList .sl-item')].map((x) => (x.classList.contains('lock') ? 'L:' : '') + x.querySelector('b').textContent));
-    ok(L.length === 19 && L[0] === '環廊の物語' && L.slice(1, 7).every((t) => /^L:(深さ\d の物語|深さ\dの物語|結末).*？？？/.test(t)) && L[7] === '隊の会話　灯を継ぐ理由' && L.slice(8, 11).every((t) => /^L:隊の会話.*？？？/.test(t)) && L.slice(11, 18).every((t) => /^L:.+の話　0 \/ 3$/.test(t)) && /^L:最後の1話　？？？/.test(L[18]), '3 一覧：冒頭の物語・深さごとの物語4つ・結末2つ・隊の会話4つ・仲間の話7人・最後の1話（v6.1.0）。見ていないものは「？？？」 ' + JSON.stringify(L));
+    ok(L.length === 20 && /^L:道中の会話　0 \/ 22$/.test(L[19]) && L[0] === '環廊の物語' && L.slice(1, 7).every((t) => /^L:(深さ\d の物語|深さ\dの物語|結末).*？？？/.test(t)) && L[7] === '隊の会話　灯を継ぐ理由' && L.slice(8, 11).every((t) => /^L:隊の会話.*？？？/.test(t)) && L.slice(11, 18).every((t) => /^L:.+の話　0 \/ 3$/.test(t)) && /^L:最後の1話　？？？/.test(L[18]), '3 一覧：冒頭の物語・深さごとの物語4つ・結末2つ・隊の会話4つ・仲間の話7人・最後の1話（v6.1.0）・道中の会話（v6.3.0）。見ていないものは「？？？」 ' + JSON.stringify(L));
     await p.click('#slList .sl-item[data-k="3"]', { force: true }); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.getElementById('talkView').hidden), '3 開いていない会話は押しても始まらない');
     await p.click('#slList .sl-item[data-k="1"]'); await p.waitForTimeout(500);
