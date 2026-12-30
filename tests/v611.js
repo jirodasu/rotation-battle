@@ -56,14 +56,14 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
   const card = () => p.evaluate(() => { const c = document.getElementById('talkCard'); return c.hidden ? null : [document.getElementById('tcSmall').textContent, document.getElementById('tcTitle').textContent, document.getElementById('tcWho').textContent].join('|'); });
   await end(p, 'std', 'warrior', true);
   if (await p.evaluate(() => !document.getElementById('story').hidden)) { await p.click('#stSkip'); await p.waitForTimeout(300); }
-  ok((await card()) === '仲間の話|「こげた焼き菓子」|トワの話　1 / 3', '5 結末のあと、主役の札 ' + await card());
-  await p.click('#tcLater'); await p.waitForTimeout(200); ok((await card()) === '仲間の話|「四回目の話」|オリの話　1 / 3', '5 次に相棒の札 ' + await card());
+  ok((await card()) === '仲間の話|「1枚多い皿」|トワの話　1 / 3', '5 結末のあと、主役の札 ' + await card());
+  await p.click('#tcLater'); await p.waitForTimeout(200); ok((await card()) === '仲間の話|「うそが下手」|オリの話　1 / 3', '5 次に相棒の札 ' + await card());
   await p.click('#tcGo'); await p.waitForTimeout(300); ok(await p.evaluate(() => !document.getElementById('talkView').hidden && document.getElementById('talkView').classList.contains('inn') && document.getElementById('tkSmall').textContent === 'オリの話　1 / 3'), '5 会話の小見出し・宿の色');
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(240); await p.mouse.click(195, 400); } await p.waitForTimeout(300);
   z = await cs(p); ok(z.read.cleric === 1 && z.read.warrior === 0 && !(await card()) && await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('talkView').hidden), '5 読んだ話だけ記録・結果の画面へ ' + JSON.stringify(z.read));
   ok(await p.evaluate(() => !Object.keys((JSON.parse(localStorage.getItem('rb-exp')).zk || {}).talk || {}).length), '5 隊の会話の記録（zk.talk）には書かない');
   await end(p, 'std', 'warrior', true); if (await p.evaluate(() => !document.getElementById('story').hidden)) { await p.click('#stSkip'); await p.waitForTimeout(300); }
-  ok((await cs(p)).open.warrior === 2 && /こげた焼き菓子/.test(await card() || ''), '5 「あとで」の話が残っていれば、次の札はその話から ' + await card());
+  ok((await cs(p)).open.warrior === 2 && /1枚多い皿/.test(await card() || ''), '5 「あとで」の話が残っていれば、次の札はその話から ' + await card());
   await p.click('#tcLater'); await p.waitForTimeout(200); await p.click('#tcLater'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.__rb.goTitle(); }); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('storyBtn').click()); await p.waitForTimeout(200);
   ok(await p.evaluate(() => { const e = document.querySelector('#slList [data-k="cs:warrior"]'); return /トワの話　2 \/ 3/.test(e.textContent) && /まだ読んでいない/.test(e.textContent) && document.querySelector('#slList [data-k="cs:monk"]').classList.contains('lock'); }), '5 一覧に「トワの話　2 / 3・まだ読んでいない」。0話の人は押せない');
@@ -93,7 +93,7 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
   // v6.2.2：前の版の保存で、開いた数・読んだ数・最後の選びがそのまま残る（改訂版の文に差し替えても、読んだ話は読んだまま）
   { const o0 = { warrior: 3, knight: 2, samurai: 1, archer: 0, witch: 3, cleric: 2, monk: 1 }, r0 = { warrior: 2, knight: 2, samurai: 0, archer: 0, witch: 3, cleric: 1, monk: 1 };
     p = await open({ runs: 9, clears: 6, ach: { first: 1 }, cs: { open: o0, read: r0, fin: 'keep' } }); await p.evaluate(() => { window.__rb.goTitle(); document.getElementById('storyBtn').click(); }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#slList [data-k="cs:warrior"]').click()); await p.waitForTimeout(150);
-    const z2 = await cs(p), tt = await p.evaluate(() => [...document.querySelectorAll('#slList [data-k^="cst:"]')].map((e) => e.textContent).join('|')); ok(JSON.stringify([z2.open, z2.read, z2.fin]) === JSON.stringify([o0, r0, 'keep']) && /こげた焼き菓子.*兜の裏.*だれかの好物/.test(tt), '前の版の保存：開いた数・読んだ数・最後の選びが同じで、新しい題で読み返せる ' + JSON.stringify(z2.read) + ' ' + tt); await p.close(); }
+    const z2 = await cs(p), tt = await p.evaluate(() => [...document.querySelectorAll('#slList [data-k^="cst:"]')].map((e) => e.textContent).join('|')); ok(JSON.stringify([z2.open, z2.read, z2.fin]) === JSON.stringify([o0, r0, 'keep']) && /1枚多い皿.*大もり1回券.*幽霊の分/.test(tt), '前の版の保存：開いた数・読んだ数・最後の選びが同じで、新しい題で読み返せる ' + JSON.stringify(z2.read) + ' ' + tt); await p.close(); }
 
   // 7
   for (const [w, h] of [[320, 568], [390, 844]]) { p = await open({ runs: 1, clears: 1, ach: { first: 1 } }, { w, h }); let n = 0; const bad = [];
