@@ -31,7 +31,7 @@ const INVARIANTS = () => {
   const gid = new Set(); onGrid.forEach((u) => { if (gid.has(u.uid)) bad.push('盤面に同じ団員が2人 ' + u.name); gid.add(u.uid); });
   if (run.mode !== 'exp') bad.push('本番が遠征になっていない');
   if (run.members.length > 4) bad.push('遠征の仲間が4人を超えた ' + run.members.length);
-  if (run.node > 10) bad.push('地点が10を超えた ' + run.node);
+  if (run.node > window.__rb.EXP.nodes) bad.push('地点が' + window.__rb.EXP.nodes + 'を超えた ' + run.node);   // v6.2.0：6.0.0 で20地点になったのに10のままだった
   if (R.cols !== 2 || document.querySelectorAll('#board .slot').length !== 6) bad.push('盤が3列×2マスでない cols=' + R.cols);
   document.querySelectorAll('#board .tok .nm u, .ehpn, #rvRoster small').forEach((e) => { if (/NaN|undefined/.test(e.textContent)) bad.push('表示に NaN/undefined: ' + e.textContent); });
   return bad;
