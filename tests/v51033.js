@@ -22,7 +22,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ok(pages.every((x) => x.sc && x.bg), w + ' 1 冒頭の4枚とも背景の場面 ' + JSON.stringify(pages.map((x) => x.sc && x.bg)));
     ok([2, 3].every((i) => pages[i].mimu >= 3), w + ' 1 三・四に MiMU の絵 ' + JSON.stringify(pages.map((x) => x.mimu)));
     ok(pages[3].hand && !pages[2].hand, w + ' 2 四に灯の受け渡し');
-    ok(pages[0].txt.startsWith('地の底に') && pages[3].txt.startsWith('灯は、かかげた者'), w + ' 4 文字は前のまま ' + pages[0].txt + '/' + pages[3].txt);
+    ok(pages[0].txt.startsWith('地の底に') && pages[3].txt.startsWith('灯は、持っている'), w + ' 4 文字は決めた文（v6.2.4 のやさしい文） ' + pages[0].txt + '/' + pages[3].txt);
     ok(pages.every((x) => x.gap >= 0), w + ' 4 場面が文字と重ならない ' + JSON.stringify(pages.map((x) => Math.round(x.gap))));
     // 3 結末
     const end = await p.evaluate(() => { const d = document.getElementById('stGo'); d.click(); return 1; });

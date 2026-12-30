@@ -72,7 +72,7 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
   await p.evaluate(() => document.querySelector('#slList [data-k="csb"]').click()); ok(await p.evaluate(() => !!document.querySelector('#slList [data-k="open"]')), '5 「物語の一覧へ」で戻る'); await p.close();
 
   // 6
-  for (const [pick, want, last] of [['#stAskX', 'end', /内側から開いた/], ['#stAskY', 'keep', /次のだれかが来る/]]) {
+  for (const [pick, want, last] of [['#stAskX', 'end', /内側から開いた.*家に帰れる/s], ['#stAskY', 'keep', /次の人たちが来たのだ/]]) {
     p = await open({ runs: 20, clears: 19, ach: { first: 1 }, cs: { open: full(3), read: Object.assign(full(3), { monk: 2 }), fin: '' } }, { talk: true, w: want === 'end' ? 320 : 390, h: want === 'end' ? 568 : 844 });
     const st0 = await p.evaluate(() => JSON.stringify([localStorage.getItem('rb-story'), localStorage.getItem('rb-story2'), localStorage.getItem('rb-dive-st6')]));
     await p.evaluate(() => document.getElementById('storyBtn').click()); ok(await p.evaluate(() => document.querySelector('#slList [data-k="csfin"]').classList.contains('lock')), '6 20話では最後の1話は開かない');

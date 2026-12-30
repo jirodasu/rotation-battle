@@ -8,7 +8,7 @@ const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
 (async () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const want = ['その名は<em>「環廊」</em>。', 'ずっとなくならない宝を', 'こわれた道をなおしながら、', 'さあ、灯を手に取れ！', '有名になりたい者。', 'こぼれた灯を食べたけものたちが、', 'それでも、灯は消えずに残った。'];
+  const want = ['その名は<em>「環廊」</em>。', 'ずっとなくならない宝を', 'こわれた道をなおしながら、', 'さあ、灯を手に取れ！', '有名になりたい者。', 'こぼれた灯を食べたけものたちが、', 'それでも、灯は消えていない。'];
   const old = ['尽きぬ富', 'ほつれた道', 'あまたの冒険者', '喰らった獣'];
   ok(want.every((w) => src.includes(w)) && old.every((w) => !src.includes(w)), '1 承認した文になり、前の言い回しは残っていない');
   const b = await launch();
