@@ -90,6 +90,11 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
     ok(st0 === await p.evaluate(() => JSON.stringify([localStorage.getItem('rb-story'), localStorage.getItem('rb-story2'), localStorage.getItem('rb-dive-st6')])), '6 ほかの物語の既読は変えない'); await p.close();
   }
 
+  // v6.2.2：前の版の保存で、開いた数・読んだ数・最後の選びがそのまま残る（改訂版の文に差し替えても、読んだ話は読んだまま）
+  { const o0 = { warrior: 3, knight: 2, samurai: 1, archer: 0, witch: 3, cleric: 2, monk: 1 }, r0 = { warrior: 2, knight: 2, samurai: 0, archer: 0, witch: 3, cleric: 1, monk: 1 };
+    p = await open({ runs: 9, clears: 6, ach: { first: 1 }, cs: { open: o0, read: r0, fin: 'keep' } }); await p.evaluate(() => { window.__rb.goTitle(); document.getElementById('storyBtn').click(); }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#slList [data-k="cs:warrior"]').click()); await p.waitForTimeout(150);
+    const z2 = await cs(p), tt = await p.evaluate(() => [...document.querySelectorAll('#slList [data-k^="cst:"]')].map((e) => e.textContent).join('|')); ok(JSON.stringify([z2.open, z2.read, z2.fin]) === JSON.stringify([o0, r0, 'keep']) && /こげた焼き菓子.*兜の裏.*だれかの好物/.test(tt), '前の版の保存：開いた数・読んだ数・最後の選びが同じで、新しい題で読み返せる ' + JSON.stringify(z2.read) + ' ' + tt); await p.close(); }
+
   // 7
   for (const [w, h] of [[320, 568], [390, 844]]) { p = await open({ runs: 1, clears: 1, ach: { first: 1 } }, { w, h }); let n = 0; const bad = [];
     for (const j of J) for (const k of [1, 2, 3]) { const L = await p.evaluate(([j, k]) => { const t = window.__rb.csTalkT(j, k); window.__rb.talkPlayT(t); return t.lines.length; }, [j, k]); if (L < 8 || L > 12) bad.push(j + k + ' ' + L + 'せりふ');
