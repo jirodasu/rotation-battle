@@ -1139,6 +1139,7 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 @keyframes tapNod { 50% { transform: translateY(3px); opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .coach.tap::after, .tut-band.tap::after { animation: none; } }
 .coach .co-title { margin-bottom: 0; }
+.coach.slim { padding: 8px 14px 10px; } .coach.slim .co-foot { display: none; } .coach.slim .co-head { float: right; min-height: 0; margin: -2px -4px 0 10px; } .coach.slim .co-title { font-size: 16px; line-height: 1.35; margin: 0; } .coach.slim.tap { padding-bottom: 20px; }   /* v6.2.1：敵のHPと盤のすき間に収める薄い形 */
 /* まだ教えていない所は暗くする・出さない */
 body.tut-dark #board .slot[data-r="1"], body.tut-dark #board .slot[data-r="2"], body.tut-dark #board .strip.r1, body.tut-dark #board .strip.r2 { opacity: 0.16; filter: grayscale(1); transition: opacity .5s, filter .5s; }
 body.tut-dark .sup-ar, body.tut-dark #supAr, body.tut-dark #fxLn { visibility: hidden !important; }
@@ -3858,7 +3859,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.2.0</p>
+    <p class="c-ver" id="cVer">ver 6.2.1</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5390,7 +5391,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "でも、帰ってきた者はひとりもいない。こぼれた灯を食べたけものたちが、今も「門」を守っている。": "But not one of them<br>ever came back.<br>Beasts that ate their spilled flames<br>still guard <em>the gates</em>.",
 "それでも、灯は消えずに残った。門をひとつこえた灯が、次の門を照らしている。": "Even so, the flames did not go out.<br>A flame that passed one gate<br>now lights the way to the next.",
 "倒れた者の灯を拾って、次の者がかかげる。こわれた道をなおしながら、もっと深くへ。人は彼らを「修繕隊」と呼んだ。": "They pick up the flames of the fallen<br>and carry them on.<br>Mending broken paths<br>as they go deeper.<br>People call them <em>the Menders</em>.",
-"灯は、受け渡すもの。前に立つ者がかかげ、名前が燃えつきる前に後ろへ渡す。さあ、灯を手に取れ！": "A flame is meant to be <em>passed on</em>.<br>Hold it high in front, then pass it back<br>before it burns your name away.<br>Now — take up the flame!",
+"灯は、かかげた者の名前を少しずつ燃やして光る。だから、継ぐ。さあ、灯を手に取れ！": "The flame shines by slowly burning<br>the name of whoever holds it.<br><em>So we pass it on.</em><br>Now — take up the flame!",
 "門をくぐり、環廊の底へ。そこに「最初の灯」はあった。": "Through the last gate,<br>to the bottom of the Cloister.<br>There it was: <em>the First Flame</em>.",
 "宝ではなかった。倒れた者たちが残した灯が、輪になって燃えていた。": "It was no treasure.<br>The flames left by the fallen<br>were burning together in a ring.",
 "――道の途中で渡された灯も、その輪の中にあった。": "—<br>The flames handed over along the way<br>were part of that ring too.",
@@ -6066,7 +6067,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.2.0';
+  const APP_VERSION = '6.2.1';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -10694,7 +10695,24 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.9.9 チュートリアルを短く（2026-11-19 通しプレイの指摘 4）：押して進む画面は25→11。1画面の文は30字前後。
   //   見れば分かること（ようこそ・4人の仲間・攻撃列に出た・敵の番・札を見比べる）は削り、気力は「回す」に、回る向きは点線の矢印に、
   //   戦闘中の気づき（補助・回復・回った）は押さずに消える帯（tutNote の帯）にした
-  function placeSpot() { placeSpot0(); tutDimSync(); }
+  function placeSpot() { placeSpot0(); coachClear(); tutDimSync(); }
+  // v6.2.1（2026-12-30 承認）：説明の窓は、敵の名前・HP・予告と、光っている所に重ねない。いつもの場所で重なるときだけ、窓を薄くして（文だけ）、
+  //   敵のHPと盤のすき間・下の欄・ボタンのすぐ上・予告のすぐ下 のうち、いちばん重ならない所へ動かす（盤を隠すのも少し減点する。窓だけが動き、盤と敵は動かない。横長の画面は今までどおり左右に出す）
+  function coachClear() {
+    const c = $('coach'); c.style.top = c.style.bottom = ''; c.classList.remove('slim');
+    if (!tut || c.hidden || (LAND && LAND.matches) || c.classList.contains('over-sheet')) return;
+    const box = (e) => { if (!e || e.hidden || !e.getClientRects().length) return null; const q = e.getBoundingClientRect(); return q.width && q.height ? q : null; };
+    const foe = ['#ename', '#stage .ehp', '#ticket', '#tutIntent'].map((k) => box(document.querySelector(k))).filter(Boolean), sp = box($('spot')), dk = box(document.querySelector('.dock')), bq = box($('board'));
+    const x0 = (innerWidth - c.offsetWidth) / 2, x1 = innerWidth - x0;
+    const cut = (y, h, q) => Math.max(0, Math.min(y + h, q.bottom) - Math.max(y, q.top)) * Math.max(0, Math.min(x1, q.right) - Math.max(x0, q.left));
+    const bad = (y, h) => (sp ? cut(y, h, sp) * 10 : 0) + foe.reduce((a, q) => a + cut(y, h, q), 0);
+    if (!bad(c.offsetTop, c.offsetHeight)) return;
+    if ($('coNext').hidden && !$('coHint').textContent) c.classList.add('slim');
+    const h = c.offsetHeight, gap = foe.length ? Math.max(...foe.map((q) => q.bottom)) + 3 : null;
+    const L = [gap != null && bq && gap + h <= bq.top + 8 ? Math.max(gap, (gap + bq.top - h) / 2) : null, innerHeight - h - 12, dk ? dk.top - h - 10 : null, bq ? bq.top + 4 : null].filter((y) => y != null && y >= safeTop() + 4 && y + h <= innerHeight);
+    const best = L.map((y) => [bad(y, h) + (bq ? cut(y, h, bq) * 0.1 : 0), y]).sort((a, b) => a[0] - b[0])[0];
+    if (best) { c.style.bottom = 'auto'; c.style.top = Math.round(best[1]) + 'px'; }
+  }
   function tutDimSync() {   // 説明の窓が出ていて、光らせる所がないときは、画面全体を暗くする（v5.10.43）
     const d = $('tutDim'); if (!d) return;
     d.classList.toggle('on', !!tut && ((!$('coach').hidden && $('spot').hidden) || !$('tip').hidden));   // 「はじめての仕掛け」の窓（練習の自由な部分で出る）も同じ
@@ -10994,7 +11012,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function goBanner() {   // 「戦闘開始」の文字（地点の帯と同じ見た目・0.9秒）
     const c = $('chapter');
     $('chSmall').textContent = ''; $('chName').textContent = '戦闘開始';
-    c.classList.add('go'); c.hidden = false; chapEnd = Date.now() + 900; placeChapter();
+    c.classList.add('go'); c.hidden = false; chapEnd = Date.now() + 900; placeGo();
     try { SFX.go(); } catch (e) { /* 音なし */ }
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
     clearTimeout(goBanner.t); goBanner.t = setTimeout(() => { c.hidden = true; c.classList.remove('go'); }, 900);
@@ -11013,9 +11031,19 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     setTimeout(() => { c.hidden = true; }, 1950);
   }
   // v5.10.38（修正指示 A2）：地点の帯は盤（仲間の顔・名前・HP）に重ねない。盤のすぐ上（敵の絵のあたり）に置き、入らなければ字を小さくする
+  // v6.2.1（2026-12-30 承認）：「戦闘開始」の文字は、敵の名前・HP・予告に重ねない。仲間のいない列の上に出し、3列とも仲間がいれば下のボタンの欄に出す（0.9秒。盤も敵も動かさない）
+  function placeGo() {
+    const c = $('chapter'), bq = $('board').getBoundingClientRect(), dq = document.querySelector('.dock').getBoundingClientRect(); if (!bq.height) { placeChapter(); return; }
+    c.classList.remove('sm'); c.style.left = c.style.right = '';
+    if (LAND && LAND.matches) { c.style.left = Math.round(bq.left) + 'px'; c.style.right = Math.round(innerWidth - bq.right) + 'px'; }
+    const st = [2, 1, 0].filter((r) => !grid[r].some(Boolean)).map((r) => $('board').querySelector('.strip.r' + r)).filter(Boolean)[0], q = st ? st.getBoundingClientRect() : dq;
+    if (c.offsetHeight > q.height) c.classList.add('sm');
+    c.style.top = Math.round(Math.min(q.top + (q.height - c.offsetHeight) / 2, innerHeight - c.offsetHeight - 4)) + 'px';
+  }
   function placeChapter() {
     const c = $('chapter'); if (c.hidden) return;
-    c.classList.remove('sm'); c.style.top = '';
+    if (c.classList.contains('go')) { placeGo(); return; }
+    c.classList.remove('sm'); c.style.top = c.style.left = c.style.right = '';
     const bd = $('board').getBoundingClientRect(); if (!bd.height) return;
     const top0 = safeTop() + 4;
     let h = c.offsetHeight; if (bd.top - h - 4 < top0) { c.classList.add('sm'); h = c.offsetHeight; }
@@ -13277,7 +13305,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { a: 'far', t: '地の底に、<br>輪のかたちをした<br>大きな聖堂がある。<br>その名は<em>「環廊」</em>。' },
     { a: 'bright', t: 'いちばん深い場所には、<br><em>「最初の灯」</em>が眠っているという。<br>手に入れた者は、<br>ずっとなくならない宝を<br>手にできる、と。' },
     { a: 'party', t: '倒れた者の灯を拾って、<br>次の者がかかげる。<br>こわれた道をなおしながら、<br>もっと深くへ。<br>人は彼らを<em>「修繕隊」</em>と呼んだ。' },
-    { a: 'party2', t: '灯は、<em>受け渡す</em>もの。<br>前に立つ者がかかげ、名前が<br>燃えつきる前に後ろへ渡す。<br>さあ、灯を手に取れ！' }
+    { a: 'party2', t: '灯は、かかげた者の名前を<br>少しずつ燃やして光る。<br><em>だから、継ぐ。</em><br>さあ、灯を手に取れ！' }
   ];
   const STORY_CONT = [
     { a: 'descend', t: 'お金がほしい者。<br>有名になりたい者。<br>ただ、明日を生きたい者。<br>たくさんの冒険者が灯をかかげ、<br>環廊へ降りていった。' },
