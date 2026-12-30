@@ -3051,6 +3051,13 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 @keyframes stIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .st-rest { width: min(280px, 80vw); margin-top: 10px; } .st-restn { display: block; margin-top: 6px; font: 500 12px var(--sans); color: #a59eb3; } .st-rest[hidden], .st-restn[hidden] { display: none; } .st-txt .dl { display: block; text-align: left; line-height: 1.65; margin: 0 auto 10px; max-width: 17.5em; } .st-txt .dl b { display: block; font-size: .78em; color: #f2c46a; letter-spacing: .1em; } .st-prog { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; } .st-prog i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--serif); font-style: normal; border: 1.5px solid #6b6580; color: #a59eb3; } .st-prog i.d { background: #f2c46a; border-color: #f2c46a; color: #1b1206; } .st-prog i.n { border-color: #f2c46a; color: #f2c46a; }
 .v6n { margin: 6px auto; padding: 0 0 0 1.2em; max-width: 21em; display: grid; gap: 10px; text-align: left; font-size: 15px; line-height: 1.6; } .st-ask { display: grid; gap: 10px; width: min(300px, 84vw); margin-top: 6px; } .st-ask[hidden] { display: none; } .st-ask small { text-align: center; font: 500 12px var(--sans); color: #b9b3c6; }
+.vo-bar { position: absolute; z-index: 12; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 6px; border: 1px solid var(--gold); border-radius: 3px; background: #161c2e; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
+.vo-bar.on { opacity: 1; transform: none; } .vo-bar .uc-disc { flex: none; width: 36px; height: 36px; } .vo-t { min-width: 0; display: flex; flex-direction: column; } .vo-t small { font-size: 11px; line-height: 1.15; color: #d9bf84; } .vo-t b { font: 700 14px/1.25 var(--serif); color: #f6ecd2; }
+@media (max-width: 340px) { .vo-t b { font-size: 13px; } .vo-bar { gap: 6px; } .vo-bar .uc-disc { width: 32px; height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .vo-bar { transition: none; transform: none; } }
+.ws-vo, .vo-road { display: flex; align-items: center; gap: 8px; } .ws-vo { margin: 10px 4px 0; text-align: left; font: 500 14px/1.4 var(--serif); color: #efe3c6; } .ws-vo .uc-disc, .vo-road .uc-disc { flex: none; width: 28px; height: 28px; }
+.runv.map-a button.dv-road.camp { width: auto; justify-self: start; align-self: flex-start; min-height: 34px; margin-bottom: -34px; padding: 0 12px; gap: 8px; border: 1px solid rgba(217, 191, 132, .55); border-radius: 20px; background: rgba(30, 36, 58, .9); color: #f3e6c4; cursor: pointer; } .dv-road.camp i { font-style: normal; }
+.vo-list { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, .12); text-align: left; } .vo-list b { display: block; margin-bottom: 4px; color: #f0d491; font-size: 15px; } .vo-list p { display: flex; gap: 10px; margin: 6px 0; font-size: 14px; line-height: 1.5; color: #efe9dc; } .vo-list small { flex: none; width: 3.4em; font-size: 12px; line-height: 1.75; color: #b9c2dc; } .vo-list em { font-style: normal; font-size: 12px; color: #8be0b0; }
 .runv.map-a .dv-road { margin: 0 64px -32px 4px; min-height: 32px; display: flex; align-items: center; text-align: left; font: 500 12.5px/1.35 var(--serif); color: #c3bbd2; animation: stIn .9s ease both; } .runv.map-a.more .dv-road { display: none; } .dv-road { margin: 0; }
 .dv-wall, .dv-book { position: absolute; inset: 8% 10%; display: grid; place-content: center; font-family: var(--serif); font-weight: 800; color: #e9dcc0; text-shadow: 0 1px 0 #000, 0 0 8px #000; }
 .dv-wall { gap: 6px; font-size: 25px; line-height: 1.25; text-align: center; letter-spacing: .12em; } .dv-wall span, .dv-book span { position: relative; justify-self: center; }
@@ -7184,7 +7191,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         + g('BW1', i - 2, i) + g('BW2', i - 1, i + 1) + g('BW3', i, i + 2) + g('TW1', i - 3, i) + g('TW2', i - 2, i + 1) + g('TW3', i - 1, i + 2) + g('TW4', i, i + 3);
       if (sc > 0 && !JW_NG.test(t[i]) && !JW_OPEN.test(t[i - 1]) && !(/[）」』】〉)\]]/.test(t[i - 1]) && /[\u3041-\u309f]/.test(t[i]))) out.add(i);   // 閉じ括弧のすぐあとの助詞（「全快する」か）も行頭に置かない
     }
-    ['こがし', '継がせる', '逃がして', 'くずれ', 'うたえる', 'はずだ'].forEach((w) => { for (let p = t.indexOf(w); p >= 0; p = t.indexOf(w, p + 1)) for (let q = 1; q < w.length; q++) out.delete(p + q); });   // 自動の判定が語の途中で切る言葉（仲間の話。文は変えない）
+    ['こがし', '継がせる', '逃がして', 'くずれ', 'うたえる', 'はずだ', '言いかけた'].forEach((w) => { for (let p = t.indexOf(w); p >= 0; p = t.indexOf(w, p + 1)) for (let q = 1; q < w.length; q++) out.delete(p + q); });   // 自動の判定が語の途中で切る言葉（仲間の話。文は変えない）
     return out;
   }
   function jaWrap(html) {
@@ -9932,7 +9939,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     roster.forEach((u) => { u.entered = false; });   // 突入技は「回して攻撃列に入った」ときだけ
     sel = null; inspect = null; turn = 1; stayN = 0; enemy.bound = false; gauge = gaugeOn() ? EXP.rot.start : 0; charge = 0; chargeUsed = 0;
     logLines = ['戦闘開始。'];
-    battleSave('start');
+    battleSave('start'); voStart();
     runTurn();
   }
 
@@ -9977,7 +9984,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         SFX.heal();   // v5.10.91：光の玉が届いて、仲間が浮く瞬間に鳴らす（前は祈り始めに鳴っていた）
         list.forEach((t) => { t.u.hp += t.g; });
         say(healers.map((h) => h.u.name).join('・') + 'の列回復　' + list.map((t) => t.u.name + '+' + t.g).join('　'));
-        show(list);
+        show(list); voHeal(healers, list);
         await wait(600);
       }
     }
@@ -10125,10 +10132,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       await hitStop(100);
       impactShake();
     } else { SFX.hurt(); vib(24); sparks(cc.x, cc.y, '#ff8a72', 8); }
+    if (v.hp > 0 && v.hp <= v.max * 0.35 && VO[v.job] && v.name === HOUSE[v.job] && !voLowed[v.uid]) { voLowed[v.uid] = 1; voEv('low', [v.job], true); }
     await wait(big ? 400 : 480);
     if (v.hp === 0) {
       say(v.name + 'が倒れた…');
-      SFX.down(); impactShake();
+      SFX.down(); impactShake(); voFell(v);
       if (stats) stats.fallen += 1;
       anim(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.2) rotate(-40deg)', opacity: 0 }], { duration: 300, fill: 'forwards' });
       await wait(320);
@@ -10256,7 +10264,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (phase === 'over' || tut || stats.fallen !== fallen0) return;
     // v5.9.16：「しのいだ」の判（文字）は出さない（Jiro さん）。音と振動の短い手応えだけ残す。判を見せるための待ち（0.8秒）もなくした
     try { SFX.buff(); } catch (e) { /* 音が出せなくても進行は止めない */ }
-    vib(20);
+    vib(20); voEv('hold', ['warrior', 'cleric'].filter(voU), true, 0.8);
   }
 
   /* 分かれ目のターン（v5.10.84・改善提案 第2弾の5）：選んだ手で実際に倒れた人数と、選ばなかった手の予告で倒れる人数を比べ、差がいちばん大きいターンを覚える。
@@ -10304,7 +10312,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     phase = 'resolve';
     Music.set('resolve');
     sel = null; inspect = null;
-    render();
+    render(); if (voPend) { const f = voPend; voPend = null; f(); }
     if (stayPose) {   // v5.10.91：回さないときは沈んで構え直す。いちばん沈んだ所で溜めの音と光
       stayPose = false;
       grid[0].forEach((u, c) => { if (!u || !(u.hp > 0)) return; actPlay(tokEl(0, c), 'sink'); setTimeout(() => actGlow(tokEl(0, c), 'chg', 420), 240 / SPD); });
@@ -10328,6 +10336,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (enemy.party) enemy.party.forEach((f) => { f.defUp = f.defNext || 0; f.defNext = 0; });   // 構え・補助は、次のターンに働く
     tpDone();
     if (!SKIP && $('fx').querySelector('.pop')) await wait(60);   // 最後の数字を読む間（ここまでに約0.5秒出ている。200だと1ターンが1割のびた・tests/fx.js）
+    await voHold(); if (phase === 'over') return;
     popClear();
     turn += 1;
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
@@ -10429,7 +10438,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     phase = 'resolve';
     const old = {};
     $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const b = t.getBoundingClientRect(); old[t.dataset.id] = { x: b.left, y: b.top }; });
-    rotateGrid();
+    const vb = [0, 1].map((r) => grid[r].filter((u) => u && u.hp > 0 && VO[u.job] && u.name === HOUSE[u.job]).map((u) => u.job));
+    rotateGrid(); voPend = () => { if (vb[1].length && voP(0.5)) voEv('front', vb[1], false, 0.7); else voEv('back', vb[0], false, 0.5); };
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
     if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + chgPct(u, u.chgUse) + '%。')); }
@@ -10587,7 +10597,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if ((!tut || tut.free) && !opd) usedMark(rot ? 'rot' : 'stay');   // 18・20 の合図（v5.10.36）
     enemy.bound = false;
     if (rot) doRotate();
-    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; stayPose = !RM; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < chgCap(u)) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); } }); charge = frontChg(); if (up) try { SFX.combo(up, false, RM ? null : 0.3 / SPD); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
+    else { try { SFX.stay(); } catch (e) { /* 音が出せなくても進行は止めない */ } stayN += 1; saveMark = null; stayPose = !RM; if (chargeOn()) { let up = 0; grid[0].forEach((u) => { if (u && u.hp > 0 && (u.chg || 0) < chgCap(u)) { u.chg = (u.chg || 0) + 1; up = Math.max(up, u.chg); if (u.chg >= chgCap(u) && VO[u.job] && u.name === HOUSE[u.job]) { const j = u.job; voPend = () => voEv('charge', [j], false, 0.7); } } }); charge = frontChg(); if (up) try { SFX.combo(up, false, RM ? null : 0.3 / SPD); } catch (e) { /* 音なし */ } } say('隊列はそのまま。' + (relOn('stance') ? '不動の構え　攻撃+' + stanceAtk(stayN) : '')); runTurn(); }
   }
 
   function coverProgress() {
@@ -11778,15 +11788,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   };
   // 職業ごとの遺言（遠征）。同じ職業は同じ3文から選ぶ。それ以外は年頃の文
   const JOB_LAST = {
-    warrior: ['前は任せろ……と言ったろう', '盾になれたなら、本望だ', '次の一歩は、お前たちが'],
+    warrior: ['鍋の火……消してくれ', '先に行け。すぐ追う'],
     knight: ['騎士の誓いは……ここまでだ', '灯を……頼む', '背中は、守りきれたか'],
     samurai: ['一太刀……届かなんだか', '見事……であった', '拙者の刃、預けたぞ'],
     witch: ['……あら、火が消えるのね', '最後の呪文は、まにあった？', 'ふふ、いい実験だったわ'],
     archer: ['最後の矢……どこへ飛んだかな', '風が、止んだ……', '的は……外さなかったよな'],
-    cleric: ['祈りは……まだ、届くはず', '誰かの傷が癒えるなら……', '灯が……見える……'],
+    cleric: ['平気、です。……うそです', '縫いかけの袖が、まだ……'],
     monk: ['喝！……もう声が出ぬ', '合掌……あとは頼みます', '修行が足りなんだな']
   };
-  const lastWordOf = (m) => pick(JOB_LAST[m.job] || LAST_WORDS[m.phase] || LAST_WORDS.prime);
+  const lastWordOf = (m) => { const w = voDie.get(m), q = lastWordPick(m); voDie.delete(m); return w || q; };   // 戦闘中に言った言葉があれば、記録も同じ言葉にする
+  const voDie = new WeakMap(), lastWordPick = (m) => pick(JOB_LAST[m.job] || LAST_WORDS[m.phase] || LAST_WORDS.prime);
   let run = null, uidSeq = 0;
   let rseed = 1;
   const rnd = () => { rseed ^= rseed << 13; rseed >>>= 0; rseed ^= rseed >> 17; rseed ^= rseed << 5; rseed >>>= 0; return rseed / 4294967296; };
@@ -12218,7 +12229,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     // v5.10.17：地図の札の説明は文節で折る（休息の札の「全快する」／か」のように助詞が行頭に来ていた）。報酬の札は高さが変わると1画面に収まらなくなるので、今はそのまま
     $('rvCards').innerHTML = (o.pick ? '<p class="rv-pick' + (o.pickNote ? ' rv-pick-n' : '') + '">' + (o.pickNote ? '' : '報酬を1つ選ぶ') + '<small>（敵からこぼれた灯。遠征中は残る' + (o.cards.some((c) => (c.hideD || c.row) && c.d) && !o.rw ? '・iで説明' : '') + '）</small></p>' : '') + o.cards.map((c, i) => '<button type="button"' + (c.row ? ' aria-label="' + (c.row.name + (c.row.mark ? '（' + c.row.mark + '）' : '') + '。' + c.row.line + '。' + c.row.vals.map((v) => v.lab.join('') + v.num).join('、')).replace(/"/g, '') + '"' : '') + ' class="rv-card' + (c.row ? ' rw' : '') + (c.hideD || (c.row && c.d) ? ' hd' : '') + (c.el ? ' el' : '') + (o.map && routeSel === i ? ' sel' : '') + '" data-i="' + i + '"' + (o.map ? ' aria-pressed="' + (routeSel === i) + '"' : '') + (c.disabled ? ' disabled' : '') + '>' + ((c.hideD || c.row) && c.d ? (c.row ? '<span class="rv-info" role="button" aria-label="説明">i</span>' : '<span class="rv-info" aria-hidden="true">i</span>') : '') + (c.row ? '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.row.name + '</b><span class="rw-line">' + fiPh(c.row.line).replace(/（[^（）]*?）/g, (m) => { const t = m.replace(/<wbr>/g, ''); return t.length <= 12 ? '<span class="nw">' + t + '</span>' : m; }) + '</span><span class="rv-d">' + (c.d || '') + '</span></span><span class="rw-r' + (c.row.vals.length > 1 ? ' two' : '') + '">' + (c.row.vals.length > 1 ? c.row.vals.map((v) => '<span class="rw-pr"><span class="rw-lab">' + v.lab.join('') + '</span><b class="rw-num disp">' + v.num + '</b></span>').join('') : c.row.vals.map((v) => '<span class="rw-lab">' + v.lab.join('<br>') + '</span><b class="rw-num disp">' + v.num + '</b>').join('')) + (c.row.mark ? '<i class="rw-mk">' + c.row.mark + '</i>' : '') + '</span><span>' : '<span class="rv-ico">' + (c.ico || '') + '</span><span class="rv-txt"><b class="disp">' + c.t + '</b>' + (o.map && c.k ? '<span class="rv-k">' + c.k.map((x) => '<i>' + x[0] + '<em>' + x[1] + '</em></i>').join('') + '</span>' : '') + (o.map ? '<span class="rv-d jw">' + jaWrap(c.d) + '</span>' : '<span class="rv-d">' + c.d + '</span>') + (c.tags ? '<span class="rv-tags">' + c.tags.map((g) => '<em class="tg-' + g.k + '">' + g.t + '</em>').join('') + '</span>' : '') )+ '</span>' + (c.side || '') + '</button>').join('') +
       (o.aux ? '<div class="rv-btnrow">' : '') + (o.skip ? '<button type="button" class="btn rv-skip" data-i="-1">' + o.skip + '</button>' : '') + (o.aux ? '<button type="button" class="btn rv-skip rv-aux" data-i="-2">' + o.aux + '</button></div>' : '') +
-      (o.map && EXPM() ? dvRoad() + '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
+      (o.map && EXPM() ? (campHTML() || dvRoad()) + '<button type="button" class="rv-more" id="rvMore" aria-expanded="false">詳しく</button>' : '') +
       (o.map ? '<button type="button" class="btn primary rv-go" id="rvGo" data-go="1"></button>' : '') +
       (o.rw ? '<div class="rw-pv ph" id="rwPv" aria-live="polite"><p class="rp-t">行を押すと、<wbr>取ったあとの変化が<wbr>ここに出る</p></div>' + rwOwn() + '<button type="button" class="btn primary rv-go" id="rwGo" data-go="1" disabled>報酬を選ぶ</button>' : '') +
       (o.cta ? '<button type="button" class="btn primary rv-cta" data-i="-1">' + o.cta + '</button>' : '');
@@ -12940,7 +12951,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         '<span class="ws-hp"><span class="ws-ft">HP <b>' + f + '</b>→<b>' + m.hp + '</b><small>/' + m.max + '</small></span><b class="ws-g' + (g ? '' : ' z') + '">回復+' + g + '</b></span></li>';
     }).join('');
     const dead = (pre || []).map((e) => '<p class="ws-dead">' + e + '</p>').join('');
-    rvShow({ small: '', title: '勝利', sub: '最大HPの' + h.pct + '%回復', flow: true, noRoster: true, win: '<ul class="ws">' + rows + '</ul>' + dead, events: [], cards: [], cta: '報酬を選ぶ', on: () => { expWin.shown = true; expRewardShow(pre, cards); } });
+    rvShow({ small: '', title: '勝利', sub: '最大HPの' + h.pct + '%回復', flow: true, noRoster: true, win: '<ul class="ws">' + rows + '</ul>' + dead + (dead ? '' : voWin()), events: [], cards: [], cta: '報酬を選ぶ', on: () => { expWin.shown = true; expRewardShow(pre, cards); } });
   }
   // 章を越えたとき：全員全快し、倒れた仲間が灯のそばに戻ってくる（v5.10.92・2026-12-25 Jiro さん承認。前は知らない仲間が代わりに合流していた）。章の休息回数を数え直す
   //   戻るのは4人まで、あとに倒れた仲間から。強化と最大HPはそのまま、HPは全快。倒れた回数は run.events の「…が戻った」から数える（実績「誰も欠けず」は、戻っても取れない。保存の形は変えない）
@@ -12981,7 +12992,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     back(); bsave = null; expSave(); run = lost; roster = run.members;
     rvShow({ small: '深さ' + d + '「' + chName(d - 1) + '」', title: '灯は、まだ残っている', sub: 'この遠征で1度だけ、深さ' + d + 'の最初からやり直せる。', noRoster: true, calm: true, openLog: true,
       cards: [{ ico: ICON.rot, t: '深さ' + d + 'の最初からやり直す', d: '仲間・HP・レリック・成長は、深さ' + d + 'に入ったときに戻る。道と敵は同じ。' }], skip: 'ここで遠征を終わる',
-      on: (i) => { $('runv').hidden = true; if (i !== 0) { expEnd(false, ev); return; } back(); battleIdx = 0; run.enemy = expEnemy(Math.min(run.node + 1, EXP.nodes), null, 0); toPrep(false); expShowMap(['深さ' + d + 'の最初に戻った。やり直しは、もう使えない。']); } });
+      on: (i) => { $('runv').hidden = true; if (i !== 0) { expEnd(false, ev); return; } back(); voRetry = true; battleIdx = 0; run.enemy = expEnemy(Math.min(run.node + 1, EXP.nodes), null, 0); toPrep(false); expShowMap(['深さ' + d + 'の最初に戻った。やり直しは、もう使えない。']); } });
   }
   function expEnd(clear, ev) {
     phase = 'over';
@@ -13724,9 +13735,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      保存：rb-exp に cs を1つ足すだけ（open＝開いた数・read＝読んだ数 0〜3・fin＝最後の1話で最初に選んだほう end／keep） */
   const CS = {
     warrior: { who: ['warrior', 'cleric'], t: [
-      { title: 'こげた焼き菓子', lines: [['r', 'Happy', '焼き菓子がこげていますよ。めずらしいですね。'], ['l', 'Sad', '考えごとをしてた。兄貴のことを思い出したんだ。'], ['r', 'Idle', 'お兄さんがいたのですか？　初めて聞きました。'], ['l', 'Sad', '13年前、環廊で兄貴とはぐれた。俺は1人で逃げた。'], ['r', 'Sad', 'それを、ずっとかくしていたのですか？'], ['l', 'Sad', 'ああ。兄貴を置いて逃げたなんて、言えなかった。'], ['r', 'Idle', 'では、なぜ今日は話してくれたのですか？'], ['l', 'Idle', '忘れていた兄貴の声を、思い出したからだ。'], ['l', 'Idle', '「逃げろ」と言ってた。俺を逃がしてくれたんだ。'], ['r', 'Happy', 'お兄さんは、あなたを助けたかったのですね。'], ['l', 'Sad', 'そうだな。やっと、それがわかった。'], ['l', 'Happy', 'この菓子は、兄貴の好物なんだ。お前も食べてくれ。']] },
-      { title: '兜の裏', lines: [['r', 'Idle', '兜の裏の布が、ほどけていますね。縫いましょうか。'], ['l', 'Idle', '頼む。この兜は、先代のトワが使っていた物なんだ。'], ['r', 'Idle', '布の中に、小さな木の札が入っていました。'], ['l', 'Sad', 'これは……俺が子どものころ、兄貴にあげた札だ。'], ['r', 'Idle', 'では、先代のトワさんは、お兄さんだったのですか？'], ['l', 'Sad', 'そうだ。兄貴は、生きて帰っていたんだ。'], ['r', 'Sad', '同じ町にいたのに、教えてくれなかったのですか？'], ['l', 'Sad', 'ああ。6年もいたのに、一度も言わなかった。'], ['r', 'Idle', '最後に会ったのは、いつですか？'], ['l', 'Sad', '兄貴が環廊へ行く日だ。俺に何か言おうとしてた。'], ['l', 'Angry', 'なのに俺は、「早く行け」と追い返したんだ。'], ['r', 'Sad', 'お兄さんは、名乗ろうとしたのかもしれませんね。']] },
-      { title: 'だれかの好物', lines: [['r', 'Idle', '消えそうだった隊の灯が、また燃えていますね。'], ['l', 'Happy', 'ああ。これで、みんなを底まで連れていける。'], ['r', 'Sad', '灯を守るために、お兄さんの名前を渡したのですね。'], ['l', 'Idle', 'お兄さん？　俺に兄なんていないぞ。'], ['r', 'Sad', '……お兄さんのことを、忘れてしまったのですか。'], ['l', 'Idle', '何の話だ？　オリ、どうして泣いてるんだ。'], ['r', 'Sad', '灯に名前を渡すと、その人を思い出せなくなるのです。'], ['l', 'Idle', 'よくわからないが、元気を出せ。腹がへったのか？'], ['l', 'Happy', 'ほら、焼き菓子だ。今日は、わざとこがした。'], ['r', 'Sad', 'その作り方は、だれに教わったのですか？'], ['l', 'Idle', '覚えてない。でも、手が作り方を覚えてるんだ。'], ['l', 'Sad', 'だれかが、この菓子を大好きだった気がする。']] }] },
+      { title: '1枚多い皿', lines: [['r', 'Idle', 'お皿が1枚多いですよ。隊は7人です。'], ['l', 'Idle', '数えまちがいだ。'], ['r', 'Idle', '昨日も、おとといも、8枚でした。'], ['l', 'Sad', '……腹をすかせた幽霊でも来るんだろ。'], ['r', 'Idle', 'その幽霊さんは、何がお好きですか？'], ['l', 'Sad', 'こげた焼き菓子だ。こげてないと怒る。'], ['r', 'Happy', 'ずいぶん細かい幽霊さんですね。'], ['l', 'Sad', '兄貴だ。13年前、環廊ではぐれた。'], ['l', 'Sad', '「逃げろ」と言われて、俺は本当に逃げた。'], ['r', 'Idle', '……では、お兄さんの分も温めますね。'], ['l', 'Idle', 'いや。冷めたのが好きなんだ。'], ['r', 'Happy', 'やっぱり、細かい方ですね。']] },
+      { title: '大もり1回券', lines: [['r', 'Idle', '兜の布を縫い直しますね。……何か入っています。'], ['l', 'Idle', '先代のトワの兜だ。金でもかくしてたか？'], ['r', 'Idle', '木の札です。「大もり1回券」と書いてあります。'], ['l', 'Sad', '……俺の字だ。6つのとき、兄貴にやった。'], ['r', 'Idle', 'では、先代のトワさんは、お兄さんですか？'], ['l', 'Sad', 'ああ。6年も、同じ町にいたんだ。'], ['r', 'Sad', 'なぜ、教えてくれなかったのでしょう。'], ['l', 'Sad', '灯に名前を取られて、名乗れなかったんだろう。'], ['l', 'Sad', 'でも最後の朝、門で俺に何か言いかけた。'], ['l', 'Sad', '俺は「早く行け」と追い返したんだ。'], ['r', 'Idle', 'この券、まだ使われていませんね。'], ['l', 'Sad', '……使えよ、兄貴。いくらでも、よそったのに。']] },
+      { title: '幽霊の分', lines: [['l', 'Idle', 'オリ、皿が1枚多いぞ。隊は7人だ。'], ['r', 'Idle', 'いいえ。8枚で合っています。'], ['l', 'Idle', 'だれの分だ？'], ['r', 'Sad', '……腹をすかせた幽霊さんの分です。'], ['l', 'Idle', '何だそれ。お前、たまに変なことを言うな。'], ['r', 'Idle', '昨日、灯を守るために、名前を1つ渡しましたね。'], ['l', 'Idle', 'ああ。だれの名前だったか、もうわからない。'], ['r', 'Idle', '渡した人は、その相手を忘れてしまうのです。'], ['l', 'Happy', 'そうか。……きっと、いいやつだったんだな。'], ['r', 'Sad', 'どうして、そう思うのですか？'], ['l', 'Idle', '手が勝手に、菓子をこがすんだ。こげたのは苦手なのに。'], ['l', 'Happy', '幽霊の分は、冷ましておくか。なぜか、そんな気がする。']] }
+    ] },
     knight: { who: ['knight', 'monk'], t: [
       { title: '橋の騎士さま', lines: [['r', 'Idle', 'その手紙を、よく読んでいますね。'], ['l', 'Idle', '7年前、火事の橋で助けた子どもからの手紙だ。'], ['r', 'Happy', '「橋の騎士さまへ」。うれしい手紙ですね。'], ['l', 'Happy', 'ああ。つらいときは、いつもこれを読むんだ。'], ['r', 'Idle', '騎士をやめたのも、その火事のせいですか？'], ['l', 'Idle', 'そうだ。命令にそむいて、橋に残ったからな。'], ['r', 'Happy', '人を助けるために残ったのですね。立派です。'], ['l', 'Sad', 'でも、一緒にいた仲間の騎士は助けられなかった。'], ['r', 'Idle', '盾にほってあるのは、その人の名前ですか？'], ['l', 'Sad', 'そうだ。名前は……。おかしい。読めない。'], ['r', 'Sad', '自分でほった名前なのに、読めないのですか？'], ['l', 'Sad', 'ああ。あいつの名前を、環廊に取られたんだ。']] },
       { title: '歌', lines: [['r', 'Idle', '手紙の続きを、読んでもいいですか？'], ['l', 'Idle', 'いいぞ。もう全部覚えているからな。'], ['r', 'Happy', '「橋で歌をうたってくれて、ありがとう」'], ['r', 'Happy', 'カスガイ殿は、歌もうたえるのですね。'], ['l', 'Sad', '……いや。私は歌なんて、うたっていない。'], ['r', 'Idle', 'では、歌をうたったのは、だれですか？'], ['l', 'Sad', '仲間の騎士だ。橋に残ったのは、あいつなんだ。'], ['r', 'Sad', 'カスガイ殿は、残っていなかったのですか？'], ['l', 'Sad', '私は先に橋を下りた。この手紙は、あいつ宛てだ。'], ['r', 'Angry', 'なぜ、今まで本当のことを言わなかったのです？'], ['l', 'Sad', '私が助けたと思われて、みんなにほめられたんだ。'], ['l', 'Sad', 'それがうれしくて、本当のことを言えなくなった。']] },
@@ -13744,9 +13756,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { title: '三日前', lines: [['r', 'Angry', 'ネムリ。ノートに「ト」と書いてあったぞ。'], ['l', 'Sad', '……見てしまったのね。'], ['r', 'Angry', 'これは、俺の名前の書きかけか？'], ['l', 'Sad', 'たぶんそうよ。ここに名前が出た人は、消えたの。'], ['r', 'Angry', '俺も消えるのか？　いつ気づいたんだ。'], ['l', 'Sad', '三日前よ。ずっと、だまっていたの。'], ['r', 'Angry', 'どうして、すぐに言わなかった！'], ['l', 'Sad', '眠るたびに、薬の作り方も少しずつ書けるの。'], ['l', 'Sad', 'ずっと起きていられる薬よ。あと1行で完成なの。'], ['r', 'Sad', 'でも、お前が眠れば、俺の名前も書き終わるんだな。'], ['l', 'Sad', 'ええ。わかっていたのに、薬がほしかったの。'], ['r', 'Sad', '……そうか。スープを作ってある。食べておけ。']] },
       { title: 'つまらない実験', lines: [['r', 'Idle', 'ノートを見せてくれ。俺の名前は、どうなった？'], ['l', 'Idle', '最後まで書いたわ。でも、あなたは消えないわよ。'], ['r', 'Idle', 'どうしてだ？'], ['l', 'Happy', '書かれた人が消えるんじゃないの。逆だったのよ。'], ['l', 'Happy', '消えそうな人を忘れないように、書いていたの。'], ['r', 'Happy', 'そうか。俺の名前を、残してくれたんだな。'], ['r', 'Idle', '……ここに、何か消したあとがあるぞ。'], ['l', 'Idle', '書く場所がなくて、古い文を消したの。'], ['r', 'Idle', '大事なことじゃなかったのか？'], ['l', 'Happy', 'いいえ。失敗した実験よ。もう、いらないわ。'], ['l', 'Sad', '（本当は、薬の作り方を消したの。トワにはひみつ）'], ['l', 'Happy', 'もうねむいわ。朝になったら、起こしてね。']] }] },
     cleric: { who: ['warrior', 'cleric'], t: [
-      { title: '四回目の話', lines: [['l', 'Idle', 'ずいぶん長く祈ってたな。'], ['r', 'Happy', '師匠のことを、思い出していました。'], ['l', 'Idle', '敵になった先代のオリを、お前が倒したんだよな。'], ['r', 'Happy', 'はい。最後に「ありがとう」と言ってくれました。'], ['l', 'Idle', 'その話、もう4回目だぞ。'], ['r', 'Happy', 'あら。そうでしたか？'], ['l', 'Idle', 'いつも同じ顔で笑ってる。無理してないか？'], ['r', 'Sad', '……はい。本当は、ちがうのです。'], ['r', 'Sad', '師匠は「ありがとう」なんて言っていません。'], ['r', 'Sad', '本当は、「なぜ来た」と言われました。'], ['l', 'Sad', 'そうか。それは、つらかったな。'], ['l', 'Idle', 'もう、1人でかかえるな。これからは俺も聞く。']] },
-      { title: '裏地の手紙', lines: [['l', 'Idle', 'その外套は、先代のオリの物か？'], ['r', 'Idle', 'はい。中に、師匠の手紙がかくしてあります。'], ['l', 'Idle', '何て書いてあるんだ？'], ['r', 'Sad', '「オリの名前は、だれにも継がせるな」と。'], ['l', 'Idle', 'でも、お前はオリの名前を継いだだろ。'], ['r', 'Sad', 'はい。手紙のことを、修繕座に言わなかったのです。'], ['l', 'Angry', 'みんなをだまして、オリになったのか？'], ['r', 'Sad', 'そうです。手紙をかくしたのは、私です。'], ['r', 'Sad', '私は捨て子です。ずっと、居場所がほしかった。'], ['r', 'Sad', 'オリになれば、ここにいていいと思ったのです。'], ['l', 'Sad', '……話はわかった。でも、すぐには許せない。'], ['l', 'Sad', '今日は、1人で考えさせてくれ。']] },
-      { title: '礼拝堂の鍵', lines: [['l', 'Idle', '朝から、どこへ行ってたんだ？'], ['r', 'Idle', '修繕座です。かくしていた手紙を、わたしました。'], ['l', 'Idle', '何て言われた？'], ['r', 'Sad', '礼拝堂の鍵を返しました。もう、帰れません。'], ['l', 'Sad', 'お前が育った家だろ。'], ['r', 'Sad', 'はい。オリの名前も、名簿から消されるそうです。'], ['l', 'Idle', 'じゃあ、隊の名簿には、俺が「オリ」と書く。'], ['r', 'Sad', '……私は、まだオリでいていいのですか？'], ['l', 'Idle', 'ああ。お前は、俺たちの仲間だ。'], ['r', 'Sad', 'ごめんなさい。今は、うまく笑えません。'], ['l', 'Idle', '無理に笑わなくていい。飯を食おう。'], ['r', 'Idle', 'はい。ここで、みんなと食べます。']] }] },
+      { title: 'うそが下手', lines: [['r', 'Happy', '敵になった師匠は、最後に「ありがとう」と。'], ['l', 'Idle', '昨日は「ありがとう、オリ」だったぞ。'], ['r', 'Idle', '……はい。そうも言いました。'], ['l', 'Idle', 'おとといは、花もくれてた。'], ['r', 'Sad', 'それは、その、とてもきれいな花で。'], ['l', 'Idle', '環廊に花はない。お前、うそが下手だな。'], ['r', 'Happy', '札遊びでは、負けたことがないのですよ。'], ['l', 'Idle', '人の顔は読めても、自分の顔は見えないからな。'], ['r', 'Sad', '……本当は、「なぜ来た」と言われました。'], ['r', 'Sad', 'その声が、ずっと耳に残っているのです。'], ['l', 'Idle', '次からは、そっちを話せ。何回でも聞く。'], ['r', 'Happy', '……お茶をいれます。長くなりますから。']] },
+      { title: 'こげた外套', lines: [['l', 'Idle', '悪い。お前の外套を、かまどでこがした。'], ['r', 'Idle', 'まあ。……裏側は、見ましたか？'], ['l', 'Idle', '見てない。'], ['r', 'Happy', 'あなたも、うそが下手ですね。'], ['l', 'Idle', '「オリの名は、だれにも継がせるな」。師匠の字か？'], ['r', 'Sad', 'はい。私は手紙をかくして、オリになりました。'], ['r', 'Sad', '私は赤ん坊のとき、礼拝堂の前に置かれていました。'], ['r', 'Sad', '役目があれば、もう置いていかれないと思って。'], ['l', 'Sad', '……俺は、兄貴を置いて逃げたほうだ。'], ['l', 'Sad', 'だから、お前を責められる立場じゃない。'], ['l', 'Angry', 'でも、だまされてたのは腹が立つ。'], ['l', 'Idle', '今日の飯は、1人で食う。お前の分は、そこだ。']], alt: { need: 'warrior', at: 8, lines: [['l', 'Sad', '人を置いていくやつの気持ちは、俺にはわからん。'], ['l', 'Sad', '……なのに、なんで胸が痛いんだろうな。']] } },
+      { title: '名簿', lines: [['r', 'Idle', 'かくしていた手紙を、修繕座に出してきました。'], ['l', 'Idle', 'そうか。何て言われた？'], ['r', 'Sad', 'オリの名を、座の名簿から消されました。'], ['r', 'Sad', '礼拝堂の鍵も返しました。もう、帰る家はありません。'], ['l', 'Idle', 'じゃあ、これを見ろ。隊の名簿だ。'], ['r', 'Idle', '……「いも、肉、塩」と書いてありますよ。'], ['l', 'Idle', 'そっちは買い物の紙だ。裏を見ろ、裏。'], ['r', 'Happy', '「オリ。針がうまい。うそは下手」'], ['l', 'Idle', '消すなよ。字を書くのは苦手なんだ。'], ['r', 'Sad', '……トワさん。私、ここにいたいです。'], ['l', 'Idle', '知ってる。皿は、もう出してある。'], ['r', 'Happy', 'はい。……いただきます。']] }
+    ] },
     monk: { who: ['knight', 'monk'], t: [
       { title: '同じひび', lines: [['l', 'Idle', 'また道を直しているのか？　昨日も直しただろう。'], ['r', 'Idle', '直しても、また同じ所にひびが入るのです。'], ['l', 'Idle', '前にも、だれかが直したあとがあるな。'], ['r', 'Idle', 'はい。拙僧の道具と、形がぴったり合うのです。'], ['l', 'Idle', 'その道具は、だれにもらったんだ？'], ['r', 'Happy', '恩人の大工がのこした物です。'], ['r', 'Idle', '拙僧は昔、けんかをして、その人の家をこわしました。'], ['r', 'Happy', '自分で直したとき、大工が教えてくれたのです。'], ['r', 'Happy', '「直した所は、前より強くなる」と。'], ['l', 'Happy', 'いい言葉だな。'], ['l', 'Idle', 'でも、この道は何度直しても割れるんだな。'], ['r', 'Sad', 'ええ。なぜ強くならないのか、わからないのです。']] },
       { title: 'こわす音', lines: [['l', 'Angry', 'やめろ、ニカワ！　なぜ橋をこわすんだ！'], ['r', 'Angry', '拙僧が直した橋だからです！　いつか落ちます！'], ['l', 'Angry', '落ち着け！　かなづちを置け！'], ['r', 'Sad', '恩人の大工は、家がくずれて亡くなりました。'], ['r', 'Sad', '拙僧が直した所から、くずれたのです。'], ['l', 'Sad', '……そうだったのか。'], ['r', 'Sad', '「強くなる」と信じて、一度も見に行かなかった。'], ['r', 'Sad', 'だから、この橋も道も、いつかくずれます。'], ['l', 'Idle', '私は毎日、お前が直した扉を通っている。'], ['r', 'Sad', 'こわくないのですか？'], ['l', 'Idle', 'こわくない。お前が直した扉だからだ。'], ['l', 'Idle', 'ほら、手を出せ。血が出ているぞ。']] },
@@ -13773,7 +13786,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     mm.cs = z;
     return { got, rest: miss > 0 && CS_JOBS.some((j) => z.open[j] < CS_N) };
   }
-  const csTalk = (j, n) => ({ cs: j, n, title: CS[j].t[n - 1].title, who: CS[j].who, lines: CS[j].t[n - 1].lines });
+  // 読んだ順で変わるせりふ：need の3話目を先に読んでいたら、at 番目から差し替える（保存は cs.read を読むだけ）
+  const csLines = (t) => { if (!t.alt || csGet().read[t.alt.need] < CS_N) return t.lines; const L = t.lines.slice(); L.splice(t.alt.at, t.alt.lines.length, ...t.alt.lines); return L; };
+  const csTalk = (j, n) => ({ cs: j, n, title: CS[j].t[n - 1].title, who: CS[j].who, lines: csLines(CS[j].t[n - 1]) });
   const csHead = (j, n) => HOUSE[j] + 'の話　' + n + ' / ' + CS_N;
   // 札（見る・あとで）。会話の札を使い回す
   function csCard(small, title, who, yes, no) {
@@ -13846,11 +13861,105 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   function csClick(k) {
     if (k === 'csb') { storyList(); return true; }
+    if (k === 'csvo' || k === 'cscamp') { voPage(k); return true; }
+    { const c = /^cscamp:(\d+)$/.exec(k); if (c) { talkPlay(campTalk(CAMP.find((x) => x.id === +c[1])), () => voPage('cscamp')); return true; } }
     if (k === 'csfin') { $('storyList').hidden = true; csFin(storyList, '一覧へ'); return true; }
     let m = /^cs:(\w+)$/.exec(k); if (m) { csPage(m[1]); return true; }
     m = /^cst:(\w+):(\d)$/.exec(k); if (!m) return false;
     talkPlay(csTalk(m[1], +m[2]), () => { const z = csGet(); if (csAll(z) && !z.fin && !csQuiet()) { $('storyList').hidden = true; csCard('最後の1話', CS_FIN_T, '7人の話', () => csFin(storyList, '一覧へ'), storyList); } else csPage(m[1]); });
     return true;
+  }
+  /* ===== 仲間の一言（試作 2026-12-30）：トワとオリだけ。戦っている最中は使われていない「敵の予告」の欄に、顔とひとことを出す。
+     ・選ぶ場面（choose）では出さない。1回の戦闘で多くて2つ。小さな出来事は1つ目だけ、大事な出来事（倒れた・大技をしのいだ・HPが少ない）は2つ目まで
+     ・ルール・数値・乱数（rnd）には触れない。3話目を読んだあとは VO_Z の言葉に変わる */
+  const VO = {
+    warrior: { start: ['鍋を火にかけてきた。急ぐぞ', '足元を見ろ。すべるぞ'], boss: ['でかいな。飯、足りるか？', '全員いるな。よし'], front: ['代われ。前は俺だ', '重い物は、俺が持つ'], back: ['下がる。……見てるからな', '背中を向けるのは苦手だ'], charge: ['腕が温まった。行くぞ', 'でかいのを1発やる'], low: ['まだ立てる。心配するな', '鎧が重いだけだ'], heal: ['助かっ……前を見ろ', '借りは飯で返す'], fall: ['寝てろ。飯は残しとく', '置いていかない。絶対だ'], hold: ['よく耐えた。おかわり自由だ', '今ので皿が割れてないか？'], win: ['終わりだ。手を洗え', 'けがした奴から食え'], retry: ['食ったな？　もう1回だ', '道は覚えた。行くぞ'], die: ['鍋の火……消してくれ', '先に行け。すぐ追う'] },
+    cleric: { start: ['皆さん、袖は結びましたか', 'では、まいりましょう'], boss: ['あの方の服は、縫うのが大変そう', '息をすって。はい、はいて'], front: ['私が前ですか。では、遠慮なく', '針より重い物は、久しぶりです'], back: ['けがをした人から、どうぞ', 'ここなら、全員が見えます'], charge: ['お待たせしました。痛いですよ', 'ふふ。いい札が来ました'], low: ['平気です。ええ、とても平気です', '血ではありません。赤い糸です'], heal: ['動かないで。すぐ済みます', '次は、痛くなる前に言って'], fall: ['すぐ縫います。待っていて', '名前を呼びます。返事をして'], hold: ['皆さん無事ですね。袖以外は', '数えます。……全員います'], win: ['服が破れた人は、並んで', '今夜は、札でも勝ちます'], retry: ['針も糸も、まだあります', '私、負けずぎらいなんです'], die: ['平気、です。……うそです', '縫いかけの袖が、まだ……'] }
+  };
+  const VO_Z = { warrior: { back: ['下がる。後ろにもお前らがいるな'], win: ['また焼きすぎた。1人分、多いな', '終わりだ。手を洗え'] }, cleric: { low: ['痛いです。だれか、手を貸して'] } };
+  const VO_K = [['start', '戦闘が始まる'], ['boss', '強い敵に会う'], ['front', '回して前に出る'], ['back', '回して後ろに下がる'], ['charge', '溜めが最大になる'], ['low', 'HPが少ない'], ['heal', '回復する、される'], ['fall', '仲間が倒れる'], ['hold', '大技をしのぐ'], ['win', '勝つ'], ['retry', '負けて、もう一度'], ['die', '自分が倒れる']];
+  const VO_PAIR = { heal: [['cleric', '動くと縫えません'], ['warrior', '動かないと守れない']], warrior: [['cleric', '起きてください。鍋がこげます']], cleric: [['warrior', 'オリ。袖、ほつれたままだぞ']] };
+  const voTest = () => !!navigator.webdriver && !window.__rbVoice;   // 自動テストでは出さない（ターンの長さを変えないため）
+  const voOn = () => !EN && !tut && !opd && !qaOn && EXPM() && !!run && !!enemy && !enemy.party && !voTest();
+  const voU = (j) => (run && run.members || []).find((u) => u.job === j && u.hp > 0 && u.name === HOUSE[j]);
+  let voN = 0, voTurn = -1, voAt = 0, voMs = 0, voWho = '', voPend = null, voLowed = {}, voUsed = [], voT = [], voRetry = false;
+  const voP = (p) => Math.random() < (window.__rbVoice === 'all' ? 1 : p);
+  function voText(j, k) {
+    const L = (VO_Z[j][k] && csGet().read[j] >= CS_N ? VO_Z[j][k] : VO[j][k]), f = L.filter((x) => !voUsed.includes(x)), a = f.length ? f : L, t = a[Math.floor(Math.random() * a.length)];
+    voUsed.push(t); if (voUsed.length > 12) voUsed.shift(); return t;
+  }
+  // js：話せる人。2人とも話せるなら、前に話していないほう
+  function voEv(k, js, major, p) {
+    if (!voOn() || !js.length || (p != null && !voP(p)) || !voRoom(major)) return;
+    const j = js.find((x) => x !== voWho) || js[0]; voSay([[j, voText(j, k)]], major);
+  }
+  const voRoom = (major) => voTurn !== turn && voN < (major ? 2 : 1) && !SKIP;
+  function voSay(list, major) {
+    if (!voOn() || !voRoom(major)) return;
+    voN += 1; voTurn = turn; voWho = list[list.length - 1][0]; voAt = performance.now(); voMs = 1300 * list.length;
+    voT.forEach(clearTimeout); voT = list.map((x, i) => setTimeout(() => voShow(x[0], x[1]), i * 1300)); voT.push(setTimeout(voHide, voMs + 1100));
+  }
+  function voShow(j, t) {
+    if (phase !== 'resolve' && phase !== 'over') return;
+    const tk = $('ticket'), r = tk.getBoundingClientRect(), s0 = $('stage').getBoundingClientRect(); if (r.width < 60) return;
+    let d = $('voBar'); if (!d) { d = document.createElement('div'); d.id = 'voBar'; d.className = 'vo-bar'; d.setAttribute('role', 'status'); $('stage').appendChild(d); }
+    const J = JOBS.find((x) => x.id === j), u = voU(j) || { job: j, id: j };
+    d.innerHTML = '<span class="uc-disc c-' + J.cls + '">' + face(u) + '</span><span class="vo-t"><small>' + HOUSE[j] + '</small><b>' + jaWrap('「' + t + '」') + '</b></span>';
+    d.style.left = (r.left - s0.left) + 'px'; d.style.top = (r.top - s0.top) + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px';
+    d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+  }
+  function voHide() { voT.forEach(clearTimeout); voT = []; const d = $('voBar'); if (d) d.classList.remove('on'); }
+  // ターンの終わり：出たばかりの一言を読めるように、残りの分だけ待つ（1人の一言で長くて0.9秒。演出を飛ばしたときは待たない）
+  async function voHold() { const left = voT.length ? voMs - (performance.now() - voAt) : 0; if (left > 0 && !SKIP) await wait(Math.min(left, voMs > 1300 ? 1800 : 900) * SPD); voHide(); }
+  function voStart() { voN = 0; voTurn = -1; voLowed = {}; voRetry = false; const js = ['warrior', 'cleric'].filter(voU), b = !!(enemy.chief || enemy.elite); voPend = () => voEv(b ? 'boss' : 'start', js, false, b ? 1 : 0.5); }
+  function voFell(v) {
+    if (!voOn()) return;
+    const me = VO[v.job] && v.name === HOUSE[v.job] ? v.job : '', mate = me === 'warrior' ? 'cleric' : 'warrior';
+    if (!me) { voEv('fall', ['warrior', 'cleric'].filter(voU), true); return; }
+    const w = voText(me, 'die'); voDie.set(v, w);
+    voSay(voU(mate) && voP(0.7) ? VO_PAIR[me] : [[me, w]], true);
+  }
+  function voHeal(healers, list) {
+    const h = healers.some((x) => x.u.job === 'cleric' && x.u.name === HOUSE.cleric), t = list.some((x) => x.u.job === 'warrior' && x.u.name === HOUSE.warrior);
+    if (!voOn() || (!h && !t)) return; if (h && t && voRoom(false) && voP(0.5)) { voSay(VO_PAIR.heal, false); return; }
+    voEv('heal', [h && 'cleric', t && 'warrior'].filter(Boolean), false, 0.35);
+  }
+  const voLine = (j, k) => { const J = JOBS.find((x) => x.id === j); return '<span class="uc-disc c-' + J.cls + '">' + face(voU(j) || { job: j, id: j }) + '</span><span>' + jaWrap(HOUSE[j] + '「' + voText(j, k) + '」') + '</span>'; };
+  const voOne = (js) => js.length ? js.find((x) => x !== voWho) || js[0] : '';
+  function voWin() { if (EN || voTest() || !EXPM()) return ''; const j = voOne(['warrior', 'cleric'].filter(voU)); if (!j) return ''; voWho = j; return '<p class="ws-vo">' + voLine(j, 'win') + '</p>'; }
+  /* 道中の会話（試作）：深さの入り口（地点1・5・9・13・17の前）の地図に「話し声」のボタン。押した人だけが読む。笑い3回・しんみり2回の割合。読んだ回数は rb-camp（ほかの保存には触れない） */
+  const CAMP = [
+    { id: 1, kind: 'w', title: '札遊び', lines: [['r', 'Idle', 'もう1回、いかがですか。'], ['l', 'Idle', '3日分の菓子を取られたんだぞ。'], ['r', 'Idle', 'では、4日分にしましょう。']] },
+    { id: 2, kind: 'w', title: '塩', lines: [['l', 'Idle', '味はどうだ。'], ['r', 'Idle', 'やさしい味です。'], ['l', 'Idle', '塩を入れ忘れた。'], ['r', 'Idle', 'とても、やさしい味です。']] },
+    { id: 3, kind: 'w', title: '背中の荷物', need: 'witch', lines: [['r', 'Idle', 'ネムリさんが、背中で寝ていますよ。'], ['l', 'Idle', '荷物だ。'], ['r', 'Idle', '荷物が、寝言で菓子をたのんでいます。']] },
+    { id: 4, kind: 'w', title: '大きなネズミ', lines: [['r', 'Idle', '焼き菓子が2つ足りません。'], ['l', 'Idle', 'ネズミだろ。'], ['r', 'Idle', '口に粉がついた、大きなネズミですね。']] },
+    { id: 5, kind: 'w', title: '袖の花', lines: [['l', 'Idle', '俺の袖に、花がついてるぞ。'], ['r', 'Idle', '穴があいていたので。'], ['l', 'Idle', '剣にしてくれ。'], ['r', 'Idle', 'では、剣を持った花にします。']] },
+    { id: 6, kind: 'w', title: '重い荷物', lines: [['l', 'Idle', '今日は荷物が重いな。'], ['r', 'Idle', '石うすを入れたのは、どなたですか。'], ['l', 'Idle', '……粉は、ひきたてがうまいんだ。']] },
+    { id: 7, kind: 'q', title: '火の番', lines: [['r', 'Idle', '眠らないのですか。'], ['l', 'Idle', 'だれかが起きてないとな。'], ['r', 'Idle', 'では、私も。2人なら、夜は短いです。']] },
+    { id: 8, kind: 'q', title: '鐘', till: 'cleric', lines: [['r', 'Idle', '今ごろ、礼拝堂では鐘が鳴ります。'], ['l', 'Idle', '聞こえるのか？'], ['r', 'Idle', 'いいえ。でも、毎晩待ってしまうのです。']] },
+    { id: 9, kind: 'q', title: 'ふり返る', lines: [['l', 'Idle', '回すとき、つい後ろを見ちまう。'], ['r', 'Idle', '私たちが、ついて来ているか？'], ['l', 'Idle', 'ああ。……いるな。']] },
+    { id: 10, kind: 'q', title: '見えない刺しゅう', lines: [['r', 'Idle', '外套の裏に、小さな灯を縫いました。'], ['l', 'Idle', '見えない所にか。'], ['r', 'Idle', 'こわいとき、さわれる所です。']] }
+  ];
+  const campGet = () => { try { return xObj(JSON.parse(localStorage.getItem('rb-camp'))); } catch (e) { return {}; } };
+  const campOk = (c) => !(c.need && !voU(c.need)) && !(c.till && csGet().read[c.till] >= CS_N);
+  function campNext() { const n = campGet(), k = run.node >= 12 ? 'q' : 'w'; return CAMP.filter((c) => c.kind === k && campOk(c)).sort((a, b) => (n[a.id] || 0) - (n[b.id] || 0) || a.id - b.id)[0]; }
+  const campTalk = (c) => ({ camp: c.id, title: c.title, who: ['warrior', 'cleric'], lines: c.lines });
+  let campNow = null;
+  function campHTML() {
+    campNow = null; if (EN || voTest() || !run || run.mode !== 'exp') return '';
+    if (voRetry) { const j = voOne(['warrior', 'cleric'].filter(voU)); if (j) return '<p class="dv-road vo-road">' + voLine(j, 'retry') + '</p>'; }
+    if (run.node % 4 || !voU('warrior') || !voU('cleric')) return '';
+    campNow = campNext(); return campNow ? '<button type="button" class="dv-road camp" id="campBtn">' + jaWrap('トワとオリの話し声') + '<i aria-hidden="true">›</i></button>' : '';
+  }
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('#campBtn'); if (!b || !campNow) return; ev.stopPropagation(); ev.preventDefault(); SFX.tap(); const c = campNow; talkPlay(campTalk(c), () => { b.remove(); }); }, true);
+  // 試作ページだけ：全部の一言と会話を読める一覧
+  function voRows() { return window.__rbProto ? '<button class="sl-item" type="button" data-k="csvo"><b>【試作】戦闘中の一言　一覧</b><small>トワ・オリ</small></button><button class="sl-item" type="button" data-k="cscamp"><b>【試作】道中の会話　一覧</b><small>トワ・オリ　10本</small></button>' : ''; }
+  function voPage(k) {
+    const bk = '<button class="sl-item sl-back" type="button" data-k="csb"><b>‹　物語の一覧へ</b></button>', q = (a) => a.map((x) => '「' + x + '」').join('<br>');
+    $('slList').innerHTML = bk + (k === 'cscamp' ? CAMP.map((c) => '<button class="sl-item" type="button" data-k="cscamp:' + c.id + '"><b>' + c.title + '</b><small>' + (c.kind === 'w' ? '笑い' : 'しんみり') + '</small></button>').join('')
+      : VO_K.map(([e, n]) => '<div class="vo-list"><b>' + n + '</b>' + ['warrior', 'cleric'].map((j) => '<p><small>' + HOUSE[j] + '</small><span>' + q(VO[j][e]) + (VO_Z[j][e] ? '<br><em>3話目のあと</em><br>' + q(VO_Z[j][e].slice(0, 1)) : '') + '</span></p>').join('') + '</div>').join('') +
+        '<div class="vo-list"><b>2人が同じ隊にいるときだけ</b>' + [['オリがトワを回復する', VO_PAIR.heal], ['トワが倒れる', VO_PAIR.warrior], ['オリが倒れる', VO_PAIR.cleric]].map(([n, L]) => '<p><small>' + n + '</small><span>' + L.map((x) => HOUSE[x[0]] + '「' + x[1] + '」').join('<br>') + '</span></p>').join('') + '</div>');
+    $('slList').scrollTop = 0; $('storyList').hidden = false;
   }
   const TALK_ROLE = { tank: '#e0705a', atk: '#e0705a', sup: '#7fa6e0', heal: '#7fc79a' };
   // 勝った戦闘で、まだ開いていない会話の条件を満たしたか（ルール・数値は変えない。戦闘が持っている値を読むだけ）
@@ -13881,7 +13990,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const v = $('talkView');
     const art = (j) => (MIMU && MIMU.chars[j] ? mimuSVG(j, 230, 300, 115, 292, 270, 230, 'mimuOL', '') : '');
     $('tkL').innerHTML = art(t.who[0]); $('tkR').innerHTML = art(t.who[1]);
-    $('tkSmall').textContent = t.cs ? csHead(t.cs, t.n) : '隊の会話'; v.classList.toggle('inn', !!t.cs); $('tkTitle').textContent = t.title;
+    $('tkSmall').textContent = t.cs ? csHead(t.cs, t.n) : t.camp ? '道中の会話' : '隊の会話'; v.classList.toggle('inn', !!t.cs); $('tkTitle').textContent = t.title;
     let mPrev = null; try { const d = Music.debug(); if (d.files.indexOf('bgmTalk') >= 0) { mPrev = d.state; Music.set('talk'); } } catch (e) { /* 音が無くても会話は進む */ }   // v5.10.18 会話の曲
     tkCur = { t, i: 0, then, mPrev }; v.hidden = false; talkStep();
     try { v.focus(); } catch (e) { /* */ }
@@ -13909,7 +14018,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!tkCur) return;
     const { t, then, mPrev } = tkCur; tkCur = null;
     if (mPrev) { try { Music.set(mPrev); } catch (e) { /* */ } }   // 会話の前の曲に戻す（v5.10.18）
-    if (t.cs) csSet((z) => { z.read[t.cs] = Math.max(z.read[t.cs], Math.min(t.n, z.open[t.cs])); }); else zkSet((z) => { z.talk[t.d] = 2; });   // 仲間の話は深さの番号を持たないので、書く所を分ける
+    if (t.cs) csSet((z) => { z.read[t.cs] = Math.max(z.read[t.cs], Math.min(t.n, z.open[t.cs])); }); else if (t.camp) { try { const n = campGet(); n[t.camp] = (+n[t.camp] || 0) + 1; localStorage.setItem('rb-camp', JSON.stringify(n)); } catch (e) { /* 保存できない環境 */ } } else zkSet((z) => { z.talk[t.d] = 2; });   // 仲間の話は深さの番号を持たないので、書く所を分ける
     $('talkView').hidden = true; $('tkL').innerHTML = ''; $('tkR').innerHTML = '';
     if (then) then();
   }
@@ -13927,7 +14036,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     L.innerHTML = '<button class="sl-item" type="button" data-k="open"><b>環廊の物語</b><small>はじまりの物語</small></button>' + DV_TITLE.map((t, i) => { const n = dvWho(i + 1).length; return '<button class="sl-item' + (n ? '' : ' lock') + '" type="button" data-k="dv' + (i + 1) + '"' + (n ? '' : ' aria-disabled="true"') + '><b>深さ' + (i + 1) + 'の物語　' + (n ? t : '？？？') + '</b><small>' + (n ? '主役 ' + n + ' / 7人' + (n < 7 ? '　·　前に立つ仲間で変わる' : '') : '深さ' + (i + 1) + 'の主を倒すと開く') + '</small></button>'; }).join('') + ['x', 'y'].map((v) => { const e = dvSeen()['end:' + v]; return '<button class="sl-item' + (e ? '' : ' lock') + '" type="button" data-k="end' + v + '"' + (e ? '' : ' aria-disabled="true"') + '><b>結末　' + (e ? (v === 'x' ? '知らない名前' : '短い線') : '？？？') + '</b><small>' + (e ? '踏破の物語' : '深さ4のあとの選び方で変わる') + '</small></button>'; }).join('') +
       TALKS.map((t) => { const open = !!z.talk[t.d];
         return '<button class="sl-item' + (open ? '' : ' lock') + '" type="button" data-k="' + t.d + '"' + (open ? '' : ' aria-disabled="true"') + '><b>隊の会話　' + (open ? t.title : '？？？') + '</b><small>' +
-          (open ? t.who.map((j) => HOUSE[j]).join('・') + (z.talk[t.d] === 1 ? '　·　<em>まだ読んでいない</em>' : '') : t.cond) + '</small></button>'; }).join('') + csRows();
+          (open ? t.who.map((j) => HOUSE[j]).join('・') + (z.talk[t.d] === 1 ? '　·　<em>まだ読んでいない</em>' : '') : t.cond) + '</small></button>'; }).join('') + csRows() + voRows();
     $('storyList').hidden = false;
   }
   $('slX').addEventListener('click', () => { SFX.tap(); $('storyList').hidden = true; try { $('storyBtn').focus(); } catch (e) { /* */ } });
