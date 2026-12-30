@@ -57,7 +57,7 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
   await end(p, 'std', 'warrior', true);
   if (await p.evaluate(() => !document.getElementById('story').hidden)) { await p.click('#stSkip'); await p.waitForTimeout(300); }
   ok((await card()) === '仲間の話|「こげた焼き菓子」|トワの話　1 / 3', '5 結末のあと、主役の札 ' + await card());
-  await p.click('#tcLater'); await p.waitForTimeout(200); ok((await card()) === '仲間の話|「最後の言葉」|オリの話　1 / 3', '5 次に相棒の札 ' + await card());
+  await p.click('#tcLater'); await p.waitForTimeout(200); ok((await card()) === '仲間の話|「四回目の話」|オリの話　1 / 3', '5 次に相棒の札 ' + await card());
   await p.click('#tcGo'); await p.waitForTimeout(300); ok(await p.evaluate(() => !document.getElementById('talkView').hidden && document.getElementById('talkView').classList.contains('inn') && document.getElementById('tkSmall').textContent === 'オリの話　1 / 3'), '5 会話の小見出し・宿の色');
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(240); await p.mouse.click(195, 400); } await p.waitForTimeout(300);
   z = await cs(p); ok(z.read.cleric === 1 && z.read.warrior === 0 && !(await card()) && await p.evaluate(() => !document.getElementById('runv').hidden && document.getElementById('talkView').hidden), '5 読んだ話だけ記録・結果の画面へ ' + JSON.stringify(z.read));
