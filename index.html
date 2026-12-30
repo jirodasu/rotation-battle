@@ -6389,23 +6389,25 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     bgmTalk: { url: 'snd/bgm_talk.mp3', g: 0.41, ls: 5.62, le: 45.69517 },       // v5.10.18 会話。文字を読む邪魔をしないよう、通常戦闘の約7割
     bgmEnding: { url: 'snd/bgm_ending.mp3', g: 0.73 }    // v5.10.18 初めて踏破したときの結末。ループしない（終わったら無音）
   };
-  const sndBuf = {};
+  const sndBuf = {}, sndWait = {};   // sndWait：曲の読み込み中（true の間は、代わりの合成曲を鳴らさずに待つ。読めた・読めないと分かったら Music.fileDone が鳴らし直す）
   let sndLoading = false;
+  const sndDone = (k) => { if (!sndWait[k]) return; delete sndWait[k]; try { Music.fileDone(); } catch (e) { /* 音が無くても進む */ } };
   function sndLoad() {
     if (sndLoading || !ac || typeof XMLHttpRequest === 'undefined') return;
     sndLoading = true;
     const ctx = ac;
     Object.keys(SND).forEach((k) => {
+      if (/^bgm/.test(k)) { sndWait[k] = true; setTimeout(() => sndDone(k), 20000); }   // 20秒待っても来なければ、合成曲に任せる
       try {
         const x = new XMLHttpRequest(); x.open('GET', SND[k].url, true); x.responseType = 'arraybuffer';
         x.onload = () => {
-          if (!x.response || (x.status && x.status !== 200)) return;
-          const ok = (b) => { if (b && b.length) sndBuf[k] = b; }, ng = () => { /* 読めない形式：合成音のまま */ };
+          if (!x.response || (x.status && x.status !== 200)) { sndDone(k); return; }
+          const ok = (b) => { if (b && b.length) sndBuf[k] = b; sndDone(k); }, ng = () => { sndDone(k); /* 読めない形式：合成音のまま */ };
           try { const pr = ctx.decodeAudioData(x.response, ok, ng); if (pr && pr.catch) pr.catch(ng); } catch (e) { ng(); }
         };
-        x.onerror = () => { /* 読めない（オフラインで未保存・file:// など）：合成音のまま */ };
+        x.onerror = () => { sndDone(k); /* 読めない（オフラインで未保存・file:// など）：合成音のまま */ };
         x.send();
-      } catch (e) { /* 読めない環境 */ }
+      } catch (e) { sndDone(k); /* 読めない環境 */ }
     });
   }
   // 録音した効果音を鳴らす。鳴らせたら true（呼んだ側は合成音を鳴らさない）
@@ -6839,7 +6841,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const GROUPS = { title: ['title'], battle: ['str', 'drm', 'mel', 'brs'], boss: ['str', 'drm', 'mel', 'brs'], ending: ['end'], fbattle: ['file'], ftitle: ['file'], fchoice: ['file'], fboss: ['file'], ftalk: ['file'], fending: ['file'] };
     const FILE_OF = { fbattle: 'bgmBattle', ftitle: 'bgmTitle', fchoice: 'bgmChoice', fboss: 'bgmBoss', ftalk: 'bgmTalk', fending: 'bgmEnding' };   // 録音した曲のグループ → 音源（v5.10.16）
     // fbattle（v5.10.9）：通常戦闘の準備・選択・自動進行で、録音した曲が読めていればそれを流す。報酬・地図など（march）は以前の合成のまま
-    const groupOf = (st) => (st === 'title' ? (sndBuf.bgmTitle ? 'ftitle' : 'title') : (st === 'march' && sndBuf.bgmChoice) ? 'fchoice' : st === 'talk' ? (sndBuf.bgmTalk ? 'ftalk' : null) : st === 'ending' ? (sndBuf.bgmEnding ? 'fending' : 'ending') : st === 'off' ? null : boss ? ((FILE_MIX[st] && sndBuf.bgmBoss) ? 'fboss' : 'boss') : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
+    const fileFor = (st) => (st === 'title' ? 'bgmTitle' : st === 'march' ? 'bgmChoice' : st === 'talk' ? 'bgmTalk' : st === 'ending' ? 'bgmEnding' : st === 'off' ? '' : FILE_MIX[st] ? (boss ? 'bgmBoss' : 'bgmBattle') : '');
+    const groupOf = (st) => (sndWait[fileFor(st)] ? null : st === 'title' ? (sndBuf.bgmTitle ? 'ftitle' : 'title') : (st === 'march' && sndBuf.bgmChoice) ? 'fchoice' : st === 'talk' ? (sndBuf.bgmTalk ? 'ftalk' : null) : st === 'ending' ? (sndBuf.bgmEnding ? 'fending' : 'ending') : st === 'off' ? null : boss ? ((FILE_MIX[st] && sndBuf.bgmBoss) ? 'fboss' : 'boss') : (FILE_MIX[st] && sndBuf.bgmBattle) ? 'fbattle' : 'battle');
     const bufs = {}, pend = {}, filePos = {};
     let queue = Promise.resolve(), cur = { group: null, srcs: [] }, token = 0;
     // 1小節ずつ小さく録音して重ね合わせる（大きな一括録音より何倍も速い）。余韻はループ頭へ折り返す。
@@ -7028,6 +7031,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         if (s === 'off') setDrone(false);
         applyMix(prev === 'off' ? 0.05 : 0.35);
       },
+      fileDone() { if (!can()) return; const g = groupOf(state); if (g !== cur.group) { layers(); startGroup(g); applyMix(0.2); } },   // 曲が読めた（または読めないと分かった）とき
       charge(on) { charged = !!on; if (!can()) return; setDrone(charged); applyMix(0.4); },
       // 最後の戦いの曲へ切り替える（録音は地点10に着いた時点で先に始めておく）
       boss(on) { on = !!on; if (on === boss) return; boss = on; if (!can()) return; layers(); const g = groupOf(state); if (g && g !== cur.group) startGroup(g); },
@@ -13949,7 +13953,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     campNow = null; if (EN || voTest() || !run || run.mode !== 'exp') return '';
     if (voRetry) { const j = voOne(['warrior', 'cleric'].filter(voU)); if (j) return '<p class="dv-road vo-road">' + voLine(j, 'retry') + '</p>'; }
     if (run.node % 4 || !voU('warrior') || !voU('cleric')) return '';
-    campNow = campNext(); return campNow ? '<button type="button" class="dv-road camp" id="campBtn">' + jaWrap('トワとオリの話し声') + '<i aria-hidden="true">›</i></button>' : '';
+    campNow = campNext(); return campNow ? '<button type="button" class="dv-road camp" id="campBtn">' + jaWrap('トワとオリの会話') + '<i aria-hidden="true">›</i></button>' : '';
   }
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('#campBtn'); if (!b || !campNow) return; ev.stopPropagation(); ev.preventDefault(); SFX.tap(); const c = campNow; talkPlay(campTalk(c), () => { b.remove(); }); }, true);
   // 試作ページだけ：全部の一言と会話を読める一覧
