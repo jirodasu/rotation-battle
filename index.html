@@ -1379,7 +1379,17 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; animation: tipin 0.42s cubic-bezier(.2, 1.3, .4, 1) both; }
 .tip[hidden] { display: none; }
 .tip-veil { display: none; position: fixed; inset: 0; z-index: 42; background: rgba(6, 9, 16, 0.3); }   /* v5.10.58：説明の後ろを暗くして押せなくする */
-body.tip-on .tip-veil { display: block; } body.tip-on .tip { left: 16px; right: 16px; }
+body.tip-on .tip-veil { display: block; }
+/* v6.4.2：説明している所だけを明るく切り抜き、金の枠で囲んで、札から線でつなぐ（前は全体が同じ暗さで、どこの説明かが分からなかった） */
+.tip-veil.spot { background: none; }
+body.tip-on .tip:not([data-k="swap23"]) b::before { display: block; margin: 0 0 1px; }   /* 題は1行に収める（前は「元気な仲間ほど狙／う」と折れた） */
+.tip-veil svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.tip-veil .sp-dim { fill: rgba(6, 9, 16, 0.7); }
+.tip-veil .sp-box { fill: none; stroke: #ffd98a; stroke-width: 2.5; animation: spbox 1.1s ease-in-out 3; }
+.tip-veil .sp-line { fill: none; stroke: #ffd98a; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.tip-veil .sp-head { fill: #ffd98a; }
+@keyframes spbox { 50% { stroke-width: 6; stroke: #fff3cf; } }
+@media (prefers-reduced-motion: reduce) { .tip-veil .sp-box { animation: none; } } body.tip-on .tip { left: 16px; right: 16px; }
 .ticket.tip-ping { animation: tipping 0.9s ease-out 2; }
 .einfo.ei-ping, #ename.ei-ping::after { animation: tipping 0.9s ease-out 3; }   /* v5.9.4：主のヒントで「i」を光らせる（見た目の種類で i の出し方が違うので両方） */
 @keyframes tipping { 0% { box-shadow: 0 0 0 0 rgba(240, 169, 58, 0.75); } 100% { box-shadow: 0 0 0 14px rgba(240, 169, 58, 0); } }
@@ -3866,7 +3876,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.4.1</p>
+    <p class="c-ver" id="cVer">ver 6.4.2</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -6076,7 +6086,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.4.1';
+  const APP_VERSION = '6.4.2';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7942,7 +7952,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     gauge19: () => ['気力', '<em>●は毎ターン' + EXP.rot.gain + 'つ</em>たまる。'],
     res20: () => ['結果の予告', 'ボタンに、<em>押したときの結果</em>が出る。'],
     cut21: () => ['予告の数字', '減ったあとの数字が、<em>本当に受けるダメージ</em>。'],
-    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>。', swDemoHTML() + (run ? '<p class="sw-hp">' + run.members.map((m) => '<span class="nw">' + m.name + ' HP' + m.hp + '</span>').join('　') + '</p>' : '')],   // v5.10.81：言葉だけでは「並べ替えられる」も「どう置くと良いか」も伝わらないので、動く手本を付けた（Jiro さんの指示）
+    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>。', swDemoHTML() + (run ? '<p class="sw-hp">' + run.members.map((m) => '<span class="nw">' + tr(m.name) + ' HP' + m.hp + '</span>').join('　') + '</p>' : '')],   // v5.10.81：言葉だけでは「並べ替えられる」も「どう置くと良いか」も伝わらないので、動く手本を付けた（Jiro さんの指示）
     spd24: () => ['速さ', '<em>速い仲間</em>は、敵より先に動く。'],
     bind: () => ['縛り', 'このターンは<em>回せない</em>。'],
     fall27: () => ['倒れた仲間', '<em>全員倒れたら</em>負け。'],
@@ -8029,11 +8039,47 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   // v5.10.58（2026-12-17 ユーザーの指示）：はじめての仕掛けの説明は、画面の真ん中に1枚だけ出す（段階的開示）。後ろは暗くして押せず、
   //   「わかった」か画面のどこかをタップすると閉じて戦闘の画面に戻る。以前は下の欄の上に重ねて出し、盤や予告と取り合う場所を探していた
-  function placeTip() {
+  /* 説明している所（v6.4.2）。先頭が主役で、札からの線はここへ引く。並べ替えは、札の中に動く手本があるので無し */
+  function tipSpots(k) {
+    const q = (x) => [...document.querySelectorAll(x)], row = (r, f) => [0, 1].map((c) => (grid[r][c] && (!f || f(grid[r][c])) ? slotEl(r, c) : null)), now = q('#ticket .tq.now'), one = (x) => { const e = q(x).filter((y) => y.getClientRects().length); return e; };
+    const M = {
+      inc: () => q('#board .tok .inc'), cut21: () => q('#board .tok .inc'), dm: () => q('#board .tok .dm'),
+      ko: () => { const t = q('#board .tok .inc.ko').map((e) => e.closest('.slot')); return t.length ? t : q('#ocStay b.ko, #ocRot b.ko').map((e) => e.closest('.oc-r') || e); },
+      hold: () => [$('btnRotate')], gate: () => [$('btnRotate')], bind: () => [$('btnRotate')], res20: () => [$('btnRotate'), $('btnStay')],
+      einfo: () => { const e = one('.einfo'); if (e.length) return e; const n = $('ename').getBoundingClientRect(); return [{ getBoundingClientRect: () => ({ left: n.right - 24, right: n.right, top: n.top, bottom: n.bottom, width: 24, height: n.height }) }]; },
+      highhp: () => { const t = row(0).filter((e) => e && e.querySelector('.inc')); return now.concat(t); },
+      stayed: () => now.concat(row(0, (u) => u.hp > 0 && !u.entered)),
+      mid: () => now.concat(row(1)), pierce: () => now, doom: () => now,
+      fall27: () => units(grid).filter(({ u }) => u.hp <= 0).map(({ r, c }) => slotEl(r, c)),
+      spd24: () => q('#board .tok .odn'), bench: () => q('#bench'), trinity: () => q('#ticket .fc')
+    };
+    return M[k] ? M[k]().filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight) : [];
+  }
+  function drawSpot() {
+    const v = $('tipVeil'), el = $('tip'), B = window.__rbPhaseFree || el.hidden ? [] : tipSpots(el.dataset.k); v.classList.toggle('spot', !!B.length); if (!B.length) { v.innerHTML = ''; return; }
+    const W = innerWidth, H = innerHeight, H4 = B.map((r) => { const g = r.width < 60 && r.height < 40 ? 6 : 4, x = Math.max(3, r.left - g), y = Math.max(3, r.top - g); return [x, y, Math.min(W - 3, r.right + g) - x, Math.min(H - 3, r.bottom + g) - y]; });
+    const box = ([x, y, w, h]) => { const c = Math.min(9, w / 2, h / 2); return 'M' + (x + c) + ' ' + y + 'h' + (w - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + c + ' ' + c + 'v' + (h - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + -c + ' ' + c + 'h' + -(w - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + -c + ' ' + -c + 'v' + -(h - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + c + ' ' + -c + 'z'; };
+    // 線：札の辺から、いちばん近い枠へまっすぐ。先に矢じりを付ける
+    const L = el.offsetLeft, T = el.offsetTop, R = L + el.offsetWidth, b = T + el.offsetHeight, gap = (h) => (h[1] >= b ? h[1] - b : h[1] + h[3] <= T ? T - h[1] - h[3] : -1);
+    const near = H4.filter((h) => gap(h) >= 6).sort((x, y) => gap(x) - gap(y))[0]; let ln = '';
+    if (near) { const dn = near[1] >= b, x = Math.max(L + 22, Math.min(R - 22, near[0] + near[2] / 2)), tx = Math.max(near[0] + 6, Math.min(near[0] + near[2] - 6, x)), y0 = dn ? b : T, y1 = dn ? near[1] - 2 : near[1] + near[3] + 2, d = dn ? -1 : 1;
+      ln = '<path class="sp-line" d="M' + x + ' ' + y0 + 'L' + tx + ' ' + (y1 + d * 6) + '"/><path class="sp-head" d="M' + tx + ' ' + y1 + 'l-7 ' + d * 10 + 'h14z"/>'; }
+    v.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '"><path class="sp-dim" fill-rule="evenodd" d="M0 0H' + W + 'V' + H + 'H0z' + H4.map(box).join('') + '"/>' + H4.map((h) => '<path class="sp-box" d="' + box(h) + '"/>').join('') + ln + '</svg>';
+  }
+  // 札の置き場所：説明している所のすぐ下か上。枠のどれにも重ならない所のうち、いちばん近い所
+  function spotTop(el, hh) {
+    const B = window.__rbPhaseFree ? [] : tipSpots(el.dataset.k); if (!B.length) return null;
+    const lo = safeTop() + 8, hi = innerHeight - hh - 10, free = (y) => y >= lo && y <= hi && B.every((r) => y + hh + 18 <= r.top || y >= r.bottom + 18), m = B[0];
+    const c = B.flatMap((r) => [r.bottom + 22, r.top - hh - 22]).filter(free); if (!c.length) return null;
+    return Math.round(c.sort((x, y) => Math.abs(x + hh / 2 - (m.top + m.bottom) / 2) - Math.abs(y + hh / 2 - (m.top + m.bottom) / 2))[0]);
+  }
+  function placeTip() { placeTip0(); drawSpot(); }
+  function placeTip0() {
     const el = $('tip'); if (el.hidden) return;
     el.classList.remove('tight'); el.style.left = ''; el.style.right = ''; el.style.width = '';
     { const tb = $('tipB'); tb.classList.remove('jw', 'sq'); const h0 = tb.offsetHeight; tb.classList.add('jw'); if (tb.offsetHeight > h0) { tb.classList.add('sq'); if (tb.offsetHeight > h0) tb.classList.remove('jw', 'sq'); } }
     const bd = $('board').getBoundingClientRect(), hh = el.offsetHeight, low = innerHeight - hh - 30, dk = !window.__rbPhaseFree && ['hold', 'res20'].includes(el.dataset.k) ? $('btnRotate').getBoundingClientRect() : null;   // v6.3.1：ボタンの説明は、ボタンのすぐ上に置く（前は、説明しているボタンを隠していた）
+    { const y = spotTop(el, hh); if (y != null) { el.style.top = y + 'px'; return; } }
     if (dk && dk.height && dk.top - hh - 8 > safeTop() + 8) { el.style.top = Math.round(dk.top - hh - 8) + 'px'; return; }
     el.style.top = Math.round(Math.max(safeTop() + 8, bd.height ? Math.min(low, bd.bottom + 8) : (innerHeight - hh) / 2)) + 'px';
   }
@@ -8143,7 +8189,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const el = $('tip');
     document.querySelectorAll('.rb-bubble.on').forEach((d) => hideBubble(d.id));
     el.dataset.k = k; el.hidden = false; if (!window.__rbPhaseFree) document.body.classList.add('tip-on');   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める   // v5.8.17 ヒントを読むあいだは、ターンの判断を止める
-    placeTip();
+    placeTip(); setTimeout(() => { if (tipKey === k) placeTip(); }, 380);   // 盤の動きが止まってから、枠の位置を合わせ直す
     $('ticket').classList.remove('tip-ping'); void $('ticket').offsetWidth; $('ticket').classList.add('tip-ping');
     [document.querySelector('.einfo'), $('ename')].forEach((ei) => { if (!ei) return; ei.classList.remove('ei-ping'); if (k === 'einfo') { void ei.offsetWidth; ei.classList.add('ei-ping'); } });   // i を光らせて、どこを押すかを見せる
   }
