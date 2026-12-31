@@ -32,8 +32,9 @@ const ACT = { '仲間を動かす ①': '.slot[data-r="2"][data-c="1"]', '仲間
       if (st.vis && st.t === '「回す」：並びが1段ずつずれる。攻撃列の仲間は回復列へ' && arrows === null) { await p.waitForTimeout(400); arrows = await p.evaluate(() => { const v = document.getElementById('tutArrows'); return getComputedStyle(v).display === 'none' ? 0 : v.querySelectorAll('path[marker-end]').length; }); /* 見えているときだけ数える（svg は .hidden が効かない） */ await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_rotate.png') }); }
       if (st.band && !shotA) { shotA = true; await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_band.png') }); }
       // v5.10.36：光っているボタンだけを押す（帯は押さない。押さなくても消えることを確かめる）。結果の画面まで
-      { const d = await p.evaluate(() => { const $ = (id) => document.getElementById(id), on = (id) => !$(id).hidden && !$(id).classList.contains('tut-off') && !$(id).disabled; return { res: !$('result').hidden, tip: !$('tip').hidden, s: on('btnStay'), r: on('btnRotate') }; });
+      { const d = await p.evaluate(() => { const $ = (id) => document.getElementById(id), on = (id) => !$(id).hidden && !$(id).classList.contains('tut-off') && !$(id).disabled; return { t: $('coach').hidden ? '' : $('coTitle').textContent, res: !$('result').hidden, tip: !$('tip').hidden, s: on('btnStay'), r: on('btnRotate') }; });
         if (d.res) { await p.screenshot({ path: path.join(OUT, 'v599_' + w + '_end.png') }); finished = true; break; }
+        if (d.t && d.t !== lastT) continue;   // v6.5.0：読んだあとに次の見出しが出ていたら、押さずに読み直す（読み落としたまま進んでいた）
         if (d.tip) await p.click('#tipOk').catch(() => {});
         else if (st.ph === 'choose' || st.ph === 'prep') { if (d.s && d.r) { const rot = await p.evaluate(() => { const R = window.__rb, f = R.units().filter((x) => x.r === 0), n = R.units().filter((x) => x.r === 1); return f.some((x) => x.u.hp < 13) && n.every((x) => x.u.hp >= 13); }); await p.click(rot ? '#btnRotate' : '#btnStay').catch(() => {}); } else if (d.s) await p.click('#btnStay').catch(() => {}); else if (d.r) await p.click('#btnRotate').catch(() => {}); } }
       await p.waitForTimeout(100);

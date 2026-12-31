@@ -26,7 +26,7 @@ const EN = process.env.RB_LANG === 'en';
         await p.evaluate((n) => __rb.goT(n), n); await p.waitForTimeout(60);
         let k = 0; for (; k < 8 && await open(); k++) { pages++; await p.waitForTimeout(40); const o = await chk([sq, x, n, k].join('-'), EN); if (o) bad.push(o);
           if (await p.evaluate(() => !document.getElementById('stAsk').hidden)) { await p.evaluate(() => document.getElementById('story').click()); await p.keyboard.press('Escape'); if (!(await p.evaluate(() => !document.getElementById('stAsk').hidden))) stuck++; await p.click(pick === 'x' ? '#stAskX' : '#stAskY'); } else await step(); await p.waitForTimeout(30); }
-        if (k !== (n === 16 ? 5 : 4)) bad.push([sq, x, n].join('-') + ' 枚数 ' + k);
+        if (k !== (n === 16 ? 6 : 4)) bad.push([sq, x, n].join('-') + ' 枚数 ' + k);
       }
       const r = await p.evaluate(() => [__rb.run.dvx, __rb.run.dvc].join()); if (r !== x + ',' + pick) bad.push('主役・選択 ' + r);
       for (const n of [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19]) { await p.evaluate((n) => __rb.goT(n), n); await p.waitForTimeout(40);
@@ -35,7 +35,7 @@ const EN = process.env.RB_LANG === 'en';
       if (x === 'cleric') { await p.evaluate(() => { __rb.beginExp('std', 1); document.getElementById('runv').hidden = true; __rb.run.ft = { cleric: 12 }; __rb.goT(4); }); await p.waitForTimeout(80); second = await p.evaluate(() => document.querySelectorAll('#stDots i').length === 1); await step(); }
     }
     ok(!bad.length, w + ' 1・4・5 物語 ' + pages + '枚と道中のひとこと ' + bad.length + '件 ' + bad.slice(0, 6).join(' ／ ')); ok(!stuck, w + ' 2 灯を持つ人は、選ぶまで進まない'); ok(second, w + ' 5 同じ主役の2回目は1枚だけ');
-    for (const v of ['x', 'y']) { await p.evaluate((v) => { __rb.beginExp('std', 1); document.getElementById('runv').hidden = true; Object.assign(__rb.run, { ft: { warrior: 9 }, dvx: 'warrior', dvc: v }); __rb.openEndT([]); }, v); let k = 0; const e = []; for (; k < 9 && await open(); k++) { await p.waitForTimeout(40); const o = await chk('結末' + v + k, EN); if (o) e.push(o); await step(); await p.waitForTimeout(30); } ok(k === 6 && !e.length, w + ' 3 結末' + v + ' ' + k + '枚 ' + e.join(' ／ ')); }
+    for (const v of ['x', 'y']) { await p.evaluate((v) => { __rb.beginExp('std', 1); document.getElementById('runv').hidden = true; Object.assign(__rb.run, { ft: { warrior: 9 }, dvx: 'warrior', dvc: v }); __rb.openEndT([]); }, v); let k = 0; const e = []; for (; k < 9 && await open(); k++) { await p.waitForTimeout(40); const o = await chk('結末' + v + k, EN); if (o) e.push(o); await step(); await p.waitForTimeout(30); } ok(k === 8 && !e.length, w + ' 3 結末' + v + ' ' + k + '枚 ' + e.join(' ／ ')); }
     await p.reload(); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('cover').click()); await p.waitForTimeout(200);
     for (const k of ['dv1', 'dv4', 'endx', 'endy']) { await p.evaluate((k) => { if (document.getElementById('storyList').hidden) document.getElementById('storyBtn').click(); document.querySelector('[data-k=' + k + ']').click(); }, k); await p.waitForTimeout(100); let n = 0; const e = []; for (; n < 30 && await open(); n++) { const o = await chk('読み返し' + k + n, EN); if (o) e.push(o); await step(); await p.waitForTimeout(20); } ok(n >= 6 && n < 30 && !e.length, w + ' 3 読み返し ' + k + ' ' + n + '枚 ' + e.slice(0, 3).join(' ／ ')); }
     ok(!errs.length, w + ' 5 ページのエラーなし ' + errs.slice(0, 3).join(' / ')); await c.close();

@@ -3073,9 +3073,9 @@ body.is-cover #dangerEdge { opacity: 0; animation: none; }
 .dv-wall { gap: 6px; font-size: 25px; line-height: 1.25; text-align: center; letter-spacing: .12em; } .dv-wall span, .dv-book span { position: relative; justify-self: center; }
 .dv-book { grid-template-columns: repeat(3, auto); gap: 7px 16px; inset: 12% 13%; background: linear-gradient(90deg, #cdbb94, #e6d7b3 48%, #a8946c 50%, #e6d7b3 52%, #cdbb94); border-radius: 4px; box-shadow: 0 6px 18px #000; color: #3a2a1a; text-shadow: none; font-size: 17px; line-height: 1.3; }
 .dv-wall .cut::after, .dv-book span::after { content: ""; position: absolute; left: -6%; top: 52%; height: 3px; width: 108%; background: #d9573f; border-radius: 2px; transform-origin: 0 50%; } .dv-book .old { opacity: .62; } .dv-book .old::after { background: #5a2018; height: 2px; } .dv-book .half::after { width: 54%; } .dv-book .half { outline: 1.5px solid rgba(217,87,63,.7); outline-offset: 2px; }
-.dv-tag { position: absolute; left: 0; right: 0; top: 5%; text-align: center; font: 800 22px/1.3 var(--serif); color: #f2c46a; letter-spacing: .14em; text-shadow: 0 0 6px #000, 0 1px 2px #000; } .dv-tag i { font-style: normal; opacity: 0; }
-.sc-ch.wsh.gone { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) { .dv-wall .cut::after, .dv-book .half::after { animation: dvCut .9s .7s ease-out both; } .dv-tag i { animation: dvFade .7s both; } .sc-ch.wsh.gone { animation: dvFadeS 1.1s .9s both; } .sc-ch.wsh.back { animation: dvFadeS 1.1s .6s reverse both; } }
+.dv-tag { position: absolute; left: 0; right: 0; top: 5%; text-align: center; font: 800 22px/1.3 var(--serif); color: #f2c46a; letter-spacing: .14em; text-shadow: 0 0 6px #000, 0 1px 2px #000; } .dv-tag i { font-style: normal; opacity: 0; } .dv-tag.on i { opacity: 1; }
+.sc-ch.wsh.gone { opacity: 0; } .sc-ch.sil { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 200, 120, .45)); }
+@media (prefers-reduced-motion: no-preference) { .dv-wall .cut::after, .dv-book .half::after { animation: dvCut .9s .7s ease-out both; } .dv-tag i { animation: dvFade .7s both; } .dv-tag.on i { animation: dvFade .7s reverse both; } .sc-ch.wsh.gone { animation: dvFadeS 1.1s .9s both; } .sc-ch.wsh.back { animation: dvFadeS 1.1s .6s reverse both; } }
 @keyframes dvCut { from { transform: scaleX(0); } to { transform: scaleX(1); } } @keyframes dvFade { from { opacity: 1; } to { opacity: 0; } } @keyframes dvFadeS { from { opacity: .62; } to { opacity: 0; } }
 .st-go { width: min(280px, 80vw); margin-top: 6px; letter-spacing: .3em; }
 .st-dots { position: absolute; bottom: calc(max(44px, calc(env(safe-area-inset-bottom) + 30px)) + 26px); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
@@ -3300,7 +3300,7 @@ body.fast #stampOk.on { animation-duration: .5s; }
 /* v5.10.25：仲間の番号も敵の「行動順」と同じ赤（色が違うと別の情報に見えた）。盤の赤い床に沈まないよう、細い明るい縁は残す */
 /* 番号は名札の左の外にぶら下げる（名札の幅は変えない：狭い画面で名札どうしが重なった。絵の左下・右下は「倒」の札や灯と重なった） */
 .tok .nm .odn { position: absolute; right: calc(100% - 3px); top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: #7e1d14; color: #fff; box-shadow: 0 0 0 1.5px rgba(243, 230, 196, .6); font: 800 12px/1 var(--serif); font-style: normal; font-variant-numeric: tabular-nums; pointer-events: none; }
-.tok .nm .odn[hidden] { display: none; }
+.tok .nm .odn[hidden] { display: none; } .tok .nm.cut1 b { position: relative; } .tok .nm.cut1 b::after { content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 1px; background: #ff8a70; transform: rotate(-3deg); } .tok .nm.cut2 b { opacity: .62; }
 .odn.now { background: var(--gold, #d4a548); color: #1b2132; box-shadow: 0 0 0 2px rgba(255, 220, 140, .55); }
 .odn.done { opacity: .45; }
 .e-ord { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 2px 6px 2px 7px; border-radius: 10px; background: rgba(20, 26, 40, .78); color: #f3e6c4; }
@@ -3883,7 +3883,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.4.4</p>
+    <p class="c-ver" id="cVer">ver 6.5.0</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5411,12 +5411,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "このターン攻撃回数+#、#本目の攻撃+#": "+#1 attacks this turn, first arrow ATK +#3"
 });
   i18nHtml({
-"地の底に、輪のかたちをした大きな聖堂がある。その名は「環廊」。": "Deep beneath the earth<br>stands a great cathedral<br>shaped like a ring.<br>Its name is <em>the Ring Cloister</em>.",
-"いちばん深い場所には、「最初の灯」があるらしい。それを手に入れた人は、ずっとなくならない宝をもらえるという。": "At its very bottom,<br>they say, lies <em>the First Flame</em>.<br>Whoever reaches it<br>is given a treasure<br>that never runs out.",
 "お金がほしい者。有名になりたい者。ただ、明日を生きたい者。たくさんの冒険者が灯をかかげ、環廊へ降りていった。": "Some wanted gold.<br>Some wanted fame.<br>Some just wanted to see tomorrow.<br>Many adventurers raised their flames<br>and went down into the Cloister.",
 "でも、帰ってきた者はひとりもいない。こぼれた灯を食べたけものたちが、今も「門」を守っている。": "But not one of them<br>ever came back.<br>Beasts that ate their spilled flames<br>still guard <em>the gates</em>.",
 "それでも、灯は消えていない。前の人が残した灯が、次の門までの道を照らしている。": "Even so, the flame is not out.<br>The flame left by those before us<br>lights the way<br>to the next gate.",
-"だれかが倒れたら、次の人がその灯を持つ。こわれた道をなおしながら、もっと深くへ進んでいく。それが「修繕隊」だ。": "When someone falls,<br>the next one takes their flame.<br>Mending broken paths,<br>they go deeper and deeper.<br>They are <em>the Menders</em>.",
+"「おい、そこの……悪い。お前の名前、何だっけ」": "\"Hey, you there... Sorry.<br>What was your name again?\"",
+"地の底の、輪の形をした聖堂「環廊」。その底にある「最初の灯」を手に入れると、ずっとなくならない宝をもらえるという。": "Deep in the earth lies a cathedral<br>shaped like a ring: <em>the Ring Cloister</em>.<br>At its bottom is <em>the First Flame</em>.<br>Reach it, they say, and you are given<br>a treasure that never runs out.",
+"こわれた道をなおしながら、底まで灯を運び、帰ってこない人をさがす。それが「修繕隊」だ。": "They mend the broken paths,<br>carry a flame to the bottom,<br>and look for those who never came back.<br>They are <em>the Menders</em>.",
 "灯は、持っている人の名前を少しずつ燃やして光る。だから、名前がなくなる前に、次の人へ渡す。さあ、灯を手に取れ！": "The flame shines by slowly burning<br>the name of whoever holds it.<br><em>So before the name is gone,<br>we pass it to the next.</em><br>Now — take up the flame!",
 "門をくぐり、環廊の底へ。そこに「最初の灯」はあった。": "Through the last gate,<br>to the bottom of the Cloister.<br>There it was: <em>the First Flame</em>.",
 "宝ではなかった。倒れた者たちが残した灯が、輪になって燃えていた。": "It was no treasure.<br>The flames left by the fallen<br>were burning together in a ring.",
@@ -5664,6 +5664,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   i18nRule(/^深さ(\d+)の物語　(.+)$/, (m) => 'Depth ' + m[1] + ' Story · ' + (m[2] === '？？？' ? '???' : tr(m[2])));
   i18nRule(/^(?:隊の会話|結末)　(.+)$/, (m) => (/^結/.test(m[0]) ? 'Ending' : 'Squad talk') + ' · ' + (m[1] === '？？？' ? '???' : tr(m[1])));
   i18nAdd({ '敵の残りHP': 'Enemy HP left', '@に敗れた': 'Defeated by @', '@@に敗れた': 'Defeated by @@', '@@@に敗れた': 'Defeated by @@@', 'あと1戦で踏破だった': 'One battle short of clearing it' });
+  // v6.5.0：公開中の版で訳がもれていた2つ（深さ5へ降りた知らせ・休息で呼び戻す説明）
+  i18nAdd({ '呼び戻す': 'Call back', '底の渦：敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列の仲間が攻撃列へ）。': 'Whirl of the Deep: when the enemy charges, the formation turns one step backward at the end of that turn (Heal row moves to the Attack row).', '戦闘はない（古い地図：主は強くならない）。': 'No battle (Old Map: the Boss stays the same).' });
+  i18nRule(/^灯のそばで休み、最後に倒れた(.+)を呼び戻す（HPは最大の半分）。$/, (m) => 'Rest by the flame and call back ' + tr(m[1]) + ', the last to fall (at half max HP).');
+  i18nRule(/^戦闘はなく、主が少し強くなる（HP\+(\d+)%）。$/, (m) => 'No battle, but the Boss gets a little stronger (HP +' + m[1] + '%).');
   i18nRule(/^自己ベストの地点(\d+)まで、あと(\d+)地点$/, (m) => m[2] + (m[2] === '1' ? ' stop' : ' stops') + ' short of your best (Stop ' + m[1] + ')');
   i18nRule(/^前に踏破した地点(\d+)まで、あと(\d+)地点$/, (m) => m[2] + (m[2] === '1' ? ' stop' : ' stops') + ' short of your cleared run (Stop ' + m[1] + ')');
   i18nRule(/^自己ベストの地点(\d+)に並んだ$/, (m) => 'Matched your best (Stop ' + m[1] + ')');
@@ -6100,7 +6104,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.4.4';
+  const APP_VERSION = '6.5.0';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -7182,7 +7186,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const before = ms.map((m) => ({ a: atkRow(m), e: atkRow(m) + ((m.entry && m.entry.atk) || 0) + relN('bell', 'entryAtk'), h: m.max }));
     run.relics.push(id);
     if (r.hp) run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + r.hp; applyAge(x, true); });   // 灯の石：手に入れたときだけ
-    const ba = (lbl, k, f) => '<span class="rel-ba"><b>' + ICON.gem + lbl + '</b>' + ms.map((m, i) => '<span class="nw">' + m.name + ' ' + before[i][k] + '→<em>' + f(m) + '</em></span>').join('') + '</span>';
+    const ba = (lbl, k, f) => '<span class="rel-ba"><b>' + ICON.gem + lbl + '</b>' + ms.map((m, i) => '<span class="nw">' + nmq(m) + ' ' + before[i][k] + '→<em>' + f(m) + '</em></span>').join('') + '</span>';
     const extra = id === 'whet' ? ba('攻撃列での攻撃', 'a', atkRow) : id === 'bell' ? ba('突入したときの攻撃', 'e', (m) => atkRow(m) + ((m.entry && m.entry.atk) || 0) + relN('bell', 'entryAtk')) : r.hp ? ba('最大HP', 'h', (m) => m.max) : '';
     return r.name + 'を手に入れた。' + r.desc + '。' + extra;
   }
@@ -7282,7 +7286,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const e = document.getElementById('skLog'); if (!e || phase !== 'resolve' || $('btnSkip').hidden || SKIP) return false;
     const lab = (t) => (EN ? SK_EN[t] || t.replace(/^溜め(\d)$/, 'Chg $1').replace(/^(\d)本目$/, 'Shot $1') : t), one = SPD >= 2 || RM ? 0 : Math.max(0, ms - 40) / SPD / Math.max(1, C.length - 1);
     if (C.length > 6) C = C.map((c) => Object.assign({}, c, { t: { 'レリック': '持ち物', 'ダメージ': '合計', '突入技': '突入' }[c.t] || c.t }));   // 7枠以上は、狭い画面でも入る短い言葉
-    e.classList.add('sum'); e.innerHTML = '<span class="sm-h"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' + (EN ? tr(u.name) + '’s hit' : u.name + 'の一撃') + '</span><span class="sm-q' + (C.length > 6 ? ' many' : '') + '">' + C.map((c, i) => '<span class="sm-c ' + (c.k || '') + '" style="animation-delay:' + Math.round(one * i) + 'ms"><b>' + c.v + '</b><i>' + lab(c.t) + '</i></span>').join('') + '</span>';
+    e.classList.add('sum'); e.innerHTML = '<span class="sm-h"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' + (EN ? tr(nmq(u)) + '’s hit' : nmq(u) + 'の一撃') + '</span><span class="sm-q' + (C.length > 6 ? ' many' : '') + '">' + C.map((c, i) => '<span class="sm-c ' + (c.k || '') + '" style="animation-delay:' + Math.round(one * i) + 'ms"><b>' + c.v + '</b><i>' + lab(c.t) + '</i></span>').join('') + '</span>';
     return true;
   }
   function sumCells(u, r, en, rp, sup, dfn, half, hs, total, cn) {
@@ -7481,7 +7485,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const items = list.map((a, i) => {
       const st = live ? (i < orderIdx ? ' done' : (i === orderIdx ? ' now' : '')) : '';
       return a.kind === 'e' ? '<i class="od foe' + st + '" title="' + (a.foe || enemy).name + '">' + '<span class="od-art">' + foeMini(a.foe) + '</span></i>'   // 敵は行動の印ではなく小さな絵（v5.3.6）
-        : '<i class="od c-' + a.u.cls + st + '" title="' + a.u.name + '">' + face(a.u) + '</i>';
+        : '<i class="od c-' + a.u.cls + st + '" title="' + nmq(a.u) + '">' + face(a.u) + '</i>';
     }).join('');
     return '<div class="order"><span class="od-l">行動順</span><span class="od-list">' + items + '</span></div>';
   }
@@ -7493,7 +7497,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp" title="突入技 ' + u.entry.name + '">突</i>' : '';
     return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent +
       '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="val' + (p <= 35 ? ' low' : '') + '" cx="50" cy="50" r="47" stroke-dasharray="' + (p / 100 * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1) + '"/></svg>' + '<i class="hpb' + (p <= 35 ? ' low' : '') + '"><b style="width:' + p + '%"></b></i>' +
-      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= chgCap(u) ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '<u></u>'.repeat(Math.max(0, chgCap(u) - uChg(u))) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
+      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= chgCap(u) ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '<u></u>'.repeat(Math.max(0, chgCap(u) - uChg(u))) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm' + nmCls(u) + '">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + nmp(u) + '</b><u>' + u.hp + '</u></span></span>';
   }
   const ROWLBL = ['攻撃列', '補助列', '回復列'];
 
@@ -7513,7 +7517,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const isSel = phase === 'prep' && sel && sel.r === r && sel.c === c;
       el.classList.toggle('sel', !!isSel);
       el.classList.toggle('drop', phase === 'prep' && !!sel && !isSel);
-      el.setAttribute('aria-label', ROWLBL[r] + ' ' + colN(c) + '側' + (u ? ' ' + u.name + ' HP' + u.hp + (r === 1 ? (u.atkSup > 0 ? ' 攻撃補助+' + u.atkSup : '') + (u.defSup > 0 ? ' 防御補助-' + u.defSup : '') : '') : ' 空き'));
+      el.setAttribute('aria-label', ROWLBL[r] + ' ' + colN(c) + '側' + (u ? ' ' + nmq(u) + ' HP' + u.hp + (r === 1 ? (u.atkSup > 0 ? ' 攻撃補助+' + u.atkSup : '') + (u.defSup > 0 ? ' 防御補助-' + u.defSup : '') : '') : ' 空き'));
       const html = u ? tokenHTML(u, r, ghost, (phase === 'prep' || phase === 'choose') ? expDmg(u, r, c, src, ghost || phase === 'prep', ghost) : null, inc[r + ',' + c]) : '<span class="tok"><span class="sock' + (phase === 'prep' ? '' : ' idle') + '"></span></span>';
       if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
       el.style.setProperty('--bi', (r * 3 + c * 2) % 7);
@@ -7728,8 +7732,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!mine.length) { fxWinClose(); return false; }
     mine.sort((a, b) => FX_STEP[a.step] - FX_STEP[b.step]);
     const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-    const rows = mine.map((x) => '<li><b>' + esc(x.name) + '</b><span class="fw-who">' + esc(x.from ? x.from.u.name : 'レリック') + ' → ' + esc(x.to.u.name) + '</span><span class="fw-amt">' + esc(x.amt) + '</span></li>').join('');
-    fxWinShow(r, c, '<p class="fw-h">' + (fxCur.plan === 'rot' ? '回したら' : 'このまま') + '　' + esc(mine[0].to.u.name) + 'が受ける効果</p><ul>' + rows + '</ul>', 'fx');
+    const rows = mine.map((x) => '<li><b>' + esc(x.name) + '</b><span class="fw-who">' + esc(x.from ? nmq(x.from.u) : 'レリック') + ' → ' + esc(nmq(x.to.u)) + '</span><span class="fw-amt">' + esc(x.amt) + '</span></li>').join('');
+    fxWinShow(r, c, '<p class="fw-h">' + (fxCur.plan === 'rot' ? '回したら' : 'このまま') + '　' + esc(nmq(mine[0].to.u)) + 'が受ける効果</p><ul>' + rows + '</ul>', 'fx');
     return true;
   }
   // 剣の数字の内訳：攻撃のときの内訳（hitText）と同じ書き方・同じ計算（expDmg と同じ値を足す）
@@ -7796,10 +7800,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     }
     if (act.rule === 'highhp') {   // 重石の番兵（v5.9.0）：HPがいちばん多い仲間。同じなら左
       const h = L.reduce((a, b) => (HP(b.u) > HP(a.u) || (HP(b.u) === HP(a.u) && b.c < a.c) ? b : a));
-      return { cols: [h.c], desc: '狙い　' + ROWLBL[fr] + 'でHP最多の' + h.u.name + '（' + colN(h.c) + '）' };
+      return { cols: [h.c], desc: '狙い　' + ROWLBL[fr] + 'でHP最多の' + nmq(h.u) + '（' + colN(h.c) + '）' };
     }
     const t = L.reduce((a, b) => (HP(b.u) < HP(a.u) ? b : a));
-    return { cols: [t.c], desc: ('狙い　' + ROWLBL[fr] + 'でHP最低の' + t.u.name + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
+    return { cols: [t.c], desc: ('狙い　' + ROWLBL[fr] + 'でHP最低の' + nmq(t.u) + '（' + colN(t.c) + '）') + (act.vsEntered ? '。入ったばかりなら×' + act.vsEntered : '') + (act.vsStayed ? '。居続けると×' + act.vsStayed : '') };
   }
   // 時告げの砂時計（v5.9.0）：終の刻（doom）まであと何ターンか。3ターン前から数える（突然には来ない）。0＝数えない
   const doomIn = (F) => { if (!F || !F.pattern) return 0; const n = F.pattern.length, d = F.pattern.findIndex((a) => a.doom); if (d < 0) return 0; const k = (d - (((turn || 1) - 1) % n) + n) % n; return k >= 1 && k <= 3 ? k : 0; };
@@ -7966,7 +7970,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     gauge19: () => ['気力', '<em>●は毎ターン' + EXP.rot.gain + 'つ</em>たまる。'],
     res20: () => ['結果の予告', 'ボタンに、<em>押したときの結果</em>が出る。'],
     cut21: () => ['予告の数字', '減ったあとの数字が、<em>本当に受けるダメージ</em>。'],
-    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>。', swDemoHTML() + (run ? '<p class="sw-hp">' + run.members.map((m) => '<span class="nw">' + tr(m.name) + ' HP' + m.hp + '</span>').join('　') + '</p>' : '')],   // v5.10.81：言葉だけでは「並べ替えられる」も「どう置くと良いか」も伝わらないので、動く手本を付けた（Jiro さんの指示）
+    swap23: () => ['並べ替え', '仲間をタップして、<em>入れ替え先をタップ</em>。', swDemoHTML() + (run ? '<p class="sw-hp">' + run.members.map((m) => '<span class="nw">' + tr(nmq(m)) + ' HP' + m.hp + '</span>').join('　') + '</p>' : '')],   // v5.10.81：言葉だけでは「並べ替えられる」も「どう置くと良いか」も伝わらないので、動く手本を付けた（Jiro さんの指示）
     spd24: () => ['速さ', '<em>速い仲間</em>は、敵より先に動く。'],
     bind: () => ['縛り', 'このターンは<em>回せない</em>。'],
     fall27: () => ['倒れた仲間', '<em>全員倒れたら</em>負け。'],
@@ -7992,7 +7996,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // いまの隊の仲間だけを、同じ職は1人にまとめて並べる。数値は EXP.charge から
   function chgTipHTML() {
     const L = units(grid).map(({ u }) => u).filter((u, i, a) => a.findIndex((x) => x.job === u.job) === i).sort((a, b) => chgCap(b) - chgCap(a));
-    return '<div class="cg-list">' + L.map((u) => { const c = chgT(u), n = 1 + c.per * c.cap; return '<span class="cg-r"><span class="uc-disc c-' + u.cls + '" aria-hidden="true">' + face(u) + '</span><b>' + tr(u.name) + '</b><span class="cg-d" aria-label="' + c.cap + '">' + '<i></i>'.repeat(c.cap) + '</span><em>' + (EN ? '×' + n : n + '倍') + '</em></span>'; }).join('') + '</div>';
+    return '<div class="cg-list">' + L.map((u) => { const c = chgT(u), n = 1 + c.per * c.cap; return '<span class="cg-r"><span class="uc-disc c-' + u.cls + '" aria-hidden="true">' + face(u) + '</span><b>' + tr(nmp(u)) + '</b><span class="cg-d" aria-label="' + c.cap + '">' + '<i></i>'.repeat(c.cap) + '</span><em>' + (EN ? '×' + n : n + '倍') + '</em></span>'; }).join('') + '</div>';
   }
   let tipKey = null, tipStep = 0;
   let fellOnce = false, fastOnce = false;   // 27：仲間が倒れた・24：仲間が敵より先に動いた（v5.10.36。次に選ぶ場面でヒント）
@@ -8471,7 +8475,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const rowTag = r >= 0 ? '<span class="uc-tag r' + r + '">' + [ICON.sword, ICON.star, ICON.plus][r] + 'いま' + ROWLBL[r] + '</span>' : '';
     return '<button type="button" class="ucard" id="cardClose" aria-label="閉じる">' +
       '<span class="uc-head"><span class="uc-disc c-' + u.cls + '">' + ART[u.id] + '</span>' +
-      '<span class="uc-id"><b class="uc-name disp">' + u.name + '</b><span class="uc-tags"><span class="uc-tag">' + ROLE[u.cls] + '</span>' + (u.heal ? '<span class="uc-tag r2">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span>' : '') + rowTag + '</span></span>' +
+      '<span class="uc-id"><b class="uc-name disp">' + nmp(u) + '</b><span class="uc-tags"><span class="uc-tag">' + ROLE[u.cls] + '</span>' + (u.heal ? '<span class="uc-tag r2">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span>' : '') + rowTag + '</span></span>' +
       '<span class="uc-x">' + ICON.x + '</span></span>' +
       '<span class="uc-hp">' + ICON.heart + '<span class="uc-hpbar' + (p <= 35 ? ' low' : '') + '"><i style="width:' + p + '%"></i></span><b class="disp">' + u.hp + '<small> / ' + u.max + '</small></b></span>' +
       (r >= 0 ? '<span class="uc-role">' + roleText(u, r) + '</span>' : '') +
@@ -8533,7 +8537,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function enemyCardHTML() {
     if (enemy.party) return partyCardHTML();
     const e = enemy, p = Math.round(e.hp / e.max * 100), n = e.pattern.length, cur = (turn - 1) % n;
-    const faster = units().filter((x) => x.u.spd > e.spd).map((x) => x.u.name);
+    const faster = units().filter((x) => x.u.spd > e.spd).map((x) => nmq(x.u));
     let list = '';
     for (let k = 0; k < Math.max(3, n); k++) {   // 技が2つの敵でも「その次」まで出す
       const i = (cur + k) % n, a = e.pattern[i];
@@ -8559,7 +8563,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function peekHTML(u) {
     const pos = posOfUnit(u), r = pos ? pos.r : -1, act = activeStats(r, u), p = pct(u);
     return '<div class="pk-head"><span class="uc-disc c-' + u.cls + '">' + face(u) + '</span>' +
-      '<span class="pk-id"><b class="disp">' + u.name + '</b><span class="uc-tags">' + (u.age != null ? '<span class="uc-tag ph-' + u.phase + '">' + u.jname + (EXPM() ? '' : '・' + u.age + '歳・' + u.phaseLabel) + '</span>' : '') + '<span class="uc-tag tg-role">' + ROLE[u.cls] + '</span>' +
+      '<span class="pk-id"><b class="disp">' + nmp(u) + '</b><span class="uc-tags">' + (u.age != null ? '<span class="uc-tag ph-' + u.phase + '">' + u.jname + (EXPM() ? '' : '・' + u.age + '歳・' + u.phaseLabel) + '</span>' : '') + '<span class="uc-tag tg-role">' + ROLE[u.cls] + '</span>' +
       (r >= 0 ? '<span class="uc-tag pk-row r' + r + '">' + [ICON.sword, ICON.star, ICON.plus][r] + ROWLBL[r] + '</span>' : '') +
       (u.heal ? '<span class="uc-tag r2 tg-hl">' + ICON.plus + '回復列の仲間 +' + u.heal + '</span><span class="uc-tag r2 tg-hs">' + ICON.plus + '+' + u.heal + '</span>' : '') + '</span></span>' +
       '<span class="pk-hp"><b class="disp">' + ICON.heart + u.hp + '<small> / ' + u.max + '</small></b><span class="uc-hpbar' + (p <= 35 ? ' low' : '') + '"><i style="width:' + p + '%"></i></span>' + (chargeOn() ? '<small class="pk-chg">溜め' + chgCap(u) + 'つで+' + chgPct(u, chgCap(u)) + '%</small>' : '') + '</span>' +   // v6.2.0：この仲間の溜めは何個で満タンか・そのときの一撃
@@ -8639,11 +8643,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         const bh0 = run && benchList().length ? benchHTML(su) : '';
         b.innerHTML = bh0; bookFit();
         // 入れ替えの手がかりは、仲間の詳細の中に1行で（吹き出しは盤の下の仲間を隠したため。v5.3.7）
-        const pk = $('peek'); if (pk && !pk.hidden && !pk.querySelector('.pk-hint')) pk.insertAdjacentHTML('beforeend', '<p class="pk-hint">' + su.name + 'の入れ替え先をタップ</p>');
+        const pk = $('peek'); if (pk && !pk.hidden && !pk.querySelector('.pk-hint')) pk.insertAdjacentHTML('beforeend', '<p class="pk-hint">' + nmq(su) + 'の入れ替え先をタップ</p>');
         return;
       }
       b.innerHTML = (tut ? orderHTML() : '') + '<p class="hint"></p>' + benchHTML(su);
-      b.querySelector('.hint').textContent = su.name + (run && !tut ? 'の入れ替え先をタップ' : 'を選択中。入れ替え先をタップ');
+      b.querySelector('.hint').textContent = nmq(su) + (run && !tut ? 'の入れ替え先をタップ' : 'を選択中。入れ替え先をタップ');
       lockBook();
       return;
     }
@@ -8836,14 +8840,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         const s = n.map((_, i) => seq[i] || 0); let i = s.length - 1; while (i >= 0 && s[i] + 1 >= n[i]) i -= 1; if (i < 0 || cnt >= 300) break; seq = s.slice(0, i).concat(s[i] + 1);
       }
     } finally { luckPick = null; }
-    L.hurt = us.filter((u) => at.get(u).lo < at.get(u).st).map((u) => { const a = at.get(u); return { n: u.name, u, d: a.st - a.lo, heal: a.st - a.from, ko: a.hi <= 0, luck: a.lo !== a.hi, koM: a.lo <= 0 && a.hi > 0, lo: a.lo, hi: a.hi }; }).sort((x, y) => (x.lo > 0) - (y.lo > 0) || y.d - x.d);
+    L.hurt = us.filter((u) => at.get(u).lo < at.get(u).st).map((u) => { const a = at.get(u); return { n: nmq(u), u, d: a.st - a.lo, heal: a.st - a.from, ko: a.hi <= 0, luck: a.lo !== a.hi, koM: a.lo <= 0 && a.hi > 0, lo: a.lo, hi: a.hi }; }).sort((x, y) => (x.lo > 0) - (y.lo > 0) || y.d - x.d);
     L.foeMaybe = fLo !== fHi; L.left = fHi; L.leftBest = fLo; L.mended = mend; L.dealt = W.dealt; L.who = W.who;
     L.koMaybe = L.hurt.some((h) => h.koM); L.o.maybe = L.foeMaybe || L.hurt.some((h) => h.luck); L.luckN = cnt;
     return L;
   }
   function outlook0(src, fresh, ent) {
     const o = outcomeOf(src, fresh, ent), inc = incoming(src, fresh, ent);
-    const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: src[r][c].name, u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
+    const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: nmq(src[r][c]), u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
     /* 敵に与える量は、行動順どおりに数える（v5.5.6）：敵の攻撃で先に倒れる仲間の分は数えない（以前は数えていて、敵の残りHPが少なく見えた）。
        ランダムの技で、敵より後に動く仲間が倒れうるときは、敵の残りHPも「運しだい」（foeMaybe）。計算は表示だけ。戦闘の結果には触れない */
     const T0 = enemy.party ? targetFoe() : enemy;
@@ -8867,13 +8871,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       }
       if (hp.get(a.u) <= 0) continue;
       const d = expDmg(a.u, a.r, a.c, src, fresh, ent, null, hp);
-      if (d && d.val > 0) { dealt += d.val; foeHp -= d.val; who.push(a.u.name + d.val); }
+      if (d && d.val > 0) { dealt += d.val; foeHp -= d.val; who.push(nmq(a.u) + d.val); }
     }
     { const L = AL; L.forEach((a, i) => { if (a.kind !== 'e' || !a.rnd) return; if (L.slice(i + 1).some((b) => b.kind === 'p' && b.r === fr && hp.get(b.u) > 0 && hp.get(b.u) <= a.rnd)) foeMaybe = true; }); }
     const T = T0, left = T ? Math.max(0, foeHp) : 0;
     const acts = enemy.party ? enemy.party.filter(foeAlive).map((F) => actOf(F).name) : [actOf(enemy).name];
     // 回復（v5.10.57・指示書 A1）：敵が動く前に入る回復（回復列で休む・回復列の仲間の回復・祝福・休息の香）。回したら／このままで、それぞれ違う
-    const heals = inc.start ? units(src).map(({ u }) => ({ u, n: u.name, from: u.hp, g: inc.start.get(u) - u.hp })).filter((x) => x.g > 0).sort((a, b) => b.g - a.g) : [];
+    const heals = inc.start ? units(src).map(({ u }) => ({ u, n: nmq(u), from: u.hp, g: inc.start.get(u) - u.hp })).filter((x) => x.g > 0).sort((a, b) => b.g - a.g) : [];
     const koMaybe = AL.some((a) => a.kind === 'e' && a.rnd && src[fr].some((u) => u && (inc.start ? inc.start.get(u) : u.hp) <= a.rnd));   // v5.10.84：運しだいの技で、誰かが倒れうる
     return { o, hurt, dealt, who, T, left, acts, foeMaybe, koMaybe, mended, heals };
   }
@@ -8884,13 +8888,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 背の低い画面（高さ700px以下）と三位一体では、ほかの「おまけの行」（.x）と同じく出さない（溜めの数は攻撃列の左の目盛りに出ている。v5.10.54）
   function chgRow(rot) {   // v5.10.59：本人の溜め。「回す」は入る仲間の溜め、「回さない」は攻撃列の仲間に+1
     // v5.10.79（指示書 2026-12-22 項目5）：誰の溜めかを名前で。攻撃列（入る列）に2人いれば2人分を1行ずつ（以前は多いほうの数だけ）
-    const row = (u, say, txt, cls, k) => '<span class="oc-r oc-chg x" data-k="chg' + (k || '') + '" data-say="' + say + '"><i>' + (u ? u.name : '溜め') + '</i><b class="' + cls + '">' + txt + '</b></span>';
+    const row = (u, say, txt, cls, k) => '<span class="oc-r oc-chg x" data-k="chg' + (k || '') + '" data-say="' + say + '"><i>' + (u ? nmq(u) : '溜め') + '</i><b class="' + cls + '">' + txt + '</b></span>';
     if (rot) { const L = grid[1].filter((u) => uChg(u));
       if (!L.length) return row(null, '溜めなし', 'なし', '');
-      return L.map((u, k) => row(u, u.name + 'が溜め' + uChg(u) + 'を使う、一撃+' + chgPct(u, uChg(u)) + '%', '溜め' + uChg(u) + ' 一撃+' + chgPct(u, uChg(u)) + '%', 'up', k)).join(''); }
+      return L.map((u, k) => row(u, nmq(u) + 'が溜め' + uChg(u) + 'を使う、一撃+' + chgPct(u, uChg(u)) + '%', '溜め' + uChg(u) + ' 一撃+' + chgPct(u, uChg(u)) + '%', 'up', k)).join(''); }
     const F = grid[0].filter((u) => u && u.hp > 0);
     if (!F.length) return '<span class="oc-r oc-chg x" data-k="chg" data-say="攻撃列が空で、溜めはたまらない"><i>溜め</i><b class="max">なし</b></span>';   // v5.10.61：攻撃列が空のときは「0→1」と出さない（たまる仲間がいない）
-    return F.map((u, k) => { const n = uChg(u), cap = chgCap(u), full = n >= cap; return row(u, u.name + (full ? 'の溜め' + n + '、最大で増えない' : 'の溜め' + n + 'から' + Math.min(cap, n + 1)), '溜め ' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)), full ? 'max' : 'up', k); }).join('');
+    return F.map((u, k) => { const n = uChg(u), cap = chgCap(u), full = n >= cap; return row(u, nmq(u) + (full ? 'の溜め' + n + '、最大で増えない' : 'の溜め' + n + 'から' + Math.min(cap, n + 1)), '溜め ' + (full ? n + ' 最大' : n + '→' + Math.min(cap, n + 1)), full ? 'max' : 'up', k); }).join('');
   }
 
 
@@ -9052,7 +9056,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (a.rule === 'random') L.push(pre + row + 'のだれかに' + a.hits + '回当たる。', 'だれに当たるかは、運しだい。');
       else if (a.rule === 'all') L.push(pre + row + 'の全員に当たる。');
       else if (a.rule === 'back' || a.rule === 'mid') { const n = ROWLBL[a.rule === 'back' ? 2 : 1]; L.push(u ? pre + n + 'の全員に当たる。' : pre + 'だれにも当たらない。'); if (!u) L.push(n + 'の仲間を狙う技。'); }
-      else if (u) { L.push(pre + u.name + 'に当たる。'); L.push(a.rule === 'job' && (u.jname || u.name) === a.job ? a.job + 'を狙う技。' : row + 'でHPがいちばん' + (a.rule === 'highhp' ? '多い' : '少ない') + '仲間を狙う技。'); }
+      else if (u) { L.push(pre + nmq(u) + 'に当たる。'); L.push(a.rule === 'job' && (u.jname || u.name) === a.job ? a.job + 'を狙う技。' : row + 'でHPがいちばん' + (a.rule === 'highhp' ? '多い' : '少ない') + '仲間を狙う技。'); }
       if (fr > 0 && a.rule !== 'back' && (u || a.rule === 'random')) L.push('攻撃列にだれもいないので、ダメージ2倍。');
       if (a.vsEntered && fr === 0) L.push('攻撃列に入った直後の仲間には、ダメージ' + a.vsEntered + '倍。');
       if (a.vsStayed && fr === 0) L.push('回さずに残った仲間には、ダメージ' + a.vsStayed + '倍。');
@@ -9482,11 +9486,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const pw = (power - add.reduce((a, x) => a + x.n, 0)) + add.map((x) => ' ＋' + RSN[x.id] + x.n).join('') + (fg ? ' ＋' + RSN.fang + fg.n : '');
     const df = ' － 防御' + dfn + (ln ? '（' + RSN.lens + '-' + ln.n + '）' : '');
     const n = hs.length;
-    if (n < 2) return u.name + '　' + pw + (sup ? ' ＋補助' + sup : '') + df + (half ? ' ×½' : '');
+    if (n < 2) return nmq(u) + '　' + pw + (sup ? ' ＋補助' + sup : '') + df + (half ? ' ×½' : '');
     const one = power + (fg ? fg.n : 0) - dfn;
-    if (!half && hs.every((d) => d === hs[0])) return u.name + '　' + (hs[0] === one && !sup ? '（' + pw + df + '）' : hs[0]) + ' × ' + n + ' ＝ ' + total;
-    if (!half && sup && hs[0] === one + sup && hs.slice(1).every((d) => d === one)) return u.name + '　（' + pw + ' ＋補助' + sup + df + '）＋（' + pw + df + '）' + (n > 2 ? '×' + (n - 1) : '') + ' ＝ ' + total;
-    return u.name + '　' + hs.join(' ＋ ') + ' ＝ ' + total;
+    if (!half && hs.every((d) => d === hs[0])) return nmq(u) + '　' + (hs[0] === one && !sup ? '（' + pw + df + '）' : hs[0]) + ' × ' + n + ' ＝ ' + total;
+    if (!half && sup && hs[0] === one + sup && hs.slice(1).every((d) => d === one)) return nmq(u) + '　（' + pw + ' ＋補助' + sup + df + '）＋（' + pw + df + '）' + (n > 2 ? '×' + (n - 1) : '') + ' ＝ ' + total;
+    return nmq(u) + '　' + hs.join(' ＋ ') + ' ＝ ' + total;
   }
   // v5.10.21：突入技の動き。攻撃系（atk）は攻撃の番に通常攻撃の代わりに、守り・回復系（pose）は突入した瞬間に流す。キーは職
   const ENTRY_MOTION = {   // dist：札が前へ跳ぶ量（魔法・弓はその場で撃つので小さく）。v5.10.22 で4人を追加
@@ -10079,7 +10083,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       any = true;
       SFX.heal();
       rests.forEach((t) => { t.u.hp += t.g; });
-      say('回復列で休む　' + rests.map((t) => t.u.name + '+' + t.g).join('　') + (relOn('cup') ? '（' + relD('cup').name + '+' + relD('cup').rest + '）' : ''));
+      say('回復列で休む　' + rests.map((t) => nmq(t.u) + '+' + t.g).join('　') + (relOn('cup') ? '（' + relD('cup').name + '+' + relD('cup').rest + '）' : ''));
       show(rests);
       if (relOn('cup')) rests.forEach((t) => relPop(tokEl(2, t.c), [{ id: 'cup', n: relD('cup').rest }], '+', 30));   // v5.8.14
       await wait(700);
@@ -10097,7 +10101,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
         await Promise.all(flights);
         SFX.heal();   // v5.10.91：光の玉が届いて、仲間が浮く瞬間に鳴らす（前は祈り始めに鳴っていた）
         list.forEach((t) => { t.u.hp += t.g; });
-        say(healers.map((h) => h.u.name).join('・') + 'の列回復　' + list.map((t) => t.u.name + '+' + t.g).join('　'));
+        say(healers.map((h) => nmq(h.u)).join('・') + 'の列回復　' + list.map((t) => nmq(t.u) + '+' + t.g).join('　'));
         show(list); voHeal(healers, list);
         await wait(600);
       }
@@ -10146,7 +10150,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + en1, sup, cn, u) : power, T, r === 0 && !!u.entered); hs.push(d); total += d; }
     T.hp = Math.max(0, T.hp - total); syncParty();
     if (stats) { stats.dealt[u.uid] = (stats.dealt[u.uid] || 0) + total; stats.who[u.uid] = u; if (u.dealt != null) u.dealt += total; }
-    say(u.name + (r === 1 ? 'の間接攻撃' : 'の攻撃') + (enemy.party ? '　→' + T.name : '') + (sup ? '（攻撃補助+' + sup + '）' : '') + (half ? '（像が肩代わりして半減）' : '') + (rp.length ? '（' + relTxt(rp) + '）' : '') + '　' + total + 'ダメージ');
+    say(nmq(u) + (r === 1 ? 'の間接攻撃' : 'の攻撃') + (enemy.party ? '　→' + T.name : '') + (sup ? '（攻撃補助+' + sup + '）' : '') + (half ? '（像が肩代わりして半減）' : '') + (rp.length ? '（' + relTxt(rp) + '）' : '') + '　' + total + 'ダメージ');
     renderBook();
     const tok = tokEl(r, c), arc = !!(tok && tok.querySelector('.disc svg [data-p="bowU"]'));
     const em = r === 0 && en && entryAnim(u.id), emAtk = em && em.kind === 'atk' && !RM ? em : null;   // 攻撃系の突入技の動き（v5.10.21）
@@ -10180,16 +10184,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!enemy.party) renderEnemy(false);
     const fin = T.hp <= 0 && foeList().every((f) => f === T || f.hp <= 0);   // これが最後の一撃（とどめ）
     await wait(Math.max(0, (fin ? 200 : 460) - (shots - 1) * gap - Math.min(late, 120)));
-    if (fin) { say(u.name + 'がとどめを刺した。'); burstAt(foeEl(T)); await finisherFX(foeEl(T)); finish('win'); return; }
+    if (fin) { say(nmq(u) + 'がとどめを刺した。'); burstAt(foeEl(T)); await finisherFX(foeEl(T)); finish('win'); return; }
     if (enemy.party) renderEnemy(false);   // 3体のパネルは、ゆれの演出が終わってから数字を更新する（作り直すと演出が消えるため）
     if (T.hp <= 0) {
-      if (!enemy.party) { say(u.name + 'がとどめを刺した。'); finish('win'); return; }
+      if (!enemy.party) { say(nmq(u) + 'がとどめを刺した。'); finish('win'); return; }
       burstAt(ea);
-      say(u.name + 'が' + T.name + 'を倒した。' + (T.id === 'statue' ? (TRI.share < 1 ? '肩代わりが消えた。' : 'なぎはらいが止まる。') : T.id === 'priest' ? '回復が止まる。' : ''));
+      say(nmq(u) + 'が' + T.name + 'を倒した。' + (T.id === 'statue' ? (TRI.share < 1 ? '肩代わりが消えた。' : 'なぎはらいが止まる。') : T.id === 'priest' ? '回復が止まる。' : ''));
       anim(ea, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.35, transform: 'scale(.94)' }], { duration: 260, fill: 'forwards' });
       await wait(300);
       if (tgtId === T.id) tgtId = null;
-      if (foeList().every((f) => f.hp <= 0)) { say(u.name + 'がとどめを刺した。'); finish('win'); return; }
+      if (foeList().every((f) => f.hp <= 0)) { say(nmq(u) + 'がとどめを刺した。'); finish('win'); return; }
       render();
     }
   }
@@ -10206,7 +10210,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     else {
       const m = grid[1][col];
       if (pierce) { if (m && m.defReady && m.defSup > 0) note = '（防御補助が効かない）'; }
-      else if (m && m.defReady && m.defSup > 0) { const dv = m.defSup + relN('cloak', 'def'); d -= dv; m.defReady = false; note = '（' + m.name + 'の防御補助-' + m.defSup + (relOn('cloak') ? '・' + relD('cloak').name + '-' + relD('cloak').def : '') + '）'; guard = true; if (relOn('cloak')) rg.push({ id: 'cloak', n: relD('cloak').def }); }
+      else if (m && m.defReady && m.defSup > 0) { const dv = m.defSup + relN('cloak', 'def'); d -= dv; m.defReady = false; note = '（' + nmq(m) + 'の防御補助-' + m.defSup + (relOn('cloak') ? '・' + relD('cloak').name + '-' + relD('cloak').def : '') + '）'; guard = true; if (relOn('cloak')) rg.push({ id: 'cloak', n: relD('cloak').def }); }
       const eg = entryGuard(col);
       // v5.8.14：盾・衣（レリック）の分は、突入技と分けて書く（前は「突入技-2」とまとめていた）
       if (relOn('shield') && v.entered) rg.push({ id: 'shield', n: relD('shield').guard });
@@ -10230,7 +10234,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     }
     v.hp = Math.max(0, v.hp - d);
     if (stats) stats.taken += d;
-    say(v.name + 'に' + d + 'ダメージ' + note);
+    say(nmq(v) + 'に' + d + 'ダメージ' + note);
     renderBoard(); renderBook();
     const el = tokEl(row, col);
     animRing(el, before, pct(v)); shake(el, big ? 12 : 7); flashBright(el.querySelector('.disc'));
@@ -10249,7 +10253,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (v.hp > 0 && v.hp <= v.max * 0.35 && VO[v.job] && v.name === HOUSE[v.job] && !voLowed[v.uid]) { voLowed[v.uid] = 1; voEv('low', [v.job], true); }
     await wait(big ? 400 : 480);
     if (v.hp === 0) {
-      say(v.name + 'が倒れた…');
+      say(nmq(v) + 'が倒れた…');
       SFX.down(); impactShake(); voFell(v);
       if (stats) stats.fallen += 1;
       anim(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.2) rotate(-40deg)', opacity: 0 }], { duration: 300, fill: 'forwards' });
@@ -10259,7 +10263,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (enemy.eat && !enemy.party && enemy.hp > 0) {   // 灯喰いの（v5.6.7）：倒れた仲間の灯を喰らって、回復して強くなる
         const g = Math.min(enemy.max - enemy.hp, Math.round(enemy.max * enemy.eat.heal));
         enemy.hp += g; enemy.pattern.forEach((a) => { if (a.dmg) a.dmg += enemy.eat.dmg; });
-        say(enemy.name + 'が' + v.name + 'の灯を喰らった。HP+' + g + '・技のダメージ+' + enemy.eat.dmg);
+        say(enemy.name + 'が' + nmq(v) + 'の灯を喰らった。HP+' + g + '・技のダメージ+' + enemy.eat.dmg);
         const fe = document.getElementById('eart'); if (fe && g > 0) popAt(fe, '+' + g, 'heal');
         renderEnemy && renderEnemy();
       }
@@ -10436,7 +10440,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) { e.classList.remove('sum'); e.textContent = ''; } }
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });   // 飢えた：そのターンの技は、ターンの始まりのHPで決める（見込みと食い違わないように）
     if (run && run.mode === 'exp' && !tut && !opd) { run.ft = run.ft || {}; grid[0].forEach((u) => { if (u && u.hp > 0 && u.name === HOUSE[u.job]) run.ft[u.job] = (run.ft[u.job] || 0) + 1; }); }
-    phase = 'resolve'; fellOnce = fastOnce = false;   // v6.3.1：説明は、起きた直後の選ぶ場面だけ
+    voHalf = !!enemy && enemy.hp * 2 > enemy.max; phase = 'resolve'; fellOnce = fastOnce = false;   // v6.3.1：説明は、起きた直後の選ぶ場面だけ
     Music.set('resolve');
     sel = null; inspect = null;
     render(); if (voPend) { const f = voPend; voPend = null; f(); }
@@ -10464,6 +10468,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     tpDone();
     if (!SKIP && $('fx').querySelector('.pop')) await wait(60);   // 最後の数字を読む間（ここまでに約0.5秒出ている。200だと1ターンが1割のびた・tests/fx.js）
     await voHold(); if (phase === 'over') return;
+    await voCall(); if (phase === 'over') return;
     popClear();
     turn += 1;
     if (gaugeOn()) gauge = Math.min(EXP.rot.cap, gauge + EXP.rot.gain);
@@ -10481,7 +10486,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (saveMark && saveMark.length) {
       const live = units().length < saveN ? [] : saveMark.filter((u) => u.hp > 0); saveMark = null;   // このターンに誰かが倒れたら出さない
       live.forEach((u, i) => { const el = $('board').querySelector('.tok[data-id="' + u.uid + '"]'); if (el) setTimeout(() => { if (i === 0) try { SFX.save(); vib(12); } catch (e) { /* */ } boardPress(3, el); }, 120 + i * 160); });   // v5.9.16：仲間の上の「しのいだ！」の文字は出さない（Jiro さん）。音・振動・盤の沈み・履歴の1行は残す
-      if (live.length) { savedN += 1; say(live.map((u) => u.name).join('・') + 'は、回したおかげで倒れずにすんだ。'); }
+      if (live.length) { savedN += 1; say(live.map((u) => nmq(u)).join('・') + 'は、回したおかげで倒れずにすんだ。'); }
     }
   }
 
@@ -10504,7 +10509,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { const em = entryAnim(x.u.id), sv = el && el.querySelector('.disc svg.mimu');   // 守り・回復系の突入技は、突入した瞬間に構え・祈りの動き（v5.10.21）
         if (em && em.kind === 'pose' && sv && !RM && !SKIP) { const A = MIMU.rigs.human[em.anim], d = Math.round(A.dur * 1000); SFX.entryHit(x.u.id, A.hit * d / SPD / 1000); mimuPlay(sv, em.anim, d); await wait(Math.round(A.hit * d)); entryPoseFx(em.fx, el); await wait(Math.round((1 - A.hit) * d * 0.6)); }
         else if (em && em.kind === 'pose') SFX.entryHit(x.u.id, 0); }   // 動きを減らす・飛ばすときは、頂点からすぐ鳴らす（v5.10.28）
-      say(x.u.name + 'の突入技「' + en.name + '」' + en.desc);
+      say(nmq(x.u) + 'の突入技「' + en.name + '」' + en.desc);
       if (en.heal) {
         units().filter((y) => y.r === 0).forEach((y) => {
           const g = Math.min(en.heal, y.u.max - y.u.hp); if (g <= 0) return;
@@ -10517,7 +10522,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       await wait(RM ? 60 : 520);
       await mainBand('entry26', '攻撃列に入った瞬間に技が出る');   // 26（本編で初めて）
     }
-    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('攻撃列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(cu.name + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + chgT(cu).per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
+    if (tut && chargeUsed && list.length && !tut.seen.chg && phase !== 'over') { tut.seen.chg = true; if (!tipSeen().entry26) { tipMark('entry26'); await bandShow('攻撃列に入った瞬間に技が出る'); } const cu = list.map((x) => x.u).filter((u) => u.chgUse > 0).sort((a, b) => b.chgUse - a.chgUse)[0]; if (cu) await bandShow(nmq(cu) + 'の溜めは' + cu.chgUse + 'つ。攻撃が' + cu.atk + 'から' + Math.ceil(cu.atk * (1 + chgT(cu).per * cu.chgUse)) + 'になる'); }   // 30（v5.10.64）   // v5.10.55：チュートリアルで溜めを教える（突入技の帯のあと）
   }
   function entryGuard(col) {
     let g = 0;
@@ -10569,13 +10574,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rotateGrid(); voPend = () => { if (vb[1].length && voP(0.5)) voEv('front', vb[1], false, 0.7); else voEv('back', vb[0], false, 0.5); if (vb[1].length && voBarkAt !== turn && voTurn !== turn) { const w = voU(voOne(vb[1])); if (w) voBark(w, 'front', 0.45, 0.25); } };
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
-    if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + chgPct(u, u.chgUse) + '%。')); }
+    if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(nmq(u) + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + chgPct(u, u.chgUse) + '%。')); }
     if (stats) stats.rot = (stats.rot || 0) + 1;   // v5.10.14：この戦闘で回した回数（粘りつく大スライムの気力）
     say('隊列を回した。補助が再び使える。');
     if (relOn('incense')) {
       const hv = relD('incense').backHeal, got = [];
       units().filter((x) => x.r === 2).forEach((x) => { const g = Math.min(hv, x.u.max - x.u.hp); if (g > 0) { x.u.hp += g; got.push(x); } });
-      if (got.length) { say('休息の香　回復列に下がった' + got.map((x) => x.u.name).join('・') + 'のHP+' + hv); setTimeout(() => got.forEach((x) => { const el = tokEl(2, x.c); if (el) { popAt(el, '+' + hv, 'heal'); const nm = el.querySelector('.nm'), dy = nm ? nm.getBoundingClientRect().top - 14 - center(el).y : 30; relPop(el, [{ id: 'incense', n: hv }], '+', dy); } }), RM ? 120 : 460 / SPD); }
+      if (got.length) { say('休息の香　回復列に下がった' + got.map((x) => nmq(x.u)).join('・') + 'のHP+' + hv); setTimeout(() => got.forEach((x) => { const el = tokEl(2, x.c); if (el) { popAt(el, '+' + hv, 'heal'); const nm = el.querySelector('.nm'), dy = nm ? nm.getBoundingClientRect().top - 14 - center(el).y : 30; relPop(el, [{ id: 'incense', n: hv }], '+', dy); } }), RM ? 120 : 460 / SPD); }
       // v5.10.15：休息の香の札は、回復列に下がった仲間の足もと（HPの棒と名前札のすぐ上）に出す。以前は回す動き（0.42秒）の途中（0.12秒）に測っていたので、
       //   まだ元の列の位置を拾い、攻撃列と補助列の境目に出ていた。動きが終わってから測る（動きを減らす設定では動かないので0.12秒のまま）
     }
@@ -10750,7 +10755,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     Object.keys(stats.dealt).forEach((id) => { if (!mvp || stats.dealt[id] > stats.dealt[mvp]) mvp = id; });
     const mu = mvp && stats.who[mvp];
     $('rStats').innerHTML = (win ? '' : nearFoeHTML()) +
-      (mu ? '<div class="r-mvp"><span class="uc-disc c-' + mu.cls + '">' + face(mu) + '</span><span><small>いちばん活躍</small><b class="disp">' + mu.name + '</b></span><span class="r-num"><b class="disp">' + stats.dealt[mvp] + '</b><small>与ダメージ</small></span></div>' : '') +
+      (mu ? '<div class="r-mvp"><span class="uc-disc c-' + mu.cls + '">' + face(mu) + '</span><span><small>いちばん活躍</small><b class="disp">' + nmp(mu) + '</b></span><span class="r-num"><b class="disp">' + stats.dealt[mvp] + '</b><small>与ダメージ</small></span></div>' : '') +
       '<p class="r-best">受けたダメージ ' + stats.taken + '</p>';
     coverProgress();
   }
@@ -10794,7 +10799,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       $('rTitle').textContent = '全滅';
       $('rTitle').className = 'disp lose';
       $('rSub').textContent = tut ? 'もう一度やってみよう。' : enemy.name + 'に敗れた' + (run ? (EXPM() ? (retryOk() ? '' : '。遠征はここまで') : '。騎士団はここまで') : '');
-      if (!tut) showStats(false); else $('rStats').innerHTML = '';
+      if (EXPM() && run && !tut && !retryOk()) nmOff = run; if (!tut) showStats(false); else $('rStats').innerHTML = '';
       $('next').textContent = tut ? 'もう一度' : run ? (EXPM() ? '遠征の結果へ' : '騎士団の記録へ') : '編成に戻る';
       $('confetti').innerHTML = '';
     }
@@ -12123,7 +12128,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   let routeSel = null;  // 地図で仮に選んでいる札（確定前）
   const hpAvg = () => { const t = run.members.reduce((a, m) => a + m.max, 0); return t ? Math.round(run.members.reduce((a, m) => a + Math.max(0, m.hp), 0) / t * 100) : 0; };
   const hpBar = (m) => { const p = Math.max(0, Math.round(m.hp / m.max * 100)); return '<span class="hpb" aria-label="HP ' + m.hp + '/' + m.max + '"><i class="' + (p <= 35 ? 'low' : '') + '" style="width:' + p + '%"></i></span><u class="rv-hp' + (p <= 35 ? ' low' : '') + '" aria-hidden="true">' + m.hp + '/' + m.max + '</u>'; };   // v5.9.15：HPの数字を棒の下に（12px。報酬の手当てを選ぶ材料）
-  const portrait = (m, extra, tag) => '<span class="rv-m ph-' + m.phase + (extra || '') + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span><b>' + m.name + '</b><small>' + (m.fate === 'fallen' ? '戦死' : m.fate === 'retired' ? '引退' : m.fate === 'left' ? '離隊' : EXPM() ? m.jname : m.age + '歳') + '</small>' + (m.fate ? '' : hpBar(m)) + (EXPM() && !m.fate && upsOf(m) ? '<i class="rv-up" aria-label="突入技の強化' + upsOf(m) + '回">強化' + upsOf(m) + '</i>' : '') + (tag || '') + '</span>';
+  const portrait = (m, extra, tag) => '<span class="rv-m ph-' + m.phase + (extra || '') + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span><b>' + nmp(m) + '</b><small>' + (m.fate === 'fallen' ? '戦死' : m.fate === 'retired' ? '引退' : m.fate === 'left' ? '離隊' : EXPM() ? m.jname : m.age + '歳') + '</small>' + (m.fate ? '' : hpBar(m)) + (EXPM() && !m.fate && upsOf(m) ? '<i class="rv-up" aria-label="突入技の強化' + upsOf(m) + '回">強化' + upsOf(m) + '</i>' : '') + (tag || '') + '</span>';
   const placeLabel = (n) => '地点 ' + n + ' / ' + RUN.nodes;
   /* 遠征地図の描画：いまの章を1つの島として描き、地点ごとの領地（ボロノイ分割）に分ける。
      道は ROUTE の接続そのもの。通った道は実線、いま進める道は金、その先は点線 */
@@ -12764,9 +12769,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const hurt = (k) => run.members.forEach((m) => { m.hp = Math.max(1, m.hp - Math.ceil(m.max * k)); });
     if (key === 'ember') {
       const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members), k = E.cost.ember;
-      return [{ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '灯を拾う', d: '倒れた者の灯を、' + m.name + 'が継ぐ。「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。ただし灯は熱く、全員のHPが最大HPの' + Math.round(k * 100) + '%減る（1は残る）。',
-        tags: [{ k: 'st', t: m.name + ' 突入技↑' }, { k: 'st', t: '全員 HP-' + Math.round(k * 100) + '%' }],
-        act: () => { const d = expUpDesc(m); expUpgrade(m); hurt(k); SFX.buff(); return m.name + 'が灯を継いだ（' + d + '）。灯の熱で、全員のHPが減った。'; } }, safe];
+      return [{ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '灯を拾う', d: '倒れた者の灯を、' + nmq(m) + 'が継ぐ。「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。ただし灯は熱く、全員のHPが最大HPの' + Math.round(k * 100) + '%減る（1は残る）。',
+        tags: [{ k: 'st', t: nmq(m) + ' 突入技↑' }, { k: 'st', t: '全員 HP-' + Math.round(k * 100) + '%' }],
+        act: () => { const d = expUpDesc(m); expUpgrade(m); hurt(k); SFX.buff(); return nmq(m) + 'が灯を継いだ（' + d + '）。灯の熱で、全員のHPが減った。'; } }, safe];
     }
     if (key === 'shrine') {
       const free = relFree(), r = free.length ? pick(free) : null, n = E.shrineRests;
@@ -12863,7 +12868,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function restCard() {
     const b = restBack(), pen = relOn('chart') ? 'そのまま' : 'HP+' + Math.round(EXP.restPen.hp * 100) + '%';
     if (!b) return { ico: ICON.heart, t: '休息', d: '倒れた仲間がいないので、いまは休めない。', k: [['選べない', '倒れた仲間なし']], disabled: true };
-    return { ico: ICON.heart, t: '休息', d: '灯のそばで休み、最後に倒れた' + b.m.name + 'を呼び戻す（HPは最大の半分）' + (relOn('chart') ? '。戦闘はない（古い地図：主は強くならない）。' : '。戦闘はなく、主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['呼び戻す', b.m.name], ['主', pen]] };
+    return { ico: ICON.heart, t: '休息', d: '灯のそばで休み、最後に倒れた' + nmq(b.m) + 'を呼び戻す（HPは最大の半分）' + (relOn('chart') ? '。戦闘はない（古い地図：主は強くならない）。' : '。戦闘はなく、主が少し強くなる（HP+' + Math.round(EXP.restPen.hp * 100) + '%）。'), k: [['呼び戻す', nmq(b.m)], ['主', pen]] };
   }
   const firstMapDone = () => { try { return !!localStorage.getItem('rb-firstmap'); } catch (e) { return true; } };
   function expShowMap(events) {
@@ -12916,14 +12921,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       { ico: ICON.heart, t: '全快する', d: '全員のHPが全快する' + (hpAvg() >= 100 ? '（いまも全快）' : '（いまの平均HP ' + hpAvg() + '%）') + '。', hideD: true,
         tags: [{ k: 'st', t: hpAvg() >= 100 ? '全員 全快のまま' : '全員 ' + hpAvg() + '%→全快' }, { k: 'st', t: pen }],
         act: () => { count(); run.members.forEach((x) => { x.hp = x.max; }); SFX.heal(); return '灯のそばで休んだ。全員のHPが全快した。' + after(); } },
-      { ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技を鍛える　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : '') + 'HPは回復しない。', hideD: true,
+      { ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技を鍛える　' + nmq(m), d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : '') + 'HPは回復しない。', hideD: true,
         tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: pen }]),
-        act: () => { count(); const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return '灯のそばで、' + m.name + 'が「' + m.entry.name + '」を鍛えた（' + d + (uh ? '・最大HP+' + uh : '') + '）。' + after(); } }
-    ].concat(back ? [{ ico: '<span class="uc-disc c-' + back.cls + '">' + face(back) + '</span>', t: '呼び戻す　' + back.name, d: '最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。', hideD: true,
+        act: () => { count(); const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return '灯のそばで、' + nmq(m) + 'が「' + m.entry.name + '」を鍛えた（' + d + (uh ? '・最大HP+' + uh : '') + '）。' + after(); } }
+    ].concat(back ? [{ ico: '<span class="uc-disc c-' + back.cls + '">' + face(back) + '</span>', t: '呼び戻す　' + nmq(back), d: '最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。', hideD: true,
         tags: [{ k: 'st', t: 'HP ' + backHp + '/' + back.max }, { k: 'st', t: pen }],
-        act: () => { count(); recallBack({ gi, m: back }); return back.name + 'が、灯のそばに戻ってきた。' + after(); } }] : []);
+        act: () => { count(); recallBack({ gi, m: back }); return nmq(back) + 'が、灯のそばに戻ってきた。' + after(); } }] : []);
     const only = !!(EXP.restRecallOnly && back), cards = only ? all.slice(-1) : all;   // v5.10.73：休息は呼び戻すだけ（全快・突入技を鍛えるは出さない）
-    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: only ? back.name + 'を呼び戻す。' + (chart ? '古い地図のおかげで、主は強くならない。' : '主は少し強くなる。') : back ? '全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、主は少し強くなる。' : '全快するか、1人の突入技を鍛えるか。どちらを選んでも、主は少し強くなる。', cards,
+    rvShow({ small: '地点' + c.step + xTag() + '　·　休息', title: '灯のそばで休む', sub: only ? nmq(back) + 'を呼び戻す。' + (chart ? '古い地図のおかげで、主は強くならない。' : '主は少し強くなる。') : back ? '全快するか、突入技を鍛えるか、倒れた仲間を呼び戻すか。どれを選んでも、主は少し強くなる。' : '全快するか、1人の突入技を鍛えるか。どちらを選んでも、主は少し強くなる。', cards,
       on: (i) => { const msg = cards[Math.max(0, Math.min(cards.length - 1, i))].act(); run.events.push('地点' + c.step + '　' + msg.replace(/。.*$/, '')); expAdvance([msg]); } });
   }
   let lastHeal = null;
@@ -12941,7 +12946,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (win) run.members.forEach((m) => { m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * EXP.afterHeal)); });
     lastHeal = win ? { pct: Math.round(EXP.afterHeal * 100), gain: run.members.reduce((o, m) => { o[m.uid] = m.hp - hp0[m.uid]; return o; }, {}), from: hp0 } : null;   // 表示用。HPの計算は上の1行のまま
     const bk = win ? chiefBack() : [];   // 主に勝ったときは戻ってくるので「帰らなかった」とは書かない（v5.10.92）
-    return dead.map((m) => m.name + '（' + m.jname + '）' + (bk.includes(m) ? 'が倒れた「' + m.lastWord + '」' : 'は、灯の光から外れた。「' + m.lastWord + '」'));
+    return dead.map((m) => (win ? nmq(m) : m.name) + '（' + m.jname + '）' + (bk.includes(m) ? 'が倒れた「' + m.lastWord + '」' : 'は、灯の光から外れた。「' + m.lastWord + '」'));
   }
   function expUpDesc(m) {
     const e = m.entry, U = EXP.up;
@@ -12974,7 +12979,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (free.length) { const r = pick(free); cards.push({ kind: 'relic', rid: r.id, nm: r.name, ico: rlIco(r.id), t: '回転レリック　' + r.name, d: r.desc, tags: (r.tag || { shield: ['回すと 被ダメ-2'], incense: ['回すと 後ろへ HP+6'], bell: ['突入技 攻+4'], stance: ['回さないと 攻+2', '最大+6'] }[r.id] || []).map((x) => ({ k: 'st', t: x })), hideD: !!(r.tag || { shield: 1, incense: 1, bell: 1, stance: 1 }[r.id]) /* v5.9.8：札が出せるレリックは札だけ（説明の文は長押し） */, act: () => { const msg = relGet(r.id); SFX.buff(); return msg; } }); }
     // 上限に届いた突入技（踏み込み）は、強化の候補から外す（効かない報酬を出さない。v5.4.3）
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members);
-    cards.push({ kind: 'up', m, ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''), hideD: true, tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: '強化 ' + (upsOf(m) + 1) + '回目' }]), act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return m.name + 'の「' + m.entry.name + '」が強くなった（' + d + (uh ? '・最大HP+' + uh : '') + '）。'; } });   // 強化した仲間は最大HPも増える（v5.6.2。入れ替えの「強化済み」には付かない＝自動対戦と同じ）
+    cards.push({ kind: 'up', m, ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + nmq(m), d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''), hideD: true, tags: [{ k: 'st', t: expUpDesc(m).replace('ダメージ', 'ダメ') }].concat(upHpOf(m) ? [{ k: 'st', t: '最大HP+' + upHpOf(m) }] : []).concat([{ k: 'st', t: '強化 ' + (upsOf(m) + 1) + '回目' }]), act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); SFX.buff(); return nmq(m) + 'の「' + m.entry.name + '」が強くなった（' + d + (uh ? '・最大HP+' + uh : '') + '）。'; } });   // 強化した仲間は最大HPも増える（v5.6.2。入れ替えの「強化済み」には付かない＝自動対戦と同じ）
     // v5.10.73（2026-12-21 承認）：「手当て」→「鍛錬」。全快をなくし、全員の最大HPだけ+healMax（いまのHPは増えない）。回数は今までどおり run.tend に数える（保存の形は変えない）
     const full = EXP.healFull !== false, tnm = full ? '手当て' : '鍛錬';
     cards.push({ kind: 'heal', ico: ICON.heart, t: tnm, d: full ? '全員のHPが全快し、最大HP+' + EXP.healMax + '。' : '全員の最大HP+' + EXP.healMax + '。HPは回復しない。', hideD: true, tags: (full ? [{ k: 'st', t: '全員 全快' }] : []).concat([{ k: 'st', t: '最大HP+' + EXP.healMax + ((+run.tend || 0) ? '（合計+' + ((+run.tend || 0) + 1) * EXP.healMax + '）' : '') }]), act: () => { run.tend = (+run.tend || 0) + 1; run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + EXP.healMax; applyAge(x, full); }); if (full) { SFX.heal(); return '手当てをした。全員のHPが全快し、最大HP+' + EXP.healMax + '。'; } SFX.buff(); return '鍛錬をした。全員の最大HP+' + EXP.healMax + '。'; } });
@@ -12982,7 +12987,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     cards.push({ kind: 'big', ico: ICON.heart, t: '大きな鍛錬', d: '全員の最大HP+' + bigHp + '。HPは回復しない。', hideD: true, tags: [{ k: 'st', t: '最大HP+' + bigHp + (tn ? '（合計+' + (tn + EXP.bigMul) * EXP.healMax + '）' : '') }], act: () => { run.tend = tn + EXP.bigMul; run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + bigHp; applyAge(x, false); }); SFX.buff(); return '大きな鍛錬をした。全員の最大HP+' + bigHp + '。'; } });
     // 呼び戻す（v5.10.96・2026-12-26 Jiro さん承認）：最後に倒れた本人が、最大HPの EXP.recall 倍で戻る。休息の「呼び戻す」と同じ決まり（主は強くならない）。知らない仲間が加わる「入れ替え」「補充」はなくした
     const rb = restBack();
-    if (rb) { const m = rb.m, hp = Math.ceil(m.max * EXP.recall); cards.push({ kind: 'back', m, hp, ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '呼び戻す　' + m.name, d: '最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。', hideD: true, tags: [{ k: 'st', t: 'HP ' + hp + '/' + m.max }], act: () => { recallBack(rb); run.events.push('地点' + (run.node + 1) + '　' + m.name + 'が、灯のそばに戻ってきた'); return m.name + 'が、灯のそばに戻ってきた。'; } }); }
+    if (rb) { const m = rb.m, hp = Math.ceil(m.max * EXP.recall); cards.push({ kind: 'back', m, hp, ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '呼び戻す　' + nmq(m), d: '最後に倒れた仲間が隊に戻る。HPは最大の半分、突入技の強化はそのまま。', hideD: true, tags: [{ k: 'st', t: 'HP ' + hp + '/' + m.max }], act: () => { recallBack(rb); run.events.push('地点' + (run.node + 1) + '　' + m.name + 'が、灯のそばに戻ってきた'); return nmq(m) + 'が、灯のそばに戻ってきた。'; } }); }
     return cards;
   }
   let expWin = null;   // 勝利のあとの2枚（勝利まとめ→報酬選択）の途中かどうか（v5.10.74）。地図へ進むと消す
@@ -13000,7 +13005,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const rwName = (c) => (c.kind === 'relic' ? c.nm : c.row ? c.row.name : c.t).replace(/^.*　(?=.)/, (m) => (c.kind === 'relic' ? '' : m));
   // 取る前に「誰の・何が・いくつからいくつへ」。計算は取ったあと（relGet・expUpgrade）と同じ値から出すだけ
   function rwPreview(c) {
-    const ms = run.members, two = (h, L) => '<h3>' + h + '</h3><div class="rp-g" style="--n:' + Math.max(1, L.length) + '">' + L.map((x) => '<span class="rp-m"><span class="uc-disc c-' + x.m.cls + '">' + face(x.m) + '</span><small>' + x.m.name + '</small><b' + (x.a === x.b ? ' class="z"' : '') + '>' + (x.a === x.b ? x.a : x.a + '<em>→</em><u>' + x.b + '</u>') + '</b></span>').join('') + '</div>';
+    const ms = run.members, two = (h, L) => '<h3>' + h + '</h3><div class="rp-g" style="--n:' + Math.max(1, L.length) + '">' + L.map((x) => '<span class="rp-m"><span class="uc-disc c-' + x.m.cls + '">' + face(x.m) + '</span><small>' + nmp(x.m) + '</small><b' + (x.a === x.b ? ' class="z"' : '') + '>' + (x.a === x.b ? x.a : x.a + '<em>→</em><u>' + x.b + '</u>') + '</b></span>').join('') + '</div>';
     const row = (m) => m.atk + relN('whet', 'atk'), ent = (m) => row(m) + ((m.entry && m.entry.atk) || 0) + relN('bell', 'entryAtk'), all = (h, f, n) => two(h, ms.map((m) => ({ m, a: f(m), b: f(m) + n })));
     const note = (h, t) => '<h3>' + h + '</h3><p class="rp-t">' + jaWrap(t) + '</p>';
     if (c.kind === 'relic') {
@@ -13016,10 +13021,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (c.kind === 'big') return all('最大HP', (m) => m.max, EXP.healMax * EXP.bigMul);
     if (c.kind === 'up') { const m = c.m, e = m.entry, uh = upHpOf(m), d = +(/(\d+)$/.exec(expUpDesc(m)) || [0, 0])[1], k = e.guard ? 'guard' : e.heal ? 'heal' : e.teamGuard ? 'teamGuard' : 'atk', lab = e.guard ? '軽くする被ダメ' : e.heal ? '回復' : e.teamGuard ? '軽くする列の被ダメ' : '上がる攻撃', v = e[k] || 0;
       const one = (l, a, b) => '<span class="rp-v"><small>' + l + '</small><b' + (a === b ? ' class="z"' : '') + '>' + (a === b ? a : a + '<em>→</em><u>' + b + '</u>') + '</b></span>';
-      return '<h3>' + m.name + 'の「' + e.name + '」</h3><div class="rp-1"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' + one(lab, v, v + d) + one('最大HP', m.max, m.max + uh) + '</div>'; }
+      return '<h3>' + nmq(m) + 'の「' + e.name + '」</h3><div class="rp-1"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' + one(lab, v, v + d) + one('最大HP', m.max, m.max + uh) + '</div>'; }
     const m = c.m; if (!m) return '';
     const cell = (l, v) => '<span class="rp-v"><small>' + l + '</small><b>' + v + '</b></span>';
-    return '<h3>' + m.name + '（' + m.jname + '）</h3><div class="rp-1"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' + cell('戻るHP', c.hp + '/' + m.max) + cell('攻撃', m.atk) + cell('素早さ', m.spd) + (m.heal ? cell('回復', m.heal) : cell('攻撃補助', m.atkSup || 0)) + '</div>';
+    return '<h3>' + nmq(m) + '（' + m.jname + '）</h3><div class="rp-1"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' + cell('戻るHP', c.hp + '/' + m.max) + cell('攻撃', m.atk) + cell('素早さ', m.spd) + (m.heal ? cell('回復', m.heal) : cell('攻撃補助', m.atkSup || 0)) + '</div>';
   }
   let rwSel = null, rwCards = null;
   const rwOwn = () => '<div class="rw-own"><h3>持ち物</h3>' + (run.relics.length ? run.relics.map((id) => '<button type="button" class="ro" data-rl="' + id + '" aria-label="' + relD(id).name + '。' + relD(id).desc + '">' + rlIco(id) + '</button>').join('') : '<span class="ro-0">まだない</span>') + '<span class="ro new" id="rwNew" hidden></span></div>';
@@ -13028,7 +13033,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('rvCards').querySelectorAll('.rv-card[data-i]').forEach((b) => { const on = +b.dataset.i === i; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
     const pv = $('rwPv'), nw = $('rwNew'), go = $('rwGo'); pv.innerHTML = rwPreview(c); pv.classList.remove('ph'); if (!RM) { pv.classList.remove('in'); void pv.offsetWidth; pv.classList.add('in'); }
     nw.hidden = c.kind !== 'relic'; nw.innerHTML = c.kind === 'relic' ? rlIco(c.rid) : '';
-    go.disabled = false; go.textContent = c.kind === 'up' ? c.m.name + 'を強化する' : c.kind === 'back' ? c.m.name + 'を呼び戻す' : rwName(c) + 'にする'; const pn = pv.querySelector('h3'); go.setAttribute('aria-label', go.textContent + '。' + (pn ? pn.textContent + '：' : '') + [...pv.querySelectorAll('.rp-m, .rp-v, .rp-t')].map((e) => e.textContent).join('、'));
+    go.disabled = false; go.textContent = c.kind === 'up' ? nmq(c.m) + 'を強化する' : c.kind === 'back' ? nmq(c.m) + 'を呼び戻す' : rwName(c) + 'にする'; const pn = pv.querySelector('h3'); go.setAttribute('aria-label', go.textContent + '。' + (pn ? pn.textContent + '：' : '') + [...pv.querySelectorAll('.rp-m, .rp-v, .rp-t')].map((e) => e.textContent).join('、'));
     SFX.page();
   }
   function rwRow(c) {
@@ -13060,12 +13065,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const what = e.guard ? '同じ側の被ダメが減る' : e.teamGuard ? '攻撃列の全員の被ダメが減る' : e.hits ? '1本目が強くなる' : '強くなる';   // v5.10.79：左に数字は書かない（右端に出す）
       const hpTxt = rwTwo() ? (uh ? '。最大HPも上がる' : '') : uh ? '。最大HPも上がる（強化2回目まで）' : '（最大HPはもう増えない）';   // v5.10.82：前と後が下の枠に出るので、行は短く
       const vals = [{ lab: lab0, num: a[1] }].concat(uh ? [{ lab: ['最大HP'], num: '+' + uh }] : []);
-      return { name: '突入技の強化　' + m.name, line: '「' + e.name + '」' + (e.guard || e.teamGuard ? 'で' : e.hits ? 'の' : 'が') + what + hpTxt, vals, mark: upsOf(m) ? '重ね' : '新規' };
+      return { name: '突入技の強化　' + nmq(m), line: '「' + e.name + '」' + (e.guard || e.teamGuard ? 'で' : e.hits ? 'の' : 'が') + what + hpTxt, vals, mark: upsOf(m) ? '重ね' : '新規' };
     }
     if (c.kind === 'heal') return EXP.healFull !== false ? { name: '手当て', line: '全員のHPが全快し、最大HP+' + EXP.healMax, vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' }
       : { name: '鍛錬', line: '全員の最大HPが上がる（HPは回復しない）', vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax }], mark: (+run.tend || 0) ? '重ね' : '新規' };
     if (c.kind === 'big') return { name: '大きな鍛錬', line: '全員の最大HPが大きく上がる（HPは回復しない）', vals: [{ lab: ['全員の', '最大HP'], num: '+' + EXP.healMax * EXP.bigMul }], mark: (+run.tend || 0) ? '重ね' : '新規' };
-    if (c.kind === 'back') return { name: '呼び戻す　' + c.m.name, line: '最後に倒れた' + c.m.name + 'が隊に戻る。突入技の強化はそのまま', vals: [{ lab: ['戻るHP', '（最大' + c.m.max + '）'], num: String(c.hp) }], mark: '' };
+    if (c.kind === 'back') return { name: '呼び戻す　' + nmq(c.m), line: '最後に倒れた' + nmq(c.m) + 'が隊に戻る。突入技の強化はそのまま', vals: [{ lab: ['戻るHP', '（最大' + c.m.max + '）'], num: String(c.hp) }], mark: '' };
     return null;
   }
 
@@ -13081,8 +13086,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const h = lastHeal || { gain: {}, from: {}, pct: Math.round(EXP.afterHeal * 100) };
     const rows = run.members.map((m) => {
       const g = h.gain[m.uid] || 0, f = h.from && h.from[m.uid] != null ? h.from[m.uid] : m.hp, u = upsOf(m);
-      return '<li class="ws-r" aria-label="' + m.name + (u ? '・突入技の強化' + u + '回' : '') + '。HP' + f + 'から' + m.hp + '、回復' + g + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' +
-        '<span class="ws-l"><b class="ws-nm">' + m.name + '</b>' + (u ? '<i class="ws-up">強化' + u + '</i>' : '') + '</span>' +
+      return '<li class="ws-r" aria-label="' + nmq(m) + (u ? '・突入技の強化' + u + '回' : '') + '。HP' + f + 'から' + m.hp + '、回復' + g + '"><span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>' +
+        '<span class="ws-l"><b class="ws-nm">' + nmp(m) + '</b>' + (u ? '<i class="ws-up">強化' + u + '</i>' : '') + '</span>' +
         '<span class="ws-hp"><span class="ws-ft">HP <b>' + f + '</b>→<b>' + m.hp + '</b><small>/' + m.max + '</small></span><b class="ws-g' + (g ? '' : ' z') + '">回復+' + g + '</b></span></li>';
     }).join('');
     const dead = (pre || []).map((e) => '<p class="ws-dead">' + e + '</p>').join('');
@@ -13111,7 +13116,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (expIsChief(run.node + 1) && run.node + 1 < EXP.nodes) expChapterClear(events);
     if (run.pendId) { run.path = (run.path || []).concat(run.pendId); run.pendId = null; }
     run.node += 1;
-    { const d1 = dvD(run.node + 1); if (d1 !== run.depth) { run.depth = d1; const X = XDEPTH[d1 - 1]; events.push('深さ' + d1 + '「' + chName(d1 - 1) + '」へ降りた。' + X.up + '：' + X.desc); } }
+    { const d1 = dvD(run.node + 1); if (d1 !== run.depth) { run.depth = d1; const X = XDEPTH[d1 - 1]; events = events.map(nmText); events.push('深さ' + d1 + '「' + chName(d1 - 1) + '」へ降りた。' + X.up + '：' + X.desc); } }
     run.choices = routeChoices();
     if (EXP.chiefs.includes(run.node) && !run.rt) ckTake();
     expShowMap(events);
@@ -13130,7 +13135,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       on: (i) => { $('runv').hidden = true; if (i !== 0) { expEnd(false, ev); return; } back(); voRetry = true; battleIdx = 0; run.enemy = expEnemy(Math.min(run.node + 1, EXP.nodes), null, 0); toPrep(false); expShowMap(['深さ' + d + 'の最初に戻った。やり直しは、もう使えない。']); } });
   }
   function expEnd(clear, ev) {
-    phase = 'over';
+    phase = 'over'; nmOff = run;   // 結果からは本名
     expClearSave();
     const mm = expMeta(), fal = run.gone.filter((m) => m.fate === 'fallen').length + backCount();
     const x = xmeta(mm), before = xState(x), sq = run.sq || 'std', depth = run.depth || 1;   // 今回の分を入れる前の状態（新しく開いたものを知るため）
@@ -13203,8 +13208,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (free.length) { const r = pick(free); cards.push({ ico: rlIco(r.id), t: '回転レリック　' + r.name, d: r.desc, act: () => relGet(r.id) }); }
     cards.push({ ico: ICON.heart, t: '灯の油', d: '全員の最大HP+' + B.hp + '（HPも同じだけ増える）。', act: () => { run.members.forEach((x) => { x.bonus.hp = (x.bonus.hp || 0) + B.hp; applyAge(x, true); }); return '灯の油で、全員の最大HP+' + B.hp + '。'; } });
     const upOk = run.members.filter((x) => !(x.entry && x.entry.cap && x.entry.atk >= x.entry.cap)), m = pick(upOk.length ? upOk : run.members);
-    cards.push({ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + m.name, d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''),
-      act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); return m.name + 'の「' + m.entry.name + '」が強くなった（' + d + '）。'; } });
+    cards.push({ ico: '<span class="uc-disc c-' + m.cls + '">' + face(m) + '</span>', t: '突入技の強化　' + nmq(m), d: m.jname + 'の「' + m.entry.name + '」が強くなる（' + expUpDesc(m) + '）。' + (upHpOf(m) ? '最大HP+' + upHpOf(m) + '。' : ''),
+      act: () => { const d = expUpDesc(m), uh = upHpOf(m); m.bonus.hp = (m.bonus.hp || 0) + uh; expUpgrade(m); m.hp = Math.min(m.max, m.hp + uh); return nmq(m) + 'の「' + m.entry.name + '」が強くなった（' + d + '）。'; } });
     if (weak) cards.push({ ico: ICON.heart, t: '灯の加護', d: chName(0) + 'の敵のHPが' + Math.round((1 - B.ward) * 100) + '%少なくなる（主も）。前の隊の灯が、道を照らす。', act: () => { run.ward = 1; return '灯の加護。' + chName(0) + 'の敵が弱まった。'; } });
     rvShow({ small: '環廊' + xTag() + '　·　出発の前に', title: '灯の祝福', sub: '前の隊の灯が、ひとつだけ応える。1つ選ぶ（この遠征のあいだ続く）。', cards,
       on: (i) => { const msg = cards[i].act(); try { SFX.buff(); } catch (e) { /* */ } run.events.push('出発　' + msg); grid = runGrid(); run.enemy = expEnemy(1, null, 0); toPrep(false); expSave(); then(); } });
@@ -13450,9 +13455,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   /* 冒頭の物語（v5.7.6・提案C）：初めは4枚だけ（最初の地図まで約55秒→30秒）。残りの3枚は「物語の続き」として、第1主を倒して第2章へ入るときに1回だけ流す。
      タイトルの「物語」は、続きを見たあとなら7枚を通して流す */
   const STORY_OPEN = [   // 文（v5.9.1）：小学生にも分かる言葉に（2026-11-18 ユーザー承認）
-    { a: 'far', t: '地の底に、<br>輪のかたちをした<br>大きな聖堂がある。<br>その名は<em>「環廊」</em>。' },
-    { a: 'bright', t: 'いちばん深い場所には、<br><em>「最初の灯」</em>があるらしい。<br>それを手に入れた人は、<br>ずっとなくならない宝を<br>もらえるという。' },
-    { a: 'party', t: 'だれかが倒れたら、<br>次の人がその灯を持つ。<br>こわれた道をなおしながら、<br>もっと深くへ進んでいく。<br>それが<em>「修繕隊」</em>だ。' },
+    { a: 'call', t: '「おい、そこの……悪い。<br>お前の名前、何だっけ」' },   // v6.5.0：せりふで始める。だれに言っているのかは、わざと分からないままにする
+    { a: 'far', t: '地の底の、輪の形をした聖堂<br><em>「環廊」</em>。その底にある<br><em>「最初の灯」</em>を手に入れると、<br>ずっとなくならない宝を<br>もらえるという。' },
+    { a: 'party', t: 'こわれた道をなおしながら、<br>底まで灯を運び、<br>帰ってこない人をさがす。<br>それが<em>「修繕隊」</em>だ。' },
     { a: 'party2', t: '灯は、持っている人の名前を<br>少しずつ燃やして光る。<br><em>だから、名前がなくなる前に、<br>次の人へ渡す。</em><br>さあ、灯を手に取れ！' }
   ];
   const STORY_CONT = [
@@ -13466,7 +13471,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const stLamp = (x, y, s, a) => '<g class="st-lamp" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + a + '"><circle r="70" fill="url(#stGlow)"/><path d="M-14 -20h28l6 10v26q0 10-10 10h-20q-10 0-10-10v-26z" fill="#ffd27a" stroke="#2a1d14" stroke-width="3"/><path d="M-9 -28h18v8h-18z" fill="#2a1d14"/><path d="M0 -28v-10" stroke="#2a1d14" stroke-width="3"/></g>';
   const stParty = '<g fill="#050508"><rect x="-120" y="-30" width="44" height="40" rx="6"/><path d="M-130 95 L-126 10 H-70 L-66 95Z"/><ellipse cx="-36" cy="-36" rx="9" ry="12"/><circle cx="-36" cy="-14" r="16"/><path d="M-52 95 L-50 6 H-22 L-20 95Z"/><path d="M8 -6 L36 -70 L52 -6Z"/><path d="M-4 -6 H64 L60 2 H0Z"/><path d="M10 95 Q12 20 30 6 Q48 20 50 95Z"/><path d="M80 10 Q80 -36 108 -38 Q136 -36 136 10Z"/><path d="M76 95 Q76 20 108 10 Q140 20 140 95Z"/></g>';
   const STORY_ART = {
-    far: stLamp(0, 0, 0.8, 0.6),
+    call: stLamp(-40, 0, 0.5, 0.5), far: stLamp(0, 0, 0.8, 0.6),
     bright: stLamp(0, 0, 1.25, 1),
     descend: [[-90, -70], [-45, -30], [0, 10], [45, 50], [90, 90]].map(([x, y], i) => stLamp(x, y, 0.42, 0.9 - i * 0.15)).join(''),
     beast: [[-104, -64, 0.32], [104, -70, 0.3], [-70, 20, 0.26], [86, 10, 0.3]].map(([x, y, a]) => stLamp(x, y, 0.4, a)).join('') + '<g transform="scale(.8)"><path d="M-130 80 Q-120 -10 -40 -30 Q0 -80 40 -30 Q120 -10 130 80Z" fill="#050508"/><path d="M-40 -30 l-24 -40 l30 22 M40 -30 l24 -40 l-30 22" fill="#050508"/><circle cx="-26" cy="-14" r="5" fill="#d9573f"/><circle cx="26" cy="-14" r="5" fill="#d9573f"/></g>',
@@ -13478,6 +13483,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      hide＝背景のランタンを闇で隠す、who＝[職, 足もとx%, 足もとy%, 幅%, 左を向く, 'dark'|'foe']、lamp＝[x%, y%, 幅%, 濃さ, 渡す先 [x%, y%]]、eye＝敵の目 [x%, y%] */
   const SC_BG = { W: 1024, H: 1536, lamp: [512, 667] };
   const STORY_SC = {
+    call: { bg: [112, 780, 800], dim: 0.42, vig: 'radial-gradient(34% 44% at 34% 62%, rgba(255,196,110,.3), transparent 75%)', who: [['warrior', 34, 90, 34, 0], ['monk', 70, 90, 32, 1, 'dark sil']] },
     far: { bg: [0, 40, 1024], dim: 0.62, vig: 'radial-gradient(60% 55% at 50% 72%, rgba(255,190,90,.16), transparent 70%)' },
     bright: { bg: [302, 507, 420], dim: 1.05, vig: 'radial-gradient(42% 50% at 50% 50%, rgba(255,214,140,.38), transparent 75%)' },
     party: { bg: [112, 560, 800], dim: 0.8, vig: 'radial-gradient(30% 34% at 50% 19%, rgba(255,200,110,.3), transparent 75%)',
@@ -13516,14 +13522,18 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rise: [[0, 70, 0.6, 1], [-50, 20, 0.42, 0.85], [40, -30, 0.36, 0.7], [-20, -80, 0.3, 0.55]].map(([x, y, sc, a]) => stLamp(x, y, sc, a)).join('')
   });
   function endingPages(fallen) {
-    const nm = fallen.slice(0, 4).map((n) => '「' + String(n).replace(/[<>&"]/g, '') + '」').join('') + (fallen.length > 4 ? 'ほか' + (fallen.length - 4) + '人' : '');
     if (run && !stRep) { const x = dvPick(), sq = run.sq || 'std'; dvC = { x, y: dvMate(x, sq), sq, v: run.dvc || 'x' }; }
+    fallen = fallen.map((n) => (run && run.dvx && n === HOUSE[run.dvx] ? nickOf(run.dvx) : n));   // 名前が戻る前の1枚なので、主役はあだ名
+    const nm = fallen.slice(0, 4).map((n) => '「' + String(n).replace(/[<>&"]/g, '') + '」').join('') + (fallen.length > 4 ? 'ほか' + (fallen.length - 4) + '人' : '');
     const A = dvC.v !== 'y';
     return dvSub([
+      // v6.5.0：魔王の正体（代わりを呼べなかった番人）。a は dvE で始める（結末で場面の絵を出すのは /^dvE/ だけ）
+      { a: 'dvE0a', who: '魔王', t: '私は、底の灯の番人だった。<br>名前は、もう思い出せない。' },
+      { a: 'dvE0b', who: '魔王', t: 'だれかに「代わって」と、<br>一度でも言えばよかった。' },
       { a: 'bottom', t: '門をくぐり、<br>環廊の底へ。<br>そこに<em>「最初の灯」</em>はあった。' },
       { a: 'ring', t: '宝の山はなかった。<br>たくさんの灯が集まって、<br>小さな声で<em>だれかの名前</em>を<br>呼びつづけていた。' }
     ].concat(fallen.length ? [{ a: 'names', t: EN ? fallen.slice(0, 4).map((n) => tr(String(n).replace(/[<>&"]/g, ''))).join(', ') + (fallen.length > 4 ? ' and ' + (fallen.length - 4) + ' more' : '') + '—<br>the flames they handed over<br>were part of that ring too.' : nm + '――<br>道の途中で渡された灯も、<br>その輪の中にあった。' }] : [], [
-      { a: 'dvE1', t: A ? '名前を取られた仲間が、<br>持っていた灯を<br>たくさんの灯に近づけた。<br>すると、灯が名前を呼んだ。<br><em>「{X}！」</em>' : '{Y}は灯を置いて、<br>名前を取られた仲間の<br>手をにぎった。<br>すると、名前を思い出した。<br><em>「{X}！」</em>' },
+      { a: 'dvE1', t: A ? '名前を取られた仲間が、<br>持っていた灯を<br>たくさんの灯に近づけた。<br>すると、灯が名前を呼んだ。<br><em>「{X}！」</em>' : '{Y}は、受け取った灯で<br>切りとった紙を照らした。<br>消えた字が、うかび上がった。<br><em>「{X}！」</em>' },
       { a: 'dvE2', t: '{X}の影が戻ってきた。<br>名前は、消えていなかった。<br>だれかが取りに来るまで、<br><em>底の灯があずかっていた</em>のだ。' },
       { a: 'rise', t: 'ずっとなくならない宝とは、<br>人から人へ渡してきた、<br><em>この灯</em>のことだった。<br>また次の人へ、灯を渡そう。' },
       { a: 'dvE3', t: A ? '帰り道の壁に、<br>新しい名前が一つあった。<br>{X}が書いた字だ。<br>でも、<em>{X}は<br>その名前を知らなかった</em>。' : '帰り道の壁を見ると、<br>{X}の名前の線は消えていた。<br>でも、{Y}の名前に<br><em>短い線が引かれていた</em>。<br>次は、{Y}の番なのか。' }
@@ -13539,6 +13549,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     dv3b: { bg: [302, 507, 420], dim: 0.95, sq: 2 },
     dv4: { bg: [312, 465, 400], dim: 0.85, who: [['f_master', 50, 94, 42, 0]] },
     dv4b: { bg: [302, 507, 420], dim: 0.9, one: 1 },
+    dv4c: { bg: [312, 465, 400], dim: 0.6 },
+    dvE0a: { bg: [112, 560, 800], dim: 0.8, vig: 'radial-gradient(50% 45% at 50% 70%, rgba(150,40,40,.26), transparent 75%)', who: [['demon', 50, 92, 44, 0]] },
+    dvE0b: { bg: [112, 560, 800], dim: 0.5 },
     dvE1: { bg: [302, 507, 420], dim: 1, vig: 'radial-gradient(48% 52% at 50% 50%, rgba(255,214,140,.4), transparent 75%)', one: 1 },
     dvE2: { bg: [302, 507, 420], dim: 1, vig: 'radial-gradient(48% 52% at 50% 50%, rgba(255,214,140,.35), transparent 75%)', sq: 3 },
     dvE3: { bg: [162, 330, 700], dim: 0.95 }
@@ -13551,15 +13564,32 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const dvJobs = (sq) => (XSQ.find((q) => q.id === sq) || XSQ[0]).party.map((p) => p[0]).filter((j, i, a) => a.indexOf(j) === i);
   const dvPick = () => { const js = dvJobs(run.sq || 'std'), f = run.ft || {}; if (run.dvx && js.includes(run.dvx)) return run.dvx; return js.reduce((a, b) => ((f[b] || 0) > (f[a] || 0) ? b : a)); };
   const dvMate = (x, sq) => { const js = dvJobs(sq); return (DV_PAIR[x] || []).find((j) => js.includes(j)) || js.find((j) => j !== x); };
-  const dvS = (t) => ((EN && DV_EN[t]) || t).replace(/\{X\}/g, tr(HOUSE[dvC.x])).replace(/\{Y\}/g, tr(HOUSE[dvC.y]));   // 英語は DV_EN から文ごとに引く
+  const dvS = (t) => ((EN && DV_EN[t]) || t).replace(/\{X\}/g, tr(HOUSE[dvC.x])).replace(/\{Y\}/g, tr(HOUSE[dvC.y])).replace(/\{A\}/g, nickOf(dvC.x));   // 英語は DV_EN から文ごとに引く
   // 影：書守を倒したあとの深さ3から、主役の足もとの影だけが消える（見た目だけ。気づいた人への先ぶれ）
   const dvNoSh = (u) => !!(run && run.mode === 'exp' && run.dvx && run.node >= 8 && (u.job || u.id) === run.dvx && u.name === HOUSE[run.dvx]);
+  /* 名前の出し方（v6.5.0・2027-01-01 Jiro さん承認「あだ名の隊」）：主役1人だけ、深さ5（越えた地点16〜19）のあいだ、深さ4の会話で本人が言ったあだ名で出す。
+     保存している名前（u.name）は変えない（HOUSE と比べて主役を決めているため）。踏破・負けて遠征が終わったあとは本名。
+     nmp＝札・見出しなど名前だけの所（囲まない）／nmq＝予告・記録・報酬などの文の中（「」で囲む。「盾が倒れる」だと仲間のことだと伝わりにくいため） */
+  const NICK = { warrior: ['おい', 'Hey'], knight: ['盾', 'Shield'], samurai: ['三番目', 'Third'], cleric: ['袖', 'Sleeve'], archer: ['口笛', 'Whistle'], witch: ['ねぼすけ', 'Sleepy'], monk: ['喝', 'Katsu'] };
+  let nmOff = null;   // 遠征が終わった run。ここから先は本名
+  const nickOf = (j) => NICK[j][EN ? 1 : 0];
+  function nmLead() { return !!(run && run.mode === 'exp' && run.dvx && NICK[run.dvx] && run !== nmOff); }
+  const nickJ = (j) => nmLead() && run.node >= 16 && j === run.dvx;
+  function isLead(u) { return !!u && nmLead() && (u.job || u.id) === run.dvx && u.name === HOUSE[run.dvx]; }
+  const NQ = EN ? '\u2060' : '';   // 英語：あだ名の「」を、技の「」と取りちがえないための見えない印（訳すと消える）
+  const nickQ = (j) => '「' + NQ + NICK[j][0] + '」';
+  if (EN) i18nNouns(Object.keys(NICK).reduce((o, j) => { o[nickQ(j)] = '“' + NICK[j][1] + '”'; return o; }, {}));
+  function nmp(u) { return isLead(u) && run.node >= 16 ? nickOf(u.job || u.id) : u.name; }
+  function nmq(u) { return isLead(u) && run.node >= 16 ? nickQ(u.job || u.id) : u.name; }
+  function nmCls(u) { return !isLead(u) || run.node < 4 || run.node >= 16 ? '' : run.node < 8 ? ' cut1' : ' cut1 cut2'; }   // 札：深さ2は線、深さ3・4は線とかすれ
+  const nmText = (t) => (nmLead() && run.node >= 16 ? String(t).replace(new RegExp('(?<!先代)(?<!先代の)' + HOUSE[run.dvx], 'g'), nickQ(run.dvx)) : t);   // 深さ4の主の報酬の文は、深さ5の地図に出る
+
   // 道中のひとこと：地図の「詳しく」の左に1行だけ。押さなくてよい
   const DV_ROAD = { 1: '壁に、知らない名前がほってある。', 2: 'どの名前も、線で消されている。', 3: '風もないのに、奥の扉がゆれた。',
     5: '四人なのに、足音が五つ聞こえる。', 6: 'だれかが{X}を呼んだ。仲間の声ではない。', 7: '一つだけ、あたたかい本がある。',
     9: '{X}の足もとにだけ、灯が当たらない。', 10: 'ふり返ると、足あとは三人ぶんしかない。', 11: '{X}の返事が、少しおくれて聞こえる。',
     13: 'だれかが「来ないで」と祈っている。', 14: '{X}の名前が、すぐに出てこなかった。', 15: '壁の{X}の線が、また長くなった。',
-    17: '名前のわからない仲間が、前を歩く。', 18: '灯の火が、底のほうへ引かれている。', 19: '底から、四人を呼ぶ声がする。' };
+    17: '名前のわからない仲間が、前を歩く。', 18: '壁に「番人は一人」とほってある。', 19: '底から、四人を呼ぶ声がする。' };
   function dvRoad() { if (!run || run.mode !== 'exp' || !DV_ROAD[run.node]) return ''; if (run.node > 4) dvC = { x: dvPick(), y: dvMate(dvPick(), run.sq || 'std'), sq: run.sq || 'std' }; return '<p class="dv-road">' + dvS(DV_ROAD[run.node]) + '</p>'; }
   const DV_PAGES = [
     [{ a: 'dv1', t: '巨人を倒すと、うしろの扉が<br>ひとりでに閉まった。<br>もう、来た道には戻れない。' },
@@ -13569,28 +13599,94 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     [{ a: 'dv3', t: '番人が消えて、頭巾が残った。<br>中には、だれもいない。<br>なのに、<em>{X}の声</em>で<br>「こっちへ来るな」と<br>聞こえた。' },
       { a: 'dv3b', t: 'でも、ここにいる{X}は<br>何も話していない。<br>壁を見ると、<br><em>{X}の影だけが<br>なくなっていた</em>。' }],
     [{ a: 'dv4', t: '先代のオリが、<br>{X}の手をつかんで言った。<br>「灯を長く持った人は、<br><em>底の灯に名前を取られます</em>」' },
-      { a: 'dv4b', t: '三人は、となりの仲間を<br>呼ぼうとして気づいた。<br>顔も声もおぼえているのに、<br><em>名前だけが思い出せない</em>。' }]
+      { a: 'dv4b', t: '三人は、となりの仲間を<br>呼ぼうとして気づいた。<br>顔も声もおぼえているのに、<br><em>名前だけが思い出せない</em>。' },
+      { a: 'dv4c', t: '切りとった紙の字も、消えていた。<br>先代のオリも、もういない。' }]
   ];
-  const DV_REST = ['消されていたのは、いちばん長く<br>前で戦った仲間の名前だった。', '{X}が前で戦うほど、<br>名前を消す線がのびていく。', '底のほうから、<br>まだ{X}の声がする。', '名前を取り返すために、<br>いちばん底の灯へ向かおう。'];
-  // 1人ずつの言葉（試作6で会話に直した）：y が先に声をかけ、x（名前が消えていく本人）が答える。組み合わせが変わっても通じるように、
-  //   y の用件は深さごとに同じにする。1＝心当たりはあるか／2＝前にも来たのか／3＝今の声は本人だった／4＝名前が出てこない
+  const DV_REST = ['消されるのは、いちばん長く<br>前に立った人の名前らしい。<br>だれのしわざか、底で確かめよう。', '{Y}は、半分残った名前を<br>本から切りとって、しまった。<br>これだけは、もう消させない。', '底のほうから、<br>まだ{X}の声がする。', '名前を取ったのは、底の灯だ。<br>底へ行けば、取り返せる。<br>それまでは「{A}」と呼ぼう。'];
+  // 1人ずつの言葉（v6.5.0・指示書「本編ストーリーの直し」）：y が先に声をかけ、x（名前が消えていく本人）が答える。
+  //   前は y の用件が7人とも同じだった。今は、y＝「自分ならこうする」、x＝「自分はこうする」。どの組み合わせ（11通り）でも通じる文にする。深さ4の x は、自分のあだ名（NICK）を言う
   const DV_SAY = {
-    warrior: { y: ['{X}の名前だけ消されてる。<br>心当たりはあるか？', 'ぜんぶ{X}の名前だ。<br>前にも、ここへ来たのか？', '今のは{X}の声だった。<br>だが、お前はだまっていた。', 'お前の名前が思い出せない。<br>くそ、どうしてだ。'],
-      x: ['いや、ない。<br>気にするな。先へ行くぞ。', '来たのは初めてだ。<br>じゃあ、だれが書いたんだ？', '声を出したのは、俺じゃない。<br>影がなくても、俺はここにいる。', '気にするな。<br>名前がなくても、戦える。'] },
-    samurai: { y: ['{X}の名前だけ消されている。<br>理由を知っているか？', 'どれも{X}の名前でござる。<br>前にも来たことがあるのか？', '今のは{X}の声だった。<br>でも、話していなかったな。', '顔も声もわかるのに、<br>名前だけが思い出せない。'],
-      x: ['拙者にもわからない。<br>気味が悪い。先を急ごう。', '拙者は初めてでござる。<br>では、だれが書いたのだ？', '拙者はここにいる。<br>なのに、影だけがない。', '名前がなくても、刀はふれる。<br>心配しなくていい。'] },
-    witch: { y: ['{X}の名前だけ消されているわ。<br>何か、心当たりはある？', 'ぜんぶ{X}の名前ね。<br>前にも来たことがあるの？', '今の、{X}の声だったわ。<br>でも、あなたはだまっていた。', 'あなたの名前が出てこないの。<br>さっきまで呼んでいたのに。'],
-      x: ['ないわ。<br>だれかのいたずらかしら。', 'いいえ、初めてよ。<br>だれが書いたのかしら。', '影がないと、落ち着かないわ。<br>わたし、ここにいるわよね？', 'いいのよ。<br>でも、早くおもい出してね。'] },
-    cleric: { y: ['{X}の名前だけ……。<br>何か、心当たりはありますか？', 'どれも{X}の名前です。<br>前にも、来たのですか？', '今のは{X}の声でした。<br>でも、話していませんよね？', 'ごめんなさい。<br>あなたの名前が出てきません。'],
-      x: ['いいえ、ありません。<br>……でも、少しこわいですね。', '私は初めてです。でも、<br>先代も「オリ」でした。', '私は、ここにいますよ。<br>どうか、手をはなさないで。', 'いいのですよ。<br>きっと、先代も同じでした。'] },
-    archer: { y: ['{X}の名前だけ消えてる。<br>ねえ、心当たりはある？', 'これ、ぜんぶ{X}の名前だよ。<br>前にも来たの？', '今の、{X}の声だよね？<br>でも、しゃべってなかったよ。', 'あれ？　名前が出てこない。<br>さっきまで呼んでたのに！'],
-      x: ['ないよ。<br>なんで、わたしだけなの？', '来てないよ、初めてだもん。<br>じゃあ、だれが書いたの？', '影がない……。<br>わたし、ここにいるよね？', 'わすれちゃったの？<br>……いいよ。あとで呼んでね。'] },
-    knight: { y: ['{X}の名前だけ消されている。<br>心当たりはあるか？', 'すべて{X}の名前だ。<br>前にも来たことがあるのか？', '今の声は{X}だった。<br>だが、口は動いていない。', 'すまない。<br>お前の名前が出てこない。'],
-      x: ['いや、ない。気にするな。<br>私が前に立つ。', '私は初めてだ。<br>では、だれが書いたんだ？', '影がなくても、盾は持てる。<br>心配はいらない。', '名前はあとでいい。<br>私のうしろにいろ。'] },
-    monk: { y: ['{X}殿の名前だけ消えています。<br>理由を知っていますか？', 'どれも{X}殿の名前です。<br>前にも来たのですか？', '今のは{X}殿の声でした。<br>でも、話していませんでしたな。', 'すみません。<br>名前がどうしても出てきません。'],
-      x: ['わかりませんな。<br>喝！　気にせず進みましょう。', '拙僧は初めてです。<br>では、だれが書いたのでしょう。', '影が消えてしまいました。<br>修行が足りないのでしょうか。', '気にしなくていいのです。<br>先へ進みましょう。'] }
+    warrior: { y: ['壁を見ろ。{X}の所だけ<br>消されてる。……腹が立つな。', '{X}だらけの本か。<br>燃やすか？　……冗談だ。', '声の言うとおり、止まるか？<br>俺は、飯を食ってから決めたい。', 'おい、そこの……。くそ。<br>飯の好みは言えるのに。'],
+      x: ['ほっとけ。それより底だ。<br>やったやつに、文句を言う。', '知らん。俺は字が下手だ。<br>こんなに書けるか。', '俺の声なら、なおさら行く。<br>一人で腹をすかせてるだろ。', '「おい」でいい。<br>飯のときに呼べば、すぐ行く。'] },
+    samurai: { y: ['四つのうち、一つだけ線がある。<br>{X}、だれかにうらまれたか？', '十二回も書いてあるぞ。<br>{X}、数が合わぬでござる。', '声までは二十歩ほど。<br>拙者が見てくる。待っておれ。', '拙者としたことが。<br>一人、数えられぬ者がいる。'],
+      x: ['拙者は気にせぬ。……いや、<br>気になる。底まで確かめに行く。', '拙者の字より、うまい。<br>それが一番くやしいでござる。', 'あれが拙者なら、道に迷って<br>おる。むかえに行かねば。', 'では「三番目」と呼べ。<br>歩く順なら、忘れまい。'] },
+    witch: { y: ['おもしろいわね。{X}だけ<br>消すなんて、何の実験かしら。', '字のくせが、全部同じよ。<br>{X}、寝ながら書いた？', '来るなと言われると、<br>行きたくなるのよね。だめ？', 'ノートに書いておいたのに。<br>そこだけ、読めないの。'],
+      x: ['消した人に会ってみたいわ。<br>底まで、あと何分？', '覚えがないの。だから、<br>続きを読みに行きましょう。', '起きている私は、こっちよ。<br>あっちの私も、起こしに行くわ。', 'いいわ。「ねぼすけ」と呼んで。<br>今日は寝ないで、そばにいるから。'] },
+    cleric: { y: ['{X}さんの所だけ、線が……。<br>見なかったことに、しますか？', '何度も何度も、{X}さん。<br>だれかが、呼んでいたようです。', 'あの声、泣いていました。<br>今日は、もう休みませんか？', 'お茶の好みも、くせも言えます。<br>なのに、どうして……。'],
+      x: ['平気です。……うそです。<br>だれがしたのか、知りたいです。', '先代も「オリ」でした。でも、<br>この字は、私の字です。', '行きます。置いていかれる声は、<br>聞けばわかりますから。', 'では、「袖」と呼んでください。<br>引いてくれれば、ふり向きます。'] },
+    archer: { y: ['ひどい！　{X}のとこだけ<br>線を引いてる。直してあげる！', 'うわ、{X}がいっぱい。<br>……これ、数えないほうがいい？', '今の声、助けてって意味だよ。<br>早く行ってあげよう！', 'ねえ、待って。呼びたいのに、<br>口が動かないの！'],
+      x: ['負けないもん。底まで行って、<br>もっと大きく書いてやる！', 'わたし、こんなに来てないよ！<br>……来てない、よね？', '行く。待ってる人を<br>待たせるのは、もういやなの。', 'じゃあ「口笛」って呼んで。<br>吹いてくれたら、すぐ行くから！'] },
+    knight: { y: ['報告。壁に線が一本。<br>{X}、今日は私の後ろを歩け。', '報告書に書けないな。<br>同じ者が、十二人もいる。', '立ち止まるのも、正しい判断だ。<br>お前が決めていい。', '報告書の、お前の行だけ<br>空いている。……すまない。'],
+      x: ['後ろは歩かない。前に立って、<br>消した者を見つける。', '全員が、私と同じ仕事か。<br>なら、だれも帰っていないな。', '進む。あの声が私なら、<br>止める理由があるはずだ。', '「盾」と呼べ。<br>お前の前に、必ずいる。'] },
+    monk: { y: ['喝！　この線、けずって<br>消しましょう。すぐ直せます！', '紙が古い。何十年も前の物です。<br>{X}殿は、おいくつで？', '喝！　声の主も、直しに<br>行きましょう。道具はあります！', 'いつもの大声で呼びたいのに、<br>……何と呼べばいいのか。'],
+      x: ['線は残しましょう。底で本人に<br>消させます。それが修行です！', '喝！　……声が小さくなりました。<br>少し、こわいのです。', '行きましょう。こわれた物を、<br>見なかったことにはできません。', '「喝」と呼んでください。<br>大きな声で、返事をします。'] }
   };
   const DV_EN = {
+"壁を見ろ。{X}の所だけ<br>消されてる。……腹が立つな。": "Look at the wall. Only {X}'s name<br>is crossed out. ...That makes me mad.",
+"{X}だらけの本か。<br>燃やすか？　……冗談だ。": "A book full of {X}?<br>Shall we burn it? ...I'm joking.",
+"声の言うとおり、止まるか？<br>俺は、飯を食ってから決めたい。": "Do we stop, like the voice says?<br>I'd rather eat first, then decide.",
+"おい、そこの……。くそ。<br>飯の好みは言えるのに。": "Hey, you... Damn it.<br>I know your favorite food, too.",
+"ほっとけ。それより底だ。<br>やったやつに、文句を言う。": "Leave it. The bottom comes first.<br>I'll complain to whoever did it.",
+"知らん。俺は字が下手だ。<br>こんなに書けるか。": "No idea. My handwriting is bad.<br>I couldn't write this much.",
+"俺の声なら、なおさら行く。<br>一人で腹をすかせてるだろ。": "If it's my voice, I have to go.<br>I bet I'm hungry down there, alone.",
+"「おい」でいい。<br>飯のときに呼べば、すぐ行く。": "\"Hey\" is fine.<br>Call me at mealtime. I'll come running.",
+"四つのうち、一つだけ線がある。<br>{X}、だれかにうらまれたか？": "Four names, one line.<br>{X}, does someone hold a grudge?",
+"十二回も書いてあるぞ。<br>{X}、数が合わぬでござる。": "It is written twelve times.<br>{X}, the count does not add up.",
+"声までは二十歩ほど。<br>拙者が見てくる。待っておれ。": "Twenty steps to that voice.<br>I will go and look. Wait here.",
+"拙者としたことが。<br>一人、数えられぬ者がいる。": "This is not like me.<br>There is one of us I cannot count.",
+"拙者は気にせぬ。……いや、<br>気になる。底まで確かめに行く。": "I do not mind. ...No, I do.<br>I will go to the bottom and see.",
+"拙者の字より、うまい。<br>それが一番くやしいでござる。": "It is neater than my own hand.<br>That is what hurts the most.",
+"あれが拙者なら、道に迷って<br>おる。むかえに行かねば。": "If that is me, then I am lost.<br>I must go and fetch myself.",
+"では「三番目」と呼べ。<br>歩く順なら、忘れまい。": "Then call me \"Third.\"<br>You will not forget our walking order.",
+"おもしろいわね。{X}だけ<br>消すなんて、何の実験かしら。": "How curious. Only {X} is erased.<br>What sort of experiment is this?",
+"字のくせが、全部同じよ。<br>{X}、寝ながら書いた？": "The handwriting is all the same.<br>{X}, did you write this asleep?",
+"来るなと言われると、<br>行きたくなるのよね。だめ？": "When someone says \"don't come,\"<br>I want to go. May I?",
+"ノートに書いておいたのに。<br>そこだけ、読めないの。": "I wrote it in my notebook.<br>That one part, I can't read.",
+"消した人に会ってみたいわ。<br>底まで、あと何分？": "I'd like to meet whoever erased it.<br>How many minutes to the bottom?",
+"覚えがないの。だから、<br>続きを読みに行きましょう。": "I don't remember it. So let's go<br>and read the rest.",
+"起きている私は、こっちよ。<br>あっちの私も、起こしに行くわ。": "The me who is awake is over here.<br>Let's go wake the other one, too.",
+"いいわ。「ねぼすけ」と呼んで。<br>今日は寝ないで、そばにいるから。": "All right. Call me \"Sleepy.\"<br>I'll stay up and keep close today.",
+"{X}さんの所だけ、線が……。<br>見なかったことに、しますか？": "Only {X}'s name has a line...<br>Shall we say we never saw it?",
+"何度も何度も、{X}さん。<br>だれかが、呼んでいたようです。": "{X}, over and over again.<br>It's as if someone was calling.",
+"あの声、泣いていました。<br>今日は、もう休みませんか？": "That voice was crying.<br>Shall we rest for today?",
+"お茶の好みも、くせも言えます。<br>なのに、どうして……。": "I know the tea you like, your habits.<br>So why can't I...",
+"平気です。……うそです。<br>だれがしたのか、知りたいです。": "I'm fine. ...That was a lie.<br>I want to know who did it.",
+"先代も「オリ」でした。でも、<br>この字は、私の字です。": "My teacher was \"Ori\" too. But<br>this is my own handwriting.",
+"行きます。置いていかれる声は、<br>聞けばわかりますから。": "I'm going. I can tell<br>when a voice has been left behind.",
+"では、「袖」と呼んでください。<br>引いてくれれば、ふり向きます。": "Then please call me \"Sleeve.\"<br>Give it a tug and I'll turn around.",
+"ひどい！　{X}のとこだけ<br>線を引いてる。直してあげる！": "That's mean! They put a line<br>through {X}! I'll fix it!",
+"うわ、{X}がいっぱい。<br>……これ、数えないほうがいい？": "Whoa, {X} is everywhere.<br>...Should I not count these?",
+"今の声、助けてって意味だよ。<br>早く行ってあげよう！": "That voice means \"help me.\"<br>Let's hurry and go!",
+"ねえ、待って。呼びたいのに、<br>口が動かないの！": "Hey, wait. I want to call you,<br>but my mouth won't move!",
+"負けないもん。底まで行って、<br>もっと大きく書いてやる！": "I won't lose! I'll go to the bottom<br>and write it even bigger!",
+"わたし、こんなに来てないよ！<br>……来てない、よね？": "I haven't been here this many times!<br>...I haven't, right?",
+"行く。待ってる人を<br>待たせるのは、もういやなの。": "I'm going. I'm done with<br>keeping people waiting.",
+"じゃあ「口笛」って呼んで。<br>吹いてくれたら、すぐ行くから！": "Then call me \"Whistle\"!<br>Just whistle and I'll come running!",
+"報告。壁に線が一本。<br>{X}、今日は私の後ろを歩け。": "Report. One line on the wall.<br>{X}, walk behind me today.",
+"報告書に書けないな。<br>同じ者が、十二人もいる。": "I can't put this in my report.<br>The same person, twelve times.",
+"立ち止まるのも、正しい判断だ。<br>お前が決めていい。": "Stopping is a sound choice, too.<br>You may decide.",
+"報告書の、お前の行だけ<br>空いている。……すまない。": "In my report, only your line<br>is blank. ...Forgive me.",
+"後ろは歩かない。前に立って、<br>消した者を見つける。": "I won't walk behind. I'll take the front<br>and find whoever erased it.",
+"全員が、私と同じ仕事か。<br>なら、だれも帰っていないな。": "All of them had my job?<br>Then none of them made it home.",
+"進む。あの声が私なら、<br>止める理由があるはずだ。": "We go on. If that voice is mine,<br>it has a reason to stop us.",
+"「盾」と呼べ。<br>お前の前に、必ずいる。": "Call me \"Shield.\"<br>I will always be in front of you.",
+"喝！　この線、けずって<br>消しましょう。すぐ直せます！": "Hah! Let's sand this line off.<br>I can fix it right away!",
+"紙が古い。何十年も前の物です。<br>{X}殿は、おいくつで？": "This paper is decades old.<br>{X}, how old are you?",
+"喝！　声の主も、直しに<br>行きましょう。道具はあります！": "Hah! Let's go and mend<br>the voice, too. I have tools!",
+"いつもの大声で呼びたいのに、<br>……何と呼べばいいのか。": "I want to call you, good and loud.<br>...But what do I call you?",
+"線は残しましょう。底で本人に<br>消させます。それが修行です！": "Leave the line. We'll make them<br>erase it themselves. That's training!",
+"喝！　……声が小さくなりました。<br>少し、こわいのです。": "Hah! ...My voice got small.<br>I am a little scared.",
+"行きましょう。こわれた物を、<br>見なかったことにはできません。": "Let's go. When a thing is broken,<br>I can't pretend I didn't see it.",
+"「喝」と呼んでください。<br>大きな声で、返事をします。": "Please call me \"Katsu.\"<br>I'll answer in a big voice.",
+"消されるのは、いちばん長く<br>前に立った人の名前らしい。<br>だれのしわざか、底で確かめよう。": "It takes the name of whoever<br>stands in front the longest.<br>Who did it? Let's find out below.",
+"{Y}は、半分残った名前を<br>本から切りとって、しまった。<br>これだけは、もう消させない。": "{Y} cut the half-left name<br>out of the book and kept it safe.<br>This one won't be erased.",
+"名前を取ったのは、底の灯だ。<br>底へ行けば、取り返せる。<br>それまでは「{A}」と呼ぼう。": "The flame below took the name.<br>At the bottom, we can get it back.<br>Until then, we'll say \"{A}.\"",
+"壁に「番人は一人」とほってある。": "\"One keeper only\" is carved in the wall.",
+"切りとった紙の字も、消えていた。<br>先代のオリも、もういない。": "The cut-out name had faded, too.<br>And the former Ori was gone.",
+"私は、底の灯の番人だった。<br>名前は、もう思い出せない。": "I was the keeper of the flame below.<br>I can't recall my own name.",
+"だれかに「代わって」と、<br>一度でも言えばよかった。": "If only I had said to someone,<br>just once, \"Take my place.\"",
+"魔王": "The King",
+"{Y}は、受け取った灯で<br>切りとった紙を照らした。<br>消えた字が、うかび上がった。<br><em>「{X}！」</em>": "{Y} held the flame they'd been given<br>up to the cut-out paper.<br>The faded letters rose again.<br><em>\"{X}!\"</em>",
 "壁に、知らない名前がほってある。": "A name you don't know is carved in the wall.",
 "どの名前も、線で消されている。": "Every name has a line through it.",
 "風もないのに、奥の扉がゆれた。": "There is no wind, yet the far door moved.",
@@ -13604,7 +13700,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "{X}の名前が、すぐに出てこなかった。": "For a moment, {X}'s name wouldn't come.",
 "壁の{X}の線が、また長くなった。": "The line through {X}'s name grew longer.",
 "名前のわからない仲間が、前を歩く。": "An ally whose name you can't recall walks ahead.",
-"灯の火が、底のほうへ引かれている。": "The flames lean toward the bottom.",
 "底から、四人を呼ぶ声がする。": "From the bottom, a voice calls all four of you.",
 "巨人を倒すと、うしろの扉が<br>ひとりでに閉まった。<br>もう、来た道には戻れない。": "When the giant fell,<br>the door behind you<br>shut on its own.<br>There is no way back now.",
 "壁に、四人の名前があった。<br>ほられたばかりの字だ。<br>でも、<em>{X}の名前だけ、<br>線で消されていた</em>。": "Four names were on the wall,<br>freshly carved.<br>But <em>only {X}'s name<br>had a line through it</em>.",
@@ -13614,70 +13709,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "でも、ここにいる{X}は<br>何も話していない。<br>壁を見ると、<br><em>{X}の影だけが<br>なくなっていた</em>。": "But {X}, standing here,<br>had not said anything.<br>You looked at the wall.<br><em>Only {X}'s shadow<br>was gone.</em>",
 "先代のオリが、<br>{X}の手をつかんで言った。<br>「灯を長く持った人は、<br><em>底の灯に名前を取られます</em>」": "The former Ori took {X}<br>by the hand and said,<br>\"If you carry the flame too long,<br><em>the flame below takes your name.</em>\"",
 "三人は、となりの仲間を<br>呼ぼうとして気づいた。<br>顔も声もおぼえているのに、<br><em>名前だけが思い出せない</em>。": "The other three tried to call<br>the friend beside them.<br>They remembered the face and voice.<br><em>But they couldn't remember<br>the name.</em>",
-"消されていたのは、いちばん長く<br>前で戦った仲間の名前だった。": "The crossed-out name belonged<br>to whoever fought in front longest.",
-"{X}が前で戦うほど、<br>名前を消す線がのびていく。": "The longer {X} fights in front,<br>the longer the line grows.",
 "底のほうから、<br>まだ{X}の声がする。": "From far below,<br>{X}'s voice still calls.",
-"名前を取り返すために、<br>いちばん底の灯へ向かおう。": "Let's go to the flame at the bottom<br>and get the name back.",
-"{X}の名前だけ消されてる。<br>心当たりはあるか？": "Only {X}'s name is crossed out.<br>Any idea why?",
-"ぜんぶ{X}の名前だ。<br>前にも、ここへ来たのか？": "They all say {X}.<br>Have you been here before?",
-"今のは{X}の声だった。<br>だが、お前はだまっていた。": "That was {X}'s voice.<br>But you didn't say anything.",
-"お前の名前が思い出せない。<br>くそ、どうしてだ。": "I can't remember your name.<br>Damn it. Why?",
-"いや、ない。<br>気にするな。先へ行くぞ。": "No. Don't worry about it.<br>We keep moving.",
-"来たのは初めてだ。<br>じゃあ、だれが書いたんだ？": "It's my first time here.<br>Then who wrote these?",
-"声を出したのは、俺じゃない。<br>影がなくても、俺はここにいる。": "That wasn't me talking.<br>No shadow, but I'm right here.",
-"気にするな。<br>名前がなくても、戦える。": "Don't worry about it.<br>I can fight without a name.",
-"{X}の名前だけ消されている。<br>理由を知っているか？": "Only {X}'s name is crossed out.<br>Do you know the reason?",
-"どれも{X}の名前でござる。<br>前にも来たことがあるのか？": "Every one of them says {X}.<br>Have you come here before?",
-"今のは{X}の声だった。<br>でも、話していなかったな。": "That was {X}'s voice.<br>But you were not speaking.",
-"顔も声もわかるのに、<br>名前だけが思い出せない。": "I know your face and your voice.<br>I just can't remember your name.",
-"拙者にもわからない。<br>気味が悪い。先を急ごう。": "I do not know, either.<br>This is creepy. Let us hurry on.",
-"拙者は初めてでござる。<br>では、だれが書いたのだ？": "This is my first time here.<br>Then who wrote these?",
-"拙者はここにいる。<br>なのに、影だけがない。": "I am standing right here.<br>And yet I have no shadow.",
-"名前がなくても、刀はふれる。<br>心配しなくていい。": "Even without a name, I can swing<br>a blade. No need to worry.",
-"{X}の名前だけ消されているわ。<br>何か、心当たりはある？": "Only {X}'s name is crossed out.<br>Does that mean anything to you?",
-"ぜんぶ{X}の名前ね。<br>前にも来たことがあるの？": "They're all {X}.<br>Have you been here before?",
-"今の、{X}の声だったわ。<br>でも、あなたはだまっていた。": "That was {X}'s voice just now.<br>But you were silent.",
-"あなたの名前が出てこないの。<br>さっきまで呼んでいたのに。": "I can't think of your name.<br>I was saying it a moment ago.",
-"ないわ。<br>だれかのいたずらかしら。": "No.<br>Maybe someone is playing a prank.",
-"いいえ、初めてよ。<br>だれが書いたのかしら。": "No, it's my first time.<br>I wonder who wrote these.",
-"影がないと、落ち着かないわ。<br>わたし、ここにいるわよね？": "I don't like having no shadow.<br>I am here, aren't I?",
-"いいのよ。<br>でも、早くおもい出してね。": "It's all right.<br>But do remember it soon.",
-"{X}の名前だけ……。<br>何か、心当たりはありますか？": "Only {X}'s name...<br>Do you have any idea why?",
-"どれも{X}の名前です。<br>前にも、来たのですか？": "All of these say {X}.<br>Have you been here before?",
-"今のは{X}の声でした。<br>でも、話していませんよね？": "That was {X}'s voice.<br>But you didn't speak, did you?",
-"ごめんなさい。<br>あなたの名前が出てきません。": "I'm so sorry.<br>I can't recall your name.",
-"いいえ、ありません。<br>……でも、少しこわいですね。": "No, I don't.<br>...It is a little frightening, though.",
-"私は初めてです。でも、<br>先代も「オリ」でした。": "It's my first time. But<br>my teacher was called \"Ori\" too.",
-"私は、ここにいますよ。<br>どうか、手をはなさないで。": "I'm right here.<br>Please, don't let go of my hand.",
-"いいのですよ。<br>きっと、先代も同じでした。": "It's all right.<br>I'm sure my teacher felt the same.",
-"{X}の名前だけ消えてる。<br>ねえ、心当たりはある？": "Only {X}'s name is crossed out.<br>Hey, do you know why?",
-"これ、ぜんぶ{X}の名前だよ。<br>前にも来たの？": "These are all {X}'s name!<br>Have you been here before?",
-"今の、{X}の声だよね？<br>でも、しゃべってなかったよ。": "That was {X}'s voice, right?<br>But you didn't say anything!",
-"あれ？　名前が出てこない。<br>さっきまで呼んでたのに！": "Huh? Your name won't come.<br>I was just saying it!",
-"ないよ。<br>なんで、わたしだけなの？": "No idea.<br>Why is it only me?",
-"来てないよ、初めてだもん。<br>じゃあ、だれが書いたの？": "Nope, it's my first time.<br>So who wrote these?",
-"影がない……。<br>わたし、ここにいるよね？": "My shadow's gone...<br>I'm here, aren't I?",
-"わすれちゃったの？<br>……いいよ。あとで呼んでね。": "You forgot it?<br>...It's okay. Call me later.",
-"{X}の名前だけ消されている。<br>心当たりはあるか？": "Only {X}'s name is crossed out.<br>Do you know why?",
-"すべて{X}の名前だ。<br>前にも来たことがあるのか？": "Every one of these says {X}.<br>Have you come here before?",
-"今の声は{X}だった。<br>だが、口は動いていない。": "That voice was {X}'s.<br>But your mouth didn't move.",
-"すまない。<br>お前の名前が出てこない。": "Forgive me.<br>I can't recall your name.",
-"いや、ない。気にするな。<br>私が前に立つ。": "No. Pay it no mind.<br>I will take the front.",
-"私は初めてだ。<br>では、だれが書いたんだ？": "This is my first time.<br>Then who wrote these?",
-"影がなくても、盾は持てる。<br>心配はいらない。": "I can hold a shield without a shadow.<br>There is no need to worry.",
-"名前はあとでいい。<br>私のうしろにいろ。": "My name can wait.<br>Stay behind me.",
-"{X}殿の名前だけ消えています。<br>理由を知っていますか？": "Only {X}'s name is crossed out.<br>Do you know the reason?",
-"どれも{X}殿の名前です。<br>前にも来たのですか？": "All of these say {X}.<br>Have you been here before?",
-"今のは{X}殿の声でした。<br>でも、話していませんでしたな。": "That was {X}'s voice.<br>But you were not speaking.",
-"すみません。<br>名前がどうしても出てきません。": "I am sorry.<br>I just can't recall your name.",
-"わかりませんな。<br>喝！　気にせず進みましょう。": "I do not know.<br>Hah! Let us go on and not worry.",
-"拙僧は初めてです。<br>では、だれが書いたのでしょう。": "This is my first time here.<br>Then who wrote these?",
-"影が消えてしまいました。<br>修行が足りないのでしょうか。": "My shadow is gone.<br>Do I need more training?",
-"気にしなくていいのです。<br>先へ進みましょう。": "You need not worry.<br>Let us go on.",
 "門をくぐり、<br>環廊の底へ。<br>そこに<em>「最初の灯」</em>はあった。": "Through the last gate,<br>to the bottom of the Cloister.<br>There it was: <em>the First Flame</em>.",
 "宝の山はなかった。<br>たくさんの灯が集まって、<br>小さな声で<em>だれかの名前</em>を<br>呼びつづけていた。": "There was no pile of treasure.<br>Many flames had gathered,<br>softly calling<br><em>someone's name</em>, over and over.",
 "名前を取られた仲間が、<br>持っていた灯を<br>たくさんの灯に近づけた。<br>すると、灯が名前を呼んだ。<br><em>「{X}！」</em>": "The one who had lost their name<br>held their flame<br>close to the many flames.<br>Then the flames called the name.<br><em>\"{X}!\"</em>",
-"{Y}は灯を置いて、<br>名前を取られた仲間の<br>手をにぎった。<br>すると、名前を思い出した。<br><em>「{X}！」</em>": "{Y} put the flame down<br>and took the hand of the one<br>who had lost their name.<br>Then {Y} remembered it.<br><em>\"{X}!\"</em>",
 "{X}の影が戻ってきた。<br>名前は、消えていなかった。<br>だれかが取りに来るまで、<br><em>底の灯があずかっていた</em>のだ。": "{X}'s shadow came back.<br>The name had not been erased.<br><em>The flame below was keeping it</em><br>until someone came to get it.",
 "ずっとなくならない宝とは、<br>人から人へ渡してきた、<br><em>この灯</em>のことだった。<br>また次の人へ、灯を渡そう。": "The treasure that never runs out<br>was <em>this flame</em>,<br>passed from person to person.<br>Let's pass it on again.",
 "帰り道の壁に、<br>新しい名前が一つあった。<br>{X}が書いた字だ。<br>でも、<em>{X}は<br>その名前を知らなかった</em>。": "On the wall, on the way home,<br>was one new name.<br>{X} had written it.<br>But <em>{X} didn't know<br>that name</em>.",
@@ -13687,7 +13722,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 };
   const dvSeen = () => { try { return JSON.parse(localStorage.getItem('rb-dive-st6') || '{}') || {}; } catch (e) { return {}; } };
   const dvPut = (k, v) => { const o = dvSeen(); o[k] = v; try { localStorage.setItem('rb-dive-st6', JSON.stringify(o)); } catch (e) { /* 保存できない */ } };
-  const dvSub = (ps) => ps.map((p) => ({ a: p.a, t: dvS(p.t), c: Object.assign({}, dvC) }));
+  const dvSub = (ps) => ps.map((p) => ({ a: p.a, t: p.who ? dvL(dvS(p.who), dvS(p.t)) : dvS(p.t), c: Object.assign({}, dvC) }));
   function dvTalkPage(d) {
     const { x, y } = dvC, sc = 'dvT' + x + y;
     if (!STORY_SC[sc]) STORY_SC[sc] = { bg: [302, 507, 420], dim: 0.8, vig: 'radial-gradient(42% 50% at 50% 50%, rgba(255,214,140,.3), transparent 75%)', who: [[y, 27, 94, 34, 0], [x, 73, 94, 34, 1]] };
@@ -13715,10 +13750,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const DV_OVER = {
     dv1b: () => '<div class="dv-wall">' + (XSQ.find((q) => q.id === dvC.sq) || XSQ[0]).party.map((p, i, a) => { const j = p[0], dup = a.findIndex((q) => q[0] === j) !== i; const m = dup && run && run.members ? run.members.filter((u) => u.job === j)[1] : null; return '<span class="' + (j === dvC.x && !dup ? 'cut' : '') + '">' + (dup ? (m ? m.name : '・・・') : HOUSE[j]) + '</span>'; }).join('') + '</div>',
     dv2b: () => '<div class="dv-book">' + Array.from({ length: 12 }, (_, i) => '<span class="' + (i < 11 ? 'old' : 'half') + '">' + HOUSE[dvC.x] + '</span>').join('') + '</div>',
+    dvE1: () => '<div class="dv-tag on">' + [...tr(HOUSE[dvC.x])].map((c, i) => '<i style="animation-delay:' + (1.1 + i * 0.35).toFixed(2) + 's">' + c + '</i>').join('') + '</div>',   // 本名が1文字ずつ戻る（dv4b の逆向き）
     dv4b: () => '<div class="dv-tag">' + [...tr(HOUSE[dvC.x])].map((c, i) => '<i style="animation-delay:' + (0.7 + i * 0.35).toFixed(2) + 's">' + c + '</i>').join('') + '</div>'
   };
   let stPages = STORY, stEnd = false;
-  const stSfx = (i) => { if (stEnd) SFX.ending(i); else SFX.story(i); };
+  const stE0 = () => stPages.filter((p) => /^dvE0/.test(p.a)).length;   // 結末の先頭に足した2枚は無音。「門をくぐり」から今までと同じ音
+  const stSfx = (i) => { if (stEnd) { if (i >= stE0()) SFX.ending(i - stE0()); } else if (!/^dvE0/.test(stPages[i].a)) SFX.story(i); };
   const endKey = () => 'end:' + ((run && run.dvc) || 'x');
   const endingSeen = () => !!dvSeen()[endKey()];
   // v5.10.18：結末を開くと結末の曲（1回だけ・ループしない）
@@ -13743,7 +13780,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('stDots').innerHTML = stPages.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
     $('stGo').hidden = !last || !!pg.ask; $('stGo').textContent = stFin ? stFin : stEnd ? '結果へ' : stDive ? '深さ' + (stDive + 1) + 'へ' : stCont ? '貝殻の書庫へ' : stThen ? '遠征へ' : 'タイトルへ';
     $('stTap').textContent = last || pg.ask ? '' : 'タップで次へ'; $('stRest').hidden = $('stRestN').hidden = !(last && stDive); $('stSkip').hidden = !!((last && stDive) || pg.ask);
-    $('stNum').hidden = !!stDive; $('stDots').hidden = !!((last && stDive) || pg.ask); if (stRep || (stEnd && stOff < 0)) $('stNum').hidden = true;
+    $('stNum').hidden = !!stDive; $('stDots').hidden = !!((last && stDive) || pg.ask); if (stRep || stEnd) $('stNum').hidden = true;   // v6.5.0：結末は最大9枚。番号は出さない
     if (last) $('stGo').focus();
   }
   function openStory(then) { stThen = then || null; $('story').hidden = false; storyShow(0); stSfx(0); try { $('story').focus(); } catch (e) { /* */ } }
@@ -14028,9 +14065,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 2人が同じ隊にいるときだけ。VO_DIE[倒れた人]＝言う人と言葉、VO_HEAL[回復した人][された人]＝掛け合い
   const VO_DIE = { warrior: [['cleric', '起きてください。鍋がこげます'], ['witch', 'だれが私を背負うのよ']], cleric: [['warrior', 'オリ。袖、ほつれたままだぞ']], knight: [['monk', '報告書が、まだ白紙ですぞ！']], monk: [['knight', '静かすぎる。起きろ、ニカワ']], samurai: [['archer', 'まだ借り、返してないでしょ！']], archer: [['samurai', 'ツムギ！　勝負は途中だぞ！']], witch: [['warrior', '起きろ。菓子が冷めるぞ']] };
   const VO_HEAL = { cleric: { warrior: [['cleric', '動くと縫えません'], ['warrior', '動かないと守れない']] }, monk: { knight: [['monk', '痛いなら、声を出して！'], ['knight', 'お前が出しすぎだ']] } };
+  const VO_DIE5 = { cleric: '袖。糸が、ほつれたままだぞ', monk: '静かすぎる。起きろ、喝', archer: '口笛！　勝負は途中だぞ！' };   // 深さ5：倒れたのが主役のとき
   const voTest = () => !!navigator.webdriver && !window.__rbVoice;   // 自動テストでは出さない（ターンの長さを変えないため）
   const voOn = () => !tut && !opd && !qaOn && EXPM() && !!run && !!enemy && !enemy.party && !voTest();
-  const voAll = () => CS_JOBS.filter(voU), voQ = (t) => (EN ? '“' + tr(t) + '”' : '「' + t + '」'), voNm = (j) => tr(HOUSE[j]);
+  const voAll = () => CS_JOBS.filter(voU), voQ = (t) => (EN ? '“' + (I18N_JP.test(t) ? tr(t) : t) + '”' : '「' + t + '」'), voNm = (j) => tr(HOUSE[j]), voNmp = (j) => (nickJ(j) ? nickOf(j) : tr(HOUSE[j])), voNmq = (j) => tr(nickJ(j) ? nickQ(j) : HOUSE[j]);   // 後ろの2つは、遠征の途中だけ使う
   const voU = (j) => (run && run.members || []).find((u) => u.job === j && u.hp > 0 && u.name === HOUSE[j]);
   let voN = 0, voTurn = -1, voAt = 0, voMs = 0, voWho = '', voPend = null, voLowed = {}, voUsed = [], voT = [], voRetry = false;
   const voP = (p) => Math.random() < (window.__rbVoice === 'all' ? 1 : p);
@@ -14043,7 +14081,18 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (!voOn() || !js.length || (p != null && !voP(p)) || !voRoom(major)) return;
     const j = voOne(js); voSay([[j, voText(j, k), k]], major);
   }
-  const voRoom = (major) => voTurn !== turn && voN < (major ? 2 : 1) && !SKIP;
+  const voRoom = (major) => voTurn !== turn && voN < (voCallOn() ? 1 : major ? 2 : 1) && !SKIP;   // 最後の戦い：呼びかけのために枠を1つ空ける
+  /* 最後の戦い（v6.5.0）：魔王のHPがはじめて半分以下になったターンの終わりに、相手役が主役をあだ名で一度だけ呼ぶ。文字だけ。乱数・数値には触れない */
+  if (EN) i18nAdd({"おい、さん！　ごはんが冷めますよ！": "Um... Hey! Your food is getting cold!", "{A}さん！　ごはんが冷めますよ！": "{A}! Your food is getting cold!", "{A}！　飯が冷めるぞ！": "{A}! Your food's going cold!", "{A}！　あと少しよ、起きて！": "{A}! Almost there. Wake up!", "{A}！　あと三歩でござる！": "{A}! Three more steps!", "{A}！　風が味方してるよ！": "{A}! The wind's on our side!", "{A}！　報告書に書くぞ、勝て！": "{A}! This goes in my report. Win!", "{A}殿！　喝！　……喝！！": "{A}! Hah! ...HAH!!", "袖。糸が、ほつれたままだぞ": "Sleeve. Your thread is still loose", "静かすぎる。起きろ、喝": "Too quiet. Wake up, Katsu", "口笛！　勝負は途中だぞ！": "Whistle! Our contest isn't over!"});
+  const VO_CALL = { cleric: '{A}さん！　ごはんが冷めますよ！', warrior: '{A}！　飯が冷めるぞ！', witch: '{A}！　あと少しよ、起きて！', samurai: '{A}！　あと三歩でござる！', archer: '{A}！　風が味方してるよ！', knight: '{A}！　報告書に書くぞ、勝て！', monk: '{A}殿！　喝！　……喝！！' };
+  let voCalled = false, voHalf = false;   // voHalf＝このターンの始まりに、HPが半分より多かったか
+  const voLast = () => voOn() && run.node === EXP.nodes - 1 && nickJ(run.dvx), voCallOn = () => !voCalled && voLast() && enemy.hp * 2 > 0 && (voHalf || enemy.hp * 2 > enemy.max);
+  async function voCall() {
+    if (!voHalf || voCalled || phase !== 'resolve' || !voLast() || !(enemy.hp > 0) || enemy.hp * 2 > enemy.max || !voU(run.dvx)) return;
+    const x = run.dvx, m = dvMate(x, run.sq || 'std'), j = voU(m) ? m : voAll().find((k) => k !== x); if (!j) return;
+    voCalled = true; const o = x === 'warrior' && j === 'cleric' ? 'おい、さん！　ごはんが冷めますよ！' : VO_CALL[j], t = EN ? tr(o).replace('{A}', nickOf(x)) : o.replace('{A}', nickOf(x));
+    voHide(); voN += 1; voTurn = turn; voWho = j; voShow(j, t, ''); await new Promise((r) => setTimeout(r, SKIP ? 1100 : 1600)); voHide();
+  }
   function voSay(list, major) {
     if (!voOn() || !voRoom(major)) return;
     voN += 1; voTurn = turn; voWho = list[list.length - 1][0]; voAt = performance.now(); voMs = 1300 * list.length;
@@ -14054,7 +14103,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const tk = $('ticket'), r = tk.getBoundingClientRect(), s0 = $('stage').getBoundingClientRect(); if (r.width < 60) return;
     let d = $('voBar'); if (!d) { d = document.createElement('div'); d.id = 'voBar'; d.className = 'vo-bar'; d.setAttribute('role', 'status'); $('stage').appendChild(d); }
     const J = JOBS.find((x) => x.id === j), u = voU(j) || { job: j, id: j };
-    d.innerHTML = '<span class="uc-disc c-' + J.cls + '">' + face(u) + '</span><span class="vo-t"><small>' + voNm(j) + '</small><b>' + jaWrap(voQ(t)) + '</b></span>';
+    d.innerHTML = '<span class="uc-disc c-' + J.cls + '">' + face(u) + '</span><span class="vo-t"><small>' + voNmp(j) + '</small><b>' + jaWrap(voQ(t)) + '</b></span>';
     d.style.left = (r.left - s0.left) + 'px'; d.style.top = (r.top - s0.top) + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px';
     d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
     if (k) { voPlay(j, k, true, 0.08); voBarkAt = turn; }
@@ -14068,13 +14117,13 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function voHide() { voT.forEach(clearTimeout); voT = []; const d = $('voBar'); if (d) d.classList.remove('on'); }
   // ターンの終わり：出たばかりの一言を読めるように、残りの分だけ待つ（1人の一言で長くて0.9秒。演出を飛ばしたときは待たない）
   async function voHold() { const left = voT.length ? voMs - (performance.now() - voAt) : 0; if (left > 0 && !SKIP) await wait(Math.min(left, voMs > 1300 ? 1800 : 900) * SPD); voHide(); }
-  function voStart() { voN = 0; voTurn = -1; voBarkAt = -1; voLowed = {}; voRetry = false; const js = voAll(), b = !!(enemy.chief || enemy.elite); voPend = () => voEv(b ? 'boss' : 'start', js, false, b ? 1 : 0.5); }
+  function voStart() { voCalled = false; voN = 0; voTurn = -1; voBarkAt = -1; voLowed = {}; voRetry = false; const js = voAll(), b = !!(enemy.chief || enemy.elite); voPend = () => voEv(b ? 'boss' : 'start', js, false, b ? 1 : 0.5); }
   function voFell(v) {
     if (!voOn()) return;
     const me = VO[v.job] && v.name === HOUSE[v.job] ? v.job : '';
     if (!me) { voEv('fall', voAll(), true); return; }
     const w = voText(me, 'die'), L = VO_DIE[me].filter((x) => voU(x[0])), others = voAll(); voDie.set(v, w);
-    if (L.length && voP(0.7)) { const x = L[Math.floor(Math.random() * L.length)]; voSay([[x[0], x[1], 'fall']], true); } else if (others.length && voP(0.4)) voEv('fall', others, true); else voSay([[me, w, 'die']], true);
+    if (L.length && voP(0.7)) { const x = L[Math.floor(Math.random() * L.length)]; voSay([[x[0], nickJ(me) && VO_DIE5[me] ? VO_DIE5[me] : x[1], 'fall']], true); } else if (others.length && voP(0.4)) voEv('fall', others, true); else voSay([[me, w, 'die']], true);
   }
   function voHeal(healers, list) {
     if (!voOn()) return;
@@ -14082,7 +14131,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     for (const h of hs) for (const t of ts) if (h !== t && VO_HEAL[h] && VO_HEAL[h][t] && voRoom(false) && voP(0.5)) { voSay(VO_HEAL[h][t].map((x, i) => [x[0], x[1], i ? '' : 'heal']), false); return; }
     voEv('heal', [...new Set(hs.concat(ts))], false, 0.35);
   }
-  const voLine = (j, k) => { const J = JOBS.find((x) => x.id === j); return '<span class="uc-disc c-' + J.cls + '">' + face(voU(j) || { job: j, id: j }) + '</span><span>' + jaWrap(voNm(j) + (EN ? ' ' : '') + voQ(voText(j, k))) + '</span>'; };
+  const voLine = (j, k) => { const J = JOBS.find((x) => x.id === j); return '<span class="uc-disc c-' + J.cls + '">' + face(voU(j) || { job: j, id: j }) + '</span><span>' + jaWrap(voNmp(j) + (EN ? ' ' : '') + voQ(voText(j, k))) + '</span>'; };
   const voOne = (js) => { const f = js.filter((x) => x !== voWho), a = f.length ? f : js; return a.length ? a[Math.floor(Math.random() * a.length)] : ''; };   // 前に話していない人から選ぶ
   function voWin() { if (voTest() || !EXPM()) return ''; const j = voOne(voAll()); if (!j) return ''; voWho = j; setTimeout(() => voPlay(j, 'win', true), 450); return '<p class="ws-vo">' + voLine(j, 'win') + '</p>'; }
   /* 道中の会話（v6.3.0）：深さの入り口（地点1・5・9・13・17の前）の地図に「〇〇と〇〇の会話」のボタン。聞いた会話は、タイトルの「物語」で読み返せる。押した人だけが読む。笑い3回・しんみり2回の割合。読んだ回数は rb-camp（ほかの保存には触れない） */
@@ -14111,16 +14160,16 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     { id: 22, kind: 'w', who: ['archer', 'witch'], title: '早口', lines: [['l', 'Idle', 'ネムリ、聞いて！　昨日ね、それでね、あのね！'], ['r', 'Idle', '……すう。'], ['l', 'Idle', 'まだ何も言ってないよ！']] }
   ];
   const campGet = () => { try { return xObj(JSON.parse(localStorage.getItem('rb-camp'))); } catch (e) { return {}; } };
-  const campOk = (c) => c.who.every(voU) && !(c.need && !voU(c.need)) && !(c.till && csGet().read[c.till] >= CS_N);
+  const campOk = (c) => c.who.every(voU) && !(nmLead() && run.node >= 16 && c.lines.some((x) => x[2].includes(HOUSE[run.dvx])))   /* 深さ5：せりふに主役の本名が入る会話は選ばない */ && !(c.need && !voU(c.need)) && !(c.till && csGet().read[c.till] >= CS_N);
   let campRun = [], campOf = null;   // この遠征で聞いた会話。同じ遠征では、同じ会話を2回出さない（読んだ回数が少ない会話から。同じ回数なら、この遠征でまだ話していない2人を先に）
   function campNext() { if (campOf !== run && !(campOf && campOf.act === run.act && run.node > 0)) campRun = []; campOf = run; const n = campGet(), pr = (c) => CAMP.filter((x) => campRun.includes(x.id) && x.who.join() === c.who.join()).length, k = run.node >= 12 ? 'q' : 'w', L = CAMP.filter((c) => campOk(c) && !campRun.includes(c.id)), f = L.filter((c) => c.kind === k); return (f.length ? f : L).sort((a, b) => (n[a.id] || 0) - (n[b.id] || 0) || pr(a) - pr(b) || a.id - b.id)[0]; }
-  const campTalk = (c) => ({ camp: c.id, title: c.title, who: c.who, lines: c.lines });
+  const campTalk = (c) => ({ camp: c.id, title: c.title, who: c.who, lines: c.lines, live: 1 });
   let campNow = null;
   function campHTML() {
     campNow = null; if (voTest() || !run || run.mode !== 'exp') return '';
     if (voRetry) { const j = voOne(voAll()); if (j) return '<p class="dv-road vo-road">' + voLine(j, 'retry') + '</p>'; }
     if (run.node % 4) return '';
-    campNow = campNext(); return campNow ? '<button type="button" class="dv-road camp" id="campBtn">' + (EN ? campNow.who.map(voNm).join(' & ') + ': talk' : jaWrap(campNow.who.map(voNm).join('と') + 'の会話')) + '<i aria-hidden="true">›</i></button>' : '';
+    campNow = campNext(); return campNow ? '<button type="button" class="dv-road camp" id="campBtn">' + (EN ? campNow.who.map(voNmq).join(' & ') + ': talk' : jaWrap(campNow.who.map(voNmq).join('と') + 'の会話')) + '<i aria-hidden="true">›</i></button>' : '';
   }
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('#campBtn'); if (!b || !campNow) return; ev.stopPropagation(); ev.preventDefault(); SFX.tap(); const c = campNow; campRun.push(c.id); talkPlay(campTalk(c), () => { b.remove(); }); }, true);
   // 物語の一覧：聞いた道中の会話を読み返す。試作ページ（__rbProto）では、全部の会話と一言を読める
@@ -14156,9 +14205,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     run.talkNew = null;
     const c = $('talkCard');
     $('tcTitle').textContent = '「' + t.title + '」';
-    $('tcWho').textContent = t.who.map((j) => HOUSE[j]).join('と') + 'の会話';
+    $('tcWho').textContent = t.who.map((j) => (nickJ(j) ? nickQ(j) : HOUSE[j])).join('と') + 'の会話';
     c.hidden = false; try { $('tcGo').focus(); } catch (e) { /* */ }
-    const done = (see) => { c.hidden = true; $('tcGo').onclick = $('tcLater').onclick = null; if (see) talkPlay(t, next); else next(); };
+    const done = (see) => { c.hidden = true; $('tcGo').onclick = $('tcLater').onclick = null; if (see) talkPlay(Object.assign({ live: 1 }, t), next); else next(); };
     $('tcGo').onclick = () => { SFX.tap(); done(true); };
     $('tcLater').onclick = () => { SFX.tap(); done(false); };
   }
@@ -14186,7 +14235,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('tkL').classList.toggle('on', side === 'l'); $('tkL').classList.toggle('off', side !== 'l');
     $('tkR').classList.toggle('on', side === 'r'); $('tkR').classList.toggle('off', side !== 'r');
     const nm = $('tkName'); nm.className = 'tk-name ' + side;
-    nm.innerHTML = '<i style="color:' + TALK_ROLE[J.cls] + ';background:' + TALK_ROLE[J.cls] + '"></i>' + HOUSE[job] + '<small>' + J.name + '</small>';
+    nm.innerHTML = '<i style="color:' + TALK_ROLE[J.cls] + ';background:' + TALK_ROLE[J.cls] + '"></i>' + (t.live && nickJ(job) ? nickOf(job) : HOUSE[job]) + '<small>' + J.name + '</small>';
     { const tx = $('tkTxt'); tx.classList.remove('loose'); tx.innerHTML = jaWrap(txt); const lh = parseFloat(getComputedStyle(tx).lineHeight) || 1; const over = () => tx.getBoundingClientRect().height / lh > 2.4; tx.classList.remove('tight'); if (over()) { tx.classList.add('tight'); if (over()) { tx.classList.remove('tight'); tx.classList.add('loose'); } } } $('tkN').textContent = (i + 1) + ' / ' + t.lines.length;   // 文節で折って3行になる幅（320pxなど）は、ふつうの折り方に戻して2行に収める
     // 待機の動きが表情を上書きしないよう、少し待ってから表情を付ける
     setTimeout(() => talkFace(side, (FACE_OF[job] || {})[face] || face), 30);

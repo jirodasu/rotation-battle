@@ -47,7 +47,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
   { const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const q = await c3.newPage(); q.on('pageerror', (e) => errs.push(e.message));
     await q.addInitScript(SEEN); await q.goto(testPage()); await q.waitForTimeout(500); await q.click('#cover').catch(() => {}); await q.waitForTimeout(300);
     await q.evaluate(() => { const R = window.__rb; R.beginExp('std', 1); const r = R.run; r.node = 19; r.dvc = 'x'; for (let k = 0; k < 3; k++) { const m = r.members.pop(); m.fate = 'fallen'; r.gone.push(m); } R.expEnd(true, []); }); await q.waitForTimeout(500);
-    for (let k = 0; k < 2; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
+    for (let k = 0; k < 4; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
     const st = await q.evaluate(() => document.getElementById('stTxt').innerText);
     for (let k = 0; k < 4; k++) { await q.mouse.click(195, 170); await q.waitForTimeout(200); }
     await q.click('#stGo'); await q.waitForTimeout(600);
