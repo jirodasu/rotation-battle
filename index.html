@@ -3866,7 +3866,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.3.0</p>
+    <p class="c-ver" id="cVer">ver 6.4.0</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -3919,6 +3919,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     <div class="set-list">
       <div class="set-row"><label for="setBgm"><b>BGM</b><output id="setBgmV">100</output></label><input type="range" id="setBgm" min="0" max="100" step="5" value="100"></div>
       <div class="set-row"><label for="setSfx"><b>効果音</b><output id="setSfxV">100</output></label><input type="range" id="setSfx" min="0" max="100" step="5" value="100"></div>
+      <div class="set-row"><label for="setVo"><b>仲間の声</b><output id="setVoV">100</output></label><input type="range" id="setVo" min="0" max="100" step="5" value="100"></div>
       <div class="set-row inline"><span><b>すべての音</b><small>右上の ♪ ボタンと同じ</small></span><button class="set-sw" id="setAll" type="button" role="switch" aria-checked="true"><i></i><em>オン</em></button></div>
       <div class="set-row inline"><span><b>背景の動き</b><small>ろうそく・霧・紋章など</small></span><button class="set-sw" id="setBg" type="button" role="switch" aria-checked="true"><i></i><em>オン</em></button></div>
       <div class="set-row inline"><span><b>振動</b><small id="setVibNote">攻撃を受けたときなど</small></span><button class="set-sw" id="setVib" type="button" role="switch" aria-checked="true"><i></i><em>オン</em></button></div>
@@ -4156,7 +4157,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     '第#戦　ターン#': 'Battle # · Turn #', 'ターン#': 'Turn #', '履歴': 'Log', '第一章': 'Chapter I', '第二章': 'Chapter II', '第三章': 'Chapter III', '第四章': 'Chapter IV',
     'その先の行動を見る（敵の詳細を開く）': 'See the moves after that (enemy details)', '敵の詳細（その次の行動）': 'Enemy details (next moves)', '並びを回す': 'Rotate order', '気力いらず': 'No Spirit cost', '戦闘開始': 'Start Battle', '演出を飛ばす ▶▶': 'Skip ▶▶',
     '回す': 'Rotate', '突入技': 'Vanguard Skill', '強化': 'Boost', '回さない': 'Hold', 'これまでの出来事': 'Battle log', '終了': 'Quit', 'つぎへ': 'Next',
-    'タイトルへ戻る': 'Back to title', 'これまでの出来事を全部見る': 'View the full battle log', '戦闘を2倍速にする': 'Battle speed ×2', '効果音': 'Sound effects',
+    'タイトルへ戻る': 'Back to title', 'これまでの出来事を全部見る': 'View the full battle log', '戦闘を2倍速にする': 'Battle speed ×2', '効果音': 'Sound effects', '仲間の声': 'Voices (Japanese)',
     '敵（タップで詳細）': 'Enemy (tap for details)', '敵のHP': 'Enemy HP', '敵の3体（タップで攻撃対象を選ぶ）': 'Three enemies (tap to choose a target)', '敵の詳細を開く（行動パターン・その次の行動）': 'Open enemy details (pattern and next move)',
     '仲間の詳細': 'Ally details', '隊列': 'Formation', '隊列を縦に回す（列の左右はそのまま）。戦闘開始の前は気力を使わず、何度でも回せる': 'Rotate the formation vertically (left and right stay). Before battle it costs no Spirit and you can rotate freely',
     'この演出を飛ばして先へ進む': 'Skip this animation', '回した後の配置を先読み': 'Preview the formation after rotating', '敵の詳細': 'Enemy details', 'チュートリアル': 'Tutorial',
@@ -6075,7 +6076,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.3.0';
+  const APP_VERSION = '6.4.0';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6134,10 +6135,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      テーマ「ひと回り」＝ F・A・C の3音（攻撃列・補助列・回復列）。
      ローテーションのたびに、3音の並びが一つずつ回る。 */
   // 設定（v5.1.38）：BGM・効果音の音量、振動、文字の大きさ。保存は rb-set（足しただけ。既存の保存には触らない）
-  const SET = { bgm: 1, sfx: 1, vib: true, text: 0, bg: true };   // bg：背景の動き（v5.9.17）
+  const SET = { bgm: 1, sfx: 1, vo: 1, vib: true, text: 0, bg: true };   // bg：背景の動き（v5.9.17）
   try {
     const o = JSON.parse(localStorage.getItem('rb-set') || '{}'), cl = (v) => Math.max(0, Math.min(1, +v));
-    if (isFinite(o.bgm)) SET.bgm = cl(o.bgm); if (isFinite(o.sfx)) SET.sfx = cl(o.sfx);
+    if (isFinite(o.bgm)) SET.bgm = cl(o.bgm); if (isFinite(o.sfx)) SET.sfx = cl(o.sfx); if (isFinite(o.vo)) SET.vo = cl(o.vo);   // vo：仲間の声（v6.4.0。足しただけ）
     if (o.vib === false) SET.vib = false; if (o.text === 1) SET.text = 1; if (o.bg === false) SET.bg = false;
     if (o.lang === 'en' || o.lang === 'ja') SET.lang = o.lang;   // v5.10.30 言語（選んだときだけ保存に入る）
   } catch (e) { /* 保存できない環境・壊れた保存は初期値のまま */ }
@@ -6181,6 +6182,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const bgmVol = a.createGain(); bgmVol.gain.value = SET.bgm; bgmVol.connect(master);   // 設定のBGM音量（録音の中には焼き込まない）
     const bgm = a.createGain(); bgm.connect(bgmVol);   // BGMの出口（大きな効果音の瞬間だけ少し下げる）
     const sfx = a.createGain(); sfx.gain.value = 0.72 * SET.sfx; sfx.connect(master);
+    const vo = a.createGain(); vo.gain.value = 0.9 * SET.vo; vo.connect(master);   // 仲間の声（v6.4.0）。効果音とは別に音量を変えられる
     const rev = a.createConvolver(); rev.buffer = impulse(1.8, 2.1);   // 環廊：石の大空間。残響の長さは据え置きで、減衰をゆるくして長く聞かせる（録音の重さを増やさない）
     const revIn = a.createGain(), revLP = a.createBiquadFilter(), revOut = a.createGain();
     revLP.type = 'lowpass'; revLP.frequency.value = 2900; revOut.gain.value = 0.38;
@@ -6190,7 +6192,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const n = a.sampleRate, nk = 'nz' + n;
     if (!bufMemo[nk]) { const nb = a.createBuffer(1, n, n), nd = nb.getChannelData(0); for (let i = 0; i < n; i++) nd[i] = Math.random() * 2 - 1; bufMemo[nk] = nb; }
     noiseBuf = bufMemo[nk];
-    bus = { master, music, sfx, rev: revIn, revS, comp, lim, bgm, bgmVol };
+    bus = { master, music, sfx, vo, rev: revIn, revS, comp, lim, bgm, bgmVol };
   }
   /* --- 部品 --- */
   function outNode(dest, wet) {
@@ -6318,6 +6320,14 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
      ・fetch ではなく XMLHttpRequest で読む（file:// で開いたテストでも、起動の設定しだいで読めるように）
      ・g は鳴らすときの音量。効果音の出口（bus.sfx）・BGMの出口（bus.bgm）の前に掛ける */
   const SND = {
+    // v6.4.0（2026-12-31）仲間の短い声（ElevenLabs）：1人1本。12の場面の声を、間をあけて並べてある（位置は VO_AT）
+    vo_warrior: { url: 'snd/vo_warrior.mp3', g: 1 },
+    vo_knight: { url: 'snd/vo_knight.mp3', g: 1 },
+    vo_samurai: { url: 'snd/vo_samurai.mp3', g: 1 },
+    vo_archer: { url: 'snd/vo_archer.mp3', g: 1 },
+    vo_witch: { url: 'snd/vo_witch.mp3', g: 1 },
+    vo_cleric: { url: 'snd/vo_cleric.mp3', g: 1 },
+    vo_monk: { url: 'snd/vo_monk.mp3', g: 1 },
     rotate: { url: 'snd/se_rotate.wav', g: 2.26, shelf: -3 },   // v5.10.29：主役の操作なのに攻撃より約3dB小さく聞こえたので、約3dB上げる（1.6→2.26）   // v5.10.10：イヤホンで高音が耳につくので、4kHzより上を約3dB削る
     stay: { url: 'snd/se_stay.wav', g: 1.1 },
     // v5.10.61 操作音7つ（2026-12-18 ElevenLabs・Jiro さん作）。頭と終わりの無音を詰め、3kHzから上を−4dB（紙の page は−9dB）、8kHzで切り、
@@ -6424,6 +6434,30 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (SND[k].shelf) { const h = ac.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 4000; h.gain.value = SND[k].shelf; s.connect(h); h.connect(g); } else s.connect(g);
       g.connect(bus.sfx); s.start(now() + Math.max(0, delay || 0), Math.max(0, offset || 0));
       return true;
+    } catch (e) { return false; }
+  }
+
+  // 仲間の短い声の位置 [始まり秒, 長さ秒]。文字のセリフをそのまま読むのではなく、気持ちの一言だけを鳴らす
+  const VO_AT = {
+    warrior: { start: [0.1, 0.45], boss: [0.77, 0.925], front: [1.915, 0.615], back: [2.75, 0.61], charge: [3.58, 0.545], low: [4.345, 0.535], heal: [5.1, 0.54], fall: [5.86, 0.44], hold: [6.52, 0.735], win: [7.475, 0.65], die: [8.345, 0.47], hit: [9.035, 0.94] },
+    knight: { start: [0.1, 0.515], boss: [0.835, 0.485], front: [1.54, 0.62], back: [2.38, 0.66], charge: [3.26, 0.68], low: [4.16, 0.81], heal: [5.19, 0.62], fall: [6.03, 0.59], hold: [6.84, 0.485], win: [7.545, 0.55], die: [8.315, 0.625], hit: [9.16, 0.745] },
+    samurai: { start: [0.1, 0.415], boss: [0.735, 0.555], front: [1.51, 0.62], back: [2.35, 0.595], charge: [3.165, 0.465], low: [3.85, 0.405], heal: [4.475, 0.885], fall: [5.58, 0.62], hold: [6.42, 0.59], win: [7.23, 0.62], die: [8.07, 0.775], hit: [9.065, 0.34] },
+    archer: { start: [0.1, 0.835], boss: [1.155, 0.735], front: [2.11, 0.59], back: [2.92, 0.66], charge: [3.8, 1.045], low: [5.065, 0.69], heal: [5.975, 0.685], fall: [6.88, 0.585], hold: [7.685, 0.73], win: [8.635, 0.88], die: [9.735, 0.76], hit: [10.715, 0.425] },
+    witch: { start: [0.1, 0.885], boss: [1.205, 1.045], front: [2.47, 0.75], back: [3.44, 0.745], charge: [4.405, 0.565], low: [5.19, 0.535], heal: [5.945, 0.83], fall: [6.995, 0.715], hold: [7.93, 0.56], win: [8.71, 0.64], die: [9.57, 0.905], hit: [10.695, 0.345] },
+    cleric: { start: [0.1, 0.825], boss: [1.145, 0.69], front: [2.055, 0.905], back: [3.18, 0.965], charge: [4.365, 0.715], low: [5.3, 0.69], heal: [6.21, 1.0], fall: [7.43, 0.95], hold: [8.6, 0.905], win: [9.725, 0.97], die: [10.915, 0.93], hit: [12.065, 0.265] },
+    monk: { start: [0.1, 0.735], boss: [1.055, 0.81], front: [2.085, 0.79], back: [3.095, 0.815], charge: [4.13, 0.76], low: [5.11, 0.77], heal: [6.1, 1.19], fall: [7.51, 1.075], hold: [8.805, 0.555], win: [9.58, 0.67], die: [10.47, 0.47], hit: [11.16, 0.76] }
+  };
+  let voEnd = 0, voSrc = null;
+  // 声は一度に1つだけ。force：前の声を止めて言う（倒れたとき・文字のセリフ）。鳴らしたら true
+  function voPlay(j, k, force, delay) {
+    const at = VO_AT[j] && VO_AT[j][k]; if (!at) return false;
+    if (typeof window !== 'undefined' && window.__rbVo) window.__rbVo.push(j + ':' + k);   // テスト用
+    if (!can() || !bus.vo || !(SET.vo > 0)) return false;
+    const b = sndBuf['vo_' + j], t = now() + (delay || 0); if (!b || (!force && t < voEnd + 0.15)) return false;
+    try {
+      if (voSrc) { try { voSrc.stop(); } catch (e) { /* 終わっている */ } }
+      const s = ac.createBufferSource(); s.buffer = b; s.connect(bus.vo); s.start(t, Math.max(0, at[0] - 0.02), at[1] + 0.1);
+      voSrc = s; voEnd = t + at[1]; duck(0.7, (delay || 0) + at[1]); return true;
     } catch (e) { return false; }
   }
 
@@ -7945,7 +7979,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function tipRoom(k) {
     if (window.__rbPhaseFree) return true;   // テスト用（前からのテストは、枚数の上限なしで流す）
     const nd = run ? run.node : battleIdx; if (tipCnt.run !== run || tipCnt.node !== nd) tipCnt = { run, node: nd, n: 0, turn: -1 };
-    return tipCnt.turn !== phase + turn && tipCnt.n < (TIP_NOW.includes(k) ? 2 : 1);
+    return tipCnt.turn !== phase + turn && tipCnt.n < (TIP_NOW.includes(k) || k === 'inc' || k === 'dm' ? 2 : 1);   // v6.3.1：数字の読み方も、出たその場で
   }
   function tipBack() { tipCnt.n = Math.max(0, tipCnt.n - 1); tipCnt.turn = -1; }   // 章の帯・敵の紹介で引っ込めた札は、数えない（あとで出し直す）
   function tipUse() { if (tipRoom('gate')) { tipCnt.n++; tipCnt.turn = phase + turn; } }
@@ -7999,7 +8033,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const el = $('tip'); if (el.hidden) return;
     el.classList.remove('tight'); el.style.left = ''; el.style.right = ''; el.style.width = '';
     { const tb = $('tipB'); tb.classList.remove('jw', 'sq'); const h0 = tb.offsetHeight; tb.classList.add('jw'); if (tb.offsetHeight > h0) { tb.classList.add('sq'); if (tb.offsetHeight > h0) tb.classList.remove('jw', 'sq'); } }
-    const bd = $('board').getBoundingClientRect(), hh = el.offsetHeight, low = innerHeight - hh - 30;
+    const bd = $('board').getBoundingClientRect(), hh = el.offsetHeight, low = innerHeight - hh - 30, dk = !window.__rbPhaseFree && ['hold', 'res20'].includes(el.dataset.k) ? $('btnRotate').getBoundingClientRect() : null;   // v6.3.1：ボタンの説明は、ボタンのすぐ上に置く（前は、説明しているボタンを隠していた）
+    if (dk && dk.height && dk.top - hh - 8 > safeTop() + 8) { el.style.top = Math.round(dk.top - hh - 8) + 'px'; return; }
     el.style.top = Math.round(Math.max(safeTop() + 8, bd.height ? Math.min(low, bd.bottom + 8) : (innerHeight - hh) / 2)) + 'px';
   }
   addEventListener('resize', () => placeTip());
@@ -8045,18 +8080,41 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   $('tipVeil').addEventListener('click', (ev) => { ev.stopPropagation(); if (!$('tip').hidden) $('tipOk').click(); });   // v5.10.58：暗い所のタップでも閉じる
   function hideTip() { if (tipKey) { tipMark(tipKey); tipKey = null; } swDemoStop(); $('tip').hidden = true; document.body.classList.remove('tip-on');
     clearTimeout(tipsCheck.t); }
-  // 前からの候補 k に、数字の説明（倒・赤・剣・先読み）を合わせて、出す1枚を決める。いま要るもの → 数字の読み方 → 便利な使い方 の順
-  function tipPick(k, seen, ch) {
-    const ok = (x) => !seen[x] && !tipSession[x];
-    if (k && (!ok(k) || !tipRoom(k))) k = null;
-    if (ch && ok('ko') && !TIP_NOW.slice(0, 2).includes(k) && document.querySelector('#board .tok .inc.ko, #ocStay b.ko, #ocRot b.ko')) return 'ko';
-    if (k && TIP_NOW.includes(k)) return k;
-    if (ch && ok('inc') && document.querySelector('#board .tok .inc')) return 'inc';
-    if (run && EXPM() && run.node === 0) return null;   // 最初の戦闘は、数字の読み方だけ
-    if (k) return k;
-    if (ch && !ok('inc') && ok('dm') && document.querySelector('#board .tok .dm')) return 'dm';
-    if (ch && turn >= 2 && ok('hold') && !$('btnRotate').disabled) return 'hold';
-    return null;
+  /* v6.3.1（2026-12-31 Jiro さん：はじめての仕掛けの出るタイミングがおかしい）：
+     説明は、その対象が「いま画面に出ている」ときだけ候補にする。先の候補が枚数の上限で出せないときは、次の候補を見る
+     （前は1つしか選ばなかったので、出せない説明が、いま要る説明をふさいでいた）。並びは、いま危ないもの → 数字の読み方 → 便利な使い方 */
+  function tipList(act, seen, used) {
+    const L = [], add = (k, on) => { if (on && !seen[k]) L.push(k); }, ch = phase === 'choose', pr = phase === 'prep', exp = !!run && EXPM(), free = !!window.__rbPhaseFree, see = (q) => !!document.querySelector(q);
+    const front = (g) => g[0].filter((u) => u && u.hp > 0), chief1 = exp && !tut && (+run.depth || 1) === 1 && expIsChief(run.node + 1);
+    const cut = ch && !!act.dmg && act.rule !== 'random' && (() => { const h = actHit(enemy, act); return !!h && h.hi != null && h.hi < act.dmg * (act.hits || 1); })();
+    add('trinity', enemy.party);
+    add('gate', ch && !tut && enemy.bindTurn && turn === enemy.bindTurn);   // 縛られたターンに1回だけ
+    add('bind', ch && enemy.bound);
+    add('gauge18', ch && used.rot && gaugeOn()); add('gauge19', ch && seen.gauge18 && gaugeOn() && !gaugeOk() && !enemy.bound);   // 気力を使う設定のときだけ
+    if (tut) { add('res20', ch && used.rot && used.stay); add('cut21', cut); return L; }
+    if (!free) add('ko', ch && see('#board .tok .inc.ko, #ocStay b.ko, #ocRot b.ko'));
+    add('fall27', ch && fellOnce);
+    if (free) { add('spd24', ch && fastOnce); add('res20', ch && used.rot && used.stay); add('cut21', cut); }
+    add('einfo', chief1 && pr);   // 深さ1の主は、陣立てで「敵の先の行動」
+    if (free && exp && run.node >= 1 && pr) add('swap23', true);
+    if (free) add('bench', run && pr && benchList().length);
+    add('stayed', act.vsStayed && ch && (free || (turn > 1 && grid[0].some((u) => u && u.hp > 0 && !u.entered))));   // 居続けた仲間がいて、本当に2倍になるターンだけ（1ターン目は2倍にならない）
+    add('mid', act.rule === 'mid');
+    add('highhp', act.rule === 'highhp' && ch && (free || Math.max(front(grid).length, front(previewGrid()).length) >= 2));   // その技が来るターンだけ（前は、ためのターンに「この技は」と出ていた）。攻撃列が1人なら、狙いの説明は要らない
+    add('doom', ch && doomIn(enemy));
+    add('pierce', act.pierce);
+    if (!free) { add('inc', ch && see('#board .tok .inc')); add('dm', ch && see('#board .tok .dm')); }
+    if (free || !run || run.node >= 1) {   // 最初の戦闘は、数字の読み方だけ
+      if (!free) { add('spd24', ch && fastOnce); add('cut21', cut); }
+      if (!seen.charge) add('einfo', act.rule === 'charge' || (chief1 && ch));   // ためを初めて見たとき
+      if (!free) {
+        if (exp && pr && !used.swap && (!seen.swap23 || !seen.swapmv)) L.push('swap23');   // もう自分で並べ替えた人には出さない
+        add('bench', run && pr && benchList().length);
+        add('hold', ch && !used.hold && turn >= 2 && !$('btnRotate').disabled);
+        add('res20', ch && run && run.node <= 2);   // ボタンの数字は最初から見えているので、2・3戦目を過ぎたら出さない
+      }
+    }
+    return L;
   }
   function tipsCheck(act) {
     if ($('formSheet') && !$('formSheet').hidden) return;   // v5.10.85：並びの見本を開いているあいだは、ヒントを重ねない（閉じて描き直したときに出る）
@@ -8067,34 +8125,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (document.querySelector('#fx .pop, #fx .fly')) { clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), 450); return; }
     { const w = chapLeft(); if (w) { clearTimeout(tipsCheck.t); tipsCheck.t = setTimeout(() => tipsCheck(curAct()), w + 150); return; } }   // 帯と重ねない（v5.9.6）
     const seen = tipSeen();
-    let k = null;
-    const used = usedSeen(), chooseNow = phase === 'choose';
-    const cutNow = chooseNow && !!act.dmg && act.rule !== 'random' && (() => { const h = actHit(enemy, act); return !!h && h.hi != null && h.hi < act.dmg * (act.hits || 1); })();
-    if (enemy.party && !seen.trinity) k = 'trinity';   // 3体の戦いは、まず攻撃対象の選び方
-    else if (enemy.bindTurn && !tut && phase === 'choose' && turn === enemy.bindTurn && !seen.gate) k = 'gate';   // ふつうの縛りのヒントより先に。v5.10.54：縛られたターン（最初の選ぶ場面）に1回だけ   // 溜めの試作（気力なし）では仕掛けが働かないので出さない   // 深さ4の新しい敵（v5.9.0）：初めて会ったときに1回だけ
-    else if (chooseNow && enemy.bound && !seen.bind) k = 'bind';   // 25
-    else if (chooseNow && used.rot && !seen.gauge18 && gaugeOn()) k = 'gauge18';   // 溜めの試作（気力なし）では出さない   // 18
-    else if (chooseNow && seen.gauge18 && gaugeOn() && !gaugeOk() && !enemy.bound && !seen.gauge19) k = 'gauge19';   // 19
-    else if (chooseNow && fellOnce && !seen.fall27) k = 'fall27';   // 27
-    else if (chooseNow && fastOnce && !seen.spd24) k = 'spd24';   // 24
-    else if (chooseNow && used.rot && used.stay && !seen.res20) k = 'res20';   // 20
-    else if (cutNow && !seen.cut21) k = 'cut21';   // 21
-    else if (!tut && EXPM() && run && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && phase === 'prep' && !seen.einfo) k = 'einfo';   // v5.10.44（検証の指摘：主の案内が出ない）：深さ1の主では、並べ替えより先に「敵の先の行動」を出す（並べ替えは次の戦闘で）
-    else if (!tut && EXPM() && run && run.node >= 1 && phase === 'prep' && (!seen.swap23 || (!seen.swapmv && !window.__rbPhaseFree))) k = 'swap23';   // v5.10.81：前の文だけの説明を見た人にも、動く手本を1回だけ見せる
-    //   // 23（初戦は「戦闘開始」だけにする）
-    else if (tut) k = null;   // チュートリアルの自由な部分では、上の気力・結果の予告などだけ
-    else if (enemy.party && !seen.trinity) k = 'trinity';
-    else if (EXPM() && (+run.depth || 1) === 1 && expIsChief(run.node + 1) && (phase === 'prep' || phase === 'choose') && !seen.einfo) k = 'einfo';   // v5.9.4：深さ1の主（初めて）で、敵の i をもう一度教える
-   // 遠征の目標は★ではなく踏破。地図の最初の画面で伝える（v5.2.2）
-    else if (run && phase === 'prep' && benchList().length && !seen.bench) k = 'bench';
-    else if (act.vsStayed && phase === 'choose' && !seen.stayed) k = 'stayed';   // 第4章の試作：初めて「居続けて×2」を予告されたとき
-    else if (act.rule === 'mid' && !seen.mid) k = 'mid';
-    else if ((act.rule === 'highhp' || (act.rule === 'charge' && (nextActOf(enemy) || {}).rule === 'highhp')) && phase === 'choose' && !seen.highhp) k = 'highhp';   // 準備では陣立ての案内と重なるので、選ぶフェーズで（ためのターンは次の大槌の狙いとして）
-    else if (doomIn(enemy) && phase === 'choose' && !seen.doom) k = 'doom';
-    else if (act.rule === 'charge') k = (seen.einfo || seen.charge) ? null : 'einfo';   // 前の「ためている」のヒントを見た人には出さない   // 22：ためを初めて見たとき（次の次が大事な敵）。「次に大技」はチュートリアルで教えた
-    else if (act.pierce) k = 'pierce';
-    if (!window.__rbPhaseFree && !tut) k = tipPick(k, seen, chooseNow);
-    if (!k || seen[k] || tipSession[k] || !tipRoom(k)) return;
+    const used = usedSeen(), real = !window.__rbPhaseFree;
+    if (real && (sel || previewOn || drag)) return;   // 仲間を選んでいる・先読みを見ている・動かしている途中には、割りこまない
+    // 2回以上遊んだ人は、基本の読み方と使い方をもう知っている
+    if (real && !tut && (+expMeta().runs || 0) >= 2) ['swap23', 'swapmv', 'res20', 'cut21', 'spd24', 'fall27', 'hold'].forEach((x) => { seen[x] = 1; });
+    const k = tipList(act, seen, used).find((x) => !tipSession[x] && (tut || tipRoom(x)));
+    if (!k) return;
     tipSession[k] = 1; tipKey = k; tipUse();
     if (k === 'inc' || k === 'ko') document.querySelectorAll('#board .tok .inc').forEach((x) => { x.classList.remove('teach'); void x.offsetWidth; x.classList.add('teach'); });   // 説明している数字を点滅させる
     if (k === 'res20') document.body.classList.remove('no-oc');
@@ -9804,6 +9840,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     document.body.classList.toggle('boss-stage', lastFight);
     Music.boss(lastFight);
     Music.era(run && !tut ? run.node / (RUN.nodes - 1) : 1);
+    fellOnce = fastOnce = false;
     turn = 1; phase = 'prep'; sel = null; inspect = null; previewOn = false; order = []; orderIdx = -1;
     $('stage').classList.remove('charged');
     logLines = [chapLabel() + '　' + enemy.name + (enemy.party ? '（' + enemy.party.map((f) => f.name).join('・') + '）' : '') + 'があらわれた。'];
@@ -9817,7 +9854,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   function doSwap(r1, c1, r2, c2) {
     const t = grid[r2][c2];
     grid[r2][c2] = grid[r1][c1];
-    grid[r1][c1] = t;   // v5.10.62：入れ替えたあとの音はなし（置くタップのピアノの音だけ）
+    grid[r1][c1] = t; if (!tut && !opd) usedMark('swap');   // v5.10.62：入れ替えたあとの音はなし（置くタップのピアノの音だけ）
     if (!swappedOnce) { swappedOnce = true; demoStop(true); }
   }
   /* --- ドラッグでも入れ替え（本番の編成タイムのみ） --- */
@@ -10032,7 +10069,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const cn = r === 0 && u.entered && chargeOn() ? u.chgUse || 0 : 0;   // 溜め（v5.10.57）：回されて入った仲間の最初の一撃
     if (cn) {   // v5.10.91：溜めを放つ音は、攻撃の前に仲間が光る瞬間に（前は攻撃の音と重なっていた）。ダメージの計算と文より先に
       try { SFX.combo(Math.max(1, Math.round(chgPct(u, cn) / 50)), true); } catch (e) { /* 音なし */ }
-      actPlay(tokEl(r, c), 'flash'); actGlow(tokEl(r, c), 'chg', 420); await wait(300);
+      actPlay(tokEl(r, c), 'flash'); actGlow(tokEl(r, c), 'chg', 420); voBark(u, 'hit', 0.8, 0.12); await wait(300);
     }
     for (let i = 0; i < hitsN; i++) { const d = foeHit(i === 0 ? chgFirst(power + en1, sup, cn, u) : power, T, r === 0 && !!u.entered); hs.push(d); total += d; }
     T.hp = Math.max(0, T.hp - total); syncParty();
@@ -10314,7 +10351,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     previewOn = false; hitSeq = 0; SKIP = false; { const e = document.getElementById('skLog'); if (e) { e.classList.remove('sum'); e.textContent = ''; } }
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });   // 飢えた：そのターンの技は、ターンの始まりのHPで決める（見込みと食い違わないように）
     if (run && run.mode === 'exp' && !tut && !opd) { run.ft = run.ft || {}; grid[0].forEach((u) => { if (u && u.hp > 0 && u.name === HOUSE[u.job]) run.ft[u.job] = (run.ft[u.job] || 0) + 1; }); }
-    phase = 'resolve';
+    phase = 'resolve'; fellOnce = fastOnce = false;   // v6.3.1：説明は、起きた直後の選ぶ場面だけ
     Music.set('resolve');
     sel = null; inspect = null;
     render(); if (voPend) { const f = voPend; voPend = null; f(); }
@@ -10440,11 +10477,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     try { const kr = outlook(previewGrid(), true, true).hurt.filter((h) => h.ko); saveMark = kr.length ? null : outlook(grid, false, false).hurt.filter((h) => h.ko).map((h) => h.u); saveN = units().length; } catch (e) { saveMark = null; }
     previewOn = false;
     foeList().forEach((F) => { F.hungry = !!(F.starve && F.hp * 2 < (F.max || F.hp)); });
-    phase = 'resolve';
+    phase = 'resolve'; fellOnce = fastOnce = false;
     const old = {};
     $('board').querySelectorAll('.tok[data-id]').forEach((t) => { const b = t.getBoundingClientRect(); old[t.dataset.id] = { x: b.left, y: b.top }; });
     const vb = [0, 1].map((r) => grid[r].filter((u) => u && u.hp > 0 && VO[u.job] && u.name === HOUSE[u.job]).map((u) => u.job));
-    rotateGrid(); voPend = () => { if (vb[1].length && voP(0.5)) voEv('front', vb[1], false, 0.7); else voEv('back', vb[0], false, 0.5); };
+    rotateGrid(); voPend = () => { if (vb[1].length && voP(0.5)) voEv('front', vb[1], false, 0.7); else voEv('back', vb[0], false, 0.5); if (vb[1].length && voBarkAt !== turn && voTurn !== turn) { const w = voU(voOne(vb[1])); if (w) voBark(w, 'front', 0.45, 0.25); } };
     stayN = 0;
     if (gaugeOn()) gauge -= rotCost();
     if (chargeOn()) { const ul = []; grid[0].forEach((u) => { if (u && u.entered && uChg(u)) { u.chgUse = u.chg; u.chg = 0; ul.push(u); } }); chargeUsed = Math.max(0, ...ul.map((u) => u.chgUse)); charge = frontChg(); ul.forEach((u) => say(u.name + 'が溜め' + u.chgUse + 'を放つ。最初の一撃が+' + chgPct(u, u.chgUse) + '%。')); }
@@ -10910,8 +10947,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // 本編の「初めて」の帯（v5.10.36）：一度見たら出さない（rb-tips に記録）。チュートリアルの決まった流れの間は出さない
   function mainBand(key, text) {
     if (qaOn || opd || (tut && !tut.free)) return Promise.resolve();
-    if (tipSeen()[key] || tipSession[key] || !tipRoom(key)) return Promise.resolve();   // v5.10.87：帯も説明の1枚に数える
-    tipMark(key); tipUse();
+    if (tipSeen()[key] || tipSession[key]) return Promise.resolve();   // v6.3.1：帯は起きた瞬間に出る1行なので、札の枚数に数えない（数えると、赤い数字の説明が後の戦闘へ回っていた）
+    tipMark(key);
     return bandShow(text);
   }
   function bandShow(text) {   // v5.10.37：帯もタップで消える（時間では消えない。テストだけ自動）
@@ -11116,7 +11153,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     rb.addEventListener('pointerdown', (ev) => {
       if (tut || rb.disabled || phase !== 'choose' || ev.button > 0) return;
       stopHold();
-      hold = { was: previewOn, on: false, t: setTimeout(() => { if (!hold || phase !== 'choose' || rb.disabled) return; hold.on = true; hold.fired = true; previewOn = true; inspect = null; vib(15); render(); }, 320) };
+      hold = { was: previewOn, on: false, t: setTimeout(() => { if (!hold || phase !== 'choose' || rb.disabled) return; hold.on = true; hold.fired = true; previewOn = true; usedMark('hold'); inspect = null; vib(15); render(); }, 320) };
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => rb.addEventListener(n, () => { if (hold && hold.on && n === 'pointerup') rb.__held = Date.now(); stopHold(); }));
     rb.addEventListener('contextmenu', (ev) => ev.preventDefault());
@@ -11151,11 +11188,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   const swSet = (el, on) => { el.setAttribute('aria-checked', String(on)); el.querySelector('em').textContent = on ? 'オン' : 'オフ'; };
   function applySet() {
     document.documentElement.setAttribute('data-text', SET.text ? 'lg' : 'md');
-    if (bus && ac) { const t = ac.currentTime; bus.sfx.gain.setTargetAtTime(0.72 * SET.sfx, t, 0.03); if (bus.revS) bus.revS.gain.setTargetAtTime(SET.sfx, t, 0.03); bus.bgmVol.gain.setTargetAtTime(SET.bgm, t, 0.03); }
+    if (bus && ac) { const t = ac.currentTime; bus.sfx.gain.setTargetAtTime(0.72 * SET.sfx, t, 0.03); bus.vo.gain.setTargetAtTime(0.9 * SET.vo, t, 0.03); if (bus.revS) bus.revS.gain.setTargetAtTime(SET.sfx, t, 0.03); bus.bgmVol.gain.setTargetAtTime(SET.bgm, t, 0.03); }
   }
   function setUi() {
     $('setBgm').value = Math.round(SET.bgm * 100); $('setBgmV').textContent = Math.round(SET.bgm * 100);
-    $('setSfx').value = Math.round(SET.sfx * 100); $('setSfxV').textContent = Math.round(SET.sfx * 100);
+    $('setSfx').value = Math.round(SET.sfx * 100); $('setSfxV').textContent = Math.round(SET.sfx * 100); $('setVo').value = Math.round(SET.vo * 100); $('setVoV').textContent = Math.round(SET.vo * 100);
     swSet($('setAll'), sndOn); swSet($('setVib'), vibOk && SET.vib); swSet($('setBg'), SET.bg);
     $('setVib').disabled = !vibOk; $('setVibNote').textContent = vibOk ? '攻撃を受けたときなど' : 'この端末（iPhoneなど）は振動に対応していません';
     document.querySelectorAll('.set-seg button[data-text]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.text === SET.text)));
@@ -11193,6 +11230,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   $('setBgm').addEventListener('input', () => { SET.bgm = $('setBgm').value / 100; $('setBgmV').textContent = $('setBgm').value; applySet(); setSave(); });
   $('setSfx').addEventListener('input', () => { SET.sfx = $('setSfx').value / 100; $('setSfxV').textContent = $('setSfx').value; applySet(); setSave(); });
   $('setSfx').addEventListener('change', () => { SFX.page(); });
+  $('setVo').addEventListener('input', () => { SET.vo = $('setVo').value / 100; $('setVoV').textContent = $('setVo').value; applySet(); setSave(); });
+  $('setVo').addEventListener('change', () => { voPlay(CS_JOBS[Math.floor(Math.random() * CS_JOBS.length)], 'start'); });   // 試し聞き：だれか1人の声
   $('setAll').addEventListener('click', toggleSnd);
   $('setBg').addEventListener('click', () => { SET.bg = !SET.bg; swSet($('setBg'), SET.bg); bgApply(); setSave(); SFX.tap(); });
   $('setVib').addEventListener('click', () => { if (!vibOk) return; SET.vib = !SET.vib; swSet($('setVib'), SET.vib); setSave(); if (SET.vib) vib(30); });
@@ -12764,7 +12803,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       // 最初の戦闘だけ、触らずに待つと入れ替えの見本を見せる（30年モードと同じ）。v5.10.65：敵の紹介を閉じてから数える
       showFoeIntro(() => {
         if (run.node === 0) setTimeout(() => { if (phase === 'prep') { demoArm(); tipsCheck(curAct()); } }, RM ? 50 : 900);
-        else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, RM ? 50 : 1900);
+        else setTimeout(() => { if (phase === 'prep') tipsCheck(curAct()); }, 50);   // v6.3.1：「戦闘開始」の文字が消えたらすぐ（tipsCheck が文字の間は待つ）
       }, true);
       return;
     }
@@ -13911,15 +13950,15 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // js：話せる人。2人とも話せるなら、前に話していないほう
   function voEv(k, js, major, p) {
     if (!voOn() || !js.length || (p != null && !voP(p)) || !voRoom(major)) return;
-    const j = voOne(js); voSay([[j, voText(j, k)]], major);
+    const j = voOne(js); voSay([[j, voText(j, k), k]], major);
   }
   const voRoom = (major) => voTurn !== turn && voN < (major ? 2 : 1) && !SKIP;
   function voSay(list, major) {
     if (!voOn() || !voRoom(major)) return;
     voN += 1; voTurn = turn; voWho = list[list.length - 1][0]; voAt = performance.now(); voMs = 1300 * list.length;
-    voT.forEach(clearTimeout); voT = list.map((x, i) => setTimeout(() => voShow(x[0], x[1]), i * 1300)); voT.push(setTimeout(voHide, voMs + 1100));
+    voT.forEach(clearTimeout); voT = list.map((x, i) => setTimeout(() => voShow(x[0], x[1], x[2]), i * 1300)); voT.push(setTimeout(voHide, voMs + 1100));
   }
-  function voShow(j, t) {
+  function voShow(j, t, k) {
     if (phase !== 'resolve' && phase !== 'over') return;
     const tk = $('ticket'), r = tk.getBoundingClientRect(), s0 = $('stage').getBoundingClientRect(); if (r.width < 60) return;
     let d = $('voBar'); if (!d) { d = document.createElement('div'); d.id = 'voBar'; d.className = 'vo-bar'; d.setAttribute('role', 'status'); $('stage').appendChild(d); }
@@ -13927,27 +13966,34 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     d.innerHTML = '<span class="uc-disc c-' + J.cls + '">' + face(u) + '</span><span class="vo-t"><small>' + voNm(j) + '</small><b>' + jaWrap(voQ(t)) + '</b></span>';
     d.style.left = (r.left - s0.left) + 'px'; d.style.top = (r.top - s0.top) + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px';
     d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+    if (k) { voPlay(j, k, true, 0.08); voBarkAt = turn; }
+  }
+  // 文字を出さない短い声：前に出たとき・溜めた一撃。1ターンに1回まで（文字のセリフが出たターンは言わない）
+  let voBarkAt = -1;
+  function voBark(u, k, p, delay) {
+    if (!voOn() || SKIP || !u || !VO[u.job] || u.name !== HOUSE[u.job] || voBarkAt === turn || !voP(p)) return;
+    voBarkAt = turn; voPlay(u.job, k, false, delay);
   }
   function voHide() { voT.forEach(clearTimeout); voT = []; const d = $('voBar'); if (d) d.classList.remove('on'); }
   // ターンの終わり：出たばかりの一言を読めるように、残りの分だけ待つ（1人の一言で長くて0.9秒。演出を飛ばしたときは待たない）
   async function voHold() { const left = voT.length ? voMs - (performance.now() - voAt) : 0; if (left > 0 && !SKIP) await wait(Math.min(left, voMs > 1300 ? 1800 : 900) * SPD); voHide(); }
-  function voStart() { voN = 0; voTurn = -1; voLowed = {}; voRetry = false; const js = voAll(), b = !!(enemy.chief || enemy.elite); voPend = () => voEv(b ? 'boss' : 'start', js, false, b ? 1 : 0.5); }
+  function voStart() { voN = 0; voTurn = -1; voBarkAt = -1; voLowed = {}; voRetry = false; const js = voAll(), b = !!(enemy.chief || enemy.elite); voPend = () => voEv(b ? 'boss' : 'start', js, false, b ? 1 : 0.5); }
   function voFell(v) {
     if (!voOn()) return;
     const me = VO[v.job] && v.name === HOUSE[v.job] ? v.job : '';
     if (!me) { voEv('fall', voAll(), true); return; }
     const w = voText(me, 'die'), L = VO_DIE[me].filter((x) => voU(x[0])), others = voAll(); voDie.set(v, w);
-    if (L.length && voP(0.7)) voSay([L[Math.floor(Math.random() * L.length)]], true); else if (others.length && voP(0.4)) voEv('fall', others, true); else voSay([[me, w]], true);
+    if (L.length && voP(0.7)) { const x = L[Math.floor(Math.random() * L.length)]; voSay([[x[0], x[1], 'fall']], true); } else if (others.length && voP(0.4)) voEv('fall', others, true); else voSay([[me, w, 'die']], true);
   }
   function voHeal(healers, list) {
     if (!voOn()) return;
     const nm = (x) => (VO[x.u.job] && x.u.name === HOUSE[x.u.job] ? x.u.job : ''), hs = healers.map(nm).filter(Boolean), ts = list.map(nm).filter(Boolean);
-    for (const h of hs) for (const t of ts) if (h !== t && VO_HEAL[h] && VO_HEAL[h][t] && voRoom(false) && voP(0.5)) { voSay(VO_HEAL[h][t], false); return; }
+    for (const h of hs) for (const t of ts) if (h !== t && VO_HEAL[h] && VO_HEAL[h][t] && voRoom(false) && voP(0.5)) { voSay(VO_HEAL[h][t].map((x, i) => [x[0], x[1], i ? '' : 'heal']), false); return; }
     voEv('heal', [...new Set(hs.concat(ts))], false, 0.35);
   }
   const voLine = (j, k) => { const J = JOBS.find((x) => x.id === j); return '<span class="uc-disc c-' + J.cls + '">' + face(voU(j) || { job: j, id: j }) + '</span><span>' + jaWrap(voNm(j) + (EN ? ' ' : '') + voQ(voText(j, k))) + '</span>'; };
   const voOne = (js) => { const f = js.filter((x) => x !== voWho), a = f.length ? f : js; return a.length ? a[Math.floor(Math.random() * a.length)] : ''; };   // 前に話していない人から選ぶ
-  function voWin() { if (voTest() || !EXPM()) return ''; const j = voOne(voAll()); if (!j) return ''; voWho = j; return '<p class="ws-vo">' + voLine(j, 'win') + '</p>'; }
+  function voWin() { if (voTest() || !EXPM()) return ''; const j = voOne(voAll()); if (!j) return ''; voWho = j; setTimeout(() => voPlay(j, 'win', true), 450); return '<p class="ws-vo">' + voLine(j, 'win') + '</p>'; }
   /* 道中の会話（v6.3.0）：深さの入り口（地点1・5・9・13・17の前）の地図に「〇〇と〇〇の会話」のボタン。聞いた会話は、タイトルの「物語」で読み返せる。押した人だけが読む。笑い3回・しんみり2回の割合。読んだ回数は rb-camp（ほかの保存には触れない） */
   const CAMP = [
     { id: 1, kind: 'w', who: ['warrior', 'cleric'], title: '札遊び', lines: [['r', 'Idle', 'もう1回、いかがですか。'], ['l', 'Idle', '3日分の菓子を取られたんだぞ。'], ['r', 'Idle', 'では、4日分にしましょう。']] },
