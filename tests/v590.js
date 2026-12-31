@@ -75,7 +75,12 @@ const hps = (p) => p.evaluate(() => { const R = window.__rb, m = {}; R.units(R.g
     const { ctx, p, errs } = await open(b, '', t);
     await prep(p, 5, foe); await p.click('#btnStart');   // どれも選ぶフェーズで出る（準備は陣立ての案内と重ねない）
     if (turn) { await p.waitForTimeout(400); await p.evaluate((x) => window.__rb.setTurn(x), turn); }
-    let seen = ''; for (let i = 0; i < 200; i++) { seen = await p.evaluate(() => (document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent)); if (seen === title) break; if (seen) await p.evaluate(() => document.getElementById('tipOk').click()); await p.waitForTimeout(40); }
+    if (key === 'highhp') {   // v6.4.0：最初の選ぶ場面は「ため」のターン。ここでは出ず、その技が来る次のターンで出る
+      for (let i = 0; i < 300 && (await p.evaluate(() => window.__rb.phase)) !== 'choose'; i++) await p.waitForTimeout(40);
+      await p.waitForTimeout(700); ok(await p.evaluate(() => document.getElementById('tip').hidden || document.getElementById('tip').dataset.k !== 'highhp'), '5 「' + title + '」は、ためのターンには出ない');
+      await p.evaluate(() => { if (!document.getElementById('tip').hidden) document.getElementById('tipOk').click(); document.getElementById('btnStay').click(); });
+    }
+    let seen = ''; for (let i = 0; i < 400; i++) { seen = await p.evaluate(() => (document.getElementById('tip').hidden ? '' : document.getElementById('tipT').textContent)); if (seen === title) break; if (seen) await p.evaluate(() => document.getElementById('tipOk').click()); await p.waitForTimeout(40); }
     ok(seen === title, '5 ヒント「' + title + '」：' + seen);
     ok(!errs.length, '5 エラーなし ' + errs.join(' / ')); await ctx.close();
   }
