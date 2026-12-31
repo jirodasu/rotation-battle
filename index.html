@@ -1381,7 +1381,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .tip-veil { display: none; position: fixed; inset: 0; z-index: 42; background: rgba(6, 9, 16, 0.3); }   /* v5.10.58：説明の後ろを暗くして押せなくする */
 body.tip-on .tip-veil { display: block; }
 /* v6.4.2：説明している所だけを明るく切り抜き、金の枠で囲んで、札から線でつなぐ（前は全体が同じ暗さで、どこの説明かが分からなかった） */
-.tip-veil.spot { background: none; }
+.tip-veil.sp-on { background: none; }
 body.tip-on .tip:not([data-k="swap23"]) b::before { display: block; margin: 0 0 1px; }   /* 題は1行に収める（前は「元気な仲間ほど狙／う」と折れた） */
 .tip-veil svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .tip-veil .sp-dim { fill: rgba(6, 9, 16, 0.7); }
@@ -3740,6 +3740,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 .tp { padding: 10px; border-radius: 6px; background: #1a2336; box-shadow: inset 0 0 0 1.5px #46597b; text-align: left; } .tp h3 { margin: 0; font: 800 17px/1.35 var(--serif); color: #ffd77a; } .runv .r-card .tp p { margin: 2px 0 8px; font-size: 13.5px; line-height: 1.4; color: #d3d8e8; text-align: left; }
 .tp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .tp-2 > div { min-width: 0; padding: 8px 9px; border-radius: 5px; background: #24483a; } .tp-2 > .bad { background: #53202a; } .tp-2 small { display: block; font: 600 12.5px/1.3 var(--sans, sans-serif); letter-spacing: 0; color: #e6dfe4; } .tp-2 b { display: block; font: 800 16px/1.4 var(--serif); color: #fff6e4; }
 .tp-f { display: flex; gap: 3px; margin-top: 4px; } .tp-f .uc-disc { width: 28px !important; height: 28px !important; border-radius: 50%; overflow: hidden; flex: none; } .tp-f .k { filter: grayscale(1) brightness(.5); }
+.nfoe { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 4px; background: #3a1c24; box-shadow: inset 0 0 0 1.5px #8a3f3c; text-align: left; } .nfoe-f svg { display: block; width: 48px; height: 36px; } .nfoe-b small { display: block; margin-bottom: 5px; font: 600 13px/1.2 var(--sans, sans-serif) !important; letter-spacing: 0 !important; white-space: nowrap; color: #f0d9d4; } .nfoe-b i { display: block; height: 9px; border-radius: 5px; overflow: hidden; background: #170d12; } .nfoe-b s { display: block; height: 100%; background: #e2564a; } .nfoe-n { font: 800 26px/1 var(--serif); color: #fff1e6; white-space: nowrap; } .nfoe-n small { font: 600 13px/1 var(--sans, sans-serif) !important; letter-spacing: 0 !important; color: #d9bfb9; }
+.er-n.best { border: 2.5px solid #ffd06a; color: #ffd77a; } .runv.is-end .r-card .er-b { margin: 0 0 8px; font: 700 15px/1.4 var(--serif); text-align: center; color: #ffd77a; }
 .runv.is-end #rvRoster { display: none; }
 @media (max-height: 760px) { .runv.is-end .er { grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 5px 4px; margin: 5px 0; } .er-n { width: 29px; height: 29px; font-size: 12px; border-width: 1.5px; } .er-n.x { border-width: 2px; } .er-n svg { width: 32px; height: 24px; } .er-n svg.ic { width: 16px; height: 16px; } .tp { padding: 7px 8px; } .tp h3 { font-size: 15px; } .runv .r-card .tp p { margin: 0 0 4px; font-size: 12.5px; } .tp-2 > div { padding: 4px 7px; } .tp-2 b { font-size: 14.5px; line-height: 1.25; } .tp-f { margin-top: 2px; } .tp-f .uc-disc { width: 22px !important; height: 22px !important; } }
 @media (max-width: 340px) { .er-n { width: 22px; height: 22px; } .er-n svg { width: 25px; height: 19px; } .runv.is-end .er { padding: 5px 2px; gap: 1px; } }
@@ -3881,7 +3883,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.4.3</p>
+    <p class="c-ver" id="cVer">ver 6.4.4</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -5661,6 +5663,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   i18nAdd({"問": "Ask", "喰": "Eat", "目": "Eye", "瞬": "Blk", "砕": "Crs", "縋": "Clt", "蘇": "Rev", "視": "Str", "送": "Snd", "降": "Div", "骨": "Bon", "音": "Ear", "腕": "Arm", "亜種は出ない。": "No variants appear.", "亜種が出る": "Variants appear", "戦闘の2回に1回、性質の変わった「亜種」が出る。": "Half of all battles have a foe with a twist: a variant.", "亜種は必ず": "Always variants", "戦闘の敵が、すべて亜種になる。": "Every battle foe is a variant.", "亜種が重なる": "Double variants", "敵が力をためたターンの終わりに、隊列が逆に1つ回る（回復列の仲間が攻撃列へ）。": "When the foe charges, the formation turns one step backward at the end of that turn (Heal row to Attack row).", "お知らせ": "Notice", "当たり方は運しだい": "Targets are random", "新しい遠征": "A new expedition", "次へ": "Next", "1つの隊で、深さ1から5まで続けて潜ります。": "One squad now goes from Depth 1 straight through to Depth 5.", "レリックと成長は、最後まで残ります。": "Relics and growth stay with you to the end.", "負けても1度だけ、その深さの最初からやり直せます。": "If you lose, you can restart that depth once.", "途中だった前の遠征は、終わりになりました。": "Your unfinished expedition from the old version has ended.", "開いた隊と、これまでの記録は残っています。": "Your unlocked squads and records are kept.", "灯は、まだ残っている": "The flame still burns", "この遠征で#度だけ、深さ#の最初からやり直せる。": "Once per expedition, you can restart from the beginning of Depth #2.", "深さ#の最初からやり直す": "Restart Depth #", "仲間・HP・レリック・成長は、深さ#に入ったときに戻る。道と敵は同じ。": "Allies, HP, relics and growth return to how they were when you entered Depth #1. The path and foes are the same.", "ここで遠征を終わる": "End the expedition here", "深さ#の最初に戻った。やり直しは、もう使えない。": "Back to the start of Depth #. You can't restart again.", "深さ#の最初からやり直した": "Restarted Depth #", "深さ#「@」": "Depth #1 · @1", "深さ#「@」へ降りた。": "Down to Depth #1, @1.", "出発の準備": "Before you go", "選んだ隊で、深さ1から5まで続けて潜る。レリックと成長は最後まで残る。": "Your squad goes from Depth 1 straight through to Depth 5. Relics and growth stay to the end.", "書庫を抜けて": "Past the Archive", "影を抜けて": "Past the Shadows", "礼拝堂を抜けて": "Past the Chapel", "深さ#を越える": "Get past Depth #", "環廊を底まで踏破する": "Clear the Cloister to the bottom", "誰も倒れず、やり直さず踏破": "Clear: no losses, no restart", "深さ#を越えると新しい隊": "Pass Depth # for a new squad", "深さ#を越えると「@」が開く": "Pass Depth #1 to unlock the @1", "隊ごとに越えた一番深い所": "Deepest depth passed by each squad", "まだ越えていない": "None yet", "深さ#（踏破）": "Depth # (cleared)", "前の遠征で踏破#回": "Cleared #× in the old version", "解放した隊、実績": "Unlocked squads and achievements", "祈りの間・影の回廊の戦闘": "Hall of Prayer / Shadow Corridor battles", "貝殻の書庫・魔王の眠る祭壇の戦闘": "Shell Archive / Altar of the Sleeping King battles", "影の回廊の戦闘": "Shadow Corridor battle", "影の回廊・魔王の眠る祭壇の戦闘": "Shadow Corridor / Altar of the Sleeping King battles", "影の回廊の主": "Boss of the Shadow Corridor", "灯の消えた礼拝堂の戦闘": "Lightless Chapel battle", "灯の消えた礼拝堂・魔王の眠る祭壇の戦闘": "Lightless Chapel / Altar of the Sleeping King battles", "灯の消えた礼拝堂の主": "Boss of the Lightless Chapel", "回復列の全員にも攻撃が届く。": "Its attacks also reach the Heal row.", "補助列の全員に骨を投げる。": "Throws bones at everyone in the Support row.", "自分を回復し、HPがいちばん多い仲間を狙う。": "Heals itself and targets the highest-HP ally.", "攻撃列に居続けた仲間に大きなダメージ。": "Big damage to allies who stay in the Attack row.", "攻撃列に居続けた仲間には、ダメージが2倍。": "Double damage to allies who stay in the Attack row.", "回して入ったばかりの仲間には、問いかけのダメージが2倍。": "Question deals double damage to allies who just rotated in.", "消された名前": "The Crossed-Out Name", "同じ名前の本": "The Book of One Name", "消えた影": "The Missing Shadow", "呼べない名前": "The Name No One Can Say", "知らない名前": "An Unknown Name", "短い線": "A Short Line", "踏破の物語": "Story after clearing", "深さ#の物語": "Story of Depth #", "深さ#まで越えた": "Passed Depth #", "主役 # / #人": "Lead: #1 / #2", "前に立つ仲間で変わる": "changes with who fights in front", "深さ#のあとの選び方で変わる": "changes with your choice after Depth #", "深さ#の主を倒すと開く": "Beat the boss of Depth #", "今の仲間が持つ": "They keep the flame", "強さは変わりません。結末が変わります": "Strength stays the same. The ending changes.", "今日はここまで": "Stop here for today", "続きは、いつでもここから": "You can pick up from here anytime", "深さ#へ": "To Depth #", "地点#　選ばなかった道": "Stop #: path not taken", "・・・": "..."});
   i18nRule(/^深さ(\d+)の物語　(.+)$/, (m) => 'Depth ' + m[1] + ' Story · ' + (m[2] === '？？？' ? '???' : tr(m[2])));
   i18nRule(/^(?:隊の会話|結末)　(.+)$/, (m) => (/^結/.test(m[0]) ? 'Ending' : 'Squad talk') + ' · ' + (m[1] === '？？？' ? '???' : tr(m[1])));
+  i18nAdd({ '敵の残りHP': 'Enemy HP left', '@に敗れた': 'Defeated by @', '@@に敗れた': 'Defeated by @@', '@@@に敗れた': 'Defeated by @@@', 'あと1戦で踏破だった': 'One battle short of clearing it' });
+  i18nRule(/^自己ベストの地点(\d+)まで、あと(\d+)地点$/, (m) => m[2] + (m[2] === '1' ? ' stop' : ' stops') + ' short of your best (Stop ' + m[1] + ')');
+  i18nRule(/^前に踏破した地点(\d+)まで、あと(\d+)地点$/, (m) => m[2] + (m[2] === '1' ? ' stop' : ' stops') + ' short of your cleared run (Stop ' + m[1] + ')');
+  i18nRule(/^自己ベストの地点(\d+)に並んだ$/, (m) => 'Matched your best (Stop ' + m[1] + ')');
+  i18nRule(/^自己ベスト更新！\s*地点(\d+)→地点(\d+)$/, (m) => 'New best! Stop ' + m[1] + ' → Stop ' + m[2]);
   i18nRule(/^(?:これまでで最も深く進んだ（地点(\d+)）。)?新しい4人で下る。（遠征 (\d+)回目・踏破 (\d+)回）(?:　(標準|速攻|堅守|双魔))?(?:　次に開く：(.+)。)?$/, (m) => (m[1] ? 'Deepest yet (Stop ' + m[1] + '). ' : '') + 'Descend with a new four. (Run ' + m[2] + ', cleared ' + m[3] + '×)' + (m[4] ? ' ' + tr(m[4]) : '') + (m[5] ? ' Next unlock: ' + tr(m[5]) + '.' : ''));
   i18nStart();
   /* QAの保存の切り離し（v5.5.5）：?qa で開いたら、どの処理よりも先に、このゲームの保存（rb- で始まるキー）への書き込みを
@@ -6093,7 +6100,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.4.3';
+  const APP_VERSION = '6.4.4';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -8070,7 +8077,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     return M[k] ? M[k]().filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight) : [];
   }
   function drawSpot() {
-    const v = $('tipVeil'), el = $('tip'), B = window.__rbPhaseFree || el.hidden ? [] : tipSpots(el.dataset.k); v.classList.toggle('spot', !!B.length); if (!B.length) { v.innerHTML = ''; return; }
+    const v = $('tipVeil'), el = $('tip'), B = window.__rbPhaseFree || el.hidden ? [] : tipSpots(el.dataset.k); v.classList.toggle('sp-on', !!B.length); if (!B.length) { v.innerHTML = ''; return; }
     const W = innerWidth, H = innerHeight, H4 = B.map((r) => { const g = r.width < 60 && r.height < 40 ? 6 : 4, x = Math.max(3, r.left - g), y = Math.max(3, r.top - g); return [x, y, Math.min(W - 3, r.right + g) - x, Math.min(H - 3, r.bottom + g) - y]; });
     const box = ([x, y, w, h]) => { const c = Math.min(9, w / 2, h / 2); return 'M' + (x + c) + ' ' + y + 'h' + (w - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + c + ' ' + c + 'v' + (h - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + -c + ' ' + c + 'h' + -(w - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + -c + ' ' + -c + 'v' + -(h - 2 * c) + 'a' + c + ' ' + c + ' 0 0 1 ' + c + ' ' + -c + 'z'; };
     // 線：札の辺から、いちばん近い枠へまっすぐ。先に矢じりを付ける
@@ -10393,13 +10400,26 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     t.d = Math.abs(d); if (!tpBest[k] || t.d > tpBest[k].d || (t.d === tpBest[k].d && t.step >= tpBest[k].step)) tpBest[k] = t;
   }
   // 遠征の終わりの画面に出す「通った道」と「分かれ目」（踏破は「見せ場」）
-  function endRoadHTML(clear) {
+  // 自己ベスト（越えた地点の数）。前の10地点の遠征の記録は長さがちがうので、混ぜない（v6.4.4）
+  const V6_AT = Date.parse('2026-12-29T18:40:00+09:00');
+  function bestNode(mm) {
+    const b = +mm.best || 0, H = Array.isArray(mm.hist) ? mm.hist : [], old = H.some((h) => !(+h.at >= V6_AT)) || Object.keys(xObj(mm.won)).length > 0;
+    if (b > 10 || !old) return +mm.runs ? b : -1;
+    const N = H.filter((h) => +h.at >= V6_AT).map((h) => (h.clear ? EXP.nodes : +h.node - 1)), D = Object.values(xObj(mm.deep)).map((d) => (+d || 0) * 4);
+    return Math.max(-1, ...N, ...D);
+  }
+  function bestLine(pb) {   // 負けた遠征の結果に1行だけ
+    const at = run.node + 1, n = EXP.nodes; if (!(pb >= 0)) return '';
+    const t = pb >= n ? (at >= n ? 'あと1戦で踏破だった' : '前に踏破した地点' + n + 'まで、あと' + (n - at) + '地点') : run.node > pb ? '自己ベスト更新！　地点' + (pb + 1) + '→地点' + at : run.node === pb ? '自己ベストの地点' + at + 'に並んだ' : '自己ベストの地点' + (pb + 1) + 'まで、あと' + (pb - run.node) + '地点';
+    return '<p class="er-b' + (run.node > pb ? ' up' : '') + '">' + t + '</p>';
+  }
+  function endRoadHTML(clear, pb) {
     const ids = (run.path || []).slice(); if (clear ? ids.length < EXP.nodes : true) if (run.pendId && !ids.includes(run.pendId)) ids.push(run.pendId);
     let h = '';
     for (let i = 0; i < EXP.nodes; i++) {
       const id = ids[i], n = id && ROUTE.nodes[id], ht = run.hist[i], bad = !clear && id && i === ids.length - 1; let c = 'off', in_ = i === EXP.nodes - 1 ? (EN ? 'B' : '主') : '', say_ = '';
       if (n) { if (ht === 'event' || ht === 'rest') { c = 'ev'; in_ = '<svg viewBox="0 0 24 24" class="ic">' + RTA_IC[ht === 'rest' ? 'rest' : 'event'] + '</svg>'; say_ = ht === 'rest' ? '休息' : '出来事'; } else { const e = rtFoe(id); c = expIsChief(n.step) ? 'ch' : ''; in_ = (e.party ? PARTY_ART.statue : EART[e.art]) || ''; say_ = e.name; } }
-      h += '<li class="er-n ' + c + (bad ? ' x' : '') + '"' + (say_ ? ' aria-label="地点' + (i + 1) + '　' + say_ + '"' : ' aria-hidden="true"') + '>' + in_ + '</li>';
+      h += '<li class="er-n ' + c + (bad ? ' x' : '') + (!clear && pb >= 0 && i === Math.min(pb, EXP.nodes - 1) && run.node < pb ? ' best' : '') + '"' + (say_ ? ' aria-label="地点' + (i + 1) + '　' + say_ + '"' : ' aria-hidden="true"') + '>' + in_ + '</li>';
     }
     const t = tpBest[clear ? 'save' : 'lose']; let tp = '';
     if (t) {
@@ -10407,7 +10427,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const nm = (rot) => (rot ? '回した' : '回さなかった'), alt = (rot) => (rot ? '回さなければ' : '回していたら');
       tp = '<div class="tp"><h3>' + (clear ? '見せ場は、' : '分かれ目は、') + '地点' + t.step + 'の' + t.turn + 'ターン目</h3><p>' + t.foe + (t.act ? '「' + t.act + '」' : '') + '</p><div class="tp-2"><div class="' + (t.mine.length > t.other.length ? 'bad' : 'ok') + '"><small>' + nm(t.rot) + '</small><b>' + res(t.mine) + '</b>' + who(t.mine) + '</div><div class="' + (t.other.length > t.mine.length ? 'bad' : 'ok') + '"><small>' + alt(t.rot) + '</small><b>' + if_(t.other) + '</b>' + who(t.other) + '</div></div></div>';
     }
-    return '<ol class="er" aria-label="通った道">' + h + '</ol>' + tp;
+    return '<ol class="er" aria-label="通った道">' + h + '</ol>' + (clear ? '' : bestLine(pb)) + tp;
   }
 
   let saveMark = null, saveN = 0;   // 回して救った仲間と、回す前の盤の人数（v5.7.0）
@@ -10718,12 +10738,18 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     $('beginSub').textContent = (sv ? '新しく下る' : '4人で下る') + (+xm.clears ? '　突破 ' + xm.clears + '回' + (xDmax(xm) >= 1 ? '・深さ' + xDmax(xm) + 'まで' : '') : nx ? '　' + nx.s : '');   // まだ踏破していない人には、次に開くもの（v5.3.1）
   }
   // 結果の画面の数字（いちばん活躍・受けたダメージ）。v5.10.76：★（勝利・誰も倒れない・ターン数の3条件）の計算・表示・保存は削除した（2026-12-21 承認）
+  // v6.4.4（2026-12-31 Jiro さん）：負けた戦いが、どこまで行けていたか。敵の残りHPを、戦闘と同じ数字のまま見せる（近く見せる細工はしない）
+  function nearFoeHTML() {
+    if (!run || !EXPM()) return '';
+    const L = foeList(), hp = L.reduce((n, F) => n + Math.max(0, F.hp), 0), mx = L.reduce((n, F) => n + (F.max || F.hp), 0); if (!(hp > 0) || !(mx > 0)) return '';
+    return '<div class="nfoe"><span class="nfoe-f" aria-hidden="true">' + ((enemy.party ? PARTY_ART.statue : EART[enemy.art]) || '') + '</span><span class="nfoe-b"><small>敵の残りHP</small><i aria-hidden="true"><s style="width:' + Math.max(2, Math.round(hp / mx * 100)) + '%"></s></i></span><b class="nfoe-n">' + hp + '<small> / ' + mx + '</small></b></div>';
+  }
   function showStats(win) {
     if (win) { camp.rec[battleIdx] = { turns: turn, fallen: stats.fallen }; camp.turns = camp.rec.reduce((x, r) => x + (r ? r.turns : 0), 0); camp.fallen = camp.rec.reduce((x, r) => x + (r ? r.fallen : 0), 0); }
     let mvp = null;
     Object.keys(stats.dealt).forEach((id) => { if (!mvp || stats.dealt[id] > stats.dealt[mvp]) mvp = id; });
     const mu = mvp && stats.who[mvp];
-    $('rStats').innerHTML =
+    $('rStats').innerHTML = (win ? '' : nearFoeHTML()) +
       (mu ? '<div class="r-mvp"><span class="uc-disc c-' + mu.cls + '">' + face(mu) + '</span><span><small>いちばん活躍</small><b class="disp">' + mu.name + '</b></span><span class="r-num"><b class="disp">' + stats.dealt[mvp] + '</b><small>与ダメージ</small></span></div>' : '') +
       '<p class="r-best">受けたダメージ ' + stats.taken + '</p>';
     coverProgress();
@@ -10767,7 +10793,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       $('rSmall').textContent = chapLabel();
       $('rTitle').textContent = '全滅';
       $('rTitle').className = 'disp lose';
-      $('rSub').textContent = tut ? 'もう一度やってみよう。' : enemy.name + 'に敗れた' + (run ? (EXPM() ? '。遠征はここまで' : '。騎士団はここまで') : '');
+      $('rSub').textContent = tut ? 'もう一度やってみよう。' : enemy.name + 'に敗れた' + (run ? (EXPM() ? (retryOk() ? '' : '。遠征はここまで') : '。騎士団はここまで') : '');
       if (!tut) showStats(false); else $('rStats').innerHTML = '';
       $('next').textContent = tut ? 'もう一度' : run ? (EXPM() ? '遠征の結果へ' : '騎士団の記録へ') : '編成に戻る';
       $('confetti').innerHTML = '';
@@ -13111,7 +13137,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const rel0 = EXP.relics.filter((r) => relOpen(r, mm)).map((r) => r.id);   // 新しく見つかるようになった回転レリック（v5.8.0）
     mm.runs = (+mm.runs || 0) + 1; if (clear) mm.clears = (+mm.clears || 0) + 1;
     // 最深記録（v5.7.2）：2回目からの遠征で、これまでより深く進んで途絶えたら「もう一度」の札で知らせる（負けても前に進んだ手応え）
-    const deeper = !clear && (+mm.runs || 0) > 1 && run.node > (+mm.best || 0) ? run.node + 1 : 0;
+    const pb = bestNode(Object.assign({}, mm, { runs: mm.runs - 1 }));   // v6.4.4：札の1文から、道のりの下の「自己ベスト」の行へ移した
     mm.best = Math.max(+mm.best || 0, clear ? EXP.nodes : run.node);
     const passed = clear ? EXP.chiefs.length : EXP.chiefs.filter((c) => run.node >= c).length; x.deep[sq] = Math.max(+x.deep[sq] || 0, passed);
     const S = { clear: !!clear, fal, reach: clear ? EXP.nodes : run.node + 1, tri: !!run.triWon, sq, depth, passed, rt: !!run.rt }, got = [];
@@ -13135,11 +13161,11 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (csN.rest) relLn.push('ほかの隊に、まだ話が残っている');
     if (clear && !firstEnd && !csNow) confetti();
     const choice = xHasChoice(x), q = XSQ.find((v) => v.id === sq) || XSQ[0];
-    rvShow({ small: expSmall(), win: endRoadHTML(!!clear), end: true, calm: true, clear: !!clear, title: clear ? '最初の灯' : '灯は、ここで途絶えた', sub: '倒れた仲間 ' + fal + '人　·　' + growLine().replace(/^勝つたびに.*$/, '育ちなし').replace('隊の育ち：', '育ち：'), roster: run.members.concat(run.gone), openLog: true, stage: un.length || relLn.length ? 'each' : 'all', stageDefer: firstEnd || csNow,   // v5.8.17 結果→実績→開いたもの→次の行動、の順に1段ずつ
+    rvShow({ small: expSmall(), win: endRoadHTML(!!clear, pb), end: true, calm: true, clear: !!clear, title: clear ? '最初の灯' : '灯は、ここで途絶えた', sub: '倒れた仲間 ' + fal + '人　·　' + growLine().replace(/^勝つたびに.*$/, '育ちなし').replace('隊の育ち：', '育ち：'), roster: run.members.concat(run.gone), openLog: true, stage: un.length || relLn.length ? 'each' : 'all', stageDefer: firstEnd || csNow,   // v5.8.17 結果→実績→開いたもの→次の行動、の順に1段ずつ
      
       // 倒れた仲間は「帰らなかった」の行で伝えるので、同じ人の「倒れた」の記録は重ねて出さない
       events: un.concat(relLn, ((ev || []).concat(run.events.slice(-6).filter((t) => !(ev || []).some((e) => /）が倒れた/.test(t) && t.includes(e.split(/は、灯の光から外れた|が倒れた/)[0] + 'が倒れた'))))).slice(0, un.length || relLn.length ? 0 : 99)),   // 解禁の行が出るときは、ほかの出来事は出さず（名簿と上の行で伝わる）、画面からはみ出させない
-      cards: [{ ico: ICON.rot, t: 'もう一度、環廊へ', d: (deeper ? 'これまでで最も深く進んだ（地点' + deeper + '）。' : '') + '新しい4人で下る。（遠征 ' + mm.runs + '回目・踏破 ' + (+mm.clears || 0) + '回）' + (choice ? '　' + q.tag : '') + (xNext(x) && !un.length ? '　次に開く：' + xNext(x).s + '。' : '') }], skip: 'タイトルへ', aux: choice ? '隊を選び直す' : null,   // 次に開くもの：解禁の行が出るときは重ねない。短い言い方で（はみ出さないように・v5.3.1）
+      cards: [{ ico: ICON.rot, t: 'もう一度、環廊へ', d: '新しい4人で下る。（遠征 ' + mm.runs + '回目・踏破 ' + (+mm.clears || 0) + '回）' + (choice ? '　' + q.tag : '') + (xNext(x) && !un.length ? '　次に開く：' + xNext(x).s + '。' : '') }], skip: 'タイトルへ', aux: choice ? '隊を選び直す' : null,   // 次に開くもの：解禁の行が出るときは重ねない。短い言い方で（はみ出さないように・v5.3.1）
       on: (i) => { $('runv').hidden = true; if (i === -2) showDepart(); else if (i === 0) beginExp(sq, 1); else goTitle(); } });
     // 初めての結末は、物語を重ねて流す。そのあと主役の話→相棒の話の札を1枚ずつ。終わったら紙吹雪と結果
     const show = () => { confetti(); rvPhaseGo(); const c = document.querySelector('#rvCards .rv-card'); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* */ } };
