@@ -11,7 +11,7 @@ const EN = process.env.RB_LANG === 'en', JA = /[ぁ-んァ-ヶ一-龠]/;
 (async () => {
   const b = await launch(), url = testPage({ name: 't600' + (EN ? 'e' : '') + '.html' }), errs = [];
   const open = async (seed) => { const c = await b.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
-    await p.addInitScript((s) => { const k = { 'rb-story': '1', 'rb-story2': '1', 'rb-firstmap': '1' }; Object.assign(k, s); if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); /* 開き直したときに、昔の保存を書き戻さない（v6.4.0） */ for (const x in k) localStorage.setItem(x, k[x]); }, seed || {}); await p.goto(url); await p.waitForTimeout(400); return p; };
+    await p.addInitScript((s) => { const k = { 'rb-story': '1', 'rb-story2': '1', 'rb-firstmap': '1' }; Object.assign(k, s); if (localStorage.getItem('t-seeded')) return; localStorage.setItem('t-seeded', '1'); /* 開き直したときに、昔の保存を書き戻さない（v6.4.0）。file:// の再読み込みでは sessionStorage が消えることがあるので、印は localStorage に置く（v6.4.3） */ for (const x in k) localStorage.setItem(x, k[x]); }, seed || {}); await p.goto(url); await p.waitForTimeout(400); return p; };
   const LS = (p, k) => p.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
   const start = async (p) => { await p.click('#cover').catch(() => {}); await p.waitForTimeout(200); await p.click('#begin'); await p.waitForTimeout(400); };
   const txt = (p, s) => p.evaluate((q) => document.querySelector(q).innerText, s);
