@@ -3866,7 +3866,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       <div class="d-row d-2"><span class="d-lbl">回復</span></div>
       <div class="d-tok" id="dt1" style="--p:0"></div><div class="d-tok" id="dt2" style="--p:1"></div><div class="d-tok" id="dt3" style="--p:2"></div>
     </div>
-    <p class="c-ver" id="cVer">ver 6.4.0</p>
+    <p class="c-ver" id="cVer">ver 6.4.1</p>
     <p class="c-copy">地の底の大聖堂「環廊」。<br>灯を受け渡し、隊列を回して奥へ。</p>
     <button class="c-press" id="press" type="button"><b class="disp">画面をタップしてはじめる</b><small>♪ 音が出ます</small></button>
     <div class="c-btns">
@@ -6076,7 +6076,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   ];
   const DEFAULT_FORM = [['warrior', 0, 0], ['knight', 0, 1], ['samurai', 0, 2], ['witch', 1, 0], ['archer', 1, 1], ['cleric', 2, 0], ['monk', 2, 1]];
   // 戦闘の追加ルール（値は tools/sim.mjs の自動対戦で調整。「一度も回さない」勝率を20%未満に）
-  const APP_VERSION = '6.4.0';
+  const APP_VERSION = '6.4.1';
   const RULES = { entry: true };
   const NORULES = { entry: false };
   const ENEMIES = [
@@ -6443,7 +6443,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     knight: { start: [0.1, 0.515], boss: [0.835, 0.485], front: [1.54, 0.62], back: [2.38, 0.66], charge: [3.26, 0.68], low: [4.16, 0.81], heal: [5.19, 0.62], fall: [6.03, 0.59], hold: [6.84, 0.485], win: [7.545, 0.55], die: [8.315, 0.625], hit: [9.16, 0.745] },
     samurai: { start: [0.1, 0.415], boss: [0.735, 0.555], front: [1.51, 0.62], back: [2.35, 0.595], charge: [3.165, 0.465], low: [3.85, 0.405], heal: [4.475, 0.885], fall: [5.58, 0.62], hold: [6.42, 0.59], win: [7.23, 0.62], die: [8.07, 0.775], hit: [9.065, 0.34] },
     archer: { start: [0.1, 0.835], boss: [1.155, 0.735], front: [2.11, 0.59], back: [2.92, 0.66], charge: [3.8, 1.045], low: [5.065, 0.69], heal: [5.975, 0.685], fall: [6.88, 0.585], hold: [7.685, 0.73], win: [8.635, 0.88], die: [9.735, 0.76], hit: [10.715, 0.425] },
-    witch: { start: [0.1, 0.885], boss: [1.205, 1.045], front: [2.47, 0.75], back: [3.44, 0.745], charge: [4.405, 0.565], low: [5.19, 0.535], heal: [5.945, 0.83], fall: [6.995, 0.715], hold: [7.93, 0.56], win: [8.71, 0.64], die: [9.57, 0.905], hit: [10.695, 0.345] },
+    witch: { start: [0.1, 1.0], boss: [1.32, 1.03], front: [2.57, 0.87], back: [3.66, 0.61], charge: [4.49, 0.51], low: [5.22, 0.51], heal: [5.95, 0.735], fall: [6.905, 0.34], hold: [7.465, 0.75], win: [8.435, 0.65], die: [9.305, 0.9], hit: [10.425, 0.34] },
     cleric: { start: [0.1, 0.825], boss: [1.145, 0.69], front: [2.055, 0.905], back: [3.18, 0.965], charge: [4.365, 0.715], low: [5.3, 0.69], heal: [6.21, 1.0], fall: [7.43, 0.95], hold: [8.6, 0.905], win: [9.725, 0.97], die: [10.915, 0.93], hit: [12.065, 0.265] },
     monk: { start: [0.1, 0.735], boss: [1.055, 0.81], front: [2.085, 0.79], back: [3.095, 0.815], charge: [4.13, 0.76], low: [5.11, 0.77], heal: [6.1, 1.19], fall: [7.51, 1.075], hold: [8.805, 0.555], win: [9.58, 0.67], die: [10.47, 0.47], hit: [11.16, 0.76] }
   };
