@@ -29,7 +29,7 @@ const ST = () => { const s = document.getElementById('story'), t = document.getE
     const pages = []; let s = await p.evaluate(() => window.__st());
     pages.push(s);
     for (let k = 0; k < 3; k++) { await p.mouse.click(Math.round(w / 2), Math.round(h * 0.25)); await p.waitForTimeout(120); pages.push(await p.evaluate(() => window.__st())); }
-    ok(pages[0].open && /お前の名前、何だっけ/.test(pages[0].text) && /環廊/.test(pages[1].text) && pages[0].n === 4, tag + ' 1 初めての「環廊へ」で物語が出る（4枚） ' + pages[0].text.slice(0, 16));
+    ok(pages[0].open && /理由は、ばらばらだった/.test(pages[0].text) && /環廊/.test(pages[1].text) && pages[0].n === 4, tag + ' 1 初めての「環廊へ」で物語が出る（4枚） ' + pages[0].text.slice(0, 16));
     ok(pages.every((x, i) => x.on === i), tag + ' 1 タップで1枚ずつ進む（点 ' + pages.map((x) => x.on).join('') + '）');
     ok(pages.slice(0, 3).every((x) => !x.go) && pages[3].go && pages[3].goText === '遠征へ', tag + ' 1 最後の1枚だけ「遠征へ」');
     ok(pages.every((x) => x.fit && x.noOverlap && x.skipIn && x.goIn), tag + ' 5 どの文もはみ出さず、絵と重ならず、「とばす」「遠征へ」が画面の中 ' + JSON.stringify(pages.map((x) => (x.fit ? '' : 'はみ出し') + (x.noOverlap ? '' : '絵と重なる') + (x.skipIn ? '' : 'とばす外') + (x.goIn ? '' : '遠征へ外')).filter(Boolean)));

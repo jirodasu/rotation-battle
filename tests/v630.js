@@ -3,7 +3,7 @@
 //  2 戦闘：1回に多くて2つ。選ぶ場面には残らない。5つの隊を通して7人とも話す
 //  3 道中の会話：2人とも元気なときだけ・同じ遠征でくり返さない・22本とも2行以内。ボタンが地図のほかのボタンに重ならない
 //  4 物語の一覧：聞いた会話だけ読める。22本。記録を消すと、聞いた記録も消える
-//  5 仲間の話：21話×12行がそろい、オリの2話目はトワの3話目を読んだあとで2行だけ変わる
+//  5 仲間の話：21話×12行がそろい、オリの2話目はいつも同じ文
 //  6 自動テストの既定では一言を出さない（ターンの長さが変わらない）
 const fs = require('fs'); const { launch, testPage } = require('./_env');
 let fail = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fail++; };
@@ -59,7 +59,7 @@ const TIPS = JSON.stringify(Object.fromEntries('stars gauge bind entry charge pi
       for (const c of R.voT.CAMP) await fit({ title: c.title, who: c.who, lines: c.lines });
       return { bad, n, st, a };
     }, J); ok(!r.bad.length && r.st.length === 21 && r.st.every((x) => x === 12) && r.n > 300, `5 仲間の話21話と会話22本 ${r.n} 行が2行以内 ${r.bad.join(' / ')}`); await p.context().close();
-    const p2 = await open('ja', 320, 568, { cs: { open: full(3), read: Object.assign(full(0), { warrior: 3 }), fin: 'end' } }); const c = await p2.evaluate(() => window.__rb.csTalkT('cleric', 2).lines.map((x) => x[2]).join('\n')); const x = r.a.split('\n'), y = c.split('\n'); ok(x.length === 12 && y.length === 12 && x.filter((t, i) => t !== y[i]).length === 2, '5 オリの2話目は、トワの3話目のあとで2行だけ変わる'); await p2.context().close();
+    const p2 = await open('ja', 320, 568, { cs: { open: full(3), read: Object.assign(full(0), { warrior: 3 }), fin: 'end' } }); const c = await p2.evaluate(() => window.__rb.csTalkT('cleric', 2).lines.map((x) => x[2]).join('\n')); const x = r.a.split('\n'), y = c.split('\n'); ok(x.length === 12 && y.length === 12 && x.every((t, i) => t === y[i]), '5 オリの2話目は、いつも同じ文（v6.6.0：トワの3話目のあとの差し替えをやめた）'); await p2.context().close();
   }
   { // 6 既定では出ない
     const p = await open('ja', 390, 844, {}); await p.evaluate(() => { const R = window.__rb; R.beginExp('std', 1); R.run.enemy = R.expEnemy(1, null, 0); document.getElementById('runv').hidden = true; R.toPrepForTest(); }); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('btnStart').click());

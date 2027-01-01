@@ -6,7 +6,7 @@
 //  4 2人倒れて1人分の枠がほかの仲間で埋まっているとき：空きの分（1人）だけ、あとに倒れた方が戻る
 //  5 だれも倒れていないとき：全員全快だけで、人は増えない
 //  6 一度倒れて戻った遠征を踏破しても「誰も欠けず」は取れない。倒れた人数にも数える
-//  8 本当に主と戦って勝ったとき、倒れた人の行は「倒れた」が1行だけ（「灯の光から外れた」は出ない）。報酬→地図まで進むと戻っている
+//  8 本当に主と戦って勝ったとき、倒れた人の行は「倒れた」が1行だけ（「先に町へ戻った」は出ない）。報酬→地図まで進むと戻っている
 //  7 地図まで進んで閉じて開き直しても、戻った4人のまま。ページのエラーなし
 const { launch, testPage } = require('./_env');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m); if (!c) fails++; };
@@ -48,7 +48,7 @@ const team = (p) => p.evaluate(() => { const r = window.__rb.run; return { m: r.
     const who = await p.evaluate(() => { const R = window.__rb; R.enemy.hp = 1; R.enemy.def = 0; const back = R.grid[2].filter(Boolean)[0] || R.grid[1].filter(Boolean)[0]; back.hp = -999; R.run.members.forEach((m) => { m.atk = 99; }); return back.name; });
     await p.click('#btnStay'); await p.waitForFunction(() => window.__rb.phase === 'over' && !document.getElementById('runv').hidden, null, { timeout: 40000 }); await p.waitForTimeout(500);
     const L = await p.evaluate(() => [...document.querySelectorAll('#rvWin .ws-dead')].map((e) => e.textContent)), txt = L.join('／');
-    if (EN) ok(!JA.test(txt) && / fell\. /.test(txt), '8 英語：' + txt); else ok(L.filter((x) => x.includes(who) && /倒れた/.test(x)).length === 1 && !/灯の光から外れた/.test(txt), '8 主に勝った画面の行：' + txt);
+    if (EN) ok(!JA.test(txt) && / fell\. /.test(txt), '8 英語：' + txt); else ok(L.filter((x) => x.includes(who) && /倒れた/.test(x)).length === 1 && !/先に町へ戻った/.test(txt), '8 主に勝った画面の行：' + txt);
     await p.evaluate(() => { window.__rbPhaseFree = true; }); for (let k = 0; k < 8; k++) { if (await p.evaluate(() => { const c = document.querySelector('#rvCards .rv-card[data-i="0"]'); return !!c && c.getBoundingClientRect().height > 0 && getComputedStyle(document.getElementById('rvCards')).visibility !== 'hidden'; })) break; await p.evaluate(() => { (document.querySelector('#rvCards .rv-cta') || document.getElementById('runv')).click(); }); await p.waitForTimeout(400); }
     await p.evaluate(() => document.querySelector('#rvCards .rv-card[data-i="0"]').click()); await p.waitForTimeout(800); const t = await team(p);
     ok(t.m.length === 4 && t.m.every((m) => m.hp === m.max) && t.m.some((m) => EN || m.name === who) && !(EN && JA.test(t.ev)), '8 報酬のあと：' + who + 'が戻って4人とも全快「' + t.ev.slice(0, 140) + '」'); await ctx.close(); }

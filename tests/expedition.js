@@ -132,7 +132,7 @@ async function fight(p, seq) {
       far = Math.max(far, st.node + 1);
       if (st.node + 1 !== seen) { seen = st.node + 1; console.log('      ' + (k + 1) + '回目 地点' + seen + '　' + Math.round((Date.now() - t0) / 1000) + '秒　' + st.title.slice(0, 20)); }
       if (/NaN|undefined/.test(st.txt)) { bad = (st.txt.match(/.{0,20}(NaN|undefined).{0,20}/) || [''])[0]; break; }
-      if (st.rv && /踏破|最初の灯|ここまで|途絶えた/.test(st.title)) { end = st.title; break; }
+      if (st.rv && /踏破|灯を継いだ|ここまで|途絶えた/.test(st.title)) { end = st.title; break; }
       if (st.rv) {
         // v5.10.73：押せない札（倒れた仲間がいないときの休息）は選ばない。押せない札を押すと、押せるようになるまで待ってしまう
         const en = await p.$$eval('#rvCards .rv-card[data-i]:not([disabled])', (cs) => cs.map((c) => c.dataset.i).filter((x) => +x >= 0));
@@ -172,7 +172,7 @@ async function fight(p, seq) {
   // 最後の主（毒竜）に勝つと踏破
   const w10 = await goTo(20);
   const end10 = await p.evaluate(() => ({ t: document.getElementById('rvTitle').textContent, boss: document.body.classList.contains('boss-stage') }));
-  ok(/勝利/.test(w10) && /最初の灯/.test(end10.t), '地点20の主に勝つと踏破（見出し「最初の灯」）になる（' + end10.t + '）');
+  ok(/勝利/.test(w10) && /灯を継いだ/.test(end10.t), '地点20の主に勝つと踏破（見出し「灯を継いだ」）になる（' + end10.t + '）');
   const xm = await p.evaluate(() => JSON.parse(localStorage.getItem('rb-exp') || '{}'));
   ok(xm.runs >= 2 && xm.clears >= 1, '遠征の回数と踏破が別の記録（rb-exp）に残る ' + JSON.stringify(xm));
   // チュートリアルは本番と同じ盤

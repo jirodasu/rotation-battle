@@ -20,9 +20,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
       if (i < 3) { await p.mouse.click(w / 2, h - 60); await p.waitForTimeout(250); }
     }
     ok(pages.every((x) => x.sc && x.bg), w + ' 1 冒頭の4枚とも背景の場面 ' + JSON.stringify(pages.map((x) => x.sc && x.bg)));
-    ok([2, 3].every((i) => pages[i].mimu >= 3), w + ' 1 三・四に MiMU の絵 ' + JSON.stringify(pages.map((x) => x.mimu)));
+    ok(pages[0].mimu >= 3 && pages[2].mimu === 1 && pages[3].mimu >= 3, w + ' 1 一・三・四に MiMU の絵（三は一人で歩く） ' + JSON.stringify(pages.map((x) => x.mimu)));
     ok(pages[3].hand && !pages[2].hand, w + ' 2 四に灯の受け渡し');
-    ok(pages[0].txt.startsWith('「おい、そこの') && pages[3].txt.startsWith('灯は、持っている'), w + ' 4 文字は決めた文（v6.5.0） ' + pages[0].txt + '/' + pages[3].txt);
+    ok(pages[0].txt.startsWith('「宝がほしい') && pages[3].txt.startsWith('だから、交代'), w + ' 4 文字は決めた文（v6.6.0） ' + pages[0].txt + '/' + pages[3].txt);
     ok(pages.every((x) => x.gap >= 0), w + ' 4 場面が文字と重ならない ' + JSON.stringify(pages.map((x) => Math.round(x.gap))));
     // 3 結末
     const end = await p.evaluate(() => { const d = document.getElementById('stGo'); d.click(); return 1; });
@@ -32,7 +32,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
   }
   // 3 結末は前の絵：コードの確認（結末を開くには踏破が要るので、表示の分岐を見る）
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-  ok(/const scH = \(!stEnd \|\| \/\^dvE\/\.test\(pg\.a\)\) && storyScene\(pg\.a\)/.test(src) && !/STORY_SC = \{[^]*?(bottom|ring|names|rise):/.test(src.slice(src.indexOf('const STORY_SC'), src.indexOf('function storyScene'))), '3 結末の「最初の灯」「輪」などは前の絵のまま。場面にするのは仲間が出る3枚（dvE1〜3）だけ（v6.0.0）');
+  ok(/const scH = \(!stEnd \|\| \/\^dvE\/\.test\(pg\.a\)\) && storyScene\(pg\.a\)/.test(src) && !/STORY_SC = \{[^]*?(names):/.test(src.slice(src.indexOf('const STORY_SC'), src.indexOf('function storyScene'))), '3 結末で、倒れた仲間の1枚（names）だけは灯の輪の絵。ほかは場面（dvE）');
   await b.close();
   console.log(fails ? '不合格 ' + fails : '全て合格'); process.exit(fails ? 1 : 0);
 })();

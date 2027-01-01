@@ -54,7 +54,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); c
     const res = await q.evaluate(() => document.getElementById('runv').innerText);
     await q.evaluate(() => { const e = [...document.querySelectorAll('#runv button')].find((x) => /Choose a different squad/.test(x.textContent)); if (e) e.click(); }); await q.waitForTimeout(700);
     const sqs = await q.evaluate(() => document.getElementById('runv').innerText);
-    ok(/they handed over/.test(st) && !jp.test(st) && !JPL(res).length && /Unlocked:/.test(res) && /Which squad/.test(sqs) && !JPL(sqs).length,
+    ok(/went back/.test(st) && !jp.test(st) && !JPL(res).length && /Unlocked:/.test(res) && /Which squad/.test(sqs) && !JPL(sqs).length,
       '5 結末の名前の行・結果・隊選びに日本語が残らない ' + JSON.stringify({ st: st.replace(/\n/g, ' / '), res: JPL(res), sqs: JPL(sqs) }));
     await c3.close(); }
   ok(!errs.length, '6 ページのエラーなし（4・5） ' + errs.join(' / '));

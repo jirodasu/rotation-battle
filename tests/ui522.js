@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK  ' : '  NG  ') + m)
     ok(/環廊へ/.test(cover) && !/本番モード/.test(cover), w + '×' + h + ' 表紙は「環廊へ」（本番モードの文字なし）');
     await p.click('#begin'); await p.waitForTimeout(600);
     const sub = await p.evaluate(() => document.getElementById('rvSub').textContent);
-    ok(/目標：地点20の主を倒し、底に眠る「最初の灯」へ/.test(sub),   // v5.5.9：冒頭の物語に合わせた言い回し
+    ok(/目標：地点20の主を倒し、いちばん下の底へ/.test(sub),   // v5.5.9：冒頭の物語に合わせた言い回し
        '1a 最初の地図に遠征の目標が出る：' + sub);
     await p.click('#rvCards .rv-card[data-i="0"], #rvCards .rv-cta'); await p.waitForTimeout(200);
     if (await p.evaluate(() => !!document.getElementById('rvGo') && !document.getElementById('runv').hidden)) await p.click('#rvGo');
