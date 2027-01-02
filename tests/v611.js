@@ -5,7 +5,7 @@
 //  3 踏破の直後にページを開き直しても、開いた話が残り、二重に進まない
 //  4 cs の無い古い保存・こわれた cs でも起動する（全員0話、または直して読む）
 //  5 札は1枚ずつ（主役→相棒→結果）。「あとで」は一覧に「まだ読んでいない」。次の札は、読んでいない前の話から
-//  6 21話を読むと最後の1話「灯の番」が開き、16枚を最後まで進む（v6.6.0）
+//  6 21話を読むと最後の1話「灯の番」が開き、17枚を最後まで進む（v6.6.0）
 //  8 英語：21話・札・一覧・最後の1話に日本語が残らず、せりふは2行まで・はみ出さない
 //  7 21話の全部のせりふが 320×568・390×844 で2行まで・はみ出さない。表情の絵が出る
 const { launch, testPage, OUT } = require('./_env');
@@ -71,7 +71,7 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
   ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#slList [data-k^="cst:"]')]; return r.length === 3 && !r[0].classList.contains('lock') && r[1].classList.contains('lock') && /前の話を読むと開く/.test(r[1].textContent) && /？？？/.test(r[2].textContent); }), '5 1人の3話：読む順に開く');
   await p.evaluate(() => document.querySelector('#slList [data-k="csb"]').click()); ok(await p.evaluate(() => !!document.querySelector('#slList [data-k="open"]')), '5 「物語の一覧へ」で戻る'); await p.close();
 
-  // 6（v6.6.0：最後の1話「灯の番」は16枚。選ぶ場面はなく、閉じると読んだことになる。前の版の最後の1話を読んだ人にも「まだ読んでいない」と出す）
+  // 6（v6.6.0：最後の1話「灯の番」は17枚。選ぶ場面はなく、閉じると読んだことになる。前の版の最後の1話を読んだ人にも「まだ読んでいない」と出す）
   for (const [fin0, w, h] of [['', 320, 568], ['keep', 390, 844]]) {
     p = await open({ runs: 20, clears: 19, ach: { first: 1 }, cs: { open: full(3), read: Object.assign(full(3), { monk: 2 }), fin: fin0 } }, { talk: true, w, h });
     const keep = () => p.evaluate(() => JSON.stringify([localStorage.getItem('rb-story'), localStorage.getItem('rb-story2'), Object.keys(JSON.parse(localStorage.getItem('rb-dive-st7') || '{}')).filter((k) => k !== 'fin')])), st0 = await keep();
@@ -81,8 +81,8 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
     await p.click('#tcLater'); await p.waitForTimeout(200); await p.evaluate(() => { if (document.getElementById('storyList').hidden) document.getElementById('storyBtn').click(); const b = document.querySelector('#slList [data-k="csb"]'); if (b) b.click(); }); await p.waitForTimeout(150); ok(/まだ読んでいない/.test(await p.evaluate(() => document.querySelector('#slList [data-k="csfin"]').textContent)), '6 「あとで」なら一覧に「まだ読んでいない」');
     await p.evaluate(() => document.querySelector('#slList [data-k="csfin"]').click()); await p.waitForTimeout(300); let over = '', txt = [];
     const look = () => p.evaluate(() => { const t = document.getElementById('stTxt'), r = t.getBoundingClientRect(), g = [...document.querySelectorAll('#stGo,#stTap')].find((e) => !e.hidden && e.offsetParent && e.textContent), q = g && g.getBoundingClientRect(); return [(r.right > innerWidth + 1 || r.left < -1 || (q && (q.bottom > innerHeight + 1 || r.bottom > q.top + 2))) ? t.textContent.slice(0, 12) : '', t.textContent, document.getElementById('stAsk').hidden]; });
-    for (let i = 0; i < 16; i++) { const r = await look(); over += r[0]; txt.push(r[1]); if (!r[2]) over += '選ぶ場面'; if (i < 15) { await p.mouse.click(160, 200); await p.waitForTimeout(120); } }
-    ok(/細い道/.test(txt[0]) && /大もりでいいな/.test(txt[6]) && /きのこ/.test(txt[10]) && /ただのいびきだ/.test(txt[15]) && !over, '6 16枚を最後まで進む・はみ出さない ' + over); await p.click('#stGo'); await p.waitForTimeout(250);
+    for (let i = 0; i < 17; i++) { const r = await look(); over += r[0]; txt.push(r[1]); if (!r[2]) over += '選ぶ場面'; if (i < 16) { await p.mouse.click(160, 200); await p.waitForTimeout(120); } }
+    ok(/細い道/.test(txt[0]) && /大もりでいいな/.test(txt[6]) && /きのこ/.test(txt[11]) && /何度も直したさ/.test(txt[7]) && /ただのいびきだ/.test(txt[16]) && !over, '6 17枚を最後まで進む・はみ出さない ' + over); await p.click('#stGo'); await p.waitForTimeout(250);
     ok((await cs(p)).fin === (fin0 || 'end') && await p.evaluate(() => !document.getElementById('storyList').hidden && !/まだ読んでいない/.test(document.querySelector('#slList [data-k="csfin"]').textContent)), '6 読んだ印が付き、一覧に戻る。前の版の記録は変えない');
     ok(st0 === await keep(), '6 ほかの物語の既読は変えない'); await p.close();
   }
@@ -109,7 +109,7 @@ const J = ['warrior', 'knight', 'samurai', 'archer', 'witch', 'cleric', 'monk'];
     for (const k of [2, 3]) { await p.evaluate((k) => document.querySelector('#slList [data-k="cst:monk:' + k + '"]').click(), k); await p.waitForTimeout(250); await p.click('#tkSkip'); await p.waitForTimeout(250); }
     await grab('#talkCard'); await p.click('#tcGo'); await p.waitForTimeout(250);
     const pg = async () => { await grab('#story'); const o = await p.evaluate(() => { const r = document.getElementById('stTxt').getBoundingClientRect(), g = [...document.querySelectorAll('#stGo,#stAsk,#stTap')].find((e) => !e.hidden && e.offsetParent && e.textContent), q = g && g.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 || (q && (q.bottom > innerHeight + 1 || r.bottom > q.top + 2)); }); if (o) tx.push('重なり ' + (await p.textContent('#stTxt')).slice(0, 20)); };
-    for (let i = 0; i < 16; i++) { await pg(); if (i < 15) await p.mouse.click(w / 2, 200); await p.waitForTimeout(120); }
+    for (let i = 0; i < 17; i++) { await pg(); if (i < 16) await p.mouse.click(w / 2, 200); await p.waitForTimeout(120); }
     ok(!tx.length, '8 英語 ' + w + '×' + h + '：一覧・札・最後の1話 ' + tx.join(' ／ ')); await p.close(); }
   p = await open({ runs: 9, clears: 8, ach: { first: 1 }, cs: { open: { warrior: 3, cleric: 3, samurai: 3, witch: 3 }, read: {}, fin: '' } }, { en: true, w: 320, h: 568 }); await end(p, 'std', 'warrior', true);
   ok(await p.evaluate(() => /Other squads still have stories to tell/.test(document.getElementById('runv').textContent)), '8 英語：結果の1行'); await p.close();

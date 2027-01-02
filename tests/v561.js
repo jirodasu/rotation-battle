@@ -1,6 +1,6 @@
 // v5.6.1 踏破の結末（案A）
 // 合格の基準（測る前に決めたもの）：
-//  1. 初めて踏破すると、結果の画面の上に結末の物語（v6.6.0：倒れた仲間がいれば7枚、いなければ6枚）が重なって出る。2枚目で灯を置き、3枚目はその人のひとこと。5枚目に、この遠征で倒れた仲間の名前が出る。最後の1枚だけ「結果へ」が出る
+//  1. 初めて踏破すると、結果の画面の上に結末の物語（v6.6.0：倒れた仲間がいれば8枚、いなければ6枚）が重なって出る。2枚目で灯を置き、3枚目はその人のひとこと。5枚目に、この遠征で倒れた仲間の名前が出る。最後の1枚だけ「結果へ」が出る
 //  2. 倒れた仲間の1枚：輪の灯は絵のまんなかを中心に並ぶ（灯の中心の平均が絵の中心から6px以内）。冒頭の物語の3枚目（降りていく灯）も同じ
 //  3. 「結果へ」で閉じると、結果の画面（見出し「灯を継いだ」）が見え、見た記録（rb-dive-st7 の end:x）が残る
 //  4. 2回目の踏破では結末は出ない。見出しは「灯を継いだ」
@@ -38,11 +38,11 @@ const clearRun = (fallen) => { const R = window.__rb; R.beginExp('std', 1); cons
     // 1 初めての踏破（1人倒れた）
     const names = await p.evaluate(clearRun, 1); await p.waitForTimeout(400);
     const pages = [await p.evaluate(() => window.__st())];
-    for (let k = 0; k < 6; k++) { await p.mouse.click(Math.round(w / 2), Math.round(h * 0.2)); await p.waitForTimeout(120); pages.push(await p.evaluate(() => window.__st())); }
-    ok(pages[0].open && pages[0].n === 7 && /大きなあくび/.test(pages[0].text) && /底の台に/.test(pages[1].text) && /飯を持ってくる|縫ってくれば/.test(pages[2].text) && /次の灯を運ぼう/.test(pages[6].text), tag + ' 1 初めての踏破で結末が出る（倒れた仲間がいれば7枚）');
-    ok(names.length === 1 && pages[4].text.includes(names[0]), tag + ' 1 5枚目に倒れた仲間の名前 ' + names[0] + '：' + pages[4].text.slice(0, 20));
-    ok(pages.map((s) => s.on).join() === '0,1,2,3,4,5,6' && pages.slice(0, 6).every((s) => !s.go) && pages[6].go && pages[6].goText === '結果へ', tag + ' 1 1枚ずつ進み、最後だけ「結果へ」');
-    ok(pages[4].lampDx <= 6 && pages[4].lampN >= 12, tag + ' 2 輪の灯が絵のまんなかを中心に並ぶ（ずれ ' + pages[4].lampDx + 'px）');
+    for (let k = 0; k < 7; k++) { await p.mouse.click(Math.round(w / 2), Math.round(h * 0.2)); await p.waitForTimeout(120); pages.push(await p.evaluate(() => window.__st())); }
+    ok(pages[0].open && pages[0].n === 8 && /大きなあくび/.test(pages[0].text) && /底の台に/.test(pages[1].text) && /飯も持ってきて|縫ってくれば/.test(pages[2].text) && /足あとが/.test(pages[4].text) && /次の灯を運ぼう/.test(pages[7].text), tag + ' 1 初めての踏破で結末が出る（倒れた仲間がいれば8枚）');
+    ok(names.length === 1 && pages[5].text.includes(names[0]), tag + ' 1 6枚目に倒れた仲間の名前 ' + names[0] + '：' + pages[5].text.slice(0, 20));
+    ok(pages.map((s) => s.on).join() === '0,1,2,3,4,5,6,7' && pages.slice(0, 7).every((s) => !s.go) && pages[7].go && pages[7].goText === '結果へ', tag + ' 1 1枚ずつ進み、最後だけ「結果へ」');
+    ok(pages[5].lampDx <= 6 && pages[5].lampN >= 12, tag + ' 2 輪の灯が絵のまんなかを中心に並ぶ（ずれ ' + pages[5].lampDx + 'px）');
     ok(pages.every((s) => s.fit && s.noOverlap && s.skipIn && s.goIn), tag + ' 6 どの枚も文が収まり、絵と重ならず、ボタンが画面の中 ' + JSON.stringify(pages.filter((s) => !(s.fit && s.noOverlap && s.skipIn && s.goIn)).map((s) => s.on)));
     await p.click('#stGo'); await p.waitForTimeout(500);
     const r1 = await p.evaluate(() => ({ story: !document.getElementById('story').hidden, runv: !document.getElementById('runv').hidden, t: document.getElementById('rvTitle').textContent, k: !!JSON.parse(localStorage.getItem('rb-dive-st7') || '{}')['end:x'] }));
@@ -54,9 +54,9 @@ const clearRun = (fallen) => { const R = window.__rb; R.beginExp('std', 1); cons
     // 5 誰も倒れずに（結末をまだ見ていない状態に戻して）
     await p.evaluate(() => localStorage.removeItem('rb-dive-st7'));
     await p.evaluate(clearRun, 0); await p.waitForTimeout(300);
-    for (let k = 0; k < 4; k++) { await p.mouse.click(Math.round(w / 2), Math.round(h * 0.2)); await p.waitForTimeout(120); }
+    for (let k = 0; k < 5; k++) { await p.mouse.click(Math.round(w / 2), Math.round(h * 0.2)); await p.waitForTimeout(120); }
     const z = await p.evaluate(() => window.__st());
-    ok(z.on === 4 && z.n === 6 && /^それでも、/.test(z.text), tag + ' 5 誰も倒れなければ、倒れた仲間の1枚は無い（6枚）：' + z.text.slice(0, 16));
+    ok(z.on === 5 && z.n === 7 && /^それでも、/.test(z.text), tag + ' 5 誰も倒れなければ、倒れた仲間の1枚は無い（7枚）：' + z.text.slice(0, 16));
     ok(!errs.length, tag + ' 6 ページのエラーなし ' + errs.join(' / '));
     await ctx.close();
   }
