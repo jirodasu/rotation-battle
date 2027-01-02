@@ -779,6 +779,8 @@ body:has(#stage.trio) .dock .btn.oc { gap: 2px; padding-top: 6px; padding-bottom
 .oc-r.oc-l i { font-size: 12px; max-width: 4.6em; overflow: hidden; text-overflow: ellipsis; }
 .oc-r.oc-l b { font: 800 16px/1.1 var(--serif); font-variant-numeric: tabular-nums; text-decoration: none; }
 .oc-r.oc-l b small { font-size: 10px; font-weight: 700; opacity: 0.7; margin-right: 3px; }
+.oc-r.oc-l b small.oc-mx { display: inline !important; font-size: 12px; opacity: 1; padding: 0 2px; margin-right: 2px; letter-spacing: -.04em; border-radius: 4px; background: var(--danger-strong); color: var(--on-danger, #fff); }
+@media (max-width: 359px) { .oc-r.oc-l:has(.oc-mx) { grid-template-columns: 18px minmax(0, auto) minmax(0, 1fr); gap: 2px; } .oc-r.oc-l:has(.oc-mx) .oc-ico { width: 18px; height: 18px; } .oc-r.oc-l:has(.oc-mx) > i { letter-spacing: -.08em; } .oc-r.oc-l b small.oc-mx { font-size: 11px; padding: 0 1px; } }
 .oc-r.oc-l b em { font-style: normal; opacity: 0.6; margin: 0 3px; font-size: 13px; }
 .oc-r.oc-l b small.oc-more { margin: 0 0 0 5px; opacity: 0.85; }
 .oc-hs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; min-height: 17px; line-height: 17px; font-size: 12px; } .oc-hs.oc-pad0 { visibility: hidden; } .oc-hs.oc-pad0 { display: block; } @media (min-height: 701px) { .oc-pad + .oc-hs:not(.oc-pad0) { height: 15px; align-content: flex-end; } .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } .oc-r.oc-l { min-height: 21px; } .oc-ico.uc-disc { width: 20px; height: 20px; } } @media (max-height: 700px) { .oc-hs { min-height: 15px; line-height: 15px; } .oc-hs .oc-r.oc-h1 b { line-height: 15px; } }
@@ -3635,8 +3637,9 @@ html.kuso .set-row input[type=range]::-moz-range-thumb { width: 30px; height: 33
 .tq .tq-n, .tq .t-dmg { position: absolute; right: 6px; top: 3px; } .tq .tq-n { font: 800 20px/1 var(--serif); color: #ef7a4e; font-variant-numeric: lining-nums; }
 .tq .t-dmg { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 4px; } .tq .t-dmg b { font: 800 22px/1 var(--serif) !important; color: #ff8a62; } .tq .t-dmg small { font-size: 12px; color: #d3dcec; white-space: nowrap; } .tq .t-dmg b small, .tq-n small { font-size: 12px; color: inherit; }
 .tq .t-dmg .rl-g, .tq .t-dmg small svg { width: 12px; height: 12px; }
+.tq .t-aim.t-new { display: flex; align-items: baseline; gap: 2px; letter-spacing: -.06em; } .t-new em { font-style: normal; } .t-new u { text-decoration: none; color: #ffd98a; margin-left: auto; } .t-new strong { font: 800 14px/.8 var(--serif); color: #ff8a62; letter-spacing: 0; margin-left: 1px; }
 @media (max-height: 700px), (max-width: 359px) {
-  .stage.q3 .foe-more { height: 46px; } .tq { height: 46px; gap: 2px; padding: 3px 5px; } .tq > .t-aim, .tq .t-main .t-aim:not(.t-doom) { display: none; } .tq b.disp:not(.tq-n) { font-size: 14px; } .tq.now .t-main > b.disp { font-size: 15px; } .tq .tq-n { font-size: 17px; right: 4px; } .tq .t-dmg b { font-size: 18px !important; }
+  .stage.q3 .foe-more { height: 46px; } .tq { height: 46px; gap: 2px; padding: 3px 5px; } .tq > .t-aim:not(.t-new), .tq .t-main .t-aim:not(.t-doom) { display: none; } .tq:has(> .t-new) { gap: 0; } .tq .t-aim.t-new em { display: none; } .tq .t-aim.t-new u { margin-left: 0; } .tq b.disp:not(.tq-n) { font-size: 14px; } .tq.now .t-main > b.disp { font-size: 15px; } .tq .tq-n { font-size: 17px; right: 4px; } .tq .t-dmg b { font-size: 18px !important; }
   .stage.q3 .e-ord { height: 18px; padding-top: 0; padding-bottom: 0; }   /* v5.11.1：「行動順」の札がHPの行を4px高くして、はじめの3戦だけ盤が6px縮んでいた（320×568） */
   .stage.q3 .espd { display: none; } .app.fit .stage.q3 .ehp, .stage.q3 .ehp { top: 27px; width: 60%; } .stage.q3 .ehpn { font-size: 18px; } .stage.q3 .ehp .ebar { height: 11px; } .stage.q3 .eart, .app.fit .stage.q3 .eart { top: -8px; bottom: 50px; max-width: 38%; }
 }
@@ -5381,6 +5384,9 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 "攻撃列の全員に当たる（回して入ったばかりなら×#）": "Hits everyone in the Attack row (×# if just rotated in)",
 "「@」は、回して入ったばかりの仲間に#倍。": "\"@\" deals ×# to allies who just rotated in.",
 "「突き」は、回して入ったばかりの仲間に#倍。": "\"Thrust\" deals ×# to allies who just rotated in.",
+"全員": "All", "HP最多": "Top HP", "HP最低": "Low HP",
+"入ったばかり": "Just in",
+"入ったばかりで#倍": "×# for just rotating in",
 "入ったばかりに強い": "Strong Against New Arrivals",
 "居続けると×#": "×# if it stays",
 "最大HP+#）。主の気配が強まった（HP+#%": "Max HP +#). The boss grew stronger (HP +#%",
@@ -7421,11 +7427,12 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const live = () => { const g = emptyGrid(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const u = src[r][c]; if (u && hpNow.get(u) > 0) g[r][c] = u; } return g; };
     let rmaybe = false;
     const hit = (F, act, row, c, isRnd) => {
+      let mx = 0;   // 入ったばかりの倍率（表示だけ）
       const u = src[row][c]; if (!u || hpNow.get(u) <= 0) return;
       const fh = frontRow(live());
       let d = act.dmg, why = '';
       if (row !== fh) { const k = row + ',' + c; out[k] = (out[k] || 0) + Math.max(1, d); hpNow.set(u, hpNow.get(u) - Math.max(1, d)); per.push({ F, act, c, r: row, d: Math.max(1, d), why: '' }); return; }   // 尾払い（回復列）・鱗粉（補助列）：先頭の列でなければ、そのまま当たる
-      if (!isRnd && act.vsEntered && row === 0 && entering) { d = Math.round(d * act.vsEntered); why = '×' + act.vsEntered; }   // 呼び寄せ：回して入ったばかりの仲間に大きく
+      if (!isRnd && act.vsEntered && row === 0 && entering) { d = Math.round(d * act.vsEntered); why = '×' + act.vsEntered; mx = act.vsEntered; }   // 呼び寄せ：回して入ったばかりの仲間に大きく
       if (!isRnd && act.vsStayed && row === 0 && !entering && turn > 1) { d = Math.round(d * act.vsStayed); why = '×' + act.vsStayed; }   // 影縫い：維持すると居続けになる（実際の hitColumn と同じ条件）
       const rg = [];   // この1回で効いたレリック（表示だけ。v5.8.14）
       if (row > 0) { d *= 2; why = '×2'; }
@@ -7434,7 +7441,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       if (row === 0 && entering && relOn('shield')) { d -= relD('shield').guard; rg.push({ id: 'shield', n: relD('shield').guard }); }
       if (row === 0 && !entering && relOn('veil')) { d -= relD('veil').guard; rg.push({ id: 'veil', n: relD('veil').guard }); }   // 静けさの衣（v5.8.0）：回さなかったターン
       const k = row + ',' + c; out[k] = (out[k] || 0) + Math.max(1, d); hpNow.set(u, hpNow.get(u) - Math.max(1, d));
-      per.push({ F, act, c, r: row === fr ? undefined : row, d: Math.max(1, d), why, rel: rg });
+      per.push({ F, act, c, r: row === fr ? undefined : row, d: Math.max(1, d), why, mx, rel: rg });
     };
     acts.forEach(({ F, act }) => {
       if (!act || !act.dmg || act.rule === 'charge' || act.rule === 'bind') return;
@@ -7463,7 +7470,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       const mine = per.filter((x) => (x.r != null ? x.r : fr) === r && x.c === c);
       // 合計と内訳（複数の敵・複数回の攻撃を、味方1人に1つの数で。内訳は小さく添える）。v5.1.57
       const rel = []; mine.forEach((x) => (x.rel || []).forEach((g) => { if (!rel.some((y) => y.id === g.id)) rel.push(g); }));
-      out[k] = { d: out[k], heal, ko: out[k] >= start.get(u), parts: mine.map((x) => ({ n: x.act.name, d: x.d })), why: mine.map((x) => x.why).filter(Boolean)[0] || '', rel };
+      out[k] = { d: out[k], heal, ko: out[k] >= start.get(u), parts: mine.map((x) => ({ n: x.act.name, d: x.d })), why: mine.map((x) => x.why).filter(Boolean)[0] || '', mx: Math.max(0, ...mine.map((x) => x.mx || 0)), rel };
     });
     return out;
   }
@@ -7504,7 +7511,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     const ent = (fresh && phase === 'choose' && r === 0 && R.entry && u.entry) ? '<i class="ent disp" title="突入技 ' + u.entry.name + '">突</i>' : '';
     return '<span class="tok cb ' + u.cls + (u.phase ? ' ph-' + u.phase : '') + '" data-id="' + u.uid + '" style="--cbd:' + ([...String(u.uid)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7 * 0.34).toFixed(2) + '"><span class="disc">' + CB(u) + '</span>' + ent +
       '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="val' + (p <= 35 ? ' low' : '') + '" cx="50" cy="50" r="47" stroke-dasharray="' + (p / 100 * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1) + '"/></svg>' + '<i class="hpb' + (p <= 35 ? ' low' : '') + '"><b style="width:' + p + '%"></b></i>' +
-      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= chgCap(u) ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '<u></u>'.repeat(Math.max(0, chgCap(u) - uChg(u))) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm' + '">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
+      (dm ? '<i class="dm' + (dm.buf ? ' buf' : '') + (dm.rel && dm.rel.length ? ' hasrl" title="レリック：' + relTxt(dm.rel) : '') + '">' + ICON.sword + dm.val + gemI(dm.rel) + '</i>' : '') + (inc ? '<i class="inc' + (inc.ko ? ' ko' : '') + (inc.rel && inc.rel.length ? ' hasrl' : '') + '" title="' + (inc.rel && inc.rel.length ? 'レリック：' + relTxt(inc.rel, '-') + '　' : '') + (inc.parts.length > 1 ? '内訳 ' + inc.parts.map((x) => x.n + x.d).join('＋') : inc.mx ? '入ったばかりで' + inc.mx + '倍' : inc.why === '防' ? '防御補助で軽くなる' : inc.why === '×2' ? '攻撃列が空で2倍' : '') + '">' + (inc.ko ? '<s>倒</s>' : '') + '-' + inc.d + gemI(inc.rel) + (inc.why ? '<em class="inc-w">' + (inc.mx ? '×' + inc.mx : inc.why === '防' ? '盾' : '×2') + '</em>' : '') + (inc.parts.length > 1 ? '<small class="inc-bd">' + inc.parts.map((x) => x.d).join('+') + '</small>' : '') + '</i>' : '') + (chargeOn() && enemy && uChg(u) ? '<i class="uchg' + (uChg(u) >= chgCap(u) ? ' full' : '') + '" title="溜め' + uChg(u) + '" aria-label="溜め' + uChg(u) + '">' + '<s></s>'.repeat(uChg(u)) + '<u></u>'.repeat(Math.max(0, chgCap(u) - uChg(u))) + '</i>' : '') + '<span class="seals">' + seals + '</span><span class="nm' + '">' + (orderTok() ? '<i class="odn" hidden></i>' : '') + '<b>' + u.name + '</b><u>' + u.hp + '</u></span></span>';
   }
   const ROWLBL = ['攻撃列', '補助列', '回復列'];
 
@@ -8390,9 +8397,10 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   // v5.10.81（改善提案1）：本番の予告は「いま・次・その次」の3枠。いつも同じ場所に並べ、大技の枠だけ赤と鬼火にする。
   //   次から先は、当たる仲間の名前を出さず、狙い方だけを書く（並びが変わると当たる人も変わるため。2026-11-22 の決定）
   const aimS = (a, row) => (a.rule === 'charge' ? (whirlOn() ? '攻撃なし・渦' : '攻撃なし') : a.rule === 'bind' ? '次は回せない' : a.rule === 'selfheal' ? '自分を回復' : !a.dmg ? '' : a.rule === 'all' ? '攻撃列の全員' : a.rule === 'back' ? '回復列の全員' : a.rule === 'mid' ? '補助列の全員' : a.rule === 'random' ? 'ランダム' : a.rule === 'job' ? a.job + 'を狙う' : a.rule === 'highhp' ? (row || '攻撃列') + 'のHP最多' : (row || '攻撃列') + 'のHP最低');   // v5.10.99：どの範囲の最低・最多かを書く（隊全体の最低に見えていた）。row：攻撃列が空なら、いま狙われる列
+  const aimNew = (a) => '<em>' + (a.rule === 'all' ? '全員' : a.rule === 'highhp' ? 'HP最多' : 'HP最低') + '</em><u>' + '入ったばかり' + '</u><strong>' + Math.round(a.dmg * a.vsEntered) * (a.hits || 1) + '</strong>';   // 受け手をそろえられる、1つ前の番から出す
   function tqCell(k) {   // k：1＝次、2＝その次
     const a = actOf(enemy, turn + k), big = !!a.dmg && (!!a.big || !!a.doom || actOf(enemy, turn + k - 1).rule === 'charge');
-    return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim">' + aimS(a) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
+    return { a, big, html: '<span class="tq' + (big ? ' big' : '') + '"><span class="tq-k">' + (big && k === 1 ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>' + (k === 1 ? '次' : 'その次') + '</s>' + (big ? '<s class="tq-b">大技</s>' : '') + '</span><b class="disp">' + a.name + '</b><span class="t-aim' + (a.dmg && a.vsEntered && !tut ? ' t-new">' + aimNew(a) : '">' + aimS(a)) + '</span>' + (a.dmg ? '<b class="tq-n disp">' + a.dmg + (a.hits > 1 ? '<small>×' + a.hits + '</small>' : '') + '</b>' : '') + '</span>' };
   }
   const tqMemo = {};   // 画面の大きさ・枠・技の名前が同じなら、前に測った字の大きさを使う（毎回測ると、描くたびに画面の組み直しが増える。v5911）
   function tqFit() { const base = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.text || '') + (document.fonts ? document.fonts.status : '');
@@ -8424,7 +8432,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     if (slim) t.innerHTML = '<span class="tq now' + (enemy.charged && !chg ? ' big' : '') + '"><span class="tq-k">' + (enemy.charged && !chg ? '<i class="tq-f" aria-hidden="true">' + KF_SVG + '</i>' : '') + '<s>いま</s></span>' + nowMain + (chg ? '' : nowDmg) + '</span>' + q.map((x) => x.html).join('');
     else t.innerHTML = nowMain + nowDmg;
     if (slim) tqFit();
-    t.setAttribute('aria-label', '敵の予告：' + act.name + '。' + info.desc + (doomIn(enemy) ? '。終の刻まであと' + doomIn(enemy) + 'ターン' : '') + q.map((x, i) => '。' + (i ? 'その次' : '次') + '：' + x.a.name + (x.big ? '（大技）' : '') + (x.a.dmg ? ' ' + x.a.dmg * (x.a.hits || 1) : '')).join(''));
+    t.setAttribute('aria-label', '敵の予告：' + act.name + '。' + info.desc + (doomIn(enemy) ? '。終の刻まであと' + doomIn(enemy) + 'ターン' : '') + q.map((x, i) => '。' + (i ? 'その次' : '次') + '：' + x.a.name + (x.big ? '（大技）' : '') + (x.a.dmg ? ' ' + x.a.dmg * (x.a.hits || 1) : '') + (x.a.dmg && x.a.vsEntered ? '、入ったばかりなら ' + Math.round(x.a.dmg * x.a.vsEntered) * (x.a.hits || 1) : '')).join(''));
     dangerEdge(!!enemy.charged && !chg && (phase === 'prep' || phase === 'choose'));
     tipsCheck(act);
     const showBeam = phase === 'prep' || phase === 'choose';
@@ -8856,7 +8864,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
   }
   function outlook0(src, fresh, ent) {
     const o = outcomeOf(src, fresh, ent), inc = incoming(src, fresh, ent);
-    const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: src[r][c].name, u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
+    const hurt = Object.keys(inc).map((k) => { const [r, c] = k.split(',').map(Number); return { n: src[r][c].name, u: src[r][c], d: inc[k].d, heal: inc[k].heal || 0, ko: inc[k].ko, mx: inc[k].mx || 0 }; }).sort((a, b) => (b.ko - a.ko) || (b.d - a.d));
     /* 敵に与える量は、行動順どおりに数える（v5.5.6）：敵の攻撃で先に倒れる仲間の分は数えない（以前は数えていて、敵の残りHPが少なく見えた）。
        ランダムの技で、敵より後に動く仲間が倒れうるときは、敵の残りHPも「運しだい」（foeMaybe）。計算は表示だけ。戦闘の結果には触れない */
     const T0 = enemy.party ? targetFoe() : enemy;
@@ -8937,7 +8945,7 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
       // v5.10.79（指示書 2026-12-22 項目2）：受ける仲間は全員、1人1行で「名前 HP 前→後」。倒れる人には、その行に「倒」（以前は2人目から「ほか1人」「+1」だけだった）
       ally = L.hurt.map((x, k) => {
         const aft = Math.max(0, Math.min(x.u.max, x.u.hp + (x.heal || 0)) - x.d);
-        return '<span class="oc-r oc-l' + (k ? ' oc-l2' : '') + '" data-k="hurt' + (k || '') + '" data-say="' + x.n + ' HP ' + x.u.hp + 'から' + (x.luck ? '最悪' : '') + aft + (x.heal ? '（回復' + x.heal + '、受ける' + x.d + '）' : '') + (x.ko ? '、倒れる' : x.koM ? '、倒れるかも' : '') + (x.luck ? '、当たり方は運しだい' : '') + '">' + ocIco(face(x.u), x.u.cls) + '<i>' + x.n + '</i><b class="' + (x.ko ? 'ko' : 'bad') + '">' + ocNum(x.u.hp, (x.luck ? OC_WORST : '') + aft, x.luck ? 0 : x.heal) + '</b></span>';
+        return '<span class="oc-r oc-l' + (k ? ' oc-l2' : '') + '" data-k="hurt' + (k || '') + '" data-say="' + x.n + ' HP ' + x.u.hp + 'から' + (x.luck ? '最悪' : '') + aft + (x.heal ? '（回復' + x.heal + '、受ける' + x.d + '）' : '') + (x.ko ? '、倒れる' : x.koM ? '、倒れるかも' : '') + (x.mx ? '、入ったばかりで' + x.mx + '倍' : '') + (x.luck ? '、当たり方は運しだい' : '') + '">' + ocIco(face(x.u), x.u.cls) + '<i>' + x.n + '</i><b class="' + (x.ko ? 'ko' : 'bad') + '">' + ocNum(x.u.hp, (x.luck ? OC_WORST : '') + aft, x.luck ? 0 : x.heal).replace('<small>HP</small>', x.mx ? '<small class="oc-mx">×' + x.mx + '</small>' : '<small>HP</small>') + '</b></span>';
       }).join('');
     }
     const heal = rest.length ? '<span class="oc-hs">' + rest.map((x, k) => '<span class="oc-r oc-h1" data-k="heal' + (k || '') + '" data-say="' + x.n + ' HP ' + x.from + 'から' + (x.from + x.g) + '、回復' + x.g + '"><i>' + x.n + '</i><b class="good">' + x.from + '<em>→</em>' + (x.from + x.g) + '</b></span>').join('') + '</span>' : '';
@@ -11117,8 +11125,8 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
     shade: ['前のターンも攻撃列にいた仲間に2倍で当たる。毎ターン回して、同じ仲間を居続けさせない。', 'Deals double to allies who stayed in the Attack row from last turn. Rotate every turn so no one stays.'],
     moth: ['「鱗粉」は補助列の全員に当たる。HPの少ない仲間を補助列に置かない。', '"Scale Dust" hits everyone in the Support row. Keep low-HP allies out of the Support row.'],
     lightless: ['居続けた仲間に2倍で当たり、補助列にも技が届く。回し続けながら、補助列の仲間のHPにも気を配る。', "Deals double to allies who stay, and also reaches the Support row. Keep rotating, and watch the Support row's HP."],
-    sentinel: ['攻撃列でHPがいちばん多い仲間を狙う。ためる番に回して受ける仲間を出し、次の「大槌」は回さずに受ける。入ったばかりだと1.5倍で当たる。', 'Targets the Attack-row ally with the most HP. Rotate in who takes it as it charges, then Hold for "Great Hammer": it deals ×1.5 to allies who just rotated in.'],
-    gate: ['2ターン目は回せない。ためる番に回して元気な仲間を出し、次の「大のしかかり」は回さずに受ける。入ったばかりだと1.5倍で当たる。', 'You cannot rotate on turn 2. Rotate healthy allies in as it charges, then Hold for "Great Body Slam": it deals ×1.5 to allies who just rotated in.'],
+    sentinel: ['「大槌」は攻撃列でHPがいちばん多い仲間を狙い、入ったばかりなら1.5倍で当たる。ためる番が終わるまでにHPの多い仲間を攻撃列に置き、大槌は回さずに受ける。', '"Great Hammer" hits the highest-HP ally in the Attack row, for ×1.5 if they just rotated in. Have high-HP allies in front by the time it finishes charging, then Hold.'],
+    gate: ['2ターン目は回せない。「大のしかかり」は、入ったばかりの仲間に1.5倍で当たる。ためる番が終わるまでにHPの多い仲間を攻撃列に置き、大のしかかりは回さずに受ける。', 'You cannot rotate on turn 2. "Great Body Slam" deals ×1.5 to allies who just rotated in. Have high-HP allies in the Attack row by the time it finishes charging, then Hold.'],
     hourglass: ['8ターン目の「終の刻」は、攻撃列の全員に当たる防御無効の大技。それまでに倒すか、HPを整えて受ける。', 'On turn 8, "Final Hour" is a DEF-piercing blow to everyone in the Attack row. Defeat it first, or prepare your HP to take it.'],
     statue: ['動きが遅く、こちらが先に動ける。「断ち下ろし」はHPがいちばん多い仲間に来るので、受ける仲間を選んで攻撃列に出す。', 'It is slow, so you act first. "Falling Blade" hits the Attack-row ally with the most HP, so choose who takes it.'],
     priest: ['「癒しの祈り」で自分のHPを回復する。長引かせず、溜めた一撃で一気に減らす。', '"Healing Prayer" restores its own HP. Do not drag it out: cut it down with charged hits.'],
@@ -14629,6 +14637,6 @@ html[lang="en"] .runv.is-squad .rv-cards > .rv-card:has(.sq-f) .rv-tags { displa
 (() => { if (!/[?&]tune\b/.test(location.search)) return;
   const s = document.createElement('script'); s.src = 'tune.js?v=' + Date.now(); document.body.appendChild(s); })();
 </script>
-<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 6.7.0 · 01-02 13:34 · 呼び寄せ3体×1.5</div>
+<div id="pvBadge" style="position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;font:700 11px/1.3 sans-serif;color:#1b1206;background:#f6c35a;border-radius:6px;padding:2px 6px;opacity:.92;box-shadow:0 1px 4px rgba(0,0,0,.5)">試作 ver 6.7.0 · 01-02 15:32 · 呼び寄せ2 わかりやすさ</div>
 </body>
 </html>
